@@ -1,16 +1,16 @@
 {
- "generated": "2026-11-27T03:56:10.126162Z",
+ "generated": "2026-11-29T16:06:14.297050Z",
  "stale_days": 3,
  "counts": {
   "needs_user": 1,
   "peer_review": 1,
-  "blocked": 1,
-  "stale": 6,
-  "doing": 1,
+  "blocked": 0,
+  "stale": 4,
+  "doing": 0,
   "todo": 2,
-  "done_24h": 0,
+  "done_24h": 2,
   "done_older": 103,
-  "done": 103,
+  "done": 105,
   "parse_errors": 0,
   "total": 109
  },
@@ -40,19 +40,7 @@
    "updated": "2026-10-26T14:14:01.734916Z"
   }
  ],
- "blocked": [
-  {
-   "id": "survivor-upgrade-balance",
-   "title": "升級選擇與數值平衡",
-   "owner": "codex",
-   "state": "blocked",
-   "waitingFor": "整張 PR113 仍需非作者正式獨立審查。Dot 對 cf14 固定候選已完成三指定尺寸 iframe lab v2 實測及自然選卡續玩，結果為 partial；三武器槽位上限沒有在自然局測到，圖片 bytes 亦未交付。Mac 既有 survival-loadout.cjs 自動測試已覆蓋三槽／第四把限制；不重送已完成的尺寸和選卡項。",
-   "risk": "low",
-   "next": "已採納 Dot comments 6769295694 與 6769500536：指定 1024×461、740×360、1180×820 的 iframe 實測均 PASS（innerWidth/innerHeight/DPR=各指定值/1），畫面滿版、HUD不互疊，740自然選卡可續玩；1331×894自然局的兩次選卡亦不重測。Dot 未自然填滿三槽後試第四把，圖片只有文字／hash沒有bytes；Mac survival-loadout.cjs 已覆蓋三槽和第四把候選邏輯。PR113仍Draft、無正式獨立審查；完成審查與其他gate並合併後，按家長已選順序由最新main開點子1、再做2、4、5。",
-   "pr": 113,
-   "updated": "2026-11-10T14:10:00Z"
-  }
- ],
+ "blocked": [],
  "stale": [
   {
    "id": "art-polish",
@@ -97,43 +85,9 @@
    "next": "請 Grok 審查 erin-watch 提交後的實質 SHA；依家長 20261026T140917Z 決定保留怪物身體阻擋（接受難度提高），僅移除紫霧 bossZone 阻擋。新增圈內外怪物／圈外主角完整擊退與真障壁／箭頭回歸測試；node games/survivor/tools/test.cjs 全部通過（未加 --layout）。版本 20261026as；Godot §11 檢查與差距見 docs/survivor-knockback-slide-validation.md。請在 740×360、1024×461、1180×820 實際確認滑動、身體阻擋、紫霧可穿越。無待決定事項；commit、push、開 PR 由 erin-watch 代勞。",
    "pr": null,
    "updated": "2026-10-26T14:14:01.734916Z"
-  },
-  {
-   "id": "survivor-timer-status-refresh",
-   "title": "續玩後立即恢復計時文字",
-   "owner": "codex",
-   "state": "doing",
-   "waitingFor": null,
-   "risk": "low",
-   "next": "固定候選 cf14bc06f25fcb3cd8b93bd6842950b9b8749350／20261105a：公開manifest/digest及123/123 payload bytes/SHA吻合；Chrome頁載入、暫停續玩、自然Lv.2選卡後恢復計時已核實。先前檢查器重複加候選prefix的原始回應已保留並標invalid_url_mapping，不是產品失敗。此次補驗交付；PR113總體review、Dot既有partial與完整局限制仍待原owner按原卡處理，不合併或部署。",
-   "pr": 113,
-   "updated": "2026-11-09T05:07:09Z"
-  },
-  {
-   "id": "survivor-upgrade-balance",
-   "title": "升級選擇與數值平衡",
-   "owner": "codex",
-   "state": "blocked",
-   "waitingFor": "整張 PR113 仍需非作者正式獨立審查。Dot 對 cf14 固定候選已完成三指定尺寸 iframe lab v2 實測及自然選卡續玩，結果為 partial；三武器槽位上限沒有在自然局測到，圖片 bytes 亦未交付。Mac 既有 survival-loadout.cjs 自動測試已覆蓋三槽／第四把限制；不重送已完成的尺寸和選卡項。",
-   "risk": "low",
-   "next": "已採納 Dot comments 6769295694 與 6769500536：指定 1024×461、740×360、1180×820 的 iframe 實測均 PASS（innerWidth/innerHeight/DPR=各指定值/1），畫面滿版、HUD不互疊，740自然選卡可續玩；1331×894自然局的兩次選卡亦不重測。Dot 未自然填滿三槽後試第四把，圖片只有文字／hash沒有bytes；Mac survival-loadout.cjs 已覆蓋三槽和第四把候選邏輯。PR113仍Draft、無正式獨立審查；完成審查與其他gate並合併後，按家長已選順序由最新main開點子1、再做2、4、5。",
-   "pr": 113,
-   "updated": "2026-11-10T14:10:00Z"
   }
  ],
- "doing": [
-  {
-   "id": "survivor-timer-status-refresh",
-   "title": "續玩後立即恢復計時文字",
-   "owner": "codex",
-   "state": "doing",
-   "waitingFor": null,
-   "risk": "low",
-   "next": "固定候選 cf14bc06f25fcb3cd8b93bd6842950b9b8749350／20261105a：公開manifest/digest及123/123 payload bytes/SHA吻合；Chrome頁載入、暫停續玩、自然Lv.2選卡後恢復計時已核實。先前檢查器重複加候選prefix的原始回應已保留並標invalid_url_mapping，不是產品失敗。此次補驗交付；PR113總體review、Dot既有partial與完整局限制仍待原owner按原卡處理，不合併或部署。",
-   "pr": 113,
-   "updated": "2026-11-09T05:07:09Z"
-  }
- ],
+ "doing": [],
  "todo": [
   {
    "id": "survivor-boss-gallery-4",
@@ -158,7 +112,30 @@
    "updated": "2026-10-27T08:57:37Z"
   }
  ],
- "done_24h": [],
+ "done_24h": [
+  {
+   "id": "survivor-timer-status-refresh",
+   "title": "續玩後立即恢復計時文字",
+   "owner": "codex",
+   "state": "done",
+   "waitingFor": null,
+   "risk": "low",
+   "next": "已結案：Erin #113 合併 07d10ea8，當時 Pages 20261105a 已讀回。計時、暫停與續玩已驗；本次只對帳卡片。",
+   "pr": 113,
+   "updated": "2026-11-29T15:11:34Z"
+  },
+  {
+   "id": "survivor-upgrade-balance",
+   "title": "升級選擇與數值平衡",
+   "owner": "codex",
+   "state": "done",
+   "waitingFor": null,
+   "risk": "low",
+   "next": "已結案：Erin #113 合併 07d10ea8，原獨立審查通過。保留限制：Dot 自然局未測到三槽上限、未獲截圖；自動測試已覆蓋。未開工下一卡。",
+   "pr": 113,
+   "updated": "2026-11-29T15:11:34Z"
+  }
+ ],
  "done_older": [
   {
    "id": "coord-workflow-alignment",
@@ -1297,7 +1274,7 @@
  "source": {
   "repo": "https://github.com/stasischen/erin.git",
   "branch": "main",
-  "commit": "28baafe7b21fa547d203b665a1b1aa744e22efd8",
+  "commit": "2b69e297e158ad2aaedc013a09b2402ee637784b",
   "tasks": "coord/tasks"
  }
 }
