@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T16:06:14.297050Z",
+ "generated": "2026-11-30T16:08:50.988891Z",
  "stale_days": 3,
  "counts": {
   "needs_user": 1,
@@ -8,8 +8,8 @@
   "stale": 4,
   "doing": 0,
   "todo": 2,
-  "done_24h": 2,
-  "done_older": 103,
+  "done_24h": 0,
+  "done_older": 105,
   "done": 105,
   "parse_errors": 0,
   "total": 109
@@ -112,30 +112,7 @@
    "updated": "2026-10-27T08:57:37Z"
   }
  ],
- "done_24h": [
-  {
-   "id": "survivor-timer-status-refresh",
-   "title": "續玩後立即恢復計時文字",
-   "owner": "codex",
-   "state": "done",
-   "waitingFor": null,
-   "risk": "low",
-   "next": "已結案：Erin #113 合併 07d10ea8，當時 Pages 20261105a 已讀回。計時、暫停與續玩已驗；本次只對帳卡片。",
-   "pr": 113,
-   "updated": "2026-11-29T15:11:34Z"
-  },
-  {
-   "id": "survivor-upgrade-balance",
-   "title": "升級選擇與數值平衡",
-   "owner": "codex",
-   "state": "done",
-   "waitingFor": null,
-   "risk": "low",
-   "next": "已結案：Erin #113 合併 07d10ea8，原獨立審查通過。保留限制：Dot 自然局未測到三槽上限、未獲截圖；自動測試已覆蓋。未開工下一卡。",
-   "pr": 113,
-   "updated": "2026-11-29T15:11:34Z"
-  }
- ],
+ "done_24h": [],
  "done_older": [
   {
    "id": "coord-workflow-alignment",
@@ -1117,6 +1094,17 @@
    "updated": "2026-11-14T05:07:14Z"
   },
   {
+   "id": "survivor-timer-status-refresh",
+   "title": "續玩後立即恢復計時文字",
+   "owner": "codex",
+   "state": "done",
+   "waitingFor": null,
+   "risk": "low",
+   "next": "已結案：Erin #113 合併 07d10ea8，當時 Pages 20261105a 已讀回。計時、暫停與續玩已驗；本次只對帳卡片。",
+   "pr": 113,
+   "updated": "2026-11-29T15:11:34Z"
+  },
+  {
    "id": "survivor-timing-block",
    "title": "小怪獸：共用時機積木與時間軸",
    "owner": "codex",
@@ -1137,6 +1125,17 @@
    "next": "PR #100 已合併且 Pages 上線 20261027e；主控回報並等家長決定下一張。",
    "pr": 100,
    "updated": "2026-10-27T08:57:37Z"
+  },
+  {
+   "id": "survivor-upgrade-balance",
+   "title": "升級選擇與數值平衡",
+   "owner": "codex",
+   "state": "done",
+   "waitingFor": null,
+   "risk": "low",
+   "next": "已結案：Erin #113 合併 07d10ea8，原獨立審查通過。保留限制：Dot 自然局未測到三槽上限、未獲截圖；自動測試已覆蓋。未開工下一卡。",
+   "pr": 113,
+   "updated": "2026-11-29T15:11:34Z"
   },
   {
    "id": "survivor-view-fullscreen",
