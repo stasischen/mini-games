@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-enemy-attack-blocks",
+  "title": "小怪獸：怪物與老師共用招式積木",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-enemy-attack-blocks",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T095650Z-parent-enemy-attack-blocks.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-weapon-blocks"
+  ]
+}

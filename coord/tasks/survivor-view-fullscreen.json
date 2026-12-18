@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-view-fullscreen",
+  "title": "小怪獸：全螢幕固定面積視野",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-view-fullscreen",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T130249Z-parent-view-fullscreen.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-view-teacher",
+    "survivor-wave-blocks"
+  ]
+}

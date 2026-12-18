@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-preview-spacing",
+  "title": "小怪獸：展示縮小、拉開距離並修正受傷表情",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-preview-spacing",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T134827Z-parent-preview-spacing.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-refactor-1"
+  ]
+}

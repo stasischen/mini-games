@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-skill-tree",
+  "title": "小怪獸：技能樹與滿版像素介面",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-skill-tree",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T090935Z-parent-skill-tree.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-build-variety"
+  ]
+}

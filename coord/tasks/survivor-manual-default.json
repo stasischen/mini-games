@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-manual-default",
+  "title": "預設手動攻擊與清楚的模式切換",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-manual-default",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T074112Z-parent-manual-default.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

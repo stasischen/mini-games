@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-feel-tiers",
+  "title": "統一三級打擊回饋、鏡頭震動與輸入緩衝",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-feel-tiers",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T143440Z-parent-feel-tiers.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

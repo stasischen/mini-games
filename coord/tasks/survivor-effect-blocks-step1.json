@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-effect-blocks-step1",
+  "title": "小怪獸：效果積木第一步（靜電與王冠）",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-effect-blocks-step1",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T035904Z-parent-effect-blocks-step1.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

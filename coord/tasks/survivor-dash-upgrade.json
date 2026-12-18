@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-dash-upgrade",
+  "title": "衝刺強化與老師粉筆牆",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-dash-upgrade",
+  "pr": null,
+  "brief": "docs/survivor-dash-upgrade-validation.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

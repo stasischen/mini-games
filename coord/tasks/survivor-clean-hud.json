@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-clean-hud",
+  "title": "小怪獸：鏡頭外生成與精簡介面",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-clean-hud",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T093753Z-parent-clean-hud.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-camera-map"
+  ]
+}

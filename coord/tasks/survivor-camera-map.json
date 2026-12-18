@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-camera-map",
+  "title": "小怪獸：跟隨鏡頭、固定地圖與可見按鈕",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-camera-map",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T092439Z-parent-camera-map.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-skill-tree"
+  ]
+}

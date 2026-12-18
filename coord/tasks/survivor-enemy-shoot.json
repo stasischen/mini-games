@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-enemy-shoot",
+  "title": "割草遊戲：Lv8 起甲本乙本發射國字",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-enemy-shoot",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T071814Z-parent-enemy-shoot.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-hero-sprite"
+  ]
+}

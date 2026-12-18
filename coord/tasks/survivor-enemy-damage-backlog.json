@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-enemy-damage-backlog",
+  "title": "小怪獸：敵人傷害機制備忘（只寫文件）",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-enemy-damage-backlog",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T143304Z-parent-enemy-damage-backlog.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

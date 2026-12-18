@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-cute-monsters",
+  "title": "小怪獸：甜點與森林像素怪物造型",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-cute-monsters",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T144455Z-parent-cute-monsters.md",
+  "dependsOn": [
+    "survivor-shadows"
+  ],
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

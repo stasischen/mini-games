@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-settings-menu",
+  "title": "玩家設定選單與 Maker 預設設定分離",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-settings-menu",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T080020Z-parent-settings-menu.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

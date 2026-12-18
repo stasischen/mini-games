@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-hero-sprite",
+  "title": "割草遊戲：水星人外觀升級",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-hero-sprite",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T064946Z-parent-hero-sprite.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "risk": "low",
+  "waitingFor": null,
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-stage-5b-balance"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-zone-summon-spawn",
+  "title": "老師戰敵人統一從畫面外生成",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-zone-summon-spawn",
+  "pr": null,
+  "brief": "docs/survivor-zone-summon-spawn-validation.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-boss-zone"
+  ]
+}

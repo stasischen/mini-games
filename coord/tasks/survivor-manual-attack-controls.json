@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-manual-attack-controls",
+  "title": "手動攻擊、拖曳瞄準與武器特殊招",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-manual-attack-controls",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T071532Z-parent-manual-attack-controls.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

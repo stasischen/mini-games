@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-levelup-layout-fix",
+  "title": "小怪獸：修正橫向升級選卡超出畫面",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-levelup-layout-fix",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T113935Z-parent-levelup-layout-fix.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-skill-preview"
+  ]
+}

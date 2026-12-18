@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-weapon-blocks",
+  "title": "小怪獸：武器連段與蓄力積木堆",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-weapon-blocks",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T094145Z-parent-weapon-blocks.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-timing-block"
+  ]
+}

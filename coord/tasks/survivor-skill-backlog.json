@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-skill-backlog",
+  "title": "小怪獸：未來技能備忘（只寫文件）",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-skill-backlog",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T141520Z-parent-skill-backlog.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

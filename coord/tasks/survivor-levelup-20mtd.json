@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-levelup-20mtd",
+  "title": "小怪獸：圖示選卡與每場有限重抽",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-levelup-20mtd",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T152117Z-parent-levelup-20mtd.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-ice-fire-sugar-plan",
+  "title": "小怪獸：冰／火／糖三系規劃（只寫文件）",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-ice-fire-sugar-plan",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T185750Z-parent-ice-fire-sugar-plan.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

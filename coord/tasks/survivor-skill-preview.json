@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-skill-preview",
+  "title": "小怪獸：技能即時效果展示",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-skill-preview",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T112846Z-parent-skill-preview.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-pixel-icons"
+  ]
+}

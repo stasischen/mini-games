@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-boss-gallery-2",
+  "title": "王的試煉：雙子霜火與羽翼古神",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-boss-gallery-2",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T170631Z-parent-boss-gallery-2.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-boss-gallery-1",
+    "survivor-boss-ai",
+    "survivor-godot-art-prep"
+  ]
+}

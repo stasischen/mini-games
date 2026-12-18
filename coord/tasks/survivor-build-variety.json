@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-build-variety",
+  "title": "小怪獸：流派與四欄位，讓每場玩法不同",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-build-variety",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T084309Z-parent-variety.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-landscape"
+  ]
+}

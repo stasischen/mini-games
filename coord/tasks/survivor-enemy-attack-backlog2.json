@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-enemy-attack-backlog2",
+  "title": "小怪獸：補充敵人攻擊模式備忘（只寫文件）",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-enemy-attack-backlog2",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T040857Z-parent-enemy-attack-backlog2.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

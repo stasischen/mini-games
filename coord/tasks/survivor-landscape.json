@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-landscape",
+  "title": "小怪獸：固定橫向遊戲畫面",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-landscape",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T083857Z-parent-landscape.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-dash-skill"
+  ]
+}

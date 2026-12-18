@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-school-redesign",
+  "title": "小怪獸：水風雷流派、起始精靈與變身",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-school-redesign",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T183119Z-parent-school-redesign.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

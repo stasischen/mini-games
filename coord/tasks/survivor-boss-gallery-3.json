@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-boss-gallery-3",
+  "owner": "codex",
+  "repo": "erin",
+  "risk": "low",
+  "title": "王的試煉：雙刃刺客",
+  "state": "done",
+  "branch": "codex/survivor-boss3",
+  "pr": 104,
+  "brief": "coord/tasks/specs/survivor-boss-gallery-3.md",
+  "next": "已合併",
+  "reviewers": [
+    "luna",
+    "grok"
+  ],
+  "waitingFor": null,
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-weakpoint"
+  ]
+}

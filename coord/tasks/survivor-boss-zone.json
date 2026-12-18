@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-boss-zone",
+  "title": "老師戰安全圈與紫霧縮圈",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-boss-zone",
+  "pr": null,
+  "brief": "docs/survivor-boss-zone-validation.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-dash-upgrade"
+  ]
+}

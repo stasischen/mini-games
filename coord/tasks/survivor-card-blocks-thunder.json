@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-card-blocks-thunder",
+  "title": "小怪獸：雷流派共用積木",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-card-blocks-thunder",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T101616Z-parent-card-blocks-thunder.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-enemy-attack-blocks"
+  ]
+}

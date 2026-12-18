@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-stage-2-attack",
+  "title": "割草遊戲階段 2：自動攻擊與經驗",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-stage-2-attack",
+  "pr": null,
+  "brief": "docs/survivor-game-plan.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-stage-1-move"
+  ]
+}

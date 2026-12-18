@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-hero-school-tint",
+  "title": "小水球隨主流派變色與雙色外觀",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-hero-school-tint",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T022034Z-parent-hero-school-tint.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

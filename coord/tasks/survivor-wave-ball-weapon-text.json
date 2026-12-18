@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-wave-ball-weapon-text",
+  "title": "小怪獸：浪花水球與雙武器卡片說明",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-wave-ball-weapon-text",
+  "pr": null,
+  "brief": "coord/inbox/done/20261026T025130Z-parent-wave-ball-weapon-text.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex"
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-maker-data",
+  "title": "小怪獸：資料驅動與本機 Maker",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-maker-data",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T103151Z-parent-maker-data.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-boss-moves"
+  ]
+}

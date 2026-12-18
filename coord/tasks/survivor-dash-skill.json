@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-dash-skill",
+  "title": "割草遊戲：衝刺與泡泡炸彈",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-dash-skill",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T082112Z-parent-dash-skill.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-balance-2"
+  ]
+}

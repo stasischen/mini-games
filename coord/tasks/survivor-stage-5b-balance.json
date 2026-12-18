@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-stage-5b-balance",
+  "title": "割草遊戲階段 5b：穿透修正與難度平衡",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-stage-5b-balance",
+  "pr": null,
+  "brief": "coord/inbox/done/20261022T111615Z-parent-balance.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-stage-5-polish"
+  ]
+}

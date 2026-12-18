@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-maker-ingame",
+  "title": "小怪獸：遊戲內像素設計室",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-maker-ingame",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T105623Z-parent-maker-ingame.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-maker-data"
+  ]
+}

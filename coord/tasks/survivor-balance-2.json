@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "survivor-balance-2",
+  "title": "割草遊戲：難度稍微降低",
+  "owner": "codex",
+  "state": "done",
+  "repo": "erin",
+  "branch": "codex/survivor-balance-2",
+  "pr": null,
+  "brief": "coord/inbox/done/20261025T080523Z-parent-easier.md",
+  "next": "已合併",
+  "reviewers": [
+    "grok"
+  ],
+  "waitingFor": null,
+  "risk": "low",
+  "updated": "2026-11-14T05:07:14Z",
+  "updatedBy": "codex",
+  "dependsOn": [
+    "survivor-stage-5b-balance",
+    "survivor-enemy-shoot"
+  ]
+}
