@@ -1,5 +1,12 @@
 # 目前交接
 
+## 2026-12-18 repo 重建（Claude，家長同意）
+
+- 公開 repo `stasischen/mini-games` 已重建為乾淨起點（單一提交，等於舊主線 6458ce2），網站網址不變：https://stasischen.github.io/mini-games/ 。
+- 舊完整歷史、PR（含進行中的 #105、#114、#116、#117 與審查留言）改名為私人 `stasischen/mini-games-archive`。這 4 個 PR 原本就與主線衝突，要續做時以新 repo 的 main 為底重做，再開新 PR。
+- 本機 `~/Dev/projects/erin` 與其工作區的 origin 已改指 archive，新 repo 是 remote `public`。新工作從 `public/main` 開分支；不要把舊分支推到新 repo（舊提交帶真實信箱）。
+- 提交信箱一律用 10301436+stasischen@users.noreply.github.com（本機 git 全域設定已改）。
+
 ## PR113 最新候選 Dot 雲端驗收（2026-11-10；三尺寸已實測，部分 gate 未完成）
 
 PR #113 仍為 Draft；遊戲固定來源 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`、版本 `20261105a`。原始雲端實玩 result [#6769295694](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769295694) 已採納；Dot 在1331×894/DPR1正常移動、自動攻擊、自然到Lv2與Lv3各選一張後續玩，取得水球Lv2與旋轉餅乾Lv1。此完成部分不重測。
