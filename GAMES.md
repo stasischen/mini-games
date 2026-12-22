@@ -23,20 +23,20 @@ games/
 編輯根目錄的 `index.html`，在 `<section class="game-grid">` 裡加入：
 
 ```html
-<a href="games/你的遊戲名稱/" class="game-card" style="--card-color: #ff8eb2">
-  <span class="game-icon">🎮</span>
+<a class="game-card" href="games/你的遊戲名稱/">
+  <img src="assets/covers/你的遊戲名稱.webp" width="480" height="300" alt="" loading="lazy" />
   <span class="game-title">遊戲中文名稱</span>
   <span class="game-desc">一句話介紹這個遊戲</span>
 </a>
 ```
 
-- `--card-color` 可以改成任何喜歡的顏色
-- `game-icon` 放一個 emoji 代表遊戲
+- 卡片放在「新遊戲準備中」那一格的前面，最後一排會自動補滿
+- 封面是遊戲畫面截圖，480×300 的 webp，放在 `assets/covers/`，檔名跟遊戲資料夾一樣
 
 ### 3. Commit 並 Push
 
 ```bash
-git add games/你的遊戲名稱/index.html games/你的遊戲名稱/game.js games/你的遊戲名稱/style.css index.html
+git add games/你的遊戲名稱/index.html games/你的遊戲名稱/game.js games/你的遊戲名稱/style.css assets/covers/你的遊戲名稱.webp index.html
 git commit -m "新增遊戲：你的遊戲名稱"
 git push origin codex/你的卡片id
 ```
