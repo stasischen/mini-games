@@ -1,89 +1,20 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>冰淇淋甜筒店</title>
-    <link rel="stylesheet" href="style.css?v=20260619a" />
-    <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Erin 的遊戲" />
-  <meta name="theme-color" content="#dff4ff" />
+<head>
+<meta charset="utf-8">
+<title>半糖去冰｜啊我不是說半糖？</title>
+<meta name="description" content="手搖飲店第一天上班，機器壞了一直自己漏料。拖著杯子左右跑，糖幾顆、冰幾塊，剛剛好才交得出去。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2f5a43">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Erin 的遊戲">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
-  <body>
-    <main class="game-shell">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">Erin's Arcade</p>
-          <h1>ICE CREAM STACKER</h1>
-        </div>
-        <p class="topbar-subtitle">接對目標口味，疊出 3 星甜筒！</p>
-      </header>
-
-      <section class="game-layout">
-        <section class="play-panel">
-          <section class="arena" id="arena">
-            <div class="machine-row">
-              <div class="machine"><span class="machine-name">莓果機</span><span class="spout"></span></div>
-              <div class="machine"><span class="machine-name">香草機</span><span class="spout"></span></div>
-              <div class="machine"><span class="machine-name">薄荷機</span><span class="spout"></span></div>
-              <div class="machine"><span class="machine-name">可可機</span><span class="spout"></span></div>
-            </div>
-            <div id="drops"></div>
-            <div id="hitFlash" class="hit-flash"></div>
-            <div id="countdownOverlay" class="countdown-overlay hidden">
-              <span id="countdownText">3</span>
-            </div>
-            <section class="mobile-controls" aria-label="手機控制按鈕">
-              <button id="leftBtn" class="dir-btn" aria-label="往左移動"></button>
-              <button id="rightBtn" class="dir-btn" aria-label="往右移動"></button>
-            </section>
-            <div id="cone" class="cone classic">
-              <div id="stackTower" class="stack-tower"></div>
-              <div id="coneLevelBadge" class="cone-level-badge level-1">L1</div>
-              <div id="coneBody" class="cone-body level-1"></div>
-            </div>
-          </section>
-
-          <section class="controls">
-            <button id="startBtn">開始</button>
-            <button id="retryBtn" disabled>重做</button>
-            <button id="musicBtn" class="music-btn">音樂：開</button>
-          </section>
-
-        </section>
-
-        <aside class="side-panel">
-          <section class="hud" aria-label="遊戲狀態">
-            <div class="hud-item hud-item--score">分數 <span id="score">0</span></div>
-            <div class="hud-item">時間 <span id="time">40</span></div>
-            <div class="hud-item">關卡 <span id="stageLevel">1</span></div>
-            <div class="hud-item">鑰匙 <span id="keyCount">0/3</span></div>
-            <div class="hud-item">疊球 <span id="stackCount">0</span></div>
-            <div class="hud-item">等級 <span id="coneLevel">L1 黃色</span></div>
-          </section>
-
-          <section class="target-card" aria-label="目標圖片">
-            <div class="label">今日任務</div>
-            <div class="target-name">目標口味 <span class="target-inline"><span id="targetFlavor">草莓</span><span id="targetColorDot" class="target-dot strawberry"></span></span></div>
-            <div id="targetPreview" class="target-preview strawberry"></div>
-            <div class="cone-name">甜筒 <span id="coneName">彩色甜筒</span></div>
-          </section>
-
-          <section class="result" id="resultBox" aria-live="polite">
-            <p id="resultText">按開始就出發！</p>
-            <p id="starText" class="star-meter" aria-label="星星">星星：☆☆☆</p>
-          </section>
-
-          <section class="help">
-            <p>← → 移動甜筒；接對會疊球升級，接錯扣 5~7 分。</p>
-          </section>
-        </aside>
-      </section>
-    </main>
-
-    <script src="game.js?v=20260619a"></script>
-    <script src="../../register-sw.js" defer></script>
+<body>
+<canvas id="game" role="img" aria-label="半糖去冰，手搖飲店接料的動作小遊戲。左右移動杯子接料，剛好就往上甩封膜，再左右搖"></canvas>
+<script src="game.js?v=1"></script>
 </body>
 </html>
