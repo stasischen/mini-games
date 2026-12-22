@@ -1,39 +1,20 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>節奏記憶</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Erin 的遊戲" />
-  <meta name="theme-color" content="#dff4ff" />
+<head>
+<meta charset="utf-8">
+<title>跟昨天一樣｜早餐店代班記</title>
+<meta name="description" content="阿姨請假一個禮拜，你來代班。每個常客都說老樣子，你最好記得老樣子是什麼樣子。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1f3b36">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Erin 的遊戲">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
-  <body>
-    <div class="game">
-      <header>
-        <h1>🎮 節奏記憶</h1>
-        <p class="status" id="status">按「開始」來玩！</p>
-        <p class="score">分數：<span id="score">0</span></p>
-        <p class="round">回合：<span id="round">0</span></p>
-      </header>
-
-      <div class="board">
-        <button class="btn btn--green" id="btn-green" data-color="green"></button>
-        <button class="btn btn--red" id="btn-red" data-color="red"></button>
-        <button class="btn btn--yellow" id="btn-yellow" data-color="yellow"></button>
-        <button class="btn btn--blue" id="btn-blue" data-color="blue"></button>
-      </div>
-
-      <button class="start-btn" id="startBtn">▶ 開始遊戲</button>
-
-      <button class="back-btn" onclick="location.href='../../'">⬅ 回到遊戲樂園</button>
-    </div>
-
-    <script src="game.js"></script>
-    <script src="../../register-sw.js" defer></script>
+<body>
+<canvas id="game" role="img" aria-label="跟昨天一樣，早餐店代班的記憶遊戲。記住每個客人吃什麼，在煎台上煎到剛好，端給他，再喊對稱呼"></canvas>
+<script src="game.js?v=1"></script>
 </body>
 </html>
