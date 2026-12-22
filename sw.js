@@ -1,8 +1,10 @@
 // 版號由 games/survivor/version.json 管理；執行 tools/version.cjs --write 同步。
 // 網站根目錄（sw.js 所在資料夾）底下的檔案一律先問網路並更新快取，確保 ?v= 新版會立即生效；
-// 只有離線時才忽略查詢字串，退回已快取的同名檔案。
+// 只有離線時才退回存過的檔案。存檔一律去掉 ?v=，同一個檔案只留最新一份。
+// 第一次進來只存目錄頁的外殼；每個遊戲等到打開才存（見 saveForOffline），不會一次下載全部遊戲。
 const CACHE_NAME = 'erin-games-20261126a';
 const ROOT = new URL('./', self.location.href).pathname;
+// 各遊戲離線要用的檔案清單。打開某個遊戲時，會補存清單裡屬於它、但頁面還沒載入的檔案。
 const PRECACHE_URLS = [
   'games/survivor/data/gallery-assassin.js',
   'games/survivor/data/gallery-winged.js',
@@ -145,11 +147,39 @@ const PRECACHE_URLS = [
   'games/survivor/maker/', 'games/survivor/maker/index.html', 'games/survivor/maker/style.css', 'games/survivor/maker/maker.js'
 ].map((path) => ROOT + path);
 
+const GAMES_ROOT = `${ROOT}games/`;
+const SHELL_URLS = PRECACHE_URLS.filter((path) => !path.startsWith(GAMES_ROOT));
+
+// 存檔用的名字：只留路徑，不含 ?v= 和 #。
+const cacheKey = (url) => url.origin + url.pathname;
+const isOurs = (url) => url.origin === self.location.origin && url.pathname.startsWith(ROOT);
+
+// pageUrl 是剛打開的頁面，loaded 是它已經載入的檔案。只存這一個遊戲的東西。
+async function saveForOffline(pageUrl, loaded) {
+  const page = new URL(pageUrl);
+  if (!isOurs(page)) return;
+  const [folder] = page.pathname.startsWith(GAMES_ROOT) ? page.pathname.slice(GAMES_ROOT.length).split('/') : [''];
+  const listed = folder ? PRECACHE_URLS.filter((path) => path.startsWith(`${GAMES_ROOT}${folder}/`)) : [];
+  const wanted = new Map();
+  for (const item of [page.href, ...loaded, ...listed]) {
+    const url = new URL(item, self.location.href);
+    if (isOurs(url) && !wanted.has(cacheKey(url))) wanted.set(cacheKey(url), url.href);
+  }
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all([...wanted].map(async ([key, href]) => {
+    try {
+      if (await cache.match(key)) return;
+      const response = await fetch(href);
+      if (response.status === 200) await cache.put(key, response);
+    } catch (_) { /* 少一個檔案不影響其他檔案；下次打開會再補。 */ }
+  }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     // An upgrade must not fill the new offline cache from stale HTTP responses.
-    await cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' })));
+    await cache.addAll(SHELL_URLS.map((url) => new Request(url, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
@@ -162,17 +192,32 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type !== 'save-for-offline' || !event.source || !Array.isArray(data.loaded)) return;
+  event.waitUntil(saveForOffline(event.source.url, data.loaded.slice(0, 400)));
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(ROOT)) return;
+  if (request.method !== 'GET' || !isOurs(url)) return;
   event.respondWith((async () => {
+    const key = cacheKey(url);
     try {
-      const response = await fetch(request);
-      if (response.ok) (await caches.open(CACHE_NAME)).put(request, response.clone());
+      // no-cache：先問伺服器有沒有新版，沒變就用手上的，所以改版後重新整理就看得到。
+      const response = await fetch(request, { cache: 'no-cache' });
+      if (response.status === 200) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(key, copy)).catch(() => {}));
+      }
       return response;
-    } catch (_) {
-      return (await caches.match(request, { ignoreSearch: true })) || (await caches.match(ROOT));
+    } catch (error) {
+      const saved = (await caches.match(key)) || (await caches.match(request, { ignoreSearch: true }));
+      if (saved) return saved;
+      // 離線又沒打開過這個遊戲：回到目錄頁。
+      if (request.mode === 'navigate' && url.pathname !== ROOT) return Response.redirect(ROOT);
+      throw error;
     }
   })());
 });
