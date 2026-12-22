@@ -1,41 +1,20 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>小丑拋接球</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Erin 的遊戲" />
-  <meta name="theme-color" content="#dff4ff" />
+<head>
+<meta charset="utf-8">
+<title>阿嬤覺得你餓｜你說飽了，她說再一碗</title>
+<meta name="description" content="阿嬤一直夾菜，你捧著碗左右接，飯塔越疊越高，穿過天花板、樓上鄰居、屋頂。說吃飽了沒有用，阿嬤聽到的是再來一碗。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7a1f1a">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Erin 的遊戲">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
-  <body>
-    <main class="game">
-      <header>
-        <h1>🎪 小丑拋接球</h1>
-        <p class="status" id="status">移動小丑接住球！</p>
-      </header>
-
-      <section class="hud">
-        <div class="hud-item">⭐ 分數：<span id="score">0</span></div>
-        <div class="hud-item">❤️ 生命：<span id="lives">3</span></div>
-        <div class="hud-item">🎯 連接：<span id="combo">0</span></div>
-      </section>
-
-      <section class="arena" id="arena">
-        <canvas id="canvas"></canvas>
-      </section>
-
-      <section class="controls">
-        <button class="start-btn" id="startBtn">▶ 開始遊戲</button>
-      </section>
-
-      <a href="../../" class="back-btn">← 回遊戲樂園</a>
-    </main>
-
-    <script src="game.js"></script>
-    <script src="../../register-sw.js" defer></script>
+<body>
+<canvas id="game" role="img" aria-label="阿嬤覺得你餓，平衡疊高的小遊戲。左右移動碗接住阿嬤夾的菜，疊得越高越會晃，太高就扒飯"></canvas>
+<script src="game.js?v=1"></script>
 </body>
 </html>
