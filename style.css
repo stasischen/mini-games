@@ -1,146 +1,187 @@
+:root {
+  color-scheme: light;
+  --ink: #123f47;
+  --soft: #4c6469;
+  --sky: #1b727c;
+  --red: #d63a2f;
+  --blue: #2f6fb0;
+  --green: #1f8a5b;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  font-family: "Baloo 2", "Trebuchet MS", "Noto Sans TC", sans-serif;
-  background: linear-gradient(160deg, #0d1730, #1e2f59);
-  color: #2e2317;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.5 "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
-.portal {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px;
-  touch-action: manipulation;
-}
-
+/* 上方街景 */
 .portal-header {
-  text-align: center;
-  margin-bottom: 32px;
+  background: var(--sky);
+  color: #fff;
+  padding-top: max(28px, env(safe-area-inset-top));
+  overflow: hidden;
 }
 
-.portal-header h1 {
-  font-size: clamp(28px, 5vw, 48px);
-  color: #ffd577;
-  text-shadow: 0 4px 0 #8d5f37, 0 8px 16px rgba(0,0,0,0.4);
+.portal-title,
+.game-grid,
+.portal-footer p {
+  width: min(1160px, 100% - 32px);
+  margin-inline: auto;
+}
+
+h1 {
   margin: 0;
-  line-height: 1.3;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
-.portal-header p {
-  font-size: clamp(16px, 3vw, 22px);
-  color: #acc5f5;
-  margin: 8px 0 0;
-  font-weight: 700;
+.portal-title p {
+  margin: 6px 0 0;
+  font-size: 18px;
+  color: #d9efec;
 }
 
+.street {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.street img {
+  flex: none;
+  display: block;
+  width: max(1120px, 100%);
+  height: auto;
+}
+
+/* 茄芷袋的紅藍綠織紋 */
+.stripe {
+  height: 14px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.28) 3px 4px),
+    repeating-linear-gradient(90deg,
+      var(--blue) 0 14px, #fff 14px 17px, var(--red) 17px 23px, #fff 23px 26px,
+      var(--red) 26px 40px, #fff 40px 43px, var(--green) 43px 49px, #fff 49px 52px,
+      var(--green) 52px 66px, #fff 66px 69px, var(--blue) 69px 75px, #fff 75px 78px);
+}
+
+/* 遊戲清單 */
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 20px;
-  padding: 10px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 14px;
+  padding-block: 28px 44px;
 }
 
 .game-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 28px 16px 20px;
-  border-radius: 24px;
-  border: 4px solid #304266;
-  background: linear-gradient(180deg, #c9dbff, #acc5f5);
-  box-shadow: 0 12px 28px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.3);
-  cursor: pointer;
+  color: inherit;
   text-decoration: none;
-  color: #2e2317;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  background: #dcebe8;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(18, 63, 71, 0.12), 0 2px 6px rgba(18, 63, 71, 0.12);
   transition: transform 0.15s, box-shadow 0.15s;
-  position: relative;
-}
-
-.game-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(0,0,0,0.35);
-}
-
-.game-card:active {
-  transform: translateY(0);
-}
-
-.game-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 20px;
-  background: var(--card-color, #f9a8d4);
-  opacity: 0.18;
-}
-
-.game-icon {
-  font-size: 64px;
-  line-height: 1;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
 }
 
 .game-title {
-  font-size: 22px;
-  font-weight: 800;
-  text-align: center;
-  color: #3f2209;
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .game-desc {
+  margin-top: 2px;
   font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  color: #4a3520;
-  opacity: 0.85;
+  line-height: 1.45;
+  color: var(--soft);
 }
 
+@media (hover: hover) {
+  a.game-card:hover img {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 1px rgba(18, 63, 71, 0.12), 0 10px 20px rgba(18, 63, 71, 0.22);
+  }
+
+  a.game-card:hover .game-title {
+    color: var(--red);
+  }
+}
+
+a.game-card:active img {
+  transform: scale(0.98);
+}
+
+a.game-card:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+/* 最後一格：新遊戲準備中，自動補滿最後一排。底紋是鐵窗花 */
 .game-card--empty {
-  cursor: default;
-  opacity: 0.5;
-  border-style: dashed;
-  background: linear-gradient(180deg, #e8eefb, #d0daf5);
-}
-
-.game-card--empty:hover {
-  transform: none;
-  box-shadow: 0 12px 28px rgba(0,0,0,0.3);
-}
-
-.portal-footer {
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  padding: 18px 12px;
   text-align: center;
-  margin-top: 40px;
-  padding: 16px;
-  border-top: 2px solid #304266;
+  background: #e4f1ed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill='none' stroke='%23c5e0d8' stroke-width='2'%3E%3Cpath d='M0 0l32 32M32 0L0 32'/%3E%3Ccircle cx='16' cy='16' r='8'/%3E%3C/g%3E%3C/svg%3E") center;
 }
 
-.portal-footer p {
-  color: #acc5f5;
-  font-size: 16px;
-  font-weight: 600;
+.game-card--empty .game-title {
   margin: 0;
 }
 
-@media (max-width: 640px) {
-  .portal {
-    padding: 12px;
-  }
+.game-card--empty span {
+  padding-inline: 10px;
+  background: #e4f1ed;
+}
 
+.game-card--empty:nth-child(odd) {
+  grid-column: span 2;
+}
+
+@media (min-width: 640px) {
   .game-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 20px;
+    padding-block: 40px 56px;
   }
 
-  .game-card {
-    padding: 24px 16px 18px;
-  }
+  .game-card--empty:nth-child(4n + 1) { grid-column: span 4; }
+  .game-card--empty:nth-child(4n + 2) { grid-column: span 3; }
+  .game-card--empty:nth-child(4n + 3) { grid-column: span 2; }
+}
 
-  .game-icon {
-    font-size: 56px;
-  }
+/* 頁尾 */
+.portal-footer {
+  background: var(--ink);
+  color: #d9efec;
+}
+
+.portal-footer p {
+  margin-block: 0;
+  padding-block: 22px max(26px, env(safe-area-inset-bottom));
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card img { transition: none; }
 }
