@@ -1,7 +1,176 @@
-@font-face{font-family:TW;font-weight:700 900;font-display:swap;src:url(font-0.woff2) format("woff2");unicode-range:U+21-7e, U+d7, U+2026, U+2605, U+3000-3002, U+300a-300b, U+300d, U+4e00, U+4e03, U+4e09-4e0b, U+4e0d, U+4e14, U+4e1f, U+4e2d, U+4e3b, U+4e4b, U+4e56, U+4e5d, U+4e5f, U+4e86, U+4e8b, U+4e94, U+4ea4, U+4eba, U+4ec0, U+4eca, U+4ed4, U+4ed6, U+4ee3, U+4ee5, U+4f01, U+4f46, U+4f4d, U+4f4f, U+4f60, U+4f73, U+4f86, U+4f9b, U+4fbf, U+4fc2, U+4fdd, U+4fee, U+500b, U+5011-5012, U+5019, U+501f, U+503c, U+5047, U+505a, U+505c, U+5098, U+50ac, U+50b3, U+50f9, U+5143, U+5148-5149, U+514d, U+5152, U+5167-5169, U+516b-516d, U+5171, U+5176, U+518d, U+51b0, U+51c6, U+51fa, U+5206, U+5225, U+5230, U+5237, U+524d, U+525b, U+5269, U+529f-52a0, U+52d5, U+52e2, U+52e4, U+5305, U+5341, U+5343, U+5348, U+534a, U+5361, U+5370, U+5373, U+539f, U+53bb, U+53c8, U+53ca-53cb, U+53cd, U+53d7, U+53ea-53eb, U+53ed, U+53ef, U+53f3, U+53f8, U+5403, U+540c-540d, U+5411, U+5427, U+5435, U+5438-5439, U+543b, U+544a, U+5462, U+547d, U+5496, U+54ce, U+54d0, U+54e1, U+54e9-54ea, U+5537, U+554a, U+5561, U+5566, U+5582, U+5594, U+559d, U+55ae, U+55ce}
-@font-face{font-family:TW;font-weight:700 900;font-display:swap;src:url(font-1.woff2) format("woff2");unicode-range:U+55f6, U+5668, U+56db, U+56de, U+5708, U+570b, U+5712, U+5728, U+5730, U+5740, U+5750, U+584a, U+585e, U+586b, U+5883, U+58c1, U+58d3, U+58de, U+58eb, U+591a, U+5927, U+5929-592a, U+5976, U+597d, U+599d, U+59d0, U+59ff, U+5abd, U+5b24, U+5b50, U+5b58, U+5b78, U+5b88-5b89, U+5b8c, U+5b9a, U+5b9c, U+5ba2, U+5ba4, U+5bb3, U+5bb6, U+5be6, U+5beb, U+5bf6, U+5c08, U+5c0d-5c0f, U+5c11, U+5c31, U+5c41, U+5de1, U+5de5-5de6, U+5dee, U+5df1-5df2, U+5e03, U+5e2b, U+5e36, U+5e3d, U+5e6b, U+5e73-5e74, U+5e95, U+5ea7, U+5eab, U+5ec1-5ec2, U+5ee0, U+5f0f, U+5f35, U+5f48, U+5f62, U+5f71, U+5f80, U+5f85, U+5f88, U+5f8c, U+5f97, U+5f9e, U+5fc3, U+5fcc-5fcd, U+5feb, U+600e, U+601d, U+6025, U+6027, U+602a, U+606f, U+60c5, U+60f3, U+610f, U+611f, U+6162, U+6191, U+61c9, U+6210-6211, U+6230, U+6232, U+6234, U+6236, U+623f-6240, U+624b, U+624d, U+6253, U+627e, U+628a, U+6293, U+6296, U+62b1, U+62cd, U+62db-62dc, U+62ff, U+6307, U+6309, U+6316, U+6389, U+6392, U+63a5, U+63a8, U+63d0, U+63d2, U+63db, U+642c, U+6478, U+6490, U+649e, U+64cb, U+64e0, U+64e6, U+6536, U+6539, U+653e, U+6545, U+6551, U+6572, U+6574-6575, U+65a4, U+65af-65b0, U+65b9, U+65bc-65bd, U+65c1, U+65e5, U+65e9, U+660e, U+6613, U+6628, U+662f, U+6642-6643, U+667e, U+66ab, U+66c6, U+6700, U+6703, U+6709, U+670b, U+671f, U+672a, U+672c, U+6771, U+679c, U+683c, U+687f, U+689d, U+68af, U+68df, U+695a, U+696d, U+69fd, U+6a02, U+6a13, U+6a19, U+6a21, U+6a23, U+6a4b, U+6a5f, U+6a94, U+6b21, U+6b38, U+6b3e, U+6b49, U+6b65, U+6b6a, U+6b79, U+6bb5, U+6bcf, U+6bd4, U+6bdb, U+6c11, U+6c34, U+6c92, U+6cb9, U+6cd5, U+6d17, U+6de8, U+6df1, U+6e05, U+6e2c, U+6e96, U+6ebc, U+6ed1, U+6f06, U+6f32, U+6f3f, U+7011, U+7051, U+70ae, U+70b8, U+70e4, U+7121, U+7136, U+715e, U+7167, U+71b1, U+71c8, U+7247-7248, U+724c, U+7259, U+7260}
-@font-face{font-family:TW;font-weight:700 900;font-display:swap;src:url(font-2.woff2) format("woff2");unicode-range:U+7279, U+727d, U+72af, U+72d7, U+72e0, U+734e, U+738b, U+73ed, U+73fe, U+7406, U+74e6, U+751f, U+7528, U+7559, U+755c, U+756b, U+7576, U+75c7, U+75d5, U+767c-767e, U+7684, U+76f4, U+76f8, U+7709, U+770b, U+773c, U+773e, U+7761, U+77ac, U+77e5, U+7830, U+786c, U+788e, U+78b0, U+793e, U+795e, U+7981, U+798f, U+79ae, U+79d1-79d2, U+7a00, U+7a0b, U+7a2e, U+7a31, U+7a7a, U+7a7f, U+7a84, U+7a97, U+7ad9, U+7b26, U+7b46, U+7b49, U+7b97, U+7ba1, U+7bc4, U+7c3f, U+7cd5, U+7cd7, U+7d00, U+7d05, U+7d19, U+7d20, U+7d93, U+7da0, U+7dda, U+7e2b, U+7e2e, U+7e3d, U+7e5e, U+7e73, U+7e7c, U+7e8c, U+7f69, U+7f70, U+7fd2, U+7ffb, U+8001, U+8005, U+800c, U+8036, U+8072, U+807d, U+80a1, U+80f1, U+8166, U+8173, U+8179, U+8180, U+81c9, U+81ea, U+822a, U+826f, U+8272, U+82e6, U+8457, U+8514, U+863f, U+865f, U+86cb, U+86e4, U+884c, U+8857, U+885d, U+8863, U+88ab, U+88dc, U+88e1, U+897f, U+8981, U+898b, U+898f, U+89aa, U+89ba, U+89d2, U+8a08, U+8a0a, U+8a17, U+8a2d, U+8a66, U+8a72, U+8a8d, U+8aaa, U+8ab2, U+8acb, U+8b1d, U+8b58, U+8b80, U+8b93, U+8c46, U+8cb4, U+8cb7-8cb8, U+8cbb-8cbc, U+8cc0, U+8cc7, U+8cfa, U+8d70, U+8d77, U+8d85, U+8d8a, U+8d95, U+8d9f, U+8ddf, U+8def, U+8eab, U+8eca, U+8f03, U+8f09, U+8f15, U+8f2a, U+8f49, U+8f4e, U+8f9b, U+8fa6, U+8fd1, U+9006, U+9019, U+901f, U+9023, U+9031-9032, U+904a, U+904e, U+9053-9054, U+9060, U+9072, U+9076-9077, U+907a, U+9084, U+908a, U+90a3, U+90e8, U+90fd, U+9192, U+919c, U+91cc-91cd, U+91d1, U+9304, U+932f, U+934b, U+9396, U+93e1, U+9418, U+947d, U+9580, U+958b, U+9593, U+95c6, U+95d4, U+95d6, U+95dc, U+963f, U+9644, U+964c, U+967d, U+9694, U+969c, U+96aa, U+96bb, U+96e2-96e3, U+96e8, U+96f6, U+96fb, U+9700, U+9707, U+9748, U+9760, U+9762, U+978b, U+97ad, U+97f3, U+97ff, U+982d, U+984c-984d, U+98a8, U+98c6, U+98db, U+98df, U+98fd, U+9905, U+9910}
-@font-face{font-family:TW;font-weight:700 900;font-display:swap;src:url(font-3.woff2) format("woff2");unicode-range:U+9999, U+99ac, U+99d5, U+99db, U+9a0e, U+9a30, U+9aa8, U+9b27, U+9b42, U+9ebc, U+9ec3, U+9ede, U+9f52, U+ff01, U+ff08-ff09, U+ff0c, U+ff0f, U+ff1a, U+ff1d, U+ff1f, U+ff5c}
-html,body{height:100%;margin:0;background:#3b3f4a;overflow:hidden;overscroll-behavior:none}
-body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-canvas{display:block;touch-action:none;outline:none}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: "Baloo 2", "Trebuchet MS", "Noto Sans TC", sans-serif;
+  background: linear-gradient(160deg, #0d3320, #1a4a2e);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  max-width: 500px;
+  width: 100%;
+  touch-action: manipulation;
+}
+
+header {
+  text-align: center;
+  color: #fff;
+}
+
+h1 {
+  font-size: clamp(24px, 6vw, 32px);
+  color: #fbbf24;
+  text-shadow: 0 3px 0 #92400e;
+}
+
+.status {
+  margin-top: 4px;
+  font-size: clamp(14px, 3.5vw, 18px);
+  color: #86efac;
+  font-weight: 600;
+  min-height: 24px;
+}
+
+.hud {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+
+.hud-item {
+  font-size: clamp(16px, 4vw, 20px);
+  font-weight: 700;
+  color: #86efac;
+}
+
+.hud-item span {
+  color: #fff;
+}
+
+.arena {
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 3/4;
+  border: 4px solid #166534;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #2d5a27;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  position: relative;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.start-btn {
+  flex: 1;
+  padding: clamp(14px, 3vw, 18px) 0;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 700;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: #052e16;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+  transition: transform 0.1s;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+}
+
+.start-btn:active {
+  transform: translateY(0);
+}
+
+.start-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+.touch-controls {
+  display: flex !important;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 350px;
+}
+
+.touch-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.touch-btn {
+  flex: 1;
+  padding: clamp(16px, 4vw, 22px) 0;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.2);
+  border: 3px solid rgba(255,255,255,0.5);
+  color: #fff;
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn:active {
+  background: rgba(255,255,255,0.4);
+  transform: scale(0.95);
+}
+
+.hint {
+  font-size: 14px;
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+}
+
+.back-btn {
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 2px solid #166534;
+  border-radius: 12px;
+  background: transparent;
+  color: #86efac;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-decoration: none;
+}
+
+.back-btn:hover {
+  background: rgba(255,255,255,0.05);
+}
