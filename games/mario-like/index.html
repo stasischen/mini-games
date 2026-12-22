@@ -1,49 +1,20 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <title>小冒險家</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Erin 的遊戲" />
-  <meta name="theme-color" content="#dff4ff" />
+<head>
+<meta charset="utf-8">
+<title>收衣服！｜要下雨了，衣服收了沒</title>
+<meta name="description" content="媽媽打來問衣服收了沒，你還沒收。穿上夾腳拖跑過整排頂樓，在大雨追上來之前把衣服搶回家。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#5a4a7a">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Erin 的遊戲">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
-  <body>
-    <main class="game-shell">
-      <header class="topbar">
-        <h1>小冒險家</h1>
-        <p>← → 移動 &nbsp; 空白鍵跳躍（平板用下方按鈕）</p>
-      </header>
-
-      <section class="arena" id="arena">
-        <div id="world">
-          <div id="player" class="player">
-            <div class="player-body"></div>
-            <div class="player-eye"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="hud">
-        <div class="hud-item">金幣 <span id="coinCount">0</span></div>
-        <div class="hud-item">分數 <span id="score">0</span></div>
-      </section>
-
-      <section class="controls">
-        <button id="resetBtn">重新開始</button>
-      </section>
-
-      <section class="touch-controls" id="touchControls">
-        <button class="touch-btn touch-left" id="touchLeft">◀</button>
-        <button class="touch-btn touch-jump" id="touchJump">▲ 跳</button>
-        <button class="touch-btn touch-right" id="touchRight">▶</button>
-      </section>
-    </main>
-
-    <script src="game.js"></script>
-    <script src="../../register-sw.js" defer></script>
+<body>
+<canvas id="game" role="img" aria-label="收衣服！在頂樓奔跑、跳躍、撐傘，趕在下雨前收完衣服的跑酷遊戲"></canvas>
+<script src="game.js?v=1"></script>
 </body>
 </html>
