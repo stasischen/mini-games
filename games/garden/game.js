@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -653,7 +658,7 @@ function title(dt) {
   logo('颱風前一天', CX, 64 + e * .06, 80, titleT, { fill: '#ffe14a', mid: '#fffdf0', edge: '#7a1f2a', max: Math.min(VW - 22, 470) }); tag('平常十塊，今天三百', CX, 128 + e * .1, 18, { bg: '#1f7a5c', fill: '#fff', lw: 2.6 }); if (wd) bubble(['想買蔥，先排隊。', '這把不賣，鎮宅的。', '再等一下，還會漲。', '風？這叫送貨上門。'][Math.floor(clock / 2.8) % 4], CX - 36, cy - 78 * S, { size: 17, max: 190, dir: -1, k: (clock % 2.8) / .2 }); { const s = ['我快到了。', '會轉彎喔。', '五分鐘。', '賣我一把？'][Math.floor(clock / 2.2) % 4], k = back((clock % 2.2) / .2), z = wd ? 17 : 15, w2 = s.length * z + 16, X1 = wd ? tx : tx + tr * .4, Y1 = ty + tr * 1.12 + 16; ctx.save(); ctx.translate(X1, Y1); ctx.scale(k, k); poly([[-14, -11], [-8, -23], [0, -11]]); ink('#fff', 2.4); rr(-w2 / 2, -14, w2, 28, 11); ink('#fff', 2.4); ctx.fillStyle = '#fff'; ctx.fillRect(-13, -12.4, 12, 4); T(s, 0, .5, z, { fill: INK }); ctx.restore(); }
   const y = VH - 238, w = Math.min(270, UW - 112); panel(CX - w / 2, y, w, 76, { fill: lk ? '#cfc8b8' : '#fff6e0', r: 12 }); T(lk ? '？？？' : L.n, CX, y + 21, 23, { fill: lk ? '#7a6f64' : L.hell ? '#c8352a' : INK, max: w - 20 }); T(lk ? `先撐過「${LEVELS[selL - 1].n}」` : L.sub, CX, y + 43, 13.5, { fill: '#6b5a50', w: 700, max: w - 18 }); if (!lk) { const b = SV.best[L.id]; T(b ? `最高賣到 $${fmt(b)}` : '還沒有紀錄', CX, y + 62, 14, { fill: '#c8352a', max: w - 20 }); }
   button('prev', CX - w / 2 - 56, y + 10, 52, 54, '◀', { fill: '#fff3d6', dk: '#b59a6a', col: INK, nost: 1, off: selL === 0 }); button('nxt', CX + w / 2 + 4, y + 10, 52, 54, '▶', { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 3 });
-  button('go', CX - 125, VH - 153, 250, 58, L.hell && !lk ? '兩個都來！' : '上頂樓', { size: 28, off: lk, fill: L.hell ? '#d92a3a' : '#ff6a2a', dk: L.hell ? '#7a1420' : '#8a2f10' }); const bw = 116; button('home', CX - 182, VH - 84, bw, 53, '回遊戲樂園', { fill: '#7a6a80', dk: '#443a4a', size: 16 }); button('clip', CX - 58, VH - 84, bw, 53, `剪報 ${clipN()}/${RANKS.length}`, { fill: '#2f8a68', dk: '#17493a', size: 16 }); button('sound', CX + 66, VH - 84, bw, 53, SV.sound ? '聲音開' : '聲音關', { fill: '#3f86c9', dk: '#1f4a78', size: 16 }); T('原版《種菜小園丁》設計：Erin', CX, VH - 12, 12, { fill: '#fff', st: '#17382f', lw: 4, w: 700 });
+  button('go', CX - 125, VH - 153, 250, 58, L.hell && !lk ? '兩個都來！' : '上頂樓', { size: 28, off: lk, fill: L.hell ? '#d92a3a' : '#ff6a2a', dk: L.hell ? '#7a1420' : '#8a2f10' }); const bw = 116; button('home', CX - 182, VH - 84, bw, 53, '回電動間', { fill: '#7a6a80', dk: '#443a4a', size: 16 }); button('clip', CX - 58, VH - 84, bw, 53, `剪報 ${clipN()}/${RANKS.length}`, { fill: '#2f8a68', dk: '#17493a', size: 16 }); button('sound', CX + 66, VH - 84, bw, 53, SV.sound ? '聲音開' : '聲音關', { fill: '#3f86c9', dk: '#1f4a78', size: 16 });
 }
 // ---------- 剪報本 ----------
 function clipDraw() { ctx.fillStyle = '#2f6f5a'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < VW; x += 24) ctx.fillRect(x, 0, 12, VH); logo('阿嬤的剪報本', CX, 36, 36, 9, { fill: '#ffe14a', mid: '#fffdf0', edge: '#17382f' }); const w = Math.min(VW - 14, 420), x0 = CX - w / 2, n = Math.ceil(RANKS.length / 2), h = Math.min(66, (VH - 140) / n), cw = w / 2; RANKS.forEach((r, i) => { const x = x0 + (i % 2) * cw + 3, y = 66 + (i >> 1) * h, on = SV.clip[r[0]]; ctx.save(); ctx.translate(x + cw / 2 - 3, y + h / 2 - 2); ctx.rotate((hs(i) - .5) * .035); rr(-cw / 2 + 4, -h / 2 + 3, cw - 10, h - 8, 2); ink(on ? '#f4ecd8' : '#4a8a72', 1.8, on ? INK : '#24584a'); if (on) { const L = bal(r[1], 14, cw - 26); L.slice(0, 2).forEach((l, q) => T(l, 0, (q - (Math.min(2, L.length) - 1) / 2) * 17, 14, { fill: INK, max: cw - 20 })); ctx.fillStyle = 'rgba(255,235,150,.8)'; ctx.fillRect(-16, -h / 2, 32, 8); } else T('還沒上報', 0, 0, 13.5, { fill: '#a5d0c0' }); ctx.restore(); }); button('back', CX - 95, VH - 64, 190, 50, '回標題', { fill: '#ff6a2a' }); }
@@ -701,3 +706,5 @@ function onKey(k) {
 function onHide() { if (mode === 'play' && !G.end) { paused = true; G.m = null; } }
 A.on = !!SV.sound;
 boot();
+
+})();
