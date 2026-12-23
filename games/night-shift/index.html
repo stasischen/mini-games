@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>超商大夜班</title>
-<link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
-<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0a2733">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1186,7 +1186,7 @@ function album() {
     else { const on = SV.g[k], d = GUESTS[k]; txt(g, on ? d.name : '？？？', 30, y + 32, 22, INK); if (d.rare) { const nx = 40 + wide(g, on ? d.name : '？？？', 22); box(g, nx, y + 13, 76, 24, 8, CORAL, 2.4); txt(g, '隱藏奧客', nx + 38, y + 30.5, 15, '#fff', { a: 'center' }); } wrap(g, on ? '「' + d.say + '」' : d.rare ? '第二班開始，偶爾才會出現。' : '還沒輪到他。多值幾班就會遇到。', 17, VW - 64).slice(0, 3).forEach((l, i) => txt(g, l, 30, y + 60 + i * 23, 17, INK, { w: 700 })); }
   } else {
     const n = Math.ceil(RANKS.length / 2), ch = Math.min(46, (VH - y0 - 14) / n), cw = (VW - 28) / 2;
-    RANKS.forEach((r, i) => { const x = 14 + (i / n | 0) * cw, y = y0 + (i % n) * ch, on = SV.r[r[0]]; box(g, x + 2.5, y + 2, cw - 5, ch - 5, 8, on ? BUTTER : 'rgba(255,255,255,.14)', on ? 2.6 : 0); fit(on ? r[1] : r[3], x + 11, y + ch / 2 + 5, 15, cw - 20, on ? INK : 'rgba(255,255,255,.82)', { w: on ? 900 : 700 }); });
+    RANKS.forEach((r, i) => { const x = 14 + (i / n | 0) * cw, y = y0 + (i % n) * ch, on = SV.r[r[0]]; box(g, x + 2.5, y + 2, cw - 5, ch - 5, 8, on ? BUTTER : 'rgba(255,255,255,.14)', on ? 2.6 : 0); fit(on ? r[1] : r[3], x + 11, y + ch / 2 + 5, 15, cw - 20, on ? INK : 'rgba(255,255,255,.98)', { w: on ? 900 : 700 }); });
   }
 }
 function rays(c, x, y, R, n, col, rot) { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = rot + i / n * TAU; c.beginPath(); c.moveTo(x, y); c.arc(x, y, R, a, a + PI / n); c.closePath(); c.fill(); } }
