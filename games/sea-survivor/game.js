@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // 牠會飛！ 資料：關卡、武器、台詞都在這裡，改字改數字就好
@@ -736,7 +741,7 @@ function titleUI(dt) {
   // 選地方
   const y = Math.max(fy + 46, VH - 262), w = Math.min(UW - 100, 300); rr(CX - w / 2, y, w, 92, 16); ink('#fff6e2', 3.4); const lock = selS > SV.stage; T(S.n, CX, y + 25, 25, { fill: lock ? '#a59c94' : INK }); T(lock ? `先打贏「${STAGES[selS - 1].n}」` : S.sub, CX, y + 50, 13, { fill: '#7a5a48', w: 700, max: w - 22 }); const b = SV.best[S.id]; T(lock ? '還沒開放' : b ? (S.loop ? `最久撐了 ${mmss(b.t)}` : `最多打死 ${b.k} 隻${b.win ? '，打贏過' : ''}`) : S.loop ? '沒有頭目，只有很多頭目' : `頭目：${BOSSES[S.boss].n}`, CX, y + 73, 13, { fill: '#c8352a', w: 900 });
   button('prev', CX - w / 2 - 42, y + 18, 38, 50, '', { flat: 1, fill: '#ffd23f', off: selS === 0 }); poly([[CX - w / 2 - 30, y + 43], [CX - w / 2 - 17, y + 32], [CX - w / 2 - 17, y + 54]]); ink(INK, 0); button('next', CX + w / 2 + 4, y + 18, 38, 50, '', { flat: 1, fill: '#ffd23f', off: selS === 3 }); poly([[CX + w / 2 + 30, y + 43], [CX + w / 2 + 17, y + 32], [CX + w / 2 + 17, y + 54]]); ink(INK, 0);
-  button('go', CX - 118, y + 106, 236, 62, lock ? '門鎖著' : '開燈', { size: 28, off: lock }); const y3 = y + 186, bw = (UW - 44) / 3, x = CX - UW / 2 + 14; T('原版《怪海倖存者》設計：Erin', CX, y3 + 61, 11.5, { st: INK, lw: 3.4, w: 700 }); button('home', x, y3, bw, 44, '回遊戲樂園', { size: 14.5, fill: '#8d7a80', dk: '#5c4c50' }); button('shop', x + bw + 8, y3, bw, 44, '五金行', { size: 17, fill: '#3f9a5a', dk: '#266139' }); button('sound', x + bw * 2 + 16, y3, bw, 44, SV.sound ? '聲音開' : '聲音關', { size: 16, fill: '#4a90d9', dk: '#285a94' });
+  button('go', CX - 118, y + 106, 236, 62, lock ? '門鎖著' : '開燈', { size: 28, off: lock }); const y3 = y + 186, bw = (UW - 44) / 3, x = CX - UW / 2 + 14; button('home', x, y3, bw, 44, '回電動間', { size: 14.5, fill: '#8d7a80', dk: '#5c4c50' }); button('shop', x + bw + 8, y3, bw, 44, '五金行', { size: 17, fill: '#3f9a5a', dk: '#266139' }); button('sound', x + bw * 2 + 16, y3, bw, 44, SV.sound ? '聲音開' : '聲音關', { size: 16, fill: '#4a90d9', dk: '#285a94' });
 }
 function shopUI() {
   ctx.fillStyle = '#2f7d4a'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let x = 0; x < VW; x += 40) ctx.fillRect(x, 0, 20, VH); const x = CX - UW / 2 + 14, w = UW - 28; rr(x, 16, w, 64, 10); ink('#ffd23f', 4); T('阿財五金行', CX, 40, 29, { fill: '#c8352a', st: '#fff', lw: 6 }); T('什麼都有，問了才知道放哪', CX, 65, 12.5, { fill: INK, w: 700 }); T(`發票獎金 ${SV.cash} 元`, CX, 102, 20, { fill: '#ffd23f', st: INK, lw: 5 });
@@ -776,3 +781,5 @@ function onKey(k) {
   if (k === ' ' || k === 'Enter') { if (mode === 'title') onUI(selS <= SV.stage ? 'go' : 'prev'); else if (mode === 'play') { if (paused) paused = false; else callMom(); } else if (mode === 'result' && R.t > .6) onUI('again'); return true; } if ((k === 'p' || k === 'P' || k === 'Escape') && mode === 'play') { paused = !paused; return true; } if (mode === 'level' && '123'.includes(k) && G.cardT > .3) { choose(+k - 1); return true; } if (mode === 'title') { if (k === 'ArrowLeft') onUI('prev'); if (k === 'ArrowRight') onUI('next'); } return k.startsWith('Arrow');
 }
 A.on = !!SV.sound; boot();
+
+})();
