@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -689,7 +694,7 @@ function title(dt) {
   logo('半糖去冰', CX, 74, 82, titleT, { fill: '#ffd23f', mid: '#fffdf0', edge: '#1f4a30', max: Math.min(VW - 26, 420) }); tag('「啊我不是說半糖？」', CX, 143, 17, { bg: '#c8352a', fill: '#fff', lw: 2.6 });
   const y = VH - 226, w = 270; panel(CX - w / 2, y, w, 78, { fill: lk ? '#cfc8b8' : '#fff9e6' }); T(lk ? '？？？' : L.n, CX, y + 21, 22, { fill: lk ? '#7a6f64' : INK, max: w - 20 }); T(lk ? `先撐過「${LEVELS[selL - 1].n}」` : L.sub, CX, y + 43, 13, { fill: '#6b5a50', w: 700, max: w - 20 }); if (!lk) { const m = SV.medal[L.id] || 0, b = SV.best[L.id]; T(b ? `最佳業績 $${b}` : '還沒有紀錄', CX - 34, y + 63, 13, { fill: '#c8352a' }); for (let i = 0; i < 3; i++) { ctx.save(); ctx.globalAlpha = i < m ? 1 : .22; ctx.translate(CX + 40 + i * 20, y + 67); ctx.scale(.62, .62); miniCup(ctx, i < m ? '#d9ab78' : '#ccc', 1, 0); ctx.restore(); } }
   button('prev', CX - w / 2 - 48, y + 14, 44, 50, '◀', { fill: '#fff3d6', dk: '#b59a6a', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 4, y + 14, 44, 50, '▶', { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 3 });
-  button('go', CX - 116, VH - 138, 232, 58, L.hell && !lk ? '開門迎戰' : '開店', { size: 27, off: lk, fill: L.hell ? '#e3362b' : '#ff7a2f', dk: L.hell ? '#8a1a14' : '#a33a12' }); const bw = 112; button('home', CX - 178, VH - 68, bw, 42, '回遊戲樂園', { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('card', CX - 56, VH - 68, bw, 42, `集點卡 ${stampN()}/${ODD.length}`, { fill: '#c94a78', dk: '#7a2648', size: 15.5 }); button('sound', CX + 66, VH - 68, bw, 42, SV.sound ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c', size: 15.5 }); T('原版《冰淇淋甜筒店》設計：Erin', CX, VH - 11, 12, { fill: '#fff', st: '#4a2015', lw: 4, w: 700 });
+  button('go', CX - 116, VH - 138, 232, 58, L.hell && !lk ? '開門迎戰' : '開店', { size: 27, off: lk, fill: L.hell ? '#e3362b' : '#ff7a2f', dk: L.hell ? '#8a1a14' : '#a33a12' }); const bw = 112; button('home', CX - 178, VH - 68, bw, 42, '回電動間', { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('card', CX - 56, VH - 68, bw, 42, `集點卡 ${stampN()}/${ODD.length}`, { fill: '#c94a78', dk: '#7a2648', size: 15.5 }); button('sound', CX + 66, VH - 68, bw, 42, SV.sound ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c', size: 15.5 });
 }
 function titleSides() { const b = VH * .93; for (let i = 0; i < 4; i++) { const x = CX - 262 - i * 92; if (x < -30) break; const f = [FOLKS.ama, FOLKS.office, FOLKS.rider, FOLKS.girl][i]; ctx.save(); ctx.translate(x, b + (i % 2) * 14); ctx.scale(2, 2); folk(ctx, { ...f, t: clock + i, mood: ['angry', 'shout', 'angry', 'ok'][i], armR: i === 1 ? -1.2 + Math.sin(clock * 9) * .2 : i === 0 ? -.5 : undefined, talk: Math.floor(clock / 2) % 4 === i ? 1 : 0, hold: i === 1 ? phone : undefined }); ctx.restore(); } const q = Math.floor(clock / 2) % 4, x = CX - 262 - q * 92; if (x > 0) bubble(['去冰，可是要冰的。', '好了沒？', '我車停紅線！', '跟上次一樣。'][q], x, b - 158 + (q % 2) * 14, { size: 16, k: (clock % 2) / .2 }); const X = CX + 300; if (X < VW) { ctx.save(); ctx.translate(X, b + 6); ctx.scale(-2.5, 2.5); folk(ctx, { ...FOLKS.boss, mood: 'smug', t: clock, armR: .1 + Math.sin(clock * 5) * .12, talk: Math.floor(clock / 3) % 2, hold: g => { for (let i = 0; i < 4; i++) { g.save(); g.translate(3 + i * 2, -3 - i * 3); cash(g); g.restore(); } } }); ctx.restore(); if (Math.floor(clock / 3) % 2) bubble(SAY.boss[Math.floor(clock / 6) % SAY.boss.length], X, b - 196, { size: 17 }); } }
 // ---------- 集點卡 ----------
@@ -741,3 +746,5 @@ function onKey(k) {
 function onHide() { if (mode === 'play' && !G.over && !G.win) paused = true; }
 A.on = !!SV.sound;
 boot();
+
+})();
