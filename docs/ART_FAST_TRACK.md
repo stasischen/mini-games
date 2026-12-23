@@ -1,6 +1,6 @@
 # 美術快車道（Art Fast Track）
 
-目的：讓 Survivor 從「程式畫的小色塊」變成照 `erin-art/STYLE_GUIDE.md` 的 Q 版像素風。只換畫面，不動玩法。
+目的：讓 Survivor 從「程式畫的小色塊」變成照 `arcade-art/STYLE_GUIDE.md` 的 Q 版像素風。只換畫面，不動玩法。
 
 ## 為什麼要另開這條路
 
@@ -14,7 +14,7 @@
 |---|---|
 | Codex（單一 session） | 實作、跑測試、截圖、自評，完成一張卡就停下回報 |
 | 家長 | 唯一驗收：看截圖或直接玩，說「過」或「改哪裡」 |
-| Erin | 對角色長相、顏色給意見（可選） |
+| 總監 | 對角色長相、顏色給意見（可選） |
 
 不經 Dot、Luna、Grok，不用 agent-coord-kit，不需要自動派工。家長手動把下一張卡交給 Codex。
 
@@ -36,7 +36,7 @@
 1. 從 `main` 開分支 `art/<卡號>`，一張卡一個分支、一個 draft PR。
 2. 實作。
 3. `node games/survivor/tools/test.cjs --layout` 全過。
-4. `node games/survivor/tools/shots.cjs` 產生 1024×461、740×360、1180×820 三尺寸截圖，各含「開場」「戰鬥中」「升級畫面」，存到 `~/.local/share/erin/art-review/<卡號>/`（不進 repo）。
+4. `node games/survivor/tools/shots.cjs` 產生 1024×461、740×360、1180×820 三尺寸截圖，各含「開場」「戰鬥中」「升級畫面」，存到 `~/.local/share/arcade/art-review/<卡號>/`（不進 repo）。
 5. 對照 STYLE_GUIDE 自評：列出 3 個最醜的地方，能修就修，回到第 3 步，最多 3 輪。
 6. 停下回報家長：改了什麼、截圖路徑、還剩哪些不滿意。
 7. 家長說過 → 合併 → 開下一張；說改 → 同分支修。
@@ -46,7 +46,7 @@
 | 卡號 | 內容 | 完成標準 |
 |---|---|---|
 | A0 | 截圖工具 `tools/shots.cjs`（headless Chrome，固定種子進入戰鬥） | 一個指令產出 9 張截圖 |
-| A1 | 主角換成 `erin-art/pilot3d/hero_mercury_3d_sheet.png`，8 方向 idle／run | 主角走路有動畫、方向正確、腳底不飄 |
+| A1 | 主角換成 `arcade-art/pilot3d/hero_mercury_3d_sheet.png`，8 方向 idle／run | 主角走路有動畫、方向正確、腳底不飄 |
 | A2 | 最常出現的 3 種怪換真圖（3D 轉 2D 流程或 CC0 素材包） | 與主角同風格、同外框色、64×64 |
 | A3 | 地面與場景：拼貼地板、裝飾物、角色腳底陰影 | 背景不再是純色 |
 | A4 | 打擊感：受擊閃白、命中粒子、畫面輕震、傷害數字彈出 | 打中東西「有感覺」 |

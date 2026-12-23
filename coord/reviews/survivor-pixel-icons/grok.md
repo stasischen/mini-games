@@ -6,7 +6,7 @@ verdict: approve
 ## Files checked
 - games/survivor/icons.js (new shared 8x8-grid / 16x16 pixel atlas, DOM SVG + Canvas draw)
 - games/survivor/index.html, game.js, maker/maker.js, data/schema.js, data/defaults.js, style.css
-- sw.js (erin-games-v21, icons.js precached)
+- sw.js (arcade-games-v21, icons.js precached)
 - games/survivor/tests/*.cjs (pixel-icons.cjs new; maker-ui.cjs updated)
 - docs/survivor-pixel-icons-validation.md, coord/knowledge/DECISIONS.md
 
@@ -18,4 +18,4 @@ verdict: approve
 - Cache busting: ?v=20261025q on all CSS/JS, sw.js bumped to v21 with icons.js precached; icons.js loads before data/game/maker.
 - No roundRect / Array.prototype.at / structuredClone. Unicode property escapes and Object.fromEntries need iOS 12.2+, acceptable.
 - Scope matches the card. All 14 runnable test files pass locally on this SHA.
-- Minor (non-blocking): some alias choices are loose (e.g. "stun" uses the "over" icon, "gem" uses "common"); Erin can judge recognisability in play-testing. Real-device visual check (iPad landscape, icon picker touch, PWA offline) still to be done by playing.
+- Minor (non-blocking): some alias choices are loose (e.g. "stun" uses the "over" icon, "gem" uses "common"); the director can judge recognisability in play-testing. Real-device visual check (iPad landscape, icon picker touch, PWA offline) still to be done by playing.

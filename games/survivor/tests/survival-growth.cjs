@@ -22,7 +22,7 @@ for(const level of [1,2,3,4,5]) {
 // Water multishot remains one extra projectile per level, not the melee coverage shape.
 for(const level of [1,3,5]){const run=create();run(`resetGame();state.mode='playing';state.upgrades={'multi-water':${level}};state.enemies=[{x:state.player.x+80,y:state.player.y,r:8,hp:10000,alive:true}];fireAtNearest()`);assert.equal(run('state.projectiles.length'),level+1);}
 // Sandbox choices and entering either player mode never write the player's saved preference.
-const key='erin-survivor-player-settings-v1',saved={[key]:JSON.stringify({attackMode:'manual',attackModeChosen:true})};
+const key='arcade-survivor-player-settings-v1',saved={[key]:JSON.stringify({attackMode:'manual',attackModeChosen:true})};
 const normal=create({saved});normal("startGame();setAttackMode('manual')");assert.equal(normal('GAME_DATA.attackMode'),'auto');
 normal('startTrial(trialSettings().bosses[0].id);applyUpgrade(0);applyPlayerSettings()');assert.equal(normal('GAME_DATA.attackMode'),'manual');normal('startGame()');assert.equal(normal('GAME_DATA.attackMode'),'auto');assert.equal(JSON.parse(normal.storage[key]).attackMode,'manual');
 const maker=create({maker:true,saved});maker("setAttackMode('auto');saveSettings();applyPlayerSettings()");assert.equal(maker('GAME_DATA.attackMode'),'auto');assert.equal(JSON.parse(maker.storage[key]).attackMode,'manual');

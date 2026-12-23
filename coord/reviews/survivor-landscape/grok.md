@@ -13,7 +13,7 @@ verdict: approve
 ## 結果
 - 上一輪的問題已修好：直拿時 safe-area 改為上←右、右←下、下←左、左←上，和順時針旋轉及 `canvasPoint()` 一致。
 - 新增測試用字串檢查鎖住四個對應，避免再寫反。
-- 資源版本 `20261025g`、sw 快取 `erin-games-v11` 已同步更新。
+- 資源版本 `20261025g`、sw 快取 `arcade-games-v11` 已同步更新。
 - 文件與 DECISIONS.md 的描述已一併更正。
 - 本機重跑 tests/*.cjs（balance、dash-skill、enemy-shoot）全部 PASS；game.js／sw.js `node --check` 通過；`git diff --check` 乾淨。
 - 新的 survivor-build-variety 卡只是 todo 記錄、依賴本卡，沒有實作程式，不在本卡範圍內，沒問題。

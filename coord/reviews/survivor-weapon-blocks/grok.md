@@ -18,7 +18,7 @@ c0d86de333f5a1f9965836469396aa62e8e193d5
 - 無外部資源、無 eval 新用法、素材音訊未改；Lingo／invest 未碰。
 
 ## Tests
-- Box (Grok cloud computer): `/workspace/erin-ci/run-review-tests.sh c0d86de…` → RESULT: PASS（76 PASS 行，--layout 全部尺寸通過）。
+- Box (Grok cloud computer): `/workspace/arcade-ci/run-review-tests.sh c0d86de…` → RESULT: PASS（76 PASS 行，--layout 全部尺寸通過）。
 
 ## Hands-on (box, headless Chrome, touch emulation, 1024×461 與 740×360 皆同)
 - Maker 武器分頁：水球／錘子各 4 招 20 塊、大劍 5 招 25 塊（衝刺斬只在大劍）。點 summary 收合第一塊 → 關閉；改「最後一段招式」為旋轉一圈後收合狀態仍保留。蓄力招式選項只有前方扇形／前方直線。

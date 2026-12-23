@@ -4,7 +4,7 @@
 
 ## 固定來源與可改範圍
 
-repo stasischen/erin，branch codex/survivor-boss3，現有來源基線54564e6a4a2308b6718fa24b8f1a1331a05fa4f3／20261027l。實際patch完整base以本次凍結送件的source_commit為準；本文件後續提交僅改coord，送件附每個原檔的完整raw URL、byte數與SHA256，新增檔必須不存在。Luna套用前branch HEAD必須等於該base，不靠模糊匹配或靜默rebase。
+repo stasischen/mini-games-archive，branch codex/survivor-boss3，現有來源基線54564e6a4a2308b6718fa24b8f1a1331a05fa4f3／20261027l。實際patch完整base以本次凍結送件的source_commit為準；本文件後續提交僅改coord，送件附每個原檔的完整raw URL、byte數與SHA256，新增檔必須不存在。Luna套用前branch HEAD必須等於該base，不靠模糊匹配或靜默rebase。
 
 只允許Dot提出以下檔案的patch：
 

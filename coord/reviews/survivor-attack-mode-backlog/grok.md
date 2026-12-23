@@ -9,7 +9,7 @@ Files checked (`git diff main...codex/survivor-attack-mode-backlog`):
 - coord/inbox/done/20261026T044351Z-parent-attack-mode-backlog.md (brief archived)
 
 Tests: full suite including --layout run on Grok's box (cloud computer) with
-`/workspace/erin-ci/run-review-tests.sh` at this SHA: 67 PASS, layout 6/6, RESULT: PASS.
+`/workspace/arcade-ci/run-review-tests.sh` at this SHA: 67 PASS, layout 6/6, RESULT: PASS.
 
 Findings (§6 checklist):
 - Scope: docs-only, as the brief asked. No game code, data, assets, Maker or version bump changed.
@@ -21,7 +21,7 @@ Findings (§6 checklist):
 - Links verified: survivor-effect-blocks.md, survivor-dash-skill-validation.md,
   survivor-follow-joystick-validation.md, game plan §9 and §11 headings, and in-file anchors
   聚氣機制（備忘，不實作） and 建議改編：甜甜能量 all exist.
-- Nothing is presented as decided; open questions are clearly left to Erin and the parent.
+- Nothing is presented as decided; open questions are clearly left to the director and the parent.
 - Godot §11 note present.
 
 No changes requested.

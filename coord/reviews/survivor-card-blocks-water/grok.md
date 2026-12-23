@@ -17,7 +17,7 @@ verdict: approve
 - Formulas reviewed line by line against main: splash radius/damage, field radius/growth/seconds/interval/limit, field tick damage fieldDamage*max(1,level) with level=max(water-skill,water-dash,fusion-storm), fusion-puddle extra fieldDamage*level, ultimate damage/interval, big drop size/damage/push, fountain radius(<=)/push/wet, bubble absorb only when damage>0, wet multiplier 1+wetDamage, rain slow/wet. All equivalent.
 
 ## Tests
-- Box (Grok's cloud computer, no machineId): /workspace/erin-ci/run-review-tests.sh 97acf6e… -> RESULT: PASS, 82 PASS lines, layout 9 sizes OK, 124s.
+- Box (Grok's cloud computer, no machineId): /workspace/arcade-ci/run-review-tests.sh 97acf6e… -> RESULT: PASS, 82 PASS lines, layout 9 sizes OK, 124s.
 
 ## Hands-on (box, headless Chrome, touch emulation, 1024×461 and 740×360)
 - Maker 技能卡: tapped each of the 10 water cards; each shows 積木堆 stacks (e.g. water-skill: 水攻擊命中時／泡泡炸開時／普攻命中時／水窪傷害計時到時), 共用數值 folds open, 看這個積木的效果 opens the preview iframe with the right caption. Tapped ＋ on 水花基本範圍 22→23, saved, reload into play: game reads the saved values.

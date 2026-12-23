@@ -5,7 +5,7 @@ bd98e23695149b8fe9e12331cb154b7edb1c42b3
 - games/survivor/preview.js, preview-engine.js, preview.html (new sandbox preview)
 - games/survivor/game.js (PREVIEW_MODE guard, upgrade pick-then-confirm, owned-card previews, stop on start/close/apply)
 - games/survivor/maker/maker.js (card/effect/boss-move previews, debounced refresh, stop on render/close)
-- games/survivor/index.html, style.css, sw.js (?v=20261025r everywhere, SW cache erin-games-v22 precaches the three preview files)
+- games/survivor/index.html, style.css, sw.js (?v=20261025r everywhere, SW cache arcade-games-v22 precaches the three preview files)
 - tests: all 15 node tests in games/survivor/tests pass locally on this SHA (incl. new skill-preview 66 scenes, preview-host)
 
 ## Findings

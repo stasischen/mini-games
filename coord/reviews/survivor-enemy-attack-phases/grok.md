@@ -3,7 +3,7 @@ verdict: approve
 
 # Grok review: survivor-enemy-attack-phases
 
-Tests: full suite incl. --layout on Grok's cloud computer (box) via /workspace/erin-ci/run-review-tests.sh: RESULT PASS (64 PASS lines, layout 6/6, Chrome 156, node 24). Codex ran non-layout suite only, per rule.
+Tests: full suite incl. --layout on Grok's cloud computer (box) via /workspace/arcade-ci/run-review-tests.sh: RESULT PASS (64 PASS lines, layout 6/6, Chrome 156, node 24). Codex ran non-layout suite only, per rule.
 
 ## Files checked
 - games/survivor/engine/pacing.js (advanceAttack / attackAngles / inShape pure rules, updatePhasedAttack glue, bodyContactDamage, pushEnemyBodies)
@@ -24,4 +24,4 @@ Tests: full suite incl. --layout on Grok's cloud computer (box) via /workspace/e
 - If the player is invincible/dashing on the frame a melee shape becomes active, the attack is marked hit and won't hit later in the same active window. Lenient, kid-friendly; fine.
 - Fairy gap is centred on the locked player direction, so standing still is safe; intended, playtest whether it's too easy.
 - pushOnly also removes the gummy bear / dandelion light damage (global toggle) — matches the brief's wording.
-- Initial numbers are playtest defaults; Erin to check warning readability and pudding dodge time.
+- Initial numbers are playtest defaults; the director to check warning readability and pudding dodge time.

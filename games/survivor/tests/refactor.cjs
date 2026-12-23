@@ -12,20 +12,20 @@ run('updateSettingValue("playerSpeed", 280)');
 assert.equal(run('Survivor.engine.state.PLAYER_SPEED'), 280, 'namespace uses live values');
 assert.equal(run('Survivor.engine.state.gameSettings === gameSettings'), true);
 // The parser-time browser entry point must request exactly the VM manifest, in order.
-const written = [], context = vm.createContext({URL, document: {currentScript: {src: 'http://localhost/erin/games/survivor/game.js?v=test-version'}, write: value => written.push(value)}});
+const written = [], context = vm.createContext({URL, document: {currentScript: {src: 'http://localhost/arcade/games/survivor/game.js?v=test-version'}, write: value => written.push(value)}});
 vm.runInContext(fs.readFileSync(path.join(root, 'manifest.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(root, 'game.js'), 'utf8'), context);
 assert.deepEqual(written, files.map(file => `<script src="${file}?v=test-version"></script>`));
 // Maker browser and VM use one ordered manifest as well.
 written.length=0;
-context.document.currentScript.src='http://localhost/erin/games/survivor/maker/load.js?v=test-version';
+context.document.currentScript.src='http://localhost/arcade/games/survivor/maker/load.js?v=test-version';
 vm.runInContext(fs.readFileSync(path.join(root,'maker/manifest.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'maker/load.js'),'utf8'),context);
 const makerFiles=Array.from(context.SurvivorMakerManifest);
 assert.deepEqual(written,makerFiles.map(file=>`<script src="${file}?v=test-version"></script>`));
 // The three entry pages use the same default-data loader as VM fixtures.
 written.length=0;
-context.document.currentScript.src='http://localhost/erin/games/survivor/data/load.js?v=test-version';
+context.document.currentScript.src='http://localhost/arcade/games/survivor/data/load.js?v=test-version';
 vm.runInContext(fs.readFileSync(path.join(root,'data/manifest.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'data/load.js'),'utf8'),context);
 const dataFiles=require('./load-defaults.cjs').files;
@@ -50,7 +50,7 @@ function checkCache(transform) {
     const result=fs.readFileSync(file,...args);
     return String(file).endsWith('/sw.js') ? transform(result) : result;
   }};
-  vm.runInNewContext(tool, {__dirname:path.join(root,'tools'),process:{argv:[]},console:quiet,require:name=>name==='node:fs'?fakeFs:require(name)});
+  vm.runInNewContext(tool, {URL,__dirname:path.join(root,'tools'),process:{argv:[]},console:quiet,require:name=>name==='node:fs'?fakeFs:require(name)});
 }
 checkCache(s=>s);
 for (const file of ['manifest.js','upgrade.css','maker/manifest.js','maker/load.js','data/manifest.js','data/load.js', ...dataFiles, ...makerFiles, ...files]) {

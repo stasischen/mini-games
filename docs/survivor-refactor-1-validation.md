@@ -42,8 +42,8 @@ node games/survivor/tools/test.cjs --layout
 - 版號／所有快取路徑檢查通過；`git diff --check` 通過。
 - **無頭版面測試未完成，不能視為通過。** 重構前與重構後，Chrome 都在啟動時以 `SIGABRT` 結束，尚未載入頁面。完整 `--layout` 指令因此回傳失敗，不會被測試工具隱藏。
 
-保留既有真實 Chrome/CDP 測試，並增加瀏覽器實際載入命名空間的斷言。它鎖住 412×915 直拿旋轉、384×832、915×412、800×360、732×310，涵蓋 DPR3、觸控、三卡與展示比例、64px 確認、雙點／鍵盤、Maker 兩欄與點選。Grok 請在可啟動 Chrome 的環境執行 `--layout`；版面通過前不能宣稱視覺零變更。iPad Safari 實機仍需 Erin／家長試玩。
+保留既有真實 Chrome/CDP 測試，並增加瀏覽器實際載入命名空間的斷言。它鎖住 412×915 直拿旋轉、384×832、915×412、800×360、732×310，涵蓋 DPR3、觸控、三卡與展示比例、64px 確認、雙點／鍵盤、Maker 兩欄與點選。Grok 請在可啟動 Chrome 的環境執行 `--layout`；版面通過前不能宣稱視覺零變更。iPad Safari 實機仍需總監／家長試玩。
 
 ## 交接
 
-卡片交 `peer_review`，請 Grok 審查 erin-watch 提交的完整 SHA；本文件為作者的執行紀錄，不是獨立審查。commit、push 與 PR 全交 erin-watch；未操作 .git、切換分支、merge 或推送 main。沒有新增需要 Erin 決定的遊戲設計。
+卡片交 `peer_review`，請 Grok 審查 arcade-watch 提交的完整 SHA；本文件為作者的執行紀錄，不是獨立審查。commit、push 與 PR 全交 arcade-watch；未操作 .git、切換分支、merge 或推送 main。沒有新增需要總監決定的遊戲設計。

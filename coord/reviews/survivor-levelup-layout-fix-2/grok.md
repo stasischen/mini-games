@@ -10,7 +10,7 @@ Reviewed `git diff main...codex/survivor-levelup-layout-fix-2` against the §6 G
 - games/survivor/style.css (container-query layout, 3:2 two columns, cards align start, 16:9 preview sized from container height, 64px confirm bottom-right, preview hidden only below 200px panel content height)
 - games/survivor/icons.js (new pixel `confirm` icon), games/survivor/index.html (pixel icon + 選這張 label, ?v=20261025t)
 - games/survivor/maker/maker.js, maker/style.css (cards tab two columns: scrollable tree left, editor right; list scroll kept; fixed toolbar/tabs/footer rows)
-- games/survivor/preview.html, preview.js, tests/preview-host.cjs (version bump), sw.js (erin-games-v24)
+- games/survivor/preview.html, preview.js, tests/preview-host.cjs (version bump), sw.js (arcade-games-v24)
 - games/survivor/tests/levelup-layout.cjs / .html (no longer accept "hidden preview" as pass)
 
 ## Verification (Mac Studio, real Google Chrome via CDP, DPR 3, mobile + touch emulation)
@@ -22,6 +22,6 @@ Reviewed `git diff main...codex/survivor-levelup-layout-fix-2` against the §6 G
 ## Findings (non-blocking)
 1. levelup-layout.cjs Maker two-column check gives a false failure on rotated sizes; compare in shell coordinates (or accept a differing top when innerHeight > innerWidth).
 2. The test's `finally` cleanup can crash with ENOTEMPTY when Chrome is still writing its profile; kill and wait for exit before rmSync.
-3. On short panels (<400px) card descriptions are hidden and rely on the preview caption; acceptable per brief ("精簡卡片"), worth Erin's real-device check.
+3. On short panels (<400px) card descriptions are hidden and rely on the preview caption; acceptable per brief ("精簡卡片"), worth the director's real-device check.
 
-Real-device check by the parent/Erin still needed (portrait-locked phone held landscape).
+Real-device check by the parent/the director still needed (portrait-locked phone held landscape).

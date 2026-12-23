@@ -12,4 +12,4 @@ Findings (§6 checklist):
 - Pause/levelup/hidden/music-off stop all layers and timers immediately and keep the playhead; game over/victory clears it. AudioContext still only created on user gesture; PREVIEW_MODE and SURVIVOR_AUDIO_MUTED still silence previews/tests; unsupported devices still play.
 - PWA: version 20261026b synced in both pages, preview URL, CACHE_NAME; engine/music.js added to manifest (before audio.js) and precache.
 - Tests: Codex's sandbox hit a Chrome SIGABRT, so I re-ran `node games/survivor/tools/test.cjs --layout` on Mac Studio at this SHA: exit 0, all logic/audio tests pass and real-Chrome level-up layout passes at all six sizes (412x915, 384x832, 915x412, 800x360, 732x310, 1024x768).
-- No blocking issues. Taste (melody, tempo, loudness, drum clarity) and real iPad/Safari playback remain for Erin and the parent to judge.
+- No blocking issues. Taste (melody, tempo, loudness, drum clarity) and real iPad/Safari playback remain for the director and the parent to judge.

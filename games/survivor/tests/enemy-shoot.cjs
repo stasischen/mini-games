@@ -101,7 +101,7 @@ assert.equal(run('state.bookShotTimer'), 0);
 assert.equal(run('state.bookShootingStarted'), false);
 assert.equal(run('enemyNotice.hidden'), true);
 // v3 自訂設定保留，缺少欄位補預設；設定頁寫入、讀回及範圍限制。
-const saved = setup({ 'erin-survivor-settings-v3': JSON.stringify({ playerHealth: 110, enemyShotDamage: 999, enemyShotSpeed: 80 }) });
+const saved = setup({ 'arcade-survivor-settings-v3': JSON.stringify({ playerHealth: 110, enemyShotDamage: 999, enemyShotSpeed: 80 }) });
 assert.equal(saved('gameSettings.enemyShootLevel'), 8);
 assert.equal(saved('gameSettings.playerHealth'), 110);
 assert.equal(saved('gameSettings.enemyShotDamage'), 30);

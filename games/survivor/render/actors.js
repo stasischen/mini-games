@@ -1,5 +1,5 @@
 // 高度只影響繪圖，地面座標仍供碰撞、鏡頭和預警使用。
-// Erin 可以改：影子寬度是身體半徑的倍率；越高，影子越小、越淡。
+// 可以改：影子寬度是身體半徑的倍率；越高，影子越小、越淡。
 function drawGroundShadow(x, y, r, height = 0, size = .9, drawingContext = ctx) {
   return SurvivorArt.paint('layer/draw-ground-shadow', null, () => drawGroundShadowPlaceholder.apply(this, arguments));
 }

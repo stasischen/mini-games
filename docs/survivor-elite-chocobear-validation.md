@@ -17,7 +17,7 @@
 - 新資料在 `data/defaults.js` 的 `elites`／`chocobear`；`data/schema.js` 定義數值界線與能力白名單。舊 Maker 作品缺這兩區時補預設，保留原設定。Maker「怪物」頁可切換兩類怪物、選擇精英能力、調整數值及大熊名稱；新按鈕採圓形點陣圖示。展示小場景不自動生成精英／小頭目。
 - 版本升為 `20261026f`，同步兩個頁面、展示網址、Service Worker 版本與新引擎預快取。
 
-以上頻率及數值為試玩初值，後續由 Erin 試玩決定是否調整。
+以上頻率及數值為試玩初值，後續由總監試玩決定是否調整。
 
 ## 驗證結果
 
@@ -31,4 +31,4 @@
 
 ## 請 Grok 接手
 
-erin-watch 提交後，請審查該完整 SHA 的 `git diff main...codex/survivor-elite-chocobear`，並補跑 Chrome 版面測試。審查後請 Erin 試玩護盾破裂、糖漿減速、傳送落點預警、大熊重擊的可躲性，以及兩次選卡的手感，再由家長決定是否上線。
+arcade-watch 提交後，請審查該完整 SHA 的 `git diff main...codex/survivor-elite-chocobear`，並補跑 Chrome 版面測試。審查後請總監試玩護盾破裂、糖漿減速、傳送落點預警、大熊重擊的可躲性，以及兩次選卡的手感，再由家長決定是否上線。

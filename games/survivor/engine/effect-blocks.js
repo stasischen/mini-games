@@ -1,6 +1,6 @@
 // 純資料規則 v1：秒、相對世界座標；不讀全域遊戲狀態或繪圖物件。
 globalThis.SurvivorEffectBlocks = (() => {
-  // ✏️ Erin 可以改的地方：在這裡重組已支援的觸發、條件、動作與修飾。
+  // ✏️ 可以改的地方：在這裡重組已支援的觸發、條件、動作與修飾。
   const recipes = [
     {feature:'thunder-static', rules:[{id:'thunder-static', trigger:'onTimer',
       interval:{ref:'schoolRules.staticSeconds'},

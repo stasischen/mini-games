@@ -14,5 +14,5 @@ ee84c4633e6538387b3af90ce4da6e1f2504f58f
 - Isolation: Maker data only applies with ?maker=1; settings are not written and best record uses a separate key in Maker mode; corrupt saves fall back to defaults with a message.
 - Maker UI uses textContent only; no external URLs; no roundRect/.at/structuredClone added.
 - Cache busting: ?v=20261025o on all game and Maker assets; sw cache v19 precaches data scripts and Maker.
-- Minor (non-blocking): the commented ✏️ Erin 設定區 in game.js is now uncommented JSON in defaults.js; the Maker page itself is now the kid-facing way to tweak numbers. The new 🧩 自己設計 menu link is a text button like the existing settings one.
-- Not verified here: real browser/iPad layout, localStorage, PWA offline. Needs Erin/parent playtest.
+- Minor (non-blocking): the commented ✏️ 設定區 in game.js is now uncommented JSON in defaults.js; the Maker page itself is now the kid-facing way to tweak numbers. The new 🧩 自己設計 menu link is a text button like the existing settings one.
+- Not verified here: real browser/iPad layout, localStorage, PWA offline. Needs the director/parent playtest.

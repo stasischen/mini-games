@@ -8,7 +8,7 @@ const balance=rows=>rows.filter(row=>!row.boss).map(({id,level,state})=>({id,lev
 const expectedBalance=balance(baseline).map(row=>row.id==='rapid-water'?{...row,interval:.72*(1-row.level*.1)}:row);
 assert.deepEqual(balance(traces(createRun(),true)),expectedBalance);
 // Maker 的預設作品也必須重現普通模式，不能被舊設定污染。
-assert.deepEqual(traces(createRun({maker:true,saved:{'erin-survivor-settings-v3':JSON.stringify({playerHealth:200,enemySpeed:130})}})),traces(createRun()));
+assert.deepEqual(traces(createRun({maker:true,saved:{'arcade-survivor-settings-v3':JSON.stringify({playerHealth:200,enemySpeed:130})}})),traces(createRun()));
 const run=createRun();
 assert.equal(run('SurvivorData.validate(SurvivorData.defaults()).valid'),true);
 const invalid = [
@@ -25,13 +25,13 @@ for(const change of invalid) assert.equal(run(`(()=>{const d=SurvivorData.defaul
 run('globalThis.d=SurvivorData.defaults();d.cards[0].name="我的水球";d.build.water.name="我的水流";d.enemies[0].hp=222;d.boss.name="教室魔王";');
 assert.equal(run('SurvivorData.save(d).valid'),true);
 assert.equal(run('JSON.stringify(SurvivorData.load().data)===JSON.stringify(SurvivorData.validate(d).data)'),true);
-assert.equal(createRun({saved:{'erin-survivor-maker-v1':'broken'}})('SurvivorData.load().valid'),false);
-assert.equal(createRun({saved:{'erin-survivor-maker-v1':'x'.repeat(150001)}})('SurvivorData.load().valid'),false);
+assert.equal(createRun({saved:{'arcade-survivor-maker-v1':'broken'}})('SurvivorData.load().valid'),false);
+assert.equal(createRun({saved:{'arcade-survivor-maker-v1':'x'.repeat(150001)}})('SurvivorData.load().valid'),false);
 assert.equal(createRun({storageFails:true})('SurvivorData.save(SurvivorData.defaults()).valid'),false);
 // Save custom recipes, load through the actual ?maker=1 route, and exercise every primitive.
 function custom(mutate){
   run(`d=SurvivorData.defaults();${mutate};if(!SurvivorData.save(d).valid)throw Error(SurvivorData.save(d).errors);`);
-  return createRun({maker:true,saved:{...run.storage,'erin-survivor-best-seconds-v1':'99'}});
+  return createRun({maker:true,saved:{...run.storage,'arcade-survivor-best-seconds-v1':'99'}});
 }
 function fresh(r){r(`resetGame();state.mode='playing';state.spawnTimer=999;state.shotTimer=999;
   state.enemies=[50,90,130].map(offset=>({typeId:'jaben',x:state.player.x+offset,y:state.player.y,r:17,speed:0,damage:0,hp:10000,maxHp:10000,wobble:0,alive:true,flash:0,shotCooldown:0}));
@@ -54,7 +54,7 @@ for(const type of ['projectile','aoe','chain','dash-trail','slow','stun','knockb
 }
 let r=custom('d.cards[0].effects=[{type:"projectile",feature:"multi-water",power:2},{type:"chain",feature:"thunder-attack",power:1}];d.cards[0].maxLevel=2;d.cards[0].name="新組合";');fresh(r);
 r('fireAtNearest();');assert.equal(r('state.projectiles.length'),5);assert.equal(r('state.projectiles[0].schools.includes("thunder")'),true);assert.equal(r('canOffer(UPGRADES[0])'),false);
-r('finishRun(false);');assert.equal(r.storage['erin-survivor-best-seconds-v1'],'99');
+r('finishRun(false);');assert.equal(r.storage['arcade-survivor-best-seconds-v1'],'99');
 r=custom('d.enemies[0].name="新怪物";d.enemies[0].hp=222;d.enemies[0].radius=25;d.enemies[0].behavior="still";d.enemies[0].attack.type="aoe";d.enemies[0].attack.level=2;');fresh(r);r('state.enemies=[];spawnEnemy();state.level=2;state.enemies[0].x=state.player.x+100;state.enemies[0].y=state.player.y;state.enemies[0].shotCooldown=0;');
 assert.equal(r('state.enemies[0].hp'),222);assert.equal(r('state.enemies[0].r'),25);
 r('updateBookShooting(0);updateBookShooting(GAME_DATA.pacing.warning);');assert.equal(r('state.enemyHazards.length'),1);assert.equal(r('state.player.health'),90);r('updateMakerEffects(.85);');assert.equal(r('state.player.health'),90);r('updateMakerEffects(.05);');assert.equal(r('state.player.health'),84);

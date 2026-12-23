@@ -1,6 +1,6 @@
 # 糖果大劍、連段與自動聚氣交接
 
-來源：`coord/inbox/done/20261026T063539Z-parent-sword-combo-charge.md` 及家長後續修訂 `coord/inbox/done/20261026T064215Z-parent-sword-charge-revise.md`。蓄力依後者：只強化武器朝前招式，不做 360°，範圍脫困交給技能。本卡維持自動選最近敵人、自動攻擊；技能按鈕沿用原泡泡與流派效果。分支 `codex/survivor-sword-combo-charge`；版本 `20261026w`。commit、push、PR 由 erin-watch 代辦；本文件是實作與測試交接，審查由 Grok 進行。
+來源：`coord/inbox/done/20261026T063539Z-parent-sword-combo-charge.md` 及家長後續修訂 `coord/inbox/done/20261026T064215Z-parent-sword-charge-revise.md`。蓄力依後者：只強化武器朝前招式，不做 360°，範圍脫困交給技能。本卡維持自動選最近敵人、自動攻擊；技能按鈕沿用原泡泡與流派效果。分支 `codex/survivor-sword-combo-charge`；版本 `20261026w`。commit、push、PR 由 arcade-watch 代辦；本文件是實作與測試交接，審查由 Grok 進行。
 
 ## 可以試的玩法
 
@@ -12,7 +12,7 @@
 - 連段計數在停止成功攻擊 1.1 秒後重置；普攻冷卻、暫停、目標超出範圍都不會偷偷消耗蓄力。暫停凍結計時，換關及重開清除連段與聚氣，持有武器仍依既有換關規則保留。
 - 練習場加入大劍，三把武器皆可移動、衝刺、站定聚氣，統計列同步顯示連段與聚氣百分比。Maker 改參數沿用既有即時預覽更新流程。
 
-這些數值是本次要求的可調試玩初值，手感與平衡交 Erin 試玩。
+這些數值是本次要求的可調試玩初值，手感與平衡交總監試玩。
 
 ## 資料、Maker 與卡片
 
@@ -49,7 +49,7 @@ Codex 只執行 `node games/survivor/tools/test.cjs`，未執行 `--layout`，�
 
 新增 `tests/sword-combo-charge.cjs` 保留固定輸入與預期輸出：1→2→3→1、重置時間邊界、移動一次保留而非每幀衰減、聚氣關閉與消耗、正反斬與長條邊界、最近目標方向、第三下踏步與收招、超出範圍保留狀態、兩種前方蓄力近戰與暈眩、衝刺結束只突刺一次、泡泡破裂不重複命中、穿透與池重用、暫停與重開、第 N 下卡片、前方蓄力不打背後、蓄力圓圈形狀拒絕、可調方向、最終 Boss 被水花擊敗時停止當幀、舊作品遷移和非法欄位、真實大劍練習與卡片展示。既有武器、練習清單與武器選單測試更新為三把；Maker UI 測試確認三把各自數值與開關存檔重載。
 
-Grok 請對 erin-watch 提交的完整 SHA 獨立審查，跑版面檢查，並在手機尺寸實際操作：
+Grok 請對 arcade-watch 提交的完整 SHA 獨立審查，跑版面檢查，並在手機尺寸實際操作：
 
 1. 三個開局圖示和完整說明可用、手指可點選大劍並確認。
 2. 練習場連續揮劍、第三下前踏、衝刺後突刺與冷卻，遠處敵人不會被誤判。
@@ -64,10 +64,10 @@ Grok 請對 erin-watch 提交的完整 SHA 獨立審查，跑版面檢查，並�
 - §11.3：`weapon-attack` 帶武器 id、連段序號、finisher、charged；`weapon-swung` 帶形狀、角度、範圍、傷害、暈眩、擊退、踏步、收招等資料。接合層確認命中才提交狀態，繪圖只讀事件。沿用既有系統，未另建全域事件匯流排。
 - §11.4：新增內建 8×8 大劍點陣圖示，沿用整數縮放。沒有新增外部素材；未匯出 PNG，保留 `icons.js` 原稿。
 - §11.5：音效沿用既有 shoot/water，無新增音訊或匯出工作。
-- §11.6–7：固定輸入測試保留可移植案例；規則採秒與世界單位，搖桿／鍵盤由既有輸入層接合。實體手機觸控、視覺辨識與安全區仍需 Grok 和 Erin 實測，尚未移植 Godot。
+- §11.6–7：固定輸入測試保留可移植案例；規則採秒與世界單位，搖桿／鍵盤由既有輸入層接合。實體手機觸控、視覺辨識與安全區仍需 Grok 和總監實測，尚未移植 Godot。
 
 ## Grok 070500Z 回饋修正
 
 Grok 對 `3f0f9c05a91de74f28a21c2a4b9de8a09ce733dc` 實際操作確認武器功能正常，但版面測試仍寫死八招而失敗。本次只修正 `tests/levelup-layout.cjs`：預期招式改從 iframe 目前作品的 `SurvivorPracticeRules.moves(GAME_DATA)` 取得，確認清單非空、按鈕數量一致，再逐招檢查觸控可達、選取狀態及實際招式 id，包含糖果大劍；之後增減招式亦依清單檢查。
 
-`node --check games/survivor/tests/levelup-layout.cjs` 與 `node games/survivor/tools/test.cjs` 均 exit 0。本次依指示未跑 `--layout`，請 Grok 對新提交的完整 SHA 重跑九個尺寸。本次未改遊戲資源，版本維持 `20261026w`。Godot §11：本次為網頁平台測試修正，沒有改資料、純規則、事件、素材、音訊或世界單位；移植差距沿用上節。Grok 提到的衝刺突刺與蓄力突刺強弱手感仍交 Erin 試玩，未自行調整平衡。
+`node --check games/survivor/tests/levelup-layout.cjs` 與 `node games/survivor/tools/test.cjs` 均 exit 0。本次依指示未跑 `--layout`，請 Grok 對新提交的完整 SHA 重跑九個尺寸。本次未改遊戲資源，版本維持 `20261026w`。Godot §11：本次為網頁平台測試修正，沒有改資料、純規則、事件、素材、音訊或世界單位；移植差距沿用上節。Grok 提到的衝刺突刺與蓄力突刺強弱手感仍交總監試玩，未自行調整平衡。

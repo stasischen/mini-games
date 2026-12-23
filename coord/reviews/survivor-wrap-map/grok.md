@@ -22,6 +22,6 @@ verdict: approve
 - Conventions: version bumped and ?v= updated; original Canvas pixel art only, no emoji, no screenshots; Traditional Chinese names; scope matches the brief.
 
 ## Notes (non-blocking)
-- World is ~12k px per side (4096 x 3, tile-aligned), far above the 2.5x minimum, so kids will rarely actually reach the seam by walking. If Erin wants to "feel" the wrap more, a smaller reserve (e.g. 2.5-3x the real screen) is a later tweak.
+- World is ~12k px per side (4096 x 3, tile-aligned), far above the 2.5x minimum, so kids will rarely actually reach the seam by walking. If the director wants to "feel" the wrap more, a smaller reserve (e.g. 2.5-3x the real screen) is a later tweak.
 - resize() can call resetMap() mid-run only if the viewport exceeds 2.5x the reserve, which is practically unreachable.
-- Needs Erin's real-device playtest of the seam and the forest look.
+- Needs the director's real-device playtest of the seam and the forest look.

@@ -21,7 +21,7 @@ Reviewed `git diff main...codex/survivor-card-blocks-wind` (base bff9028) agains
 - Note (minor): five cards' preview caption reads 「使用原本的卡片組合。」 rather than a card-specific sentence; the preview itself shows the right effect.
 
 ## Tests
-- Ran on Grok's box (cloud computer): `/workspace/erin-ci/run-review-tests.sh e0e66a2…` → full suite incl. --layout, 84 PASS, layout 9 sizes OK, RESULT: PASS.
+- Ran on Grok's box (cloud computer): `/workspace/arcade-ci/run-review-tests.sh e0e66a2…` → full suite incl. --layout, 84 PASS, layout 9 sizes OK, RESULT: PASS.
 
 ## Hands-on (box, headless Chrome, touch emulation, 1024×461 and 740×360)
 - Maker → 技能卡: selected all ten wind cards; each shows its block stack, folds/unfolds, opens the preview iframe (e.g. 風之眼 ring around the hero). Raised 風入門 speed 0.18→0.19 and the preview caption changed to 19%; saved, reloaded, value kept.

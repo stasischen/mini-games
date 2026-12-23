@@ -31,7 +31,7 @@ HUD首patch綁 base9ae7e85ef8aadd33dab6458746e596c3cafa2ead、12960 bytes、SHA2
 
 ## 限制與非阻擋小毛病
 
-1180×820為真iframe；外層1180×757須捲動看上下，不是原生fullscreen，也不冒稱全尺寸同時可見。雲端以暫停輔助操作，未證明不中斷default-manual難度或Erin的平衡感受。近牆橙刺單幀未捕、發射先於滑動的同幀微序及clamp精確算術由既有Mac測試補足。normal老師／熊結算用production-path回歸與三尺寸Chrome工程證據，不冒稱Dot實打普通波次。Godot未實機執行。
+1180×820為真iframe；外層1180×757須捲動看上下，不是原生fullscreen，也不冒稱全尺寸同時可見。雲端以暫停輔助操作，未證明不中斷default-manual難度或總監的平衡感受。近牆橙刺單幀未捕、發射先於滑動的同幀微序及clamp精確算術由既有Mac測試補足。normal老師／熊結算用production-path回歸與三尺寸Chrome工程證據，不冒稱Dot實打普通波次。Godot未實機執行。
 
 影步active旁文顯示.12，range可及性值.1；此generic滑桿步進.05的表示差異在起始與清理相同，該值未被編輯，無資料被改的證據。作為非阻擋可用性觀察保留，不擅改來源。沒有已確認且待修的產品缺陷。
 

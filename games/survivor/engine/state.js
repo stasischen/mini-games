@@ -10,23 +10,23 @@ const MAKER_MODE = PREVIEW_MODE || typeof location !== "undefined" && new URLSea
 const SURVIVAL_MODE=!MAKER_MODE || !PREVIEW_MODE && new URLSearchParams(location.search).get('survival')==='1';
 const MAKER_LOAD = PREVIEW_MODE ? { data: globalThis.SURVIVOR_PREVIEW.data, valid: true } : MAKER_MODE ? SurvivorData.load() : null;
 const GAME_DATA = MAKER_MODE ? MAKER_LOAD.data : SurvivorData.defaults();
-// ✏️ Erin 設定區：改下面的數字，就能改變遊戲玩法。
+// ✏️ 設定區：改下面的數字，就能改變遊戲玩法。
 const UPGRADE_TUNING = GAME_DATA.tuning;
-// ✏️ Erin 可以改：每場重抽次數預設 2；在 data/defaults.js 的 levelupRerolls 或 Maker 調整（0～9）。
+// ✏️ 可以改：每場重抽次數預設 2；在 data/defaults.js 的 levelupRerolls 或 Maker 調整（0～9）。
 const LEVELUP_REROLLS = UPGRADE_TUNING.levelupRerolls;
-// ✏️ Erin 可以改：老師每招先亮提示才出手；這些是待試玩的初值。
+// ✏️ 可以改：老師每招先亮提示才出手；這些是待試玩的初值。
 const BOSS_TUNING = GAME_DATA.bossTuning;
 const BOSS_MOVES = GAME_DATA.boss.moves;
-// ✏️ Erin 可以改：這些是流派的試玩初值；水／風／雷也可以改名。
+// ✏️ 可以改：這些是流派的試玩初值；水／風／雷也可以改名。
 const BUILD_TUNING = GAME_DATA.build;
-// ✏️ Erin 可以改：技能閃光最多同時幾個；閃電留幾秒（建議 0.15～0.25）。
+// ✏️ 可以改：技能閃光最多同時幾個；閃電留幾秒（建議 0.15～0.25）。
 const VFX_TUNING = { limit: 48, lightningSeconds: 0.22 };
 const BUILD_SLOTS = { attack: "普攻", skill: "技能", dash: "衝刺", passive: "被動" };
-const SETTINGS_KEY = "erin-survivor-settings-v3";
-const PLAYER_SETTINGS_KEY = "erin-survivor-player-settings-v1";
-const TRIAL_RECORD_KEY = "erin-survivor-trial-best-seconds-v1";
-const MAKER_TRIAL_RECORD_KEY = "erin-survivor-maker-trial-best-seconds-v1";
-const RECORD_KEY = MAKER_MODE ? "erin-survivor-maker-best-seconds-v1" : "erin-survivor-best-seconds-v1";
+const SETTINGS_KEY = "arcade-survivor-settings-v3";
+const PLAYER_SETTINGS_KEY = "arcade-survivor-player-settings-v1";
+const TRIAL_RECORD_KEY = "arcade-survivor-trial-best-seconds-v1";
+const MAKER_TRIAL_RECORD_KEY = "arcade-survivor-maker-trial-best-seconds-v1";
+const RECORD_KEY = MAKER_MODE ? "arcade-survivor-maker-best-seconds-v1" : "arcade-survivor-best-seconds-v1";
 const SETTING_DEFAULTS = {
   playerSpeed: UPGRADE_TUNING.playerSpeed, playerHealth: UPGRADE_TUNING.playerHealth,
   enemySpeed: GAME_DATA.enemies[0].speed, enemyHealth: GAME_DATA.enemies[0].hp,
@@ -145,14 +145,14 @@ let PLAYER_SPEED = gameSettings.playerSpeed; // 請改上面的 playerSpeed
 let PLAYER_HEALTH = gameSettings.playerHealth; // 請改上面的 playerHealth
 const ENEMY_LIMIT = UPGRADE_TUNING.enemyLimit; // 請改上面的 enemyLimit
 const ENEMY_TYPES = GAME_DATA.enemies;
-// ✏️ Erin 可以改每一波：開始秒數、甲本比例、乙本比例、幾秒出一隻。
+// ✏️ 可以改每一波：開始秒數、甲本比例、乙本比例、幾秒出一隻。
 // 比例加起來請等於 1；秒數越小，怪物越常出現。
 const WAVES = GAME_DATA.waves;
 const STAGES = GAME_DATA.stages;
 
 // 相容舊的程式介面；新美術請改 art-manifest.js，不再另行載入圖片。
 const SPRITES = { player: null, jaben: null, otsubon: null };
-// ✏️ Erin 可以改水星人的顏色；每個字是一個像素，句點是透明。
+// ✏️ 可以改水星人的顏色；每個字是一個像素，句點是透明。
 const HERO_COLORS = { o: "#183b70", d: "#2464bb", b: "#388de6", l: "#78cfff", h: "#d6f6ff", w: "#ffffff", p: "#142e57", c: "#98dffa" };
 const HERO_PIXELS = [
   "..........o.........",
@@ -237,11 +237,11 @@ const XP_TO_LEVEL = UPGRADE_TUNING.xpToLevel; // 請改上面的 xpToLevel
 const MAX_DT = 0.05;
 const HIT_FLASH_SECONDS = 0.08;
 const KNOCKBACK_SPEED = 90;
-const WATER_COLOR = "#168cff"; // Erin 可以改水球顏色
-const GEM_COLOR = "#ff9f24"; // Erin 可以改經驗寶石顏色
+const WATER_COLOR = "#168cff"; // 可以改水球顏色
+const GEM_COLOR = "#ff9f24"; // 可以改經驗寶石顏色
 
 
-// Erin 可以在這裡調整升級卡；專屬卡等 Erin 決定名稱、圖示和效果後再加入。
+// 可以在這裡調整升級卡；專屬卡等總監決定名稱、圖示和效果後再加入。
 const UPGRADES = GAME_DATA.cards;
 
 const stage = document.getElementById("stage");

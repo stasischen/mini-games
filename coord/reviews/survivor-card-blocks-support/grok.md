@@ -16,7 +16,7 @@ verdict: approve
 - Minor (pre-existing, not counted): the open preview pane covers the right-side ＋ buttons of shared values on most cards at both sizes (same as noted on PR #83); piercing-water has no shared-value slider because its values are fixed constants.
 
 ## Tests
-Ran on Grok's cloud box (not Mac Studio): `/workspace/erin-ci/run-review-tests.sh 9cfa1e4d...` full suite incl. --layout: RESULT PASS, 86 PASS lines, layout 9 sizes, 0 fails.
+Ran on Grok's cloud box (not Mac Studio): `/workspace/arcade-ci/run-review-tests.sh 9cfa1e4d...` full suite incl. --layout: RESULT PASS, 86 PASS lines, layout 9 sizes, 0 fails.
 
 ## Hands-on (box headless Chrome, touch emulation, 1024×461 and 740×360)
 - Maker 技能卡: selected each of the nine cards; each shows a block stack with Chinese trigger (發動普攻時 / 計算移動速度時 / 計算血條上限時 + 選到這張卡時 / 吸取寶石時 / 普攻命中時 / 回血計時到時); folded/unfolded 共用數值; pressed 「看這個積木的效果」 and a live preview iframe appeared with a card-specific caption for all nine. Tapped ＋ on big-water size: 0.20 → 0.21, caption updated to 21%; saved, reloaded, and in play the saved value applied (size ×1.21).

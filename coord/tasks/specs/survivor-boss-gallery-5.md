@@ -19,4 +19,4 @@
 - HUD 圓形、只有像素圖示，不用 emoji；固定橫向、全螢幕；主角蓄力攻擊只朝前方。
 - 用 survivor-boss-ai 狀態機與 AI 規則積木、survivor-godot-art-prep 的美術清單；資料驅動、Godot 友善，數值在 Maker 可調。
 - 測試：純函式測試；升版本號（version.json、?v=、sw.js）；實作者與審查員都在 Mac Studio 跑 `node games/survivor/tools/test.cjs --layout`，全部 PASS。Grok 審查會在 740×360、1024×461、1180×820 實際操作。
-- 不放 Erin 個人資料、不放截圖到 repo。
+- 不放總監個人資料、不放截圖到 repo。

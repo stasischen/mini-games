@@ -4,7 +4,7 @@
 
 - 公開 repo `stasischen/mini-games` 已重建為乾淨起點（單一提交，等於舊主線 6458ce2），網站網址不變：https://stasischen.github.io/mini-games/ 。
 - 舊完整歷史、PR（含進行中的 #105、#114、#116、#117 與審查留言）改名為私人 `stasischen/mini-games-archive`。這 4 個 PR 原本就與主線衝突，要續做時以新 repo 的 main 為底重做，再開新 PR。
-- 本機 `~/Dev/projects/erin` 與其工作區的 origin 已改指 archive，新 repo 是 remote `public`。新工作從 `public/main` 開分支；不要把舊分支推到新 repo（舊提交帶真實信箱）。
+- 本機 `~/Dev/projects/arcade` 與其工作區的 origin 已改指 archive，新 repo 是 remote `public`。新工作從 `public/main` 開分支；不要把舊分支推到新 repo（舊提交帶真實信箱）。
 - 提交信箱一律用 10301436+stasischen@users.noreply.github.com（本機 git 全域設定已改）。
 
 ## PR113 最新候選 Dot 雲端驗收（2026-11-10；三尺寸已實測，部分 gate 未完成）
@@ -23,7 +23,7 @@ PR105維持Draft；既有固定候選Dot result仍partial，E→N→W與+90°未
 
 ## PR113 固定候選移動與自然局補驗（2026-11-09；本次補驗已結案）
 
-家長限定授權在 Mac Studio 補驗固定候選 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`／版本 `20261105a`；不重跑既有三尺寸、不改遊戲、不重派Dot、不合併或部署。沿用同一公開候選與740×360畫面，Chrome全視窗方向輸入前後截圖可見主角相對巧克力大熊及場景地面物件位置改變；計時由78秒到79秒。這次可確認實際移動，不只憑方向鍵已送出或時間增加推斷。移動前／後畫面曾在CUA呼叫 `call_5d0da1e0d8e74226991311f6406d6557`、`call_8a62be9f38c04ae38ddfcd2cb023db53` 即時顯示，結算畫面曾在 `call_567d24620e0b4994813f7b5cb5ecf4c5` 顯示。一次有界核查確認 `read_thread(includeOutputs=true)` 只有呼叫metadata、沒有影像附件／bytes；本機 Erin 截圖資料夾也沒有本次原圖。Dot無法用這些呼叫編號重開像素圖，所以只記主控親見結果，不冒稱Dot已親眼核圖；未重開局或補拍。
+家長限定授權在 Mac Studio 補驗固定候選 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`／版本 `20261105a`；不重跑既有三尺寸、不改遊戲、不重派Dot、不合併或部署。沿用同一公開候選與740×360畫面，Chrome全視窗方向輸入前後截圖可見主角相對巧克力大熊及場景地面物件位置改變；計時由78秒到79秒。這次可確認實際移動，不只憑方向鍵已送出或時間增加推斷。移動前／後畫面曾在CUA呼叫 `call_5d0da1e0d8e74226991311f6406d6557`、`call_8a62be9f38c04ae38ddfcd2cb023db53` 即時顯示，結算畫面曾在 `call_567d24620e0b4994813f7b5cb5ecf4c5` 顯示。一次有界核查確認 `read_thread(includeOutputs=true)` 只有呼叫metadata、沒有影像附件／bytes；本機總監截圖資料夾也沒有本次原圖。Dot無法用這些呼叫編號重開像素圖，所以只記主控親見結果，不冒稱Dot已親眼核圖；未重開局或補拍。
 
 正常選升級卡繼續後，未注入時間／血量／敵人；自然結束畫面顯示第3波、Lv.7、血量耗盡、84秒，最佳紀錄84秒。這是自然死亡結束，不是勝利。1024×461、740×360、1180×820畫面尺寸矩陣不重跑；已有的三尺寸升級畫面紀錄不變。本次沒有重跑 `node games/survivor/tools/test.cjs --layout`。
 
@@ -31,7 +31,7 @@ PR105維持Draft；既有固定候選Dot result仍partial，E→N→W與+90°未
 
 ## PR113 解鎖後續驗：單尺寸與自然局已完成（2026-11-09）
 
-家長已解鎖 Mac Studio，沒有其他 session／背景程序同時操作固定候選。使用本機 Chrome 開啟 `https://stasischen.github.io/erin-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/`（遊戲來源 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`／`20261105a`）。DevTools 裝置工具列欄位實際顯示 1024×461，正常按開始進入戰鬥；畫面內容鋪滿、未見黑邊，左上狀態、上方計時／魔王訊息、右上資源與右下技能沒有重疊。這是 viewport 工具列所報尺寸與該畫面觀察，未以外框大小冒充內部 viewport。
+家長已解鎖 Mac Studio，沒有其他 session／背景程序同時操作固定候選。使用本機 Chrome 開啟 `https://stasischen.github.io/mini-games-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/`（遊戲來源 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`／`20261105a`）。DevTools 裝置工具列欄位實際顯示 1024×461，正常按開始進入戰鬥；畫面內容鋪滿、未見黑邊，左上狀態、上方計時／魔王訊息、右上資源與右下技能沒有重疊。這是 viewport 工具列所報尺寸與該畫面觀察，未以外框大小冒充內部 viewport。
 
 同一局未注入狀態，讓遊戲正常運行至結束：第3波、Lv.1，80秒後血條耗盡，結算顯示本局結束與最佳80秒。此處記錄為完整自然結束局；沒有聲稱勝利或完成升級選卡。740×360與1180×820未測，不能推定通過。
 
@@ -45,9 +45,9 @@ PR105維持Draft；既有固定候選Dot result仍partial，E→N→W與+90°未
 
 離線技術一致性核對：固定遊戲候選 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350` 的版本為 `20261105a`；候選到目前 PR HEAD 只有 `coord/`、`docs/` 紀錄變動，`games/survivor/` 與 `sw.js` 未變。既有該 SHA 的 Mac `node games/survivor/tools/test.cjs --layout` 136 PASS、非作者 approve 仍適用，這次沒有重跑。逐輪程式審查記錄已列於 [證據總表](pr113-evidence-summary.md)，此離線核對不等於三尺寸、完整局或PR整體驗收通過。
 
-核對既有 Erin ntfy sender 後確認：它從設定讀取共用路由，但會吞掉錯誤、沒有保存伺服器回執；本機未找到 user-action 發送去重帳本或本任務先前發送紀錄。沿同一已授權路由只送一次「解鎖 Mac Studio，解鎖後回覆已解鎖」的最小提醒；ntfy 伺服器回 `HTTP 200` 並回傳 message receipt，已記在本機 `~/.local/share/erin/logs/pr113-unlock-ntfy-receipt-20261109.json`。這只證明伺服器受理，沒有宣稱手機已收到。
+核對既有總監 ntfy sender 後確認：它從設定讀取共用路由，但會吞掉錯誤、沒有保存伺服器回執；本機未找到 user-action 發送去重帳本或本任務先前發送紀錄。沿同一已授權路由只送一次「解鎖 Mac Studio，解鎖後回覆已解鎖」的最小提醒；ntfy 伺服器回 `HTTP 200` 並回傳 message receipt，已記在本機 `~/.local/share/arcade/logs/pr113-unlock-ntfy-receipt-20261109.json`。這只證明伺服器受理，沒有宣稱手機已收到。
 
-原卡現為 `blocked`，`waitingFor` 明列解鎖 Mac Studio 並在原 Erin coordinator 對話回覆；這是執行前置，不是玩法或合併決定。解鎖後沿同一候選補 1024×461、740×360、1180×820，再完成一局自然遊玩；無法開始前不判定產品有問題、不合併或部署。
+原卡現為 `blocked`，`waitingFor` 明列解鎖 Mac Studio 並在原總監 coordinator 對話回覆；這是執行前置，不是玩法或合併決定。解鎖後沿同一候選補 1024×461、740×360、1180×820，再完成一局自然遊玩；無法開始前不判定產品有問題、不合併或部署。
 
 ## PR113證據彙整已交付（2026-11-09）
 
@@ -57,26 +57,26 @@ PR113原卡owner仍是本對話codex；目前 `blocked` 是等 Mac 解鎖以完�
 
 ### 2026-11-09 固定公開候選唯讀連線診斷
 
-在 2026-11-09 04:44:01–04:44:02 UTC 對固定候選的精確 URL `https://stasischen.github.io/erin-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/version.json` 做一次 `curl` GET（connect timeout 5 秒、總上限 15 秒、無 retry）。原始結果：`HTTP/2 200`、`curl_exit=0`、下載29 bytes；回應本文 `{"version":"20261105a"}`，GitHub edge IP `185.199.111.153`，request ID `52C4:0BC3:8CA8A:908BE:6AF14F91`。確認固定候選目前此版本檔可達，這不是全檔 bytes、完整載入、遊戲操作或整體驗收通過。
+在 2026-11-09 04:44:01–04:44:02 UTC 對固定候選的精確 URL `https://stasischen.github.io/mini-games-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/version.json` 做一次 `curl` GET（connect timeout 5 秒、總上限 15 秒、無 retry）。原始結果：`HTTP/2 200`、`curl_exit=0`、下載29 bytes；回應本文 `{"version":"20261105a"}`，GitHub edge IP `185.199.111.153`，request ID `52C4:0BC3:8CA8A:908BE:6AF14F91`。確認固定候選目前此版本檔可達，這不是全檔 bytes、完整載入、遊戲操作或整體驗收通過。
 
 先前 Python 下載連線重設及 Chrome `loaded` 逾時僅有舊交接轉述，未找到對應原始失敗日誌，也沒有政策拒絕證據；本次成功且未遇政策拒絕。下一步由原主控沿同一固定候選完成既有公開檔案核對與公開操作核驗；不重跑136／P3、不重派Dot、不重新部署或合併。
 
 ### 2026-11-09 固定候選公開檔案／實際操作接續
 
-原測試端沒有候選相關執行中進程。使用固定發布manifest `~/.local/share/erin/history/public-preview-stage/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/preview-manifest.json`，SHA256 `ef2c10e26b8338a9d9b3209ca2e8228eb41f2f059e047fab26ca11ff67886e8f`，版本`20261105a`、123個payload項目；公開manifest與detached digest均HTTP200且bytes/hash吻合。第一版檢查器把候選prefix重複加到repo-root-relative manifest `path`，曾產生錯誤404及一個錯誤對比；所有123筆原始回應保留在本機檢查日誌，並標為`invalid_url_mapping`，不是產品結果。對照既有發布repo `stasischen/erin-preview` commit `cd42279a40ce4ee0bb7ecb5b057e652fc44fed1c`後，確認123/123 manifest路徑皆與該commit檔案bytes/SHA吻合；正確URL為`https://stasischen.github.io/erin-preview/`加manifest `path`。按正確映射逐檔GET後，123/123公開payload皆HTTP200且完整bytes/SHA吻合，未遇政策拒絕。逐項原始結果留本機 `~/.local/share/erin/logs/pr113-public-bytes-cf14bc06-20261109.json`。
+原測試端沒有候選相關執行中進程。使用固定發布manifest `~/.local/share/arcade/history/public-preview-stage/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/preview-manifest.json`，SHA256 `ef2c10e26b8338a9d9b3209ca2e8228eb41f2f059e047fab26ca11ff67886e8f`，版本`20261105a`、123個payload項目；公開manifest與detached digest均HTTP200且bytes/hash吻合。第一版檢查器把候選prefix重複加到repo-root-relative manifest `path`，曾產生錯誤404及一個錯誤對比；所有123筆原始回應保留在本機檢查日誌，並標為`invalid_url_mapping`，不是產品結果。對照既有發布repo `stasischen/mini-games-preview` commit `cd42279a40ce4ee0bb7ecb5b057e652fc44fed1c`後，確認123/123 manifest路徑皆與該commit檔案bytes/SHA吻合；正確URL為`https://stasischen.github.io/mini-games-preview/`加manifest `path`。按正確映射逐檔GET後，123/123公開payload皆HTTP200且完整bytes/SHA吻合，未遇政策拒絕。逐項原始結果留本機 `~/.local/share/arcade/logs/pr113-public-bytes-cf14bc06-20261109.json`。
 
-同一固定公開遊戲頁面 `https://stasischen.github.io/erin-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/` 在Chrome正常載入並可玩：按「開始生存」進入第1波Lv.1，顯示`0秒／魔王150秒後來`；按暫停再按「繼續遊戲」，恢復畫面顯示`3秒／魔王147秒後來`；正常移動收集經驗自然到Lv.2，選取並確認「水球加大」後回到戰鬥，顯示`21秒／魔王129秒後來`。這是當前公開候選的載入、暫停續玩、自然升級選卡恢復證據；不是三尺寸矩陣、完整局或整體PR驗收。逐步操作紀錄在本機 `~/.local/share/erin/logs/pr113-public-candidate-interaction-20261109.md`。本次只完成固定候選公開檔案核對及指定UI操作，不是整體PR批准；三尺寸矩陣、完整局與原Dot未測範圍仍不能由本次結果推定。未重跑136／P3、未重派Dot、未部署或合併。
+同一固定公開遊戲頁面 `https://stasischen.github.io/mini-games-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/` 在Chrome正常載入並可玩：按「開始生存」進入第1波Lv.1，顯示`0秒／魔王150秒後來`；按暫停再按「繼續遊戲」，恢復畫面顯示`3秒／魔王147秒後來`；正常移動收集經驗自然到Lv.2，選取並確認「水球加大」後回到戰鬥，顯示`21秒／魔王129秒後來`。這是當前公開候選的載入、暫停續玩、自然升級選卡恢復證據；不是三尺寸矩陣、完整局或整體PR驗收。逐步操作紀錄在本機 `~/.local/share/arcade/logs/pr113-public-candidate-interaction-20261109.md`。本次只完成固定候選公開檔案核對及指定UI操作，不是整體PR批准；三尺寸矩陣、完整局與原Dot未測範圍仍不能由本次結果推定。未重跑136／P3、未重派Dot、未部署或合併。
 
 ### 2026-11-09 04:41 PR113公開候選接續核對（後續已有新證據）
 
-核對 PR113 目前仍為 OPEN／Draft，公開 HEAD `f2b5929093008a166410f728d9762cdcf2fe974f`；PR 文字與原總表指向同一固定遊戲候選 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`／版本`20261105a`、測試頁 `https://stasischen.github.io/erin-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/`、Pages run `41967715588` 成功、預覽發布提交 `cd42279a40ce4ee0bb7ecb5b057e652fc44fed1c`。截至該次核對時 GitHub PR 沒有新留言；本機找不到這個候選的公開連線成功產物，也沒有 Python／Chrome 失敗執行原始日誌。該時點記錄的原失敗轉述後已被下方新診斷更新。`~/.local/share/erin/logs/pr113-public-http.json` 及 `pr113-public-preview-validation.json` 是 2026-11-03 的舊版本`20261103a`成功資料，不可挪用為本候選證據。未重試網路操作、未重跑測試、未重派 Dot；沒有待家長輸入或新的通知需求。
+核對 PR113 目前仍為 OPEN／Draft，公開 HEAD `f2b5929093008a166410f728d9762cdcf2fe974f`；PR 文字與原總表指向同一固定遊戲候選 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`／版本`20261105a`、測試頁 `https://stasischen.github.io/mini-games-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/`、Pages run `41967715588` 成功、預覽發布提交 `cd42279a40ce4ee0bb7ecb5b057e652fc44fed1c`。截至該次核對時 GitHub PR 沒有新留言；本機找不到這個候選的公開連線成功產物，也沒有 Python／Chrome 失敗執行原始日誌。該時點記錄的原失敗轉述後已被下方新診斷更新。`~/.local/share/arcade/logs/pr113-public-http.json` 及 `pr113-public-preview-validation.json` 是 2026-11-03 的舊版本`20261103a`成功資料，不可挪用為本候選證據。未重試網路操作、未重跑測試、未重派 Dot；沒有待家長輸入或新的通知需求。
 
 ## P3計時文字已修復（2026-11-05）
 
 家長授權開卡派subagent，卡survivor-timer-status-refresh，沿PR113。作者真Chrome先重現、修後驗證，再加回歸；非作者另真Chrome及Mac全套exit0／136PASS，第一輪approve。產品僅loop判斷一行、測試14行，第一tick恢復暫停／選卡覆寫文字，正常快取保留。來源cf14bc06f25fcb3cd8b93bd6842950b9b8749350，版本20261105a。未派Dot、未改升級節奏／存檔，前輪雲端未測範圍保留。
 
 Pages41967715588成功，預覽提交cd42279a40ce4ee0bb7ecb5b057e652fc44fed1c；保留1980既有檔，新增122候選檔。當時初次公開核對遇Python下載連線重設及Chrome loaded逾時，因此先前不能宣稱全檔bytes或公開試玩通過；2026-11-09已依正確manifest根路徑補核，結果見上方。本機固定候選隔離與真Chrome均通過。
-https://stasischen.github.io/erin-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/
 
 推送時Claude另有純文件提交，已正常merge保留；對固定受測來源的遊戲與sw無差異。詳coord/tasks/specs/survivor-timer-status-refresh.md與coord/reviews/survivor-timer-status-refresh/independent.md。PR仍草稿，不合併main。
 
@@ -90,13 +90,13 @@ Dot已回覆：固定增量程式審查通過，雲端三尺寸正常生存遊�
 
 ## Claude 修正接手與 Dot 送審（2026-11-05）
 
-目前遊戲來源5607ab95ef2a1fb6bdda9528dc6713b58654c4c9，版本20261104g；上一份5768808／f版交接及預覽保留為歷史。新增魔王倒數、低血量紅框、普通同敵傷害數字合併及池引用清理；自動／手動模式沒有修改。一般無query入口「開始生存」是自動攻擊三槽，Boss試煉手動，Maker舊試玩依sandbox設定。不要從原erin目錄或正式站測本輪分支。
+目前遊戲來源5607ab95ef2a1fb6bdda9528dc6713b58654c4c9，版本20261104g；上一份5768808／f版交接及預覽保留為歷史。新增魔王倒數、低血量紅框、普通同敵傷害數字合併及池引用清理；自動／手動模式沒有修改。一般無query入口「開始生存」是自動攻擊三槽，Boss試煉手動，Maker舊試玩依sandbox設定。不要從原arcade目錄或正式站測本輪分支。
 
 家長要求照流程送Dot。主控沿原worktree與PR113接手；非作者Mac本人完整套件exit0／136PASS及首輪approve，詳readability-review.md；[Dot固定請求](../reviews/survivor-upgrade-balance/dot-readability-request.md)。已沿原Dot討論串送件並核對GitHub留言：[送件紀錄](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6638166698)。請求metadata b9d19024eb084ec443fec6405fd0e791986262fa，request SHA256 bc3d0a639e2e66f027e45e1835536e313b4f641d5f5d4df76033f3dbc288294b。尚未取得Dot雲端結果，不宣稱驗收完成，不合併main。
 
 Pages41882567310成功，預覽提交5120378237c27743604b62a8f7ee553edea60e51，既有1858檔保持，新增122候選檔。公開Chrome740x360自然33秒／兩次升級／第二波／技能／暫停續玩exit0。公開全檔逐位元核對未完成：Python連線重設，另一次Chrome載入逾時，已停止重試；不能宣稱122公開檔全驗通過，請Dot先核雲端可達與manifest。
 
-新版測試頁：https://stasischen.github.io/erin-preview/pr-113/5607ab95ef2a1fb6bdda9528dc6713b58654c4c9/games/survivor/
+新版測試頁：https://stasischen.github.io/mini-games-preview/pr-113/5607ab95ef2a1fb6bdda9528dc6713b58654c4c9/games/survivor/
 
 ---
 
@@ -107,7 +107,7 @@ Pages41882567310成功，預覽提交5120378237c27743604b62a8f7ee553edea60e51，
 ## Maker與預設資料拆分完成（2026-11-04）
 
 Maker主檔618→119行，預設資料主檔2624→259行；完整預設依內容分14模組。Maker從「設定→自己設計」進入，不在開始畫面顯示。原完整資料、49卡順序、玩法與存檔格式維持。
-https://stasischen.github.io/erin-preview/pr-113/5768808d3aa6c4454132f352be1ac1811b60ebc2/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/5768808d3aa6c4454132f352be1ac1811b60ebc2/games/survivor/
 
 來源5768808d3aa6c4454132f352be1ac1811b60ebc2，版本20261104f。完整Mac test.cjs --layout exit0／134行PASS，非作者首輪approve見maker-data-review.md。每步先真Chrome，六分頁深層編輯、保存重載、兩種試玩、真preview/practice iframe、三尺寸自然33秒升級與第二波皆通過。桌面Chrome不冒充手機硬體或自然完整長局。
 
@@ -119,7 +119,7 @@ https://stasischen.github.io/erin-preview/pr-113/5768808d3aa6c4454132f352be1ac18
 ## 渲染、戰鬥與主迴圈拆分完成（2026-11-04）
 
 依家長授權依序拆三個舊大檔：world738→176行、combat515→39行相容入口、loop472→308行，新增11個責任模組。101個原函式逐字相同、tick順序及原介面保留；玩法、數值、存檔格式與歷史基準未改。維護對照見docs/survivor-module-map.md。PR113維持草稿，正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/fb8df5c38956cbd5b3790c4e443103d7455858c2/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/fb8df5c38956cbd5b3790c4e443103d7455858c2/games/survivor/
 
 來源fb8df5c38956cbd5b3790c4e443103d7455858c2，版本20261104e。完整Mac `node games/survivor/tools/test.cjs --layout` exit0／134行PASS，diff check通過；非作者第一輪approve及完整結果補核見modules-review.md。每一步先真Chrome自然33秒升級／第二波／技能／暫停續玩，再下一步；最終三路線受控Boss換關、Maker兩入口、試煉、預覽與練習iframe、三尺寸resize通過。桌面Chrome不冒充手機硬體或自然完整長局。
 
@@ -132,7 +132,7 @@ https://stasischen.github.io/erin-preview/pr-113/fb8df5c38956cbd5b3790c4e443103d
 ## 六種地圖主題與五種隊形測試版（2026-11-04）
 
 開局可選森林／清涼／甜蜜三條路線，各兩關，共六主題；本局路線換關保留，重開可重選，沒有新增存檔欄位。五種隊形為單側、雙翼、分段交替、斜向、重裝編隊；每十秒輪換，沿原批次數與限制，完整身體畫外出生。PR113仍草稿，正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/4cf8a2e55098b242e96f7de3b0c881f2e90a009c/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/4cf8a2e55098b242e96f7de3b0c881f2e90a009c/games/survivor/
 
 來源4cf8a2e55098b242e96f7de3b0c881f2e90a009c，版本20261104d。完整Mac `node games/survivor/tools/test.cjs --layout` exit0／134行PASS，diff check通過；非作者第一輪approve及完整結果補核見routes-review.md。三尺寸自然選路／升級／第二波／觸控技能／暫停續玩，三路線受控Boss擊殺換關、五隊形實際進場、六快取隔離與穩定皆驗。桌面Chrome不冒充手機硬體或自然完整通關。
 
@@ -143,7 +143,7 @@ https://stasischen.github.io/erin-preview/pr-113/4cf8a2e55098b242e96f7de3b0c881f
 ## 元素材質、敵群重量與地景測試版（2026-11-04）
 
 薄線主體改為厚實旋風、水體、雷片與光束；每30秒五階生存壓力18／28／40／52／64，八種原敵人逐階混編，重裝實際抗擊退，特殊怪限量，生存Boss150秒。兩關固定葉地／碎餅地、路徑與地標，波次淡色變化；修正小數鏡頭下地塊淡線。沿原兩關與八敵種，未新增存檔格式；PR113仍草稿、正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/2c2cfa62a067e7c111dbbed913c1f48c94fc2574/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/2c2cfa62a067e7c111dbbed913c1f48c94fc2574/games/survivor/
 
 來源2c2cfa62a067e7c111dbbed913c1f48c94fc2574，版本20261104c。完整Mac `node games/survivor/tools/test.cjs --layout` exit0／133行PASS，diff check通過；非作者兩輪approve及完整結果補核見world-review.md。三尺寸自然至第二波、升級、觸控技能、暫停續玩；受控五波／地景／能力及64敵短壓力通過。桌面Chrome不冒充手機硬體或自然長局平衡；傷害字遮擋、受擊旋轉地塊對齊列FOLLOWUPS。
 
@@ -154,7 +154,7 @@ https://stasischen.github.io/erin-preview/pr-113/2c2cfa62a067e7c111dbbed913c1f48
 ## 九秘技與六條主動大招測試版（2026-11-04）
 
 一般生存新增九秘技、六條按鍵大招路線，各五級；三武器／兩秘技／一主動。三種不同同元素能力解鎖秘技；大招選定一路後專精，連兩次未出能力時下一次保留一格，重抽同樣保留。手機顯示路線名與等級。PR113維持草稿，正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/6ef9cd0e472259ab4c600450f6f55378d42cfef4/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/6ef9cd0e472259ab4c600450f6f55378d42cfef4/games/survivor/
 
 來源6ef9cd0e472259ab4c600450f6f55378d42cfef4，版本20261104b。完整 Mac `node games/survivor/tools/test.cjs --layout` exit0／132行PASS，diff check通過；非作者兩輪後approve（abilities-review.md）。三尺寸自然取得潮汐／通道／裁決並真觸控施放及暫停續玩通過；十五能力各Lv1/3/5受控真Chrome作用驗證與圖像檢查通過。獨立真Chrome另驗護盾實際承傷、Boss與精英只緩速、狂歡三武器追加攻擊且全局被動不重複、兩種Maker真試玩入口。
 
@@ -165,7 +165,7 @@ https://stasischen.github.io/erin-preview/pr-113/6ef9cd0e472259ab4c600450f6f5537
 ## 十二武器三槽生存測試版（2026-11-04）
 
 十二武器各五級、最多三把同時自動攻擊；Boss試煉保留原三把擇一手動。升級頁移除效果圖，武器／配裝／攻擊／畫圖／介面分模組，六組新武器合體只有設計。PR113保持草稿，正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/dd90dcf3c446c011b1f1aec798165b85bd04230e/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/dd90dcf3c446c011b1f1aec798165b85bd04230e/games/survivor/
 
 來源dd90dcf3c446c011b1f1aec798165b85bd04230e，版本20261104a；完整本機 `node games/survivor/tools/test.cjs --layout` exit0、130行PASS，diff check通過，非作者審查approve（survival-arsenal-review.md）。真Chrome三尺寸正常流程、十二武器Lv1/3/5傷害及Maker兩入口已驗；不是手機實機或全配裝長局平衡認證。
 
@@ -176,7 +176,7 @@ https://stasischen.github.io/erin-preview/pr-113/dd90dcf3c446c011b1f1aec798165b8
 ## 武器成長與升級比較測試版（2026-11-03）
 
 錘子重擊震波、劍收招劍氣／單體追斬、六項核心升級數值及目前／升級後比較、普通閃光減量已上測試頁。PR113保持草稿，不自動合併正式站。
-https://stasischen.github.io/erin-preview/pr-113/e10fbe2d7c0397ba579e96da7a1ef862d26db839/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/e10fbe2d7c0397ba579e96da7a1ef862d26db839/games/survivor/
 
 來源e10fbe2d7c0397ba579e96da7a1ef862d26db839，版本20261103e；完整127PASS、非作者獨立審查approve。三武器正常手動序列自然死亡結算，水球186.85秒跨第二關，錘128.91秒、劍79.02秒；手機尺寸下比較按鈕、真零級預覽及追加命中均驗證。這不是手機實機／後期完整平衡認證，詳見本卡規格與weapon-routes-review.md。
 
@@ -186,7 +186,7 @@ https://stasischen.github.io/erin-preview/pr-113/e10fbe2d7c0397ba579e96da7a1ef86
 
 ## 統一圖示與主角縮小測試版（2026-11-03）
 
-全套黏土圖示與水星人縮小15%已上測試頁，完整126PASS，等家長手機驗收；PR113維持草稿，正式站未變。https://stasischen.github.io/erin-preview/pr-113/862522b4b42ecf147a16e4f54041e3246377cb03/games/survivor/
+全套黏土圖示與水星人縮小15%已上測試頁，完整126PASS，等家長手機驗收；PR113維持草稿，正式站未變。https://stasischen.github.io/mini-games-preview/pr-113/862522b4b42ecf147a16e4f54041e3246377cb03/games/survivor/
 
 來源862522b4b42ecf147a16e4f54041e3246377cb03，版本20261103d。美術快車道，80共用圖示改黏土風、試煉頭像改現有黏土Boss、場上主角與手持武器縮小15%；HUD頭像、碰撞與傷害不變。真Chrome三尺寸選武器/移動/完整蓄力通過，80圖示全部解碼，四個試煉頭像載入且可返回。test.cjs --layout exit0/126PASS，末尾純美術色票及頭像變更另跑pixel-icons/boss-gallery-2/art-manifest通過，diff check通過。
 
@@ -196,7 +196,7 @@ https://stasischen.github.io/erin-preview/pr-113/e10fbe2d7c0397ba579e96da7a1ef86
 
 ## 地板與手持黏土武器測試版（2026-11-03）
 
-地板細格線與手持黏土武器修正版已上測試頁，完整126PASS，等家長手機驗收；PR113維持草稿，正式站未變。https://stasischen.github.io/erin-preview/pr-113/aec5edeedc3e5ff2aacc5434a6eb01d8a5e80e82/games/survivor/
+地板細格線與手持黏土武器修正版已上測試頁，完整126PASS，等家長手機驗收；PR113維持草稿，正式站未變。https://stasischen.github.io/mini-games-preview/pr-113/aec5edeedc3e5ff2aacc5434a6eb01d8a5e80e82/games/survivor/
 
 來源aec5edeedc3e5ff2aacc5434a6eb01d8a5e80e82，版本20261103c。美術快車道，單一實作者；未更動規則/數值/存檔，前輪非作者程式審查不冒稱審過本輪美術。完整test.cjs --layout exit0/126PASS、diff check通過。真Chrome三尺寸正常UI選武器、移動、完整蓄力及釋放，已檢視截圖；手機實機閃爍觀感等家長確認。
 
@@ -206,7 +206,7 @@ https://stasischen.github.io/erin-preview/pr-113/e10fbe2d7c0397ba579e96da7a1ef86
 
 ## 手機回饋修正版已上線（2026-11-03）
 
-近戰與手機手動攻速修正版已上測試頁，完整126PASS及獨立審查通過；等家長試玩，PR113維持草稿，正式站未變。https://stasischen.github.io/erin-preview/pr-113/3a97f05dbf5eb047785306afee0249bc26fa642f/games/survivor/
+近戰與手機手動攻速修正版已上測試頁，完整126PASS及獨立審查通過；等家長試玩，PR113維持草稿，正式站未變。https://stasischen.github.io/mini-games-preview/pr-113/3a97f05dbf5eb047785306afee0249bc26fa642f/games/survivor/
 
 來源3a97f05dbf5eb047785306afee0249bc26fa642f，版本20261103b。預覽提交d16e1a5325f62194eacfa522b4120f7282632df6，Pages41560879295成功。發布前真Chrome隔離75檔核對通過，保留既有1005檔；發布後72個候選檔HTTP與內容逐位元相同。三武器真Chrome手機尺寸診斷與限制見本卡規格及melee-review.md。下一步等手機試玩，不自動合併正式站。
 
@@ -216,7 +216,7 @@ https://stasischen.github.io/erin-preview/pr-113/e10fbe2d7c0397ba579e96da7a1ef86
 
 家長授權發布測試頁；PR113為草稿，正式站未變。
 
-- 測試入口：https://stasischen.github.io/erin-preview/pr-113/f058861a2ebb2d94b51dbacc673069d798a1c9c4/games/survivor/
+- 測試入口：https://stasischen.github.io/mini-games-preview/pr-113/f058861a2ebb2d94b51dbacc673069d798a1c9c4/games/survivor/
 - 來源 f058861a2ebb2d94b51dbacc673069d798a1c9c4，版本20261103a；程式與獨立審查通過的3f6e0d7一致，後續只改coord。
 - 預覽提交322e3012c4f88f26793d1acb686809daa3ae606b，Pages執行41558980176成功。
 - 發布前真Chrome隔離驗證通過：75檔HTTP/hash、存檔A/B隔離；追加保留既有933檔。公開後72個候選檔全部HTTP/hash吻合。
@@ -306,7 +306,7 @@ PR104維持peer_review、不得merge，正式仍i、下一卡未接。交接與�
 
 ## PR104 b固定測試版已公開並送Dot雲端驗收（最新）
 
-source13851b6fd7c9f7683231b36c9e2613c30f050909／20261028b已Luna及非作者Mac整PR code_ready，雙方Mac完整--layout exit0／73test檔／123PASS／161hash一致。新固定測試頁：https://stasischen.github.io/erin-preview/pr-104/13851b6fd7c9f7683231b36c9e2613c30f050909/games/survivor/ 。preview commit ec7e7bc0f6966a3bd463941cc3156369d1b39b71，既有Pages run40560933832 success，manifest ce77806f5c2bf42fe084e01eb10b8c238536bfe281b025a3e5ce6ff3003c57b9；全285檔HTTP/hash符合、舊215檔不變，未公開的a未混入。
+source13851b6fd7c9f7683231b36c9e2613c30f050909／20261028b已Luna及非作者Mac整PR code_ready，雙方Mac完整--layout exit0／73test檔／123PASS／161hash一致。新固定測試頁：https://stasischen.github.io/mini-games-preview/pr-104/13851b6fd7c9f7683231b36c9e2613c30f050909/games/survivor/ 。preview commit ec7e7bc0f6966a3bd463941cc3156369d1b39b71，既有Pages run40560933832 success，manifest ce77806f5c2bf42fe084e01eb10b8c238536bfe281b025a3e5ce6ff3003c57b9；全285檔HTTP/hash符合、舊215檔不變，未公開的a未混入。
 
 Mac私有injected真Chrome78筆幾何及30筆真正normal勝負結算清除追蹤通過，未在結算後手動refresh來過測；七key A/B、紀錄/reload、SW/cache隔離也通過。這些是部署工程，不能當Dot雲端實戰。已將精確候選交既有Dot自己雲端，驗三尺寸、刺客全卡、成功通關紀錄與Maker五欄位保存/重載/重置；Dot是HP作者，其UI測試不取代Luna/非作者Mac code approval。原生常設隔離試玩範圍已確認，不重問。
 
@@ -374,7 +374,7 @@ weakpoint PR103已合併上線；PR104目前l Maker修正HEAD8bacd68e2d776fa6952
 
 PR104 的 20261027k／e396d9ebcf6afbdd0acd7170bb120fdc1733b1b8 已獨立重審 code_ready，原方向鍵放開 P2 已關閉；Mac 完整含 --layout 雙方119 PASS、160檔hash一致。尚未approve／merge；正式站仍20261027i，boss4／5未開工。
 
-新固定候選：https://stasischen.github.io/erin-preview/pr-104/e396d9ebcf6afbdd0acd7170bb120fdc1733b1b8/games/survivor/ 。preview commit13b9d16f607c11dda7e8c927b2f6eddc8f019f83，Pages run40539336971 success，manifest SHA2567eaa2f2c3c93f710bd44d0f3b7f9748a2013a1e8935d5e1da418a5209c056786；公開215檔HTTP/hash核對通過，舊145檔與歷史候選全部保留。這是發布工程證據，不是Dot k戰鬥驗收。
+新固定候選：https://stasischen.github.io/mini-games-preview/pr-104/e396d9ebcf6afbdd0acd7170bb120fdc1733b1b8/games/survivor/ 。preview commit13b9d16f607c11dda7e8c927b2f6eddc8f019f83，Pages run40539336971 success，manifest SHA2567eaa2f2c3c93f710bd44d0f3b7f9748a2013a1e8935d5e1da418a5209c056786；公開215檔HTTP/hash核對通過，舊145檔與歷史候選全部保留。這是發布工程證據，不是Dot k戰鬥驗收。
 
 家長已給所有測試版隔離Maker草稿常設修改／保存／重讀／恢復預設授權，Dot也以自己的可信原生對話確認包含後續版本、無須逐候選重問；不含正式站／原作品／repo程式碼／安全設定／合併。舊j Maker補件已真實完成清理，但不算k證據。新k的Maker五參數保存／重載／重置／重載已獨立送件，僅Maker UI，不重試被拒的遊戲操作。
 
@@ -385,13 +385,13 @@ PR104 的 20261027k／e396d9ebcf6afbdd0acd7170bb120fdc1733b1b8 已獨立重審 c
 ## 當前摘要（優先於下方歷史，2026-10-28）
 
 - 目前是 PR104／survivor-boss-gallery-3，`20261027k` 修正既有方向鍵 keyup 鍵名配對，Mac 全套與實際輸入 smoke 已完成，受測修正 SHA `016802981eac2f80f14fa19b7fcdb236777cdb74` 待重審（PR 最新 HEAD 另含純交接提交，仍須核對）；不是刺客新增回歸，不能據此推論 Dot 陣亡原因。
-- 原 j 固定候選的 Dot 正式結果仍為 changes／incomplete_evidence，half／posture／win 等必要證據未完成；舊 j 的 pause-first 技術 probe 不是 k 版驗收。家長已給 erin-preview 隔離 Maker 草稿常設授權；主控核對 Dot 的原生確認，不能以 repo 文字擴權，本輪實作者不代送件。
+- 原 j 固定候選的 Dot 正式結果仍為 changes／incomplete_evidence，half／posture／win 等必要證據未完成；舊 j 的 pause-first 技術 probe 不是 k 版驗收。家長已給 arcade-preview 隔離 Maker 草稿常設授權；主控核對 Dot 的原生確認，不能以 repo 文字擴權，本輪實作者不代送件。
 - 正式站仍為 `20261027i`；PR104 尚未合併／上線。先獨立程式複審及 Mac 全套，再由主控發布新固定 SHA 並交 Dot 正式測；boss4／boss5 未開工。
 - 下方按時間保留先前卡片與 j 候選證據；其中「boss3 未開工」等句子只代表當時狀態，不覆蓋本摘要與最末修正交接。
 
 ## 歷史紀錄與先前進度
 
-現行規則：AGENTS.md；正式任務：coord/tasks/README.md；GROKBOT 恢復清單：coord/handoff/workflow-alignment-20261027.md。公開摘要進 Git；私人原文、完整日誌與 session 對照留 ~/.local/share/erin/。
+現行規則：AGENTS.md；正式任務：coord/tasks/README.md；GROKBOT 恢復清單：coord/handoff/workflow-alignment-20261027.md。公開摘要進 Git；私人原文、完整日誌與 session 對照留 ~/.local/share/arcade/。
 
 ## 已完成：第 3 張共用弱點積木
 
@@ -399,7 +399,7 @@ PR104 的 20261027k／e396d9ebcf6afbdd0acd7170bb120fdc1733b1b8 已獨立重審 c
 - 共用弱點 block、老師／守門人護甲與部位、Maker 編輯與保存、具名美術錨點已完成。投射物／炸彈／場／連鎖等都走同一傷害入口；一般部位預設 0.2，開啟弱點 3，不與舊架勢疊成 9 倍。
 - 開啟前預告、開啟發光及關閉前快閃，條件可 AND／OR；環境／誘餌是可接事件，不新增機關。保留競技場尺寸、AI距離帶、前方蓄力與其他 Boss。
 - 首輪版本 20261027h 完整 Mac Studio `node games/survivor/tools/test.cjs --layout` exit 0、113 PASS；測試前後 32 個程式／測試檔 SHA-256 一致，`git diff --check` 通過。六組 Canvas／153 戰鬥 trace／所有 frozen legacy 基準沒有重生。作者開 PR 即停手，交獨立 session 鎖定 SHA 重審，不能自審／自併。
-- PR #103：https://github.com/stasischen/erin/pull/103 ，修正版被測及獨立 Mac 複驗 SHA 206f285bf9aac1800613b88dd27daffcac2a8d6b；完整含 --layout 自行重跑 114 PASS，原撞牆重現通過。三尺寸原始來源 UI／Maker／老師及守門人／其他 Boss 回歸完成，沒有新阻擋問題。
+- PR #103：https://github.com/stasischen/mini-games-archive/pull/103 ，修正版被測及獨立 Mac 複驗 SHA 206f285bf9aac1800613b88dd27daffcac2a8d6b；完整含 --layout 自行重跑 114 PASS，原撞牆重現通過。三尺寸原始來源 UI／Maker／老師及守門人／其他 Boss 回歸完成，沒有新阻擋問題。
 - 最終 review-only HEAD e6730b4711814b93705e81a631ede0813e220b21，merge 2652f7603294068631b068223bc770c23d33a61a；Pages run 40510298449 completed/success，審查員實際開正式站並重開守門人確認 20261027i，SW／弱點／架勢檔與被測來源逐 byte 相同。共用作者帳號拒絕正式 approve，已如實留下獨立 session 判定及部署驗證於 PR 留言。
 - 驗收與 Godot §11 差距：docs/survivor-weakpoint-validation.md。新聲音保留 ZzFX 參數，尚未匯出 WAV／OGG、未執行 Godot。
 
@@ -408,16 +408,16 @@ PR104 的 20261027k／e396d9ebcf6afbdd0acd7170bb120fdc1733b1b8 已獨立重審 c
 - 家長已指示主控繼續，家長同時試玩既有版本。卡：survivor-art-manifest-v2；分支 codex/survivor-artv2；已上線版本 20261027g。
 - 方向／鏡像、atlas 排版、逐幀／階段動畫、顯示大小、外框與 VFX 設定已完成；正式角色仍沿用原美術，新增圖只供驗證。詳細交接：docs/survivor-art-manifest-v2-validation.md。
 - Mac Studio 全套 node games/survivor/tools/test.cjs --layout：exit 0、110 PASS；含十尺寸真實 PNG 像素／鏡像／白閃與既有操作。六組原 Canvas hash／153 戰鬥 trace 基準未更新且全部相同，git diff --check 通過。
-- PR #102：https://github.com/stasischen/erin/pull/102 ，第二輪實作被審 b588726ed8ea362c3f78609f94d157c0f40c8623；審查紀錄提交後完整 diff／HEAD 核對 dc2a220a4e131372e860902f4080d21237b855f1；merge 262bdab90fefeacbf596a526594b7c861d3b8ce9。獨立 session 重跑完整測試與三尺寸操作後通過，以 merge commit 合併。
-- Pages run 40489171784 completed/success：https://github.com/stasischen/erin/actions/runs/40489171784 。部署後實際刷新首頁並進遊戲，資源 query／version.json 均為 20261027g，守門人試煉可載入且 console 無 error。
-- 同帳號正式 approve 已嘗試但被 GitHub 拒絕；獨立 session 如實留言：https://github.com/stasischen/erin/pull/102#issuecomment-6439585102 。上線驗證：https://github.com/stasischen/erin/pull/102#issuecomment-6439695753 。
+- PR #102：https://github.com/stasischen/mini-games-archive/pull/102 ，第二輪實作被審 b588726ed8ea362c3f78609f94d157c0f40c8623；審查紀錄提交後完整 diff／HEAD 核對 dc2a220a4e131372e860902f4080d21237b855f1；merge 262bdab90fefeacbf596a526594b7c861d3b8ce9。獨立 session 重跑完整測試與三尺寸操作後通過，以 merge commit 合併。
+- Pages run 40489171784 completed/success：https://github.com/stasischen/mini-games-archive/actions/runs/40489171784 。部署後實際刷新首頁並進遊戲，資源 query／version.json 均為 20261027g，守門人試煉可載入且 console 無 error。
+- 同帳號正式 approve 已嘗試但被 GitHub 拒絕；獨立 session 如實留言：https://github.com/stasischen/mini-games-archive/pull/102#issuecomment-6439585102 。上線驗證：https://github.com/stasischen/mini-games-archive/pull/102#issuecomment-6439695753 。
 - 本 PR 同時收錄流程維護合併後的 done 與部署快照，沒有更改協作規則。
 
 ## 最近已完成
 
 - PR #100：hotfix；被審 beea986d3a7e7adb2c78bfb34abfa8839ac22ed2，merge 11613a82642a33d793b083ca29af1892d3bf5f1a。Mac 完整測試與三尺寸實玩通過，Pages run 40473926886 success，線上 20261027e。手感：貼近偏近戰，拉開較容易看到衝鋒。
 - PR #101：流程整理；被審 e8f31ebb31da7d9ca3e4052702389081464e4858，審查檔提交後確認 8c87acd9c45c7d1530f8ebcbbcd8689b990623bc，merge 24fe7b41bc4b9a4e821608d13d5dcca2f3556d3f。獨立完整 108 PASS、502 備份 hash／六卡原件／服務狀態核對通過，Pages run 40479105869 success，遊戲版本保持 20261027e。
-- 公開 coord 留 Git；舊 watcher 停用且卸載，不自動接卡；正式來源不再讀 /tmp/erin-queue/。各自審查紀錄在 coord/reviews/，同作者帳號以 PR 留言如實記錄獨立判定。
+- 公開 coord 留 Git；舊 watcher 停用且卸載，不自動接卡；正式來源不再讀 /tmp/arcade-queue/。各自審查紀錄在 coord/reviews/，同作者帳號以 PR 留言如實記錄獨立判定。
 
 ## 接下來
 
@@ -443,14 +443,14 @@ PR102 合併後的卡片 done 與交接快照隨本次已授權 weakpoint 分支
 
 ## 公開測試站已建置
 
-- 站點：https://stasischen.github.io/erin-preview/ ，獨立公開 repo https://github.com/stasischen/erin-preview 。Pages source 為 codex/previews；發布 commit f2f085be2dc9567c66ae7e0923bc894b790ffa9f，Pages run 40503705865 completed/success。沒有新增 GitHub CI workflow，測試／打包在 Mac Studio。
-- 固定候選：https://stasischen.github.io/erin-preview/pr-103/206f285bf9aac1800613b88dd27daffcac2a8d6b/games/survivor/ ，版本 20261027i。首頁明示測試版、PR、完整來源 SHA 與正式站外連，不在遊戲內加標籤改 viewport／HUD。
+- 站點：https://stasischen.github.io/mini-games-preview/ ，獨立公開 repo https://github.com/stasischen/mini-games-preview 。Pages source 為 codex/previews；發布 commit f2f085be2dc9567c66ae7e0923bc894b790ffa9f，Pages run 40503705865 completed/success。沒有新增 GitHub CI workflow，測試／打包在 Mac Studio。
+- 固定候選：https://stasischen.github.io/mini-games-preview/pr-103/206f285bf9aac1800613b88dd27daffcac2a8d6b/games/survivor/ ，版本 20261027i。首頁明示測試版、PR、完整來源 SHA 與正式站外連，不在遊戲內加標籤改 viewport／HUD。
 - 只在發布副本隔離五個儲存 key（包含舊資料遷移），停用該副本的 SW 註冊／PWA 安裝；不取消正式 SW、不刪正式 cache。其餘戰鬥／render 邏輯逐 byte 相同；來源／部署 hash 與完整差異在候選 preview-manifest.json、adapter-diff.patch，manifest SHA256 eba8a2e92c51586439c8a3b86c025faa5e97b54a8e929ed31131b5fa8f2ca14d。
 - 71 檔共891027 bytes；Mac 本機驗開始／移動、Maker 保存／設定／紀錄、A-B 與 legacy 隔離，五個正式 key 與既有 SW/cache sentinel 未變，無404／console／JS error。公開後另核對 manifest 與69個 payload HTTP200／bytes/hash，並實際開頁確認可載入；這些是 Mac 工程 smoke，不冒稱 Dot 雲端實測。
 - 可重現生成器、驗證器及說明用 Git 保存在測試站 repo 的非發布分支 codex/preview-tools，commit 18d74731a6d7e1e1f487db2b1bb57f85161af02c。Pages payload 不包含工具／測試、coord、完整日誌或截圖。已發布候選不可覆寫；新來源 SHA 或 adapter 版本使用新網址。
 - 主控已用受審查的來源端直連工具自行送出 cloud-only smoke，並自行核對採納實際回覆，不再請其他專案中轉。原始結果為 changes／incomplete_evidence：Dot 回報自己的雲端 Linux／Chrome CDP，實際開始／移動／攻擊衝刺及只讀 Maker，只有1180×757 DPR1；指定三尺寸與 Maker 保存尚未完成。此擷取範圍有 extension 來源錯誤、未見遊戲來源 warn/error，不能稱零錯誤。
 - 另一次有界 browser 層能力補查也已收件採納 changes／capability_unavailable：browser capability IDs 為空，沒有原生 viewport override，三尺寸未測；沒有安裝、改權限或回退本機。兩份原始結果與採納收據都保留本機，不覆寫成通過，也不當成遊戲缺陷。
-- 固定 iframe 尺寸 lab v2 已追加發布：https://stasischen.github.io/erin-preview/lab/v2/?pr=103&sha=206f285bf9aac1800613b88dd27daffcac2a8d6b&size=1024x461 。發布 commit a29910eb83606b52b550b46a51042ba749d95413，Pages run 40514255891 success；原71檔未變，線上69個遊戲 payload 與4個 lab 檔 hash 全數吻合。Mac 工程驗三尺寸、實際操作、上下導覽、原生 fullscreen 防誤計與資料隔離通過；另實際開公開頁核對1024×461 frame／canvas 與版本i。外頁導覽解決來源遊戲攔截 wheel 的觀察問題，沒有更動遊戲。
+- 固定 iframe 尺寸 lab v2 已追加發布：https://stasischen.github.io/mini-games-preview/lab/v2/?pr=103&sha=206f285bf9aac1800613b88dd27daffcac2a8d6b&size=1024x461 。發布 commit a29910eb83606b52b550b46a51042ba749d95413，Pages run 40514255891 success；原71檔未變，線上69個遊戲 payload 與4個 lab 檔 hash 全數吻合。Mac 工程驗三尺寸、實際操作、上下導覽、原生 fullscreen 防誤計與資料隔離通過；另實際開公開頁核對1024×461 frame／canvas 與版本i。外頁導覽解決來源遊戲攔截 wheel 的觀察問題，沒有更動遊戲。
 - Dot 實際回覆 changes／incomplete_evidence：自己的 cloud Chrome 在1024×461、740×360、1180×820 frame 基本操作與 HUD 檢查均回報 pass，1180×820 如實分區捲動觀察；native top-level resize／fullscreen、Maker 保存與完整弱點驗收仍未測。主控核對作者、房間、request／source／manifest／bundle 及原始已發布 prompt bytes 相符；但原回覆把視覺 rows 放進檔案驗證用 coverage，正式 normalizer 拒收，尚未採納。原始回覆完整保留本機；已直接提供固定 source manifest preimage、request.json、原始 bundle 精確 bytes 與公開版本定位，請 Dot 實際重算並在同一請求另回格式修正版，把視覺 rows 原樣移到 viewport_results、保留 changes；不用重跑已完成 UI、不捏造 hash 旗標。修訂實際回覆已收件並通過原 normalizer，三尺寸原文、execution／console／excluded 與 changes 判定未變；Dot 已獨立重算 endpoint manifest1784 bytes、bundle7037 bytes 及 request ID，完整性缺件已關閉。採納的是 changes／incomplete_evidence，沒有把排除範圍變成已測或 approve。頂層 browser 尺寸、frame 尺寸及原生 fullscreen 分開記錄，1180×820 需分區觀察並註明外頁捲動；不能用縮圖／zoom 冒充。家長已明確回覆「允許隔離測試草稿」；僅限此 PR／SHA 的公開預覽 Maker 修改、儲存、重讀、恢復預設，不碰正式站、原作品或程式碼。主控已另外送出單輪 Dot 雲端 Maker 保存測試：老師倍率0.2／3 →0.25／4，保存後重載核對，再恢復預設並重載核對；遇到非預期既有作品先停止，不覆寫。完整 canonical manifest／request 與原 prompt 一次隨送件提供並讀回核對。Dot 已在自己的 cloud Chrome 完成且回覆 approve，主控用原 work-dir 正式收件採納，並再次核對線上固定候選 manifest hash；授權也由 Dot 在可信使用者對話直接確認。老師0.25／4保存重載仍在、守門人維持0.2／3，恢復預設後兩者重載均為0.2／3，測試值已清除。此 approve 僅限兩個倍率的可見保存循環，沒有直接檢視所有儲存 bytes；console 所讀子集只有 extension 錯誤，不能稱整頁零錯誤。舊三尺寸 changes 與其 native resize／fullscreen、全弱點驗收等排除範圍保留，不擴張成整卡／正式站／merge 批准。
 - 發布注意：本候選 manifest 也固定了共用根目錄 index.html、README.md、.nojekyll 的 hash，追加 lab 時保留這些原檔；未來新增候選前須處理共用根目錄與固定 manifest 的關係，不能覆寫舊檔造成舊候選證據失效。
 - 既有請求留原房間／ID完成，不跨房重送；新房間的 synthetic 讀寫已驗，獨立通知仍待驗收才切新任務。原始請求、固定版本、hash、實際回覆／採納收據、私人交換位置與 session 對照留本機。
@@ -478,12 +478,12 @@ GROKBOT 恢復時沿用公開測試站與 Git 版工具，分清 Mac 工程驗�
 
 ## boss3 PR104 交獨立審查
 
-PR：https://github.com/stasischen/erin/pull/104 。實作與完整測試對應 SHA `24e8b64040b0c4ebe749ad01c92228c7b16f3e08`，版本 `20261027j`；本段與卡片 PR／狀態為後續純交接提交，遊戲／測試／快取159檔與受測內容相同，正式審查仍核對 PR 最新完整 HEAD。實作者已完成開 PR 所需交接，停止寫入，不 approve／merge；先由獨立 session 程式審查及 Mac 全套，再交 Dot 同一固定候選正式雲端試玩，任何實質修正都在原分支並重新驗證／綁定。boss4／boss5仍未開工。
+PR：https://github.com/stasischen/mini-games-archive/pull/104 。實作與完整測試對應 SHA `24e8b64040b0c4ebe749ad01c92228c7b16f3e08`，版本 `20261027j`；本段與卡片 PR／狀態為後續純交接提交，遊戲／測試／快取159檔與受測內容相同，正式審查仍核對 PR 最新完整 HEAD。實作者已完成開 PR 所需交接，停止寫入，不 approve／merge；先由獨立 session 程式審查及 Mac 全套，再交 Dot 同一固定候選正式雲端試玩，任何實質修正都在原分支並重新驗證／綁定。boss4／boss5仍未開工。
 
 ## PR104 程式審查通過，Dot 正式驗收已送
 
-- 固定來源 cd1d2a46c264b1712e1b6e47399dd9397f3001fd／20261027j；獨立 session 已重跑 Mac 完整含 --layout，118 PASS、159檔 hash 一致，code_ready 尚未 approve／merge：https://github.com/stasischen/erin/pull/104#issuecomment-6445909787 。
-- 固定候選：https://stasischen.github.io/erin-preview/pr-104/cd1d2a46c264b1712e1b6e47399dd9397f3001fd/games/survivor/ 。三尺寸lab：https://stasischen.github.io/erin-preview/lab/v2/?pr=104&sha=cd1d2a46c264b1712e1b6e47399dd9397f3001fd&size=1024x461 。
+- 固定來源 cd1d2a46c264b1712e1b6e47399dd9397f3001fd／20261027j；獨立 session 已重跑 Mac 完整含 --layout，118 PASS、159檔 hash 一致，code_ready 尚未 approve／merge：https://github.com/stasischen/mini-games-archive/pull/104#issuecomment-6445909787 。
+- 固定候選：https://stasischen.github.io/mini-games-preview/pr-104/cd1d2a46c264b1712e1b6e47399dd9397f3001fd/games/survivor/ 。三尺寸lab：https://stasischen.github.io/mini-games-preview/lab/v2/?pr=104&sha=cd1d2a46c264b1712e1b6e47399dd9397f3001fd&size=1024x461 。
 - preview commit c6184945ad6b4df8580ef5be0c3a9ec40fe34eaa，Pages run40530128671 success；manifest SHA256487ff8b921879eeaa7e46da12e399024c22cc828b14259b803dbeb555257056d。公開145檔HTTP/hash通過，舊75檔與舊69payload未變；7個key與A/B正常/Maker每Boss紀錄保存重載、原SW/cache sentinel工程驗證通過。工具已Git保存於測試站非Pages分支 codex/preview-tools，commit fe1a7e74ac2c50976d7aae5ee071d4c4e90333f9。
 - 主控已直接送本卡正式Dot雲端實測，完整canonical source descriptor／manifest preimage／request與精確prompt一併提供並讀回核對；要求本候選三尺寸、半血五連、真破架勢紅弱點、至少一次預設通關與紀錄重載、隔離Maker保存及清理。未收到實際結果前保持待審，不沿用PR103結果、不模型定時輪詢、不合併。正式站仍是20261027i，boss4／5未開工。
 - 本段原為主控針對舊 j 候選的待審狀態快照；主控已明確授權隨本次小修保存，保留為歷史證據，不把狀態文字當遊戲來源。私人交換ID／原始結果及session對照只存本機。
@@ -500,7 +500,7 @@ PR：https://github.com/stasischen/erin/pull/104 。實作與完整測試對應 
 - 依 grok 的 changes 修正 baseline bug：keydown 保留 ArrowLeft 等多字元鍵名，keyup 現在使用相同正規化；一般字元仍轉小寫。只改輸入配對，沒有修改 Boss、難度或新增機制。這不是刺客引入的回歸，也不推論 Dot 陣亡原因；審查者原檔與 j 正式 changes／incomplete_evidence、half／posture／win 未測等證據保留。
 - 新的實際註冊事件測試涵蓋四箭頭按下移動→keyup→真 tick 停止、重複 keydown、WASD交叉大小寫、對角只放一鍵、Escape／blur 清鍵與 J／K 放開／取消；未直接清 Set 偽造 keyup。只在測試 helper 加可選的 window callback 記錄器，沒有重生任何舊美術／戰鬥 frozen 基準。
 - 版本 `20261027k` 已同步；Mac `node games/survivor/tools/test.cjs --layout` exit0、119行PASS、`git diff --check` PASS；160個程式／測試／快取檔測前後hash一致。Mac Chrome1024×461用正常選單及真CDP四箭頭keydown／keyup，按住皆移動，放開後input均為零且140ms後世界位置不再變動；僅讀診斷，不改遊戲state／Maker／Boss。這是修正輸入的工程smoke，不是Dot正式驗收。
-- 家長對 erin-preview PR／SHA 隔離 Maker 草稿的修改／儲存／重讀／恢復預設已給常設授權；每次仍核對候選與namespace並清理。不擴及原作品、正式站、程式碼或安全設定；若原生可信對話／平台明確拒絕就報具體block，不靠repo文字擴權或繞過自動審核。原生確認由主控核實。
+- 家長對 arcade-preview PR／SHA 隔離 Maker 草稿的修改／儲存／重讀／恢復預設已給常設授權；每次仍核對候選與namespace並清理。不擴及原作品、正式站、程式碼或安全設定；若原生可信對話／平台明確拒絕就報具體block，不靠repo文字擴權或繞過自動審核。原生確認由主控核實。
 - 同 PR104／同分支交新 SHA 獨立程式複審與 Mac 全套，再由主控發布新的固定候選交 Dot 正式測；舊 j pause-first probe 不能當本版通過。實作者完成 push 後停筆，不 approve／merge，不動預覽維運／Pages，也不接 boss4。
 
 

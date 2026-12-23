@@ -3,7 +3,7 @@ verdict: approve
 
 # Grok review: survivor-maker-phone-fix
 
-Tests: full suite including `--layout` run on Grok's box (cloud computer) via `/workspace/erin-ci/run-review-tests.sh 687075f…` — RESULT: PASS, 73 PASS lines, all 9 layout sizes PASS (412×915, 384×832, 915×412, 800×360, 732×310, 1024×768, 1024×461, 740×360, 461×1024). Real Android device scrolling/keyboard not tested (no device); left for parent/Erin playtest.
+Tests: full suite including `--layout` run on Grok's box (cloud computer) via `/workspace/arcade-ci/run-review-tests.sh 687075f…` — RESULT: PASS, 73 PASS lines, all 9 layout sizes PASS (412×915, 384×832, 915×412, 800×360, 732×310, 1024×768, 1024×461, 740×360, 461×1024). Real Android device scrolling/keyboard not tested (no device); left for parent/the director playtest.
 
 ## Files checked
 - games/survivor/index.html — 練習場 now a labeled tab (icon + text) in the tab nav; toolbar play-icon button removed; all ?v= bumped to 20261026u.

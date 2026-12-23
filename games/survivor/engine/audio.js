@@ -1,4 +1,4 @@
-// ✏️ Erin 可以改：音量 0～1；每個音效的 cooldown 是兩次之間休息的秒數。
+// ✏️ 可以改：音量 0～1；每個音效的 cooldown 是兩次之間休息的秒數。
 // params 使用 ZzFX 的參數順序；音效與配樂由本專案合成，沒有外部音檔。
 (function () {
   const tuning = { soundVolume: .35, musicVolume: .035, maxVoices: 8, perSound: 2 };

@@ -27,6 +27,6 @@ Reviewed `git diff main...codex/survivor-dash-upgrade` (23 files) against docs/s
 - Version bumped everywhere; scope matches the card.
 
 ## Findings (non-blocking)
-1. Perfect dodge counts any contact monster within r + speed*window, so in a crowd almost every dash will be "perfect" (+2 HP, 0.35 s shield, 0.3 s slow motion). Once per enemy limits it, but hordes are large. Worth watching in Erin's playtest; perfectHeal / perfectSlowSeconds are tunable in Maker if it feels too easy or too slow-mo heavy.
+1. Perfect dodge counts any contact monster within r + speed*window, so in a crowd almost every dash will be "perfect" (+2 HP, 0.35 s shield, 0.3 s slow motion). Once per enemy limits it, but hordes are large. Worth watching in the director's playtest; perfectHeal / perfectSlowSeconds are tunable in Maker if it feels too easy or too slow-mo heavy.
 2. The new "衝刺縮圈" is a short dash-through boss move (shrinks to centre in 1.6 s, 12 damage), not the Brawl Stars-style three-stage battle zone with slow drain that the parent described earlier. That zone still needs its own card.
 3. Codex's validation doc says "未上線" and Chrome layout pending; superseded by this review's real-Chrome run.

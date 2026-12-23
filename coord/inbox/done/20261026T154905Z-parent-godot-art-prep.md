@@ -27,4 +27,4 @@ ref: survivor-godot-art-prep
 - 所有攻擊都要有預警；HUD 按鈕圓形、只放像素圖示，不用 emoji；固定橫向、全螢幕。
 - 寫法要方便之後移到 Godot：資料與邏輯分開、純函式可測。
 - 測試：純函式測試；升版本號（version.json、?v=、sw.js）；Codex 只跑 `node games/survivor/tools/test.cjs`（不加 --layout）。Grok 的審查會在 740×360、1024×461、1180×820 實際操作檢查，也會跑 layout 測試。
-- 不放 Erin 個人資料、不放截圖到 repo。
+- 不放總監個人資料、不放截圖到 repo。

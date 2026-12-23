@@ -15,7 +15,7 @@ cd7449d7e4ad35c98d9ab662ebb89685df338008
 - Minor, not blocking: a crowd swing can still give a second `hit` sound ~4 frames later (knockback bump on a neighbour in a later tick); peak trauma stays 0.21–0.24, far below the large tier 0.65.
 
 ## Tests
-- Box `/workspace/erin-ci/run-review-tests.sh`: 98 PASS then `FAIL: Chrome 測試逾時` + ECONNRESET (box Chrome infra, ran concurrently with hands-on Chrome), not a code failure.
+- Box `/workspace/arcade-ci/run-review-tests.sh`: 98 PASS then `FAIL: Chrome 測試逾時` + ECONNRESET (box Chrome infra, ran concurrently with hands-on Chrome), not a code failure.
 - Fallback: Mac Studio `node games/survivor/tools/test.cjs --layout` at this SHA: exit 0, 99 PASS. Trusted.
 
 ## Hands-on (box headless Chrome, touch emulation, 1024×461, 740×360, 1180×820)

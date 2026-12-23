@@ -41,7 +41,7 @@
         for (const e of bounds.slice(0,4)) {
           const style=w.getComputedStyle(e), r=e.getBoundingClientRect();
           check(Math.abs(r.width-r.height)<.5 && style.borderRadius==='50%', `圓形圖示 ${e.id||e.className}`);
-          check(!!e.getAttribute('aria-label') && !/技能|衝刺|回遊戲樂園/.test(e.textContent), `只有圖示且有無障礙標籤 ${e.id||e.className}`);
+          check(!!e.getAttribute('aria-label') && !/技能|衝刺|回電動間/.test(e.textContent), `只有圖示且有無障礙標籤 ${e.id||e.className}`);
         }
         const overlaps=(a,b)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
         for(let i=0;i<2;i++) for(let j=2;j<rects.length;j++) check(!overlaps(rects[i],rects[j]),`按鈕 ${i} 不重疊 HUD／返回 ${j}`);

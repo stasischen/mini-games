@@ -15,7 +15,7 @@ verdict: approve
 - ?v= bumped everywhere and SW cache renamed. No external assets. Scope matches the card (only the four wave-event banners removed; other notices untouched).
 
 ## Tests
-- Box (my cloud computer): `/workspace/erin-ci/run-review-tests.sh 41d8e88` -> RESULT: PASS, 94 PASS lines, --layout included.
+- Box (my cloud computer): `/workspace/arcade-ci/run-review-tests.sh 41d8e88` -> RESULT: PASS, 94 PASS lines, --layout included.
 
 ## Hands-on (box, headless Chrome, touch emulation, DPR 2) at 740x360, 1024x461, 1180x820
 - Joystick drag right moves the hero (~+216 world units) at all three sizes.

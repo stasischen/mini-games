@@ -4,7 +4,7 @@ verdict: approve
 ## Round 3 review of 93c4638 (2026-10-26)
 Files checked: git diff main...codex/survivor-settings-menu; since hands-on-checked 1a306bf the only code change is games/survivor/tests/levelup-layout.cjs line 88 (openSettings() -> togglePause(), comment updated), exactly the requested fix. Other changes are coord/inbox (moved to done), card JSON, docs/survivor-settings-menu-validation.md. No game, data or asset changes, so the earlier hands-on result (1024x461 and 740x360, all OK) still applies.
 
-Tests ran on: Grok's cloud box (/workspace/erin-ci/run-review-tests.sh 93c4638..., Chrome 156, node 24): RESULT PASS, 85 PASS lines, full --layout passed at all sizes.
+Tests ran on: Grok's cloud box (/workspace/arcade-ci/run-review-tests.sh 93c4638..., Chrome 156, node 24): RESULT PASS, 85 PASS lines, full --layout passed at all sizes.
 
 Remaining minor notes (not blocking): sticky 重設/關閉 bar can cover the bottom-most control until scrolled further; Maker 預設設定 <details> collapses after each switch tap.
 
@@ -21,7 +21,7 @@ verdict: changes
 
 # Grok review: survivor-settings-menu (PR #78)
 
-Tests ran on: Grok's cloud box (`/workspace/erin-ci/run-review-tests.sh 1a306bf…`, Chrome 156, node 24).
+Tests ran on: Grok's cloud box (`/workspace/arcade-ci/run-review-tests.sh 1a306bf…`, Chrome 156, node 24).
 
 ## Blocking
 1. `node games/survivor/tools/test.cjs --layout` FAILS: `tests/levelup-layout.cjs` line 88 (`false !== true`), layout 0/9.
@@ -34,8 +34,8 @@ Tests ran on: Grok's cloud box (`/workspace/erin-ci/run-review-tests.sh 1a306bf�
    change, the full suite with --layout passes on the box (85 PASS, all sizes).
 
 ## Hands-on (box headless Chrome, touch emulation, 1024×461 and 740×360) — all OK
-- Old save `erin-survivor-settings-v3` {attackMode:'auto' without chosen flag, sound:false, vibration:false} migrates to the
-  new key `erin-survivor-player-settings-v1`: attack = manual (manual-default rule kept), sound off, vibration off; old v3 key left untouched.
+- Old save `arcade-survivor-settings-v3` {attackMode:'auto' without chosen flag, sound:false, vibration:false} migrates to the
+  new key `arcade-survivor-player-settings-v1`: attack = manual (manual-default rule kept), sound off, vibration off; old v3 key left untouched.
 - Start screen fits with no scroll: 1024×461 開始遊戲 at y 240–288 (card 161–300); 740×360 at y 189–237 (card 111–249); page scrollHeight = innerHeight.
   The old start-screen 攻擊 toggle is gone; round icon-only gear (44×44) at top-right of the card.
 - Gear from the home screen opens settings with four groups 操作／手感／聲音／顯示. Tapped every switch (攻擊 手動/自動, 搖桿跟隨, 打擊回饋, 畫面震動, 音樂, 音效, 低特效)

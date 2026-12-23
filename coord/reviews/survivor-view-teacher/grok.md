@@ -12,7 +12,7 @@ engine/loop.js（worldViewport/applyWorldViewport、固定地圖跨度）、inpu
 - 專案慣例：版本 20261026al 已更新（index.html、practice/preview iframe、sw.js）；文字繁中；沒超出卡片範圍。
 
 ## Tests
-Box（Grok 雲端電腦）：`/workspace/erin-ci/run-review-tests.sh 7ff5d56…` → RESULT: PASS（90 PASS lines，layout 9/6，228s）。
+Box（Grok 雲端電腦）：`/workspace/arcade-ci/run-review-tests.sh 7ff5d56…` → RESULT: PASS（90 PASS lines，layout 9/6，228s）。
 
 ## Hands-on（box headless Chrome，觸控模擬，DPR 2）
 三種大小 1024×461、740×360、1180×820：

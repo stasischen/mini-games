@@ -24,4 +24,4 @@ Reviewed `git diff main...codex/survivor-stage-5b-balance` against docs/survivor
 - Scope stays within the card.
 
 ## Not verified (needs real play)
-- Browser / iPad visual feel of 啪／穿！, performance with 32 enemies + effects, and whether the difficulty is right for Erin.
+- Browser / iPad visual feel of 啪／穿！, performance with 32 enemies + effects, and whether the difficulty is right for the director.

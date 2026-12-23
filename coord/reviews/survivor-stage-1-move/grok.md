@@ -11,7 +11,7 @@ verdict: approve
 
 上一輪的小建議也都處理了：
 - 暫停／繼續改用 `scheduleFrame()` + `frameRequest`，暫停時 `cancelAnimationFrame`，不會重複開迴圈。
-- `INVINCIBLE_SECONDS` 加了給 Erin 看的註解；`MAX_DT` 移到設定區外並加註解。
+- `INVINCIBLE_SECONDS` 加了給總監看的註解；`MAX_DT` 移到設定區外並加註解。
 - `.game-shell` 先寫 `height: 100%` 再寫 `100dvh`，舊 iPad 有備案。
 - 快取版本號更新為 `?v=20261022b`。
 
@@ -19,4 +19,4 @@ verdict: approve
 - `startGame()` 第 56 行仍直接呼叫 `requestAnimationFrame(frame)`，沒有經過 `scheduleFrame()`，所以 `frameRequest` 沒記到。極端情況（按開始後同一幀內立刻暫停再繼續）可能短暫跑兩個迴圈。改成 `scheduleFrame()` 就一致了。
 - blur／visibilitychange 自動暫停時沒有取消已排的 frame；目前因為 `scheduleFrame()` 會擋重複、`frame()` 只在 playing 時續排，所以沒問題，只是提醒之後改動時留意。
 
-結論：階段 1 可以交給 Erin 試玩。
+結論：階段 1 可以交給總監試玩。

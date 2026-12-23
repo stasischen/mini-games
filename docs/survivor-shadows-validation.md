@@ -24,6 +24,6 @@
 
 ## 交接
 
-請 Grok 審查 erin-watch 提交後的完整 SHA，並在可啟動 Chrome 的環境補跑 `node games/survivor/tools/test.cjs --layout`。之後請 Erin 在實機看看影子的大小、深淺，以及老師飛撲／考卷落點是否容易看懂；目前沒有需要她先決定才能繼續的設計問題。
+請 Grok 審查 arcade-watch 提交後的完整 SHA，並在可啟動 Chrome 的環境補跑 `node games/survivor/tools/test.cjs --layout`。之後請總監在實機看看影子的大小、深淺，以及老師飛撲／考卷落點是否容易看懂；目前沒有需要她先決定才能繼續的設計問題。
 
-只在 `codex/survivor-shadows` 改檔；commit、push、PR 由 erin-watch 代辦，未寫入 `.git`、切換分支或操作 main。
+只在 `codex/survivor-shadows` 改檔；commit、push、PR 由 arcade-watch 代辦，未寫入 `.git`、切換分支或操作 main。

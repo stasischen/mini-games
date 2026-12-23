@@ -20,5 +20,5 @@ fc78cb8db68c251407086283cd5a8cd17f12a15d
 - Conventions: single version source; ?v= synced in index.html, preview.html, preview.js; CACHE_NAME derived from version; every manifest script precached, and the checker fails on missing entries or a stale CACHE_NAME. No external assets. Scope matches the card (no showcase sandbox, no new rules).
 
 ## Notes (non-blocking)
-- The ✏️ Erin settings block now lives at the top of engine/state.js instead of game.js; the plan's checklist still says game.js. Worth updating the doc or adding a pointer comment in game.js in a later step so Erin knows where to look.
+- The ✏️ settings block now lives at the top of engine/state.js instead of game.js; the plan's checklist still says game.js. Worth updating the doc or adding a pointer comment in game.js in a later step so the director knows where to look.
 - iPad Safari real-device check still recommended after deploy (document.write loader + sw cache name change).

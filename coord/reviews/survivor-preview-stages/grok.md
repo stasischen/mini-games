@@ -19,4 +19,4 @@ Files checked: games/survivor/game.js, data/defaults.js, data/schema.js, preview
 
 ## Non-blocking notes
 - Settings/pause is ignored during the 2s transition and switching apps mid-transition does not pause it; harmless at 2s.
-- Stage-2 difficulty and character size need Erin's playtest; I did not visually inspect the backgrounds in a browser.
+- Stage-2 difficulty and character size need the director's playtest; I did not visually inspect the backgrounds in a browser.

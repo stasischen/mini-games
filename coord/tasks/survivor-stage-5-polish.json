@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "survivor-stage-5-polish",
-  "title": "割草遊戲階段 5：打磨和 Erin 的美術",
+  "title": "割草遊戲階段 5：打磨和總監的美術",
   "owner": "codex",
   "state": "done",
-  "repo": "erin",
+  "repo": "mini-games",
   "branch": "codex/survivor-stage-5-polish",
   "pr": null,
   "brief": "docs/survivor-game-plan.md",

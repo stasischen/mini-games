@@ -3,7 +3,7 @@ verdict: approve
 
 # Grok review: survivor-effect-blocks-step1
 
-Tests: full suite incl. --layout run on Grok's cloud computer (box) via /workspace/erin-ci/run-review-tests.sh — RESULT: PASS (65 PASS lines, layout 6/6).
+Tests: full suite incl. --layout run on Grok's cloud computer (box) via /workspace/arcade-ci/run-review-tests.sh — RESULT: PASS (65 PASS lines, layout 6/6).
 
 ## Files checked
 - games/survivor/engine/effect-blocks.js (new: data recipes, pure step/modify, whitelisted refs, no eval)

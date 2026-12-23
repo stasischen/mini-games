@@ -74,7 +74,7 @@ run("startTrial('assassin','candy-sword');state.trial.elapsed=19.5;finishRun(tru
 const reloaded=createRun({saved:run.storage});assert.equal(reloaded('loadTrialRecords().assassin'),19.5);assert.equal(reloaded('loadTrialRecords().winged'),21.25);
 run("trialMenu('自訂',SurvivorData.defaults());startTrial('assassin','candy-sword');state.trial.elapsed=3;finishRun(true)");assert.equal(run('loadTrialRecords(true).assassin'),3);assert.equal(run('loadTrialRecords().assassin'),19.5);
 const maker=createRun({saved:run.storage,maker:true});maker("startTrial('assassin','candy-sword');state.trial.elapsed=2;finishRun(true)");assert.equal(maker('loadTrialRecords(true).assassin'),2);assert.equal(maker('loadTrialRecords().assassin'),19.5);
-const bad=createRun({saved:{'erin-survivor-trial-best-seconds-v1':'{"assassin":-4,"winged":"1"}'},storageFails:true});assert.equal(bad('Object.keys(loadTrialRecords()).length'),0);bad("startTrial('assassin','candy-sword');state.trial.elapsed=4;finishRun(true)");assert.equal(bad('loadTrialRecords().assassin'),4);
+const bad=createRun({saved:{'arcade-survivor-trial-best-seconds-v1':'{"assassin":-4,"winged":"1"}'},storageFails:true});assert.equal(bad('Object.keys(loadTrialRecords()).length'),0);bad("startTrial('assassin','candy-sword');state.trial.elapsed=4;finishRun(true)");assert.equal(bad('loadTrialRecords().assassin'),4);
 // 計時只取playing的活動dt，入口／暫停不計；慢動作不能讓最佳時間變短。
 fresh();run('state.trial.entry=1;state.bossIntro=1;tick(.2)');assert.equal(run('state.trial.elapsed'),0);
 run("state.trial.entry=0;state.bossIntro=0;state.mode='paused';tick(.5)");assert.equal(run('state.trial.elapsed'),0);

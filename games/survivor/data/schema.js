@@ -1,7 +1,15 @@
 // 共用格式、安全界線與本機儲存。只有明列的欄位可以進入引擎；不執行輸入的程式碼。
 (function (root) {
   'use strict';
-  const KEY = 'erin-survivor-maker-v1';
+  const KEY = 'arcade-survivor-maker-v1';
+  // 改名前的存檔（四個字母開頭）搬過來一次；新名字已有資料就不動，舊的也不刪。
+  try {
+    const store = localStorage;
+    for (const old of Object.keys(store)) {
+      const found = /^[a-z]{4}(-survivor-(?:maker-v1|settings-v3|player-settings-v1|(?:maker-)?(?:trial-)?best-seconds-v1))$/.exec(old);
+      if (found && store.getItem('arcade' + found[1]) === null) store.setItem('arcade' + found[1], store.getItem(old));
+    }
+  } catch (_) { /* 不能存檔時照常玩 */ }
   const copy = value => JSON.parse(JSON.stringify(value));
   const TYPES = { projectile: '發射水球', aoe: '範圍傷害', chain: '連鎖閃電', 'dash-trail': '留下痕跡', slow: '緩速', stun: '暈眩', knockback: '擊退', summon: '召喚小幫手', 'ring-with-gap': '留缺口的圈' };
   const KINDS = { words: '國字扇形', chalk: '粉筆連發', dash: '直線衝撞', rain: '多點範圍', call: '單點範圍', summon: '召喚', ring: '留缺口的圈', wall: '粉筆牆', cage: '衝刺縮圈', leap:'跳上講台',sniper:'粉筆狙擊',barriers:'黑板封路',combo:'黑板擦連衝',tracking:'點名追蹤' };

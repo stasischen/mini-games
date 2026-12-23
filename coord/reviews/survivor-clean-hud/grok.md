@@ -10,10 +10,10 @@ verdict: approve
 - 按鈕：返回（🏠）、⚙️、🌀、💨 都是圓形、只有圖示，保留 aria-label／title；冷卻環沿用 conic-gradient。
 - HUD：四欄位從戰鬥畫面移到設定面板，設定中顯示卡名、等級、流派，並可展開技能樹看合體／終極前置條件。⚙️ 直接暫停並開設定；升級選卡時不會打開。
 - 雷雲折線改用 cameraY 插值，鏡頭捲動後位置正確。
-- ?v= 升到 20261025k，sw.js 升到 erin-games-v15。
+- ?v= 升到 20261025k，sw.js 升到 arcade-games-v15。
 - 沒有使用 roundRect、Array.at、structuredClone；沒有外部素材；文字繁中；範圍符合卡片。
 - 六組 Node 測試在本機重跑全部通過。
 
 ## 小提醒（不擋上線）
 - 升級畫面的技能樹現在也列出合體卡（原本過濾掉），資訊多一點但無害。
-- viewport.html 與實機手感仍待 Erin 在手機／iPad 試玩確認。
+- viewport.html 與實機手感仍待總監在手機／iPad 試玩確認。

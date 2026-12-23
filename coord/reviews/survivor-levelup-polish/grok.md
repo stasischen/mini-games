@@ -8,7 +8,7 @@ Reviewed `git diff main...codex/survivor-levelup-polish` against the §6 Grok ch
 ## Files checked
 - games/survivor/style.css (panel padding 8→4, workspace/card/demo gaps 8/6→4, workspace padding 0)
 - games/survivor/tests/levelup-layout.cjs (blank/share reported per size, threshold unchanged at 18%; rotated Maker check now compares in shell orientation; cleanup waits for Chrome exit with rmSync retries)
-- games/survivor/index.html, preview.html, preview.js, tests/preview-host.cjs (?v=20261025v), sw.js (erin-games-v26)
+- games/survivor/index.html, preview.html, preview.js, tests/preview-host.cjs (?v=20261025v), sw.js (arcade-games-v26)
 - coord/tasks/survivor-levelup-polish.json, docs/survivor-levelup-polish-validation.md
 
 ## Verification (Mac Studio, real Google Chrome, DPR 3, mobile + touch emulation)
@@ -23,4 +23,4 @@ Reviewed `git diff main...codex/survivor-levelup-polish` against the §6 Grok ch
 ## Findings
 1. Previous blocking items fixed: blank space is well under 18% at every size without raising the threshold, and the rotated Maker check no longer false-fails.
 2. Previous cleanup crash fixed.
-3. Non-blocking, still open: preview targets are pinned to home each step, so knockback/pull cards don't visibly push targets. Worth a follow-up card if Erin notices.
+3. Non-blocking, still open: preview targets are pinned to home each step, so knockback/pull cards don't visibly push targets. Worth a follow-up card if the director notices.

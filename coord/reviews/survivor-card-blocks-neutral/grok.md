@@ -13,7 +13,7 @@ e5773ee6060d29a3fc51ccbd530e632fb8b0f20a
 - Minor (pre-existing, not counted): the open preview pane covers the right-side ＋ buttons of shared values (same as PR #83/#86); all ten preview captions are the generic 「使用原本的卡片組合。」 (same kind of note as PR #85); item-rear has no shared-value slider (no tunable values, as the handoff says).
 
 ## Tests
-Ran on Grok's cloud box (not Mac Studio): `/workspace/erin-ci/run-review-tests.sh e5773ee6…` full suite incl. --layout: RESULT PASS, 88 PASS lines, layout 9 sizes, 0 fails.
+Ran on Grok's cloud box (not Mac Studio): `/workspace/arcade-ci/run-review-tests.sh e5773ee6…` full suite incl. --layout: RESULT PASS, 88 PASS lines, layout 9 sizes, 0 fails.
 
 ## Hands-on (box headless Chrome, touch emulation, 1024×461 and 740×360)
 - Maker 技能卡: selected each of the ten item cards; each shows a block stack (not 原本組合) with Chinese triggers (浪花命中時 / 擊倒怪物時 + 糖果炸彈倒數到時 / 小鳥準備啄擊時 / 吸取寶石時 + 計算傷害時 / 普攻命中時 / 計算傷害時 + 計算血條上限時 / 取得卡片時 + 抽升級卡時 / 發動普攻時); folded/unfolded stacks and 共用數值; pressed 「看這個積木的效果」 and a live preview iframe appeared for all ten. Tapped ＋ on 浪花額外擊退距離: 55 → 56; saved, reloaded, and in play GAME_DATA.neutralRules.wavePush was 56.
