@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -856,7 +861,7 @@ function titleDraw(dt) {
   // 關卡
   const y = C + 32, x = CX - 128, h = 86; panel(x, y, 256, h, { fill: open ? '#fff6e0' : '#d8cbb4', r: 12 }); T(open ? st.n : '？？？', CX, y + 22, 23, { fill: st.hell ? '#c8241a' : INK, max: 236 }); T(open ? st.sub : `先過「${STAGES[selS - 1].n}」`, CX, y + 45, 13.5, { fill: '#7a4a2a', w: 700, max: 240 }); if (open) { const b = SV.best[selS]; T(st.hell ? (b ? `最久撐了 ${b} 秒` : '撐到天亮算你厲害') : b ? `最高損失 ${nt(b)} 元` : `目標 ${nt(st.goal)} 元`, CX - (st.hell && !b ? 0 : 34), y + 67, 13.5, { fill: '#c8352a', max: 156 }); if (!st.hell || b) for (let i = 0; i < 3; i++) star5(CX + 62 + i * 21, y + 66, 9, i < (SV.star[selS] || 0) ? '#ffd23f' : '#d8c8a8'); }
   button('prev', x - 47, y + 16, 41, 52, '', { fill: selS ? '#ffd23f' : '#a59c94', dk: '#a8782a', off: !selS }); button('next', x + 262, y + 16, 41, 52, '', { fill: '#ffd23f', dk: '#a8782a', off: selS > 2 }); for (const s of [-1, 1]) { const ax = CX + s * 154.5; poly([[ax + s * 7, y + 42], [ax - s * 6, y + 32], [ax - s * 6, y + 52]]); ink(INK, 0); }
-  const by = y + h + 14; button('go', CX - 112, by, 224, 58, open ? '開始顧店' : '還沒解鎖', { size: 25, fill: '#e8452a', dk: '#8f2414', off: !open }); const sy = by + 73, sw = (UW - 40) / 3; button('home', ui() + 10, sy, sw, 46, '回遊戲樂園', { fill: '#7a6a72', dk: '#483c44', size: 15 }); button('book', ui() + 20 + sw, sy, sw, 46, '圖鑑與貓', { fill: '#3f9a5a', dk: '#22643a', size: 16 }); button('sound', ui() + 30 + sw * 2, sy, sw, 46, SV.sound ? '聲音開' : '聲音關', { fill: '#3f86c8', dk: '#24547e', size: 16 }); T('原版《寵物養成》設計：Erin', CX, Math.min(VH - 14, sy + 66), 12, { st: INK, lw: 4, w: 700 });
+  const by = y + h + 14; button('go', CX - 112, by, 224, 58, open ? '開始顧店' : '還沒解鎖', { size: 25, fill: '#e8452a', dk: '#8f2414', off: !open }); const sy = by + 73, sw = (UW - 40) / 3; button('home', ui() + 10, sy, sw, 46, '回電動間', { fill: '#7a6a72', dk: '#483c44', size: 15 }); button('book', ui() + 20 + sw, sy, sw, 46, '圖鑑與貓', { fill: '#3f9a5a', dk: '#22643a', size: 16 }); button('sound', ui() + 30 + sw * 2, sy, sw, 46, SV.sound ? '聲音開' : '聲音關', { fill: '#3f86c8', dk: '#24547e', size: 16 });
   tag(catOf().n, catX() + 2, C + 6, 13, { bg: '#fff6e0', fill: INK, lw: 2.4 });
 }
 const pick2 = s => s;
@@ -905,3 +910,5 @@ function onKey(k) {
 }
 function onHide() { if (mode === 'play' && !paused) onUI('pause'); }
 boot();
+
+})();
