@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -585,7 +590,7 @@ function title(dt) {
   const wide = VW > 560, px = wide ? CX - 222 : -4, pw = wide ? 444 : VW + 8; if (wide) { ctx.fillStyle = '#57496f'; ctx.fillRect(0, VH - 34, VW, 34); line([[0, VH - 34], [VW, VH - 34]], 2.6, INK); for (let x = 0; x < VW; x += 46) { ctx.fillStyle = '#e8d9a0'; ctx.fillRect(x, VH - 9, 26, 3); } for (let i = 0, x = 22; x < VW; i++, x += 36) if (Math.abs(x - CX) > 236) stamp(crowdIm('elise', i % 23, Math.floor(clock / TB + hs(i) * 2) % 3 ? 0 : 1), x, VH - 14 - 39 - Math.abs(Math.sin(clock * 5 + i)) * 5 - (i % 2) * 8, 0, .88); } ctx.fillStyle = '#2a1c56'; ctx.fillRect(px, yB + 2, pw, VH); ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let x = px; x < px + pw - 12; x += 26) ctx.fillRect(x, yB + 4, 13, VH); line([[px, VH + 9], [px, yB + 2], [px + pw, yB + 2], [px + pw, VH + 9]], 3.4, INK); const y = VH - 288, w = 274; panel(CX - w / 2, y, w, 70, { fill: lk ? '#c9c0d8' : L.hell ? '#ffe0d6' : '#fffaf0', r: 8 }); ctx.save(); ctx.translate(CX, y); ctx.rotate(-.02); rr(-26, -7, 52, 13, 1); ink('rgba(255,210,63,.85)', 0); ctx.restore(); const key = keyOf(selL, SV.diff);
   T(lk ? '？？？' : L.n, CX, y + 21, 22, { fill: lk ? '#6f6488' : INK, max: w - 20 }); T(lk ? `先把「${TRACKS[selL - 1].n}」吵完` : L.sub, CX, y + 41, 13.5, { fill: '#6a5a80', w: 700, max: w - 16 }); if (!lk) { const b = SV.best[key]; T(b ? L.hell ? `最久吵了 ${Math.floor(b)} 秒` : `最吵 ${b} 分貝` : '還沒有人投訴', CX - 40, y + 58, 13, { fill: '#c8352a' }); horn3(CX + 44, y + 57, SV.star[key] || 0, .9); }
   button('prev', CX - w / 2 - 52, y + 8, 46, 52, '◀', { fill: '#cdb9ff', dk: '#6a58a8', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 6, y + 8, 46, 52, '▶', { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 5 }); if (L.hell) tag('里長只有一種音量', CX, VH - 185, 17, { bg: '#5a4a8c', fill: '#ffd9ce' }); else for (let i = 0; i < 3; i++) { const on = SV.diff === i; button('d' + i, CX - 184 + i * 124, VH - 209, 120, 44, DIFF[i].n, { fill: on ? ['#36d3a4', '#ffc93c', '#ff5f57'][i] : '#5a4a8c', dk: on ? ['#14694f', '#96650f', '#8f2430'][i] : '#352a60', size: 17, col: on ? '#fff' : '#cfc3ee', r: 12 }); }
-  button('go', CX - 124, VH - 156, 248, 56, L.hell && !lk ? '開麥克風' : '開始吵', { size: 27, off: lk, fill: '#ff7a3c', dk: '#a33a12' }); const bw = 91, by = VH - 90; button('home', CX - 188, by, bw, 46, '回遊戲樂園', { fill: '#8a7aa8', dk: '#4d4068', size: 15 }); button('free', CX - 93, by, bw, 46, '自由吵', { fill: '#36b38a', dk: '#14694f', size: 17 }); button('album', CX + 2, by, bw, 46, '住戶名冊', { fill: '#d95a9a', dk: '#7a2656', size: 16 }); button('sound', CX + 97, by, bw, 46, SV.sound ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c', size: 16 }); T('原版《小小鋼琴家》設計：Erin', CX, VH - 17, 12, { fill: '#fff', st: '#1f1550', lw: 4, w: 700 });
+  button('go', CX - 124, VH - 156, 248, 56, L.hell && !lk ? '開麥克風' : '開始吵', { size: 27, off: lk, fill: '#ff7a3c', dk: '#a33a12' }); const bw = 91, by = VH - 90; button('home', CX - 188, by, bw, 46, '回電動間', { fill: '#8a7aa8', dk: '#4d4068', size: 15 }); button('free', CX - 93, by, bw, 46, '自由吵', { fill: '#36b38a', dk: '#14694f', size: 17 }); button('album', CX + 2, by, bw, 46, '住戶名冊', { fill: '#d95a9a', dk: '#7a2656', size: 16 }); button('sound', CX + 97, by, bw, 46, SV.sound ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c', size: 16 });
 }
 // ---------- 住戶名冊、稱號 ----------
 function album(dt) {
@@ -645,3 +650,5 @@ function onKey(k) {
 function onHide() { if (mode === 'play' && !S.over && !S.win) setPause(true); if (mode === 'free') F0.rec = 0; }
 A.on = !!SV.sound;
 boot();
+
+})();
