@@ -5,10 +5,10 @@
 ## Mac Studio
 
 - Repo：`~/Dev/projects/arcade`；正式卡在 repo 的 `coord/tasks/`，規格由 JSON 的 brief 連結。
-- 主控使用 Codex，審查由另一個獨立 session 暫代 GROKBOT；恢復時讀 `coord/handoff/latest.md` 與流程變更紀錄。不要求另一個 GitHub 帳號；同作者帳號無法正式 review 時，以 PR 留言保留獨立審查證據。
+- 主控使用 Codex，審查由另一個獨立 Codex session 負責；接手先讀 `coord/handoff/latest.md`。不要求另一個 GitHub 帳號；同作者帳號無法正式 review 時，以 PR 留言保留獨立審查證據。
 - 所有測試都在這台 Mac Studio 跑：`node games/survivor/tools/test.cjs --layout`。Chrome 由既有測試使用本機安裝；不加 GitHub CI，不改既有 Pages 部署。
 - 本機根目錄：`~/.local/share/arcade/`。`inbox/` 私人原話、`logs/` 完整日誌、`screenshots/` 截圖、`history/` 完整對話與舊暫存原件、`backups/` 搬移前備份。公開 coord 保留 Git 管理。
-- 舊 `/tmp/arcade-queue/` 不再是正式來源；六張卡已匯入，其他舊暫存原件備份而不自動新增待辦。
+- 舊 `/tmp/arcade-queue/` 不再是正式來源；正式卡已匯入 repo，其他舊暫存原件備份而不自動新增待辦。
 - launchd `com.stasischen.arcade-watch` 已停用且卸載；舊腳本與 plist 保留供查核，不可未經家長授權重新啟用。舊流程會自動接卡／切分支／提交，與現行流程不同。
 - 主控負責通知審查、追蹤結果、修正後重審，以及每張 PR 結束主動回報並問下一步；不能依檔案變動自行開下一卡。
 

@@ -48,7 +48,7 @@ for(const hp of [61,200]) {
  assert.match(descriptions.SurvivorPreview.describe(data,{kind:'card',id:'auto-heal'}),new RegExp('補 '+Math.ceil(hp/20)+' 滴血'));
 }
 data.schoolRules.refundCharge=.7;assert.match(descriptions.SurvivorPreview.describe(data,{kind:'card',id:'wind-refund'}),/0.7/);
-// 兩個沙盒確實凍結所有遊戲計時；工具 UI 的畫面驗收交 Grok。
+// 兩個沙盒確實凍結所有遊戲計時；工具 UI 的畫面驗收交獨立審查。
 const preview=createRun({preview:{data,spec:{kind:'card',id:'big-water'}}});
 preview('SurvivorDebugTools.options.frozen=true;globalThis.frozenTime=previewTime;stepPreview(.05)');assert.equal(preview('previewTime'),preview('frozenTime'));
 preview(fs.readFileSync(`${__dirname}/../practice-rules.js`,'utf8'));preview(fs.readFileSync(`${__dirname}/../practice-engine.js`,'utf8'));

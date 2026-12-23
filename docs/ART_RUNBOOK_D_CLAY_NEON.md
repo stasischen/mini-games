@@ -2,7 +2,7 @@
 
 版本 1.1（2026-11-01，依 D1 實作回報裁定 5 點）。設計稿由家長在 Claude 畫布上確認（「小怪獸 美術設計稿」D 排三張）；Codex 看不到畫布，**以本文件為準**。
 本方向取代 `coord/tasks/specs/art-direction-v1.md` 的 A／B／C 像素方向；`../arcade-art/STYLE_GUIDE.md` 的像素規則（1px 外框、32 色鎖定、禁止半透明、nearest）**不適用於 D**。
-流程照 `docs/ART_FAST_TRACK.md`：只改允許的檔案、家長看截圖驗收、不走 Dot／Luna／Grok。
+流程照 `docs/ART_FAST_TRACK.md`：只改允許的檔案、家長看截圖驗收、不走 Dot／Luna／獨立審查。
 
 ---
 

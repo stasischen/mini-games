@@ -87,7 +87,7 @@ assert.equal(run('practiceWasHit'),true);
 run('practiceStats={dodged:0,hit:0,streak:0};for(let i=0;i<10;i++){practiceStartRound();practiceScore();}');assert.equal(run('practiceStats.streak'),10);
 console.log('PASS: real melee/projectile/blast practice hit, zero health loss, dash final-frame immunity, ten-dodge challenge');
 
-// 標準測試僅檢查版面測試腳本語法；真實瀏覽器操作交 Grok 執行 --layout。
+// 標準測試僅檢查版面測試腳本語法；真實瀏覽器操作交獨立審查執行 --layout。
 new (require('node:vm').Script)(fs.readFileSync(`${__dirname}/levelup-layout.cjs`,'utf8'));
 
 // 「試這隻」也能練一般國字射擊，實際一輪飛完才結算，不在飛行中重播。

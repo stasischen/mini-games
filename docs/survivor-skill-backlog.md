@@ -618,7 +618,7 @@ Godot §11 對照：本節只補設計文件，沒有改動資料、邏輯、事
 
 ## Maker 調整工具備忘（不實作）
 
-來源：家長同意 Grok 提案，見 `coord/inbox/done/20261026T054927Z-parent-practice-interactive.md`。本輪只做即時預覽與「試這隻」，以下留待後續挑選：
+來源：家長同意的提案，見 `coord/inbox/done/20261026T054927Z-parent-practice-interactive.md`。本輪只做即時預覽與「試這隻」，以下留待後續挑選：
 
 - 0.25 倍慢動作／凍結。
 - 判定框／身體／擊退箭頭的顯示開關。

@@ -8,7 +8,7 @@
 
 ```
 games/
-├── ice-cream-stacker/      ← 第一個遊戲（參考範例）
+├── ice-cream-stacker/      ← 半糖去冰（參考範例）
 └── 你的遊戲名稱/
     ├── index.html           ← 遊戲本體
     ├── game.js              ← 遊戲程式
@@ -40,6 +40,8 @@ git add games/你的遊戲名稱/index.html games/你的遊戲名稱/game.js gam
 git commit -m "新增遊戲：你的遊戲名稱"
 git push origin codex/你的卡片id
 ```
+
+離線不用另外設定：玩家打開過的遊戲，網站會自動存起來，下次沒網路也能玩。
 
 上面只推工作分支；依 `AGENTS.md` 開 PR 並經獨立 session 審查，獲授權的審查員合併後，等待 GitHub Pages 部署成功並確認線上版本。不要直接 push main。
 

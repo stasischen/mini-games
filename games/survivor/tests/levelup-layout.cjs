@@ -32,7 +32,7 @@ armTimeout();
  })()`;
  for(const [width,height] of [[412,915],[384,832],[915,412],[800,360],[732,310],[1024,768],[1024,461],[740,360],[1180,820],[461,1024]]){armTimeout();
   // Page.enable 只在全新 session 呼叫一次。前一尺寸留下的動態 iframe、
-  // 輸入焦點與 Page domain 狀態不應帶進下一個尺寸（Grok 已重現第二輪卡住）。
+  // 輸入焦點與 Page domain 狀態不應帶進下一個尺寸（審查時已重現第二輪卡住）。
   const {targetId}=await send('Target.createTarget',{url:'about:blank'});
   try {
    const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});

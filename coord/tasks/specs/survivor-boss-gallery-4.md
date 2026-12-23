@@ -17,5 +17,5 @@
 - 每一招都有預警（地面範圍、蓄力動作、身上發光），不用文字橫幅；小怪／召喚物只從 Boss 身上冒出，絕不在畫面內憑空出現。
 - HUD 圓形、只有像素圖示，不用 emoji；固定橫向、全螢幕；主角蓄力攻擊只朝前方。
 - 用 survivor-boss-ai 狀態機與 AI 規則積木、survivor-godot-art-prep 的美術清單；資料驅動、Godot 友善，數值在 Maker 可調。
-- 測試：純函式測試；升版本號（version.json、?v=、sw.js）；實作者與審查員都在 Mac Studio 跑 `node games/survivor/tools/test.cjs --layout`，全部 PASS。Grok 審查會在 740×360、1024×461、1180×820 實際操作。
+- 測試：純函式測試；升版本號（version.json、?v=、sw.js）；實作者與審查員都在 Mac Studio 跑 `node games/survivor/tools/test.cjs --layout`，全部 PASS。獨立審查會在 740×360、1024×461、1180×820 實際操作。
 - 不放總監個人資料、不放截圖到 repo。
