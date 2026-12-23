@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -638,8 +643,7 @@ function titleUI(dt) {
   // 選哪一天
   const by = cy + 24, n = 7, bw = Math.min(56, (Math.min(VW, 480) - 20) / 7 - 5), bh = Math.min(54, bw * 1.06), x0 = CX - (n * (bw + 5) - 5) / 2; DAYS.forEach((D, i) => { const lock = i > SV.day, sel = i === selD, X = x0 + i * (bw + 5), Y = by - (sel ? 5 : 0); zone('day' + i, X, by - 6, bw, bh + 12, lock); ctx.globalAlpha = lock ? .55 : 1; dayTile(X, Y, bw, bh, lock ? '？' : D.s, { fill: sel ? '#ffe27a' : '#fffdf4', top: i === 6 ? '#2b2b33' : C.red, col: i > 4 ? C.red : INK }); ctx.globalAlpha = 1; if (SV.grade[i]) { el(X + bw - 5, Y + bh - 4, 10, 10); ink(C.red, 2); T(SV.grade[i], X + bw - 5, Y + bh - 3.5, 12); } });
   const D = DAYS[selD], ty = by + bh + 22; T(`${D.n}　${D.sub}`, CX, ty, 16.5, { st: INK, lw: 5, max: VW - 24 }); const b = SV.best[selD]; T(D.hell ? (SV.hellT ? `最久撐 ${SV.hellT} 秒　最高 $${b || 0}` : '還沒有人活到升旗') : b ? `最高 $${b}` : '還沒有紀錄', CX, ty + 21, 14, { fill: '#ffe27a', st: INK, lw: 4.4 });
-  const gyy = ty + 38, rest = VH - gyy - 22, gh = clamp(rest - 64, 46, 66), sh2 = 44; button('go', CX - 130, gyy, 260, gh, '拉開鐵門', { size: 28, fill: C.red, dk: '#8f2415' }); const sy = Math.min(gyy + gh + 15, VH - 28 - sh2); const bw3 = Math.min(118, (VW - 40) / 3); button('album', CX - bw3 * 1.5 - 8, sy, bw3, sh2, '常客簿', { size: 17, fill: '#3fa58a', dk: '#1d5f4d' }); button('snd', CX - bw3 / 2, sy, bw3, sh2, A.on ? '聲音開' : '聲音關', { size: 17, fill: '#4a90d9', dk: '#26578c' }); button('home', CX + bw3 / 2 + 8, sy, bw3, sh2, '回遊戲樂園', { size: 16, fill: '#8a7078', dk: '#54424a' });
-  T('原版《節奏記憶》設計：Erin', CX, VH - 9, 12, { st: INK, lw: 3.6, w: 700 });
+  const gyy = ty + 38, rest = VH - gyy - 22, gh = clamp(rest - 64, 46, 66), sh2 = 44; button('go', CX - 130, gyy, 260, gh, '拉開鐵門', { size: 28, fill: C.red, dk: '#8f2415' }); const sy = Math.min(gyy + gh + 15, VH - 28 - sh2); const bw3 = Math.min(118, (VW - 40) / 3); button('album', CX - bw3 * 1.5 - 8, sy, bw3, sh2, '常客簿', { size: 17, fill: '#3fa58a', dk: '#1d5f4d' }); button('snd', CX - bw3 / 2, sy, bw3, sh2, A.on ? '聲音開' : '聲音關', { size: 17, fill: '#4a90d9', dk: '#26578c' }); button('home', CX + bw3 / 2 + 8, sy, bw3, sh2, '回電動間', { size: 16, fill: '#8a7078', dk: '#54424a' });
 }
 function youArt(g, t) { folk(g, { hair: 'side', hc: '#5b3320', top: 'apron', tc: '#ffc62e', tc2: '#fffdf4', txt: '代班', mood: 'scared', t, look: Math.sin(t * 1.3) * .8, sweat: 1, armL: 2.3, armR: -.85, bot: 'pants', bc: '#4a5a80', hold: q => { q.save(); q.scale(.46, .46); q.rotate(-1.25); spatArt(q); q.restore(); } }); for (const [x, a] of [[-10, 2.3], [10, -.85]]) { const c = Math.cos(a), s = Math.sin(a); line([[x + c * 4, -38 + s * 4], [x + c * 11, -38 + s * 11]], 9.4, INK, g); line([[x + c * 4, -38 + s * 4], [x + c * 11, -38 + s * 11]], 6.8, '#ff8fb0', g); for (const k of [5, 9]) { el(x + c * k, -38 + s * k, 1.1, 1.1, 0, g); g.fillStyle = '#fff'; g.fill(); } } }
 
@@ -682,3 +686,5 @@ function onKey(k) {
   if (q >= '0' && q <= '9') { const f = foods()[(+q + 9) % 10]; if (f) addFood(f); return true; } let i = 'qwer'.indexOf(q); if (i >= 0) { tapPan(i); return true; } i = 'asd'.indexOf(q); if (i >= 0) { give(i); return true; } i = 'zxc'.indexOf(q); if (i >= 0) { ask(i); return true; } if (q === ' ') { if (G.paper) onUI('paper'); else if (G.gos.length) onUI('g0'); else soulOn(); return true; } if (q === 'Backspace') { eatTray(G.tray.length - 1); return true; } if (q === 'Enter') { soulOn(); return true; } return false;
 }
 boot();
+
+})();
