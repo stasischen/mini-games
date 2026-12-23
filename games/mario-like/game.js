@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -761,7 +766,7 @@ function titleUI(dt) {
   const px = CX - UW / 2, g = ctx.createLinearGradient(0, y0 - 10, 0, y0 + 40); ctx.fillStyle = '#5a4a7a'; ctx.fillRect(0, y0 + 2, VW, bh); ctx.fillStyle = '#6a5a8c'; for (let X = 0; X < VW; X += 26) ctx.fillRect(X, y0 + 2, 13, bh); line([[-10, y0 + 2], [VW + 10, y0 + 2]], 5, INK); ctx.beginPath(); ctx.moveTo(px - (wide ? 40 : 0), y0 + 16); ctx.quadraticCurveTo(CX, y0 + 32, px + UW + (wide ? 40 : 0), y0 + 16); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   const sc = Math.min(1, UW / 390), cw = (UW - 16) / 4; for (let i = 0; i < 4; i++) { const X = px + 8 + cw * (i + .5), Y = y0 + 21 + (i === 1 || i === 2 ? 4 : 0), on = i === selS, lk = i > SV.stage, c = ['#ffd23f', '#5bbf8a', '#ff8a5c', '#8a9ab8'][i], an = Math.sin(t * 2.2 + i) * .05; UI.push({ id: 'st' + i, x: X - cw / 2 + 2, y: y0 + 8, w: cw - 4, h: 92 }); ctx.save(); ctx.translate(X, Y); ctx.rotate(an); const s = (on ? 2.3 : 1.95) * sc; ctx.scale(s, s); clothArt(ctx, { k: i === 3 ? 'hoodie' : 'tee', c: lk ? '#8f86a0' : c, d: lk ? '#8f86a0' : c }); ctx.restore(); ctx.save(); ctx.translate(X, Y); ctx.rotate(an); T(S && STAGES[i].s, 0, 44 * sc, on ? 20 : 17, { fill: lk ? '#d8d0e0' : '#fff', st: INK, lw: 4.6, max: 44 }); if (lk) { rr(-9, 60 * sc, 18, 14, 3); ink('#ffd23f', 2.2); ctx.beginPath(); ctx.arc(0, 60 * sc, 5.5, Math.PI, 0); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } else { const b = SV.best[STAGES[i].id]; if (b && b.win) { T('收完', 0, 66 * sc, 12, { fill: '#d5ffc8', st: INK, lw: 3.4 }); } } for (const e of [-1, 1]) { ctx.save(); ctx.translate(e * 12 * sc, 0); ctx.scale(1.3, 1.3); pin(ctx); ctx.restore(); } if (on) { poly([[-9, 92 * sc], [9, 92 * sc], [0, 82 * sc]]); ink('#ffd23f', 2.4); } ctx.restore(); }
   const b = SV.best[S.id], yy = y0 + 122; T(S.n, CX, yy, 23, { st: INK, lw: 6, fill: '#ffd23f' }); T(lock ? `先把「${STAGES[selS - 1].n}」收完` : b && (b.n || b.m) ? (S.loop ? `最遠跑了 ${b.m} 公尺` : b.n ? `最多收回 ${b.n} 件，媽媽要 ${S.need} 件` : S.sub) : S.sub, CX, yy + 22, 13.5, { st: INK, lw: 4, w: 700, max: UW - 30 });
-  button('go', CX - 124, yy + 38, 248, 60, lock ? '門鎖著' : '去收！', { size: 30, off: lock }); const y3 = yy + 108, bh2 = 52, bw = (UW - 40) / 3, x = px + 12, sn = SPEC.filter(s => SV.spec[s.n]).length; button('home', x, y3, bw, bh2, '回遊戲樂園', { size: 15, fill: '#8d7a80', dk: '#54424a' }); button('closet', x + bw + 8, y3, bw, bh2, `衣櫃 ${sn}／16`, { size: 16, fill: '#3f9a5a', dk: '#22643a' }); button('sound', x + bw * 2 + 16, y3, bw, bh2, SV.sound ? '聲音開' : '聲音關', { size: 16, fill: '#4a90d9', dk: '#26578c' }); T('原版《小冒險家》設計：Erin', CX, y3 + bh2 + 13, 11.5 / Math.min(1, SC), { st: INK, lw: 3.4, w: 700 });
+  button('go', CX - 124, yy + 38, 248, 60, lock ? '門鎖著' : '去收！', { size: 30, off: lock }); const y3 = yy + 108, bh2 = 52, bw = (UW - 40) / 3, x = px + 12, sn = SPEC.filter(s => SV.spec[s.n]).length; button('home', x, y3, bw, bh2, '回電動間', { size: 15, fill: '#8d7a80', dk: '#54424a' }); button('closet', x + bw + 8, y3, bw, bh2, `衣櫃 ${sn}／16`, { size: 16, fill: '#3f9a5a', dk: '#22643a' }); button('sound', x + bw * 2 + 16, y3, bw, bh2, SV.sound ? '聲音開' : '聲音關', { size: 16, fill: '#4a90d9', dk: '#26578c' });
 }
 
 // ---------- 衣櫃 ----------
@@ -809,3 +814,5 @@ function onKey(k) {
 }
 window.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') tapUp(); });
 A.on = !!SV.sound; if (selS > SV.stage) selS = SV.stage; boot();
+
+})();
