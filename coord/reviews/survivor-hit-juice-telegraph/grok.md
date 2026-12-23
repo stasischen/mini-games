@@ -14,7 +14,7 @@ git diff main...codex/survivor-hit-juice-telegraph: engine/weapons.js (heavy fla
 - Backlog items (dash thrust vs charged thrust, 740×360 practice tab) recorded only in docs. OK.
 
 ## Tests
-Machine: Grok box (cloud computer), `/workspace/erin-ci/run-review-tests.sh b4512786…` → RESULT: PASS, 80 PASS lines, all layout sizes passed (incl. --layout).
+Machine: Grok box (cloud computer), `/workspace/arcade-ci/run-review-tests.sh b4512786…` → RESULT: PASS, 80 PASS lines, all layout sizes passed (incl. --layout).
 
 ## Hands-on (box, headless Chrome 156, touch emulation, 1024×461 and 740×360)
 - Main game, candy greatsword: joystick drag moved hero (+112 px). With enemies close, meleeImpact fired on every real hit: normal hits hitStop 0.05 s, shake 2 px, squash 0.14, impactFlash; 3rd combo / charged heavy=true gives 0.075 s and 3 px. Intensity 2 doubles (0.10 / 0.15 s, 4–6 px, squash 0.28); intensity 0 leaves hitStop and shake at 0. Screenshot shows crescent trail and sparks, no hitbox fan in normal play.
@@ -23,4 +23,4 @@ Machine: Grok box (cloud computer), `/workspace/erin-ci/run-review-tests.sh b451
 
 ## Notes (non-blocking)
 - Practice room now sets gameSettings.vibration=true so hit shake shows there; player damage is disabled in practice so no phone buzz is triggered.
-- Whether the effect strength and telegraph timing feel right is for Erin's playtest.
+- Whether the effect strength and telegraph timing feel right is for the director's playtest.

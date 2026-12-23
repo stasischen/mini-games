@@ -15,7 +15,7 @@ dd9cbcdcc3c3218a02589607996b2823f40fa6ab
 - Minor (non-blocking, carried over): the event warning text still uses the original event name (e.g. 「蒲公英湧潮！」) even when the event's monster is changed.
 
 ## Tests
-- Box (`/workspace/erin-ci/run-review-tests.sh dd9cbcd…`): RESULT: PASS, 93 PASS lines, full --layout included (the 732×310 classroom check that failed before now passes). Ran on the box; Mac Studio fallback not needed.
+- Box (`/workspace/arcade-ci/run-review-tests.sh dd9cbcd…`): RESULT: PASS, 93 PASS lines, full --layout included (the 732×310 classroom check that failed before now passes). Ran on the box; Mac Studio fallback not needed.
 
 ## Hands-on (box headless Chrome, touch emulation)
 - 732×310, 1024×461, 740×360: footer 試玩 tapped on 關卡 tab for 糖果森林 → `?maker=1&play=1&stage=classroom`, 餅乾森林 → `&stage=playground`, 出怪節奏 / 巧克力大熊 → plain play URL (classroom); also from a non-關卡 tab. Game loads, no page errors (was ReferenceError before).

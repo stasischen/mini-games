@@ -45,7 +45,7 @@ for (const file of ['index.html', 'preview.html', 'preview.js', 'practice.html',
 const swPath = path.join(repo, 'sw.js');
 let sw = fs.readFileSync(swPath, 'utf8');
 if (writing) {
-  sw = sw.replace(/const CACHE_NAME = '[^']+';/, `const CACHE_NAME = 'erin-games-${version}';`);
+  sw = sw.replace(/const CACHE_NAME = '[^']+';/, `const CACHE_NAME = 'arcade-games-${version}';`);
   const dependencies = ['manifest.js', 'practice.html', 'practice.css', 'upgrade.css', 'practice-rules.js', 'practice-host.js', 'practice-engine.js', ...files, ...makerFiles, ...dataFiles, ...artFiles].map(file => `games/survivor/${file}`);
   for (const file of dependencies) if (!sw.includes(`'${file}'`)) {
     sw = sw.replace('const PRECACHE_URLS = [', `const PRECACHE_URLS = [\n  '${file}',`);
@@ -54,7 +54,7 @@ if (writing) {
 }
 const cacheContext = vm.createContext({URL, self: {addEventListener() {}, location: {href: 'http://localhost/mini-games/sw.js'}}});
 vm.runInContext(sw + '\nglobalThis.cacheName = CACHE_NAME; globalThis.urls = PRECACHE_URLS;', cacheContext);
-assert.equal(cacheContext.cacheName, `erin-games-${version}`, 'CACHE_NAME differs from version.json');
+assert.equal(cacheContext.cacheName, `arcade-games-${version}`, 'CACHE_NAME differs from version.json');
 for (const file of ['manifest.js', 'game.js', 'practice.html', 'practice.css', 'upgrade.css', 'practice-rules.js', 'practice-host.js', 'practice-engine.js', ...files, ...makerFiles, ...dataFiles, ...artFiles]) {
   assert.ok(cacheContext.urls.includes(`/mini-games/games/survivor/${file}`), `not precached: ${file}`);
 }

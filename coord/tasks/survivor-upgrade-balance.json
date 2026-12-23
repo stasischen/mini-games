@@ -4,12 +4,12 @@
   "title": "升級選擇與數值平衡",
   "owner": "codex",
   "state": "done",
-  "repo": "erin",
+  "repo": "mini-games",
   "branch": "codex/survivor-upgrade-balance",
   "pr": 113,
   "brief": "coord/tasks/specs/survivor-upgrade-balance.md",
   "waitingFor": null,
-  "next": "已結案：Erin #113 合併 07d10ea8，原獨立審查通過。保留限制：Dot 自然局未測到三槽上限、未獲截圖；自動測試已覆蓋。未開工下一卡。",
+  "next": "已結案：mini-games #113 合併 07d10ea8，原獨立審查通過。保留限制：Dot 自然局未測到三槽上限、未獲截圖；自動測試已覆蓋。未開工下一卡。",
   "reviewers": [
     "luna",
     "grok"

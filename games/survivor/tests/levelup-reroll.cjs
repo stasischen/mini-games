@@ -55,7 +55,7 @@ for (const value of [0,1,9,-1,10,1.5,null,'2']) {
 const data = JSON.parse(run('JSON.stringify(SurvivorData.defaults())'));
 for (const count of [0,4]) {
   data.tuning.levelupRerolls = count;
-  const maker = createRun({maker:true,saved:{'erin-survivor-maker-v1':JSON.stringify(data)}});
+  const maker = createRun({maker:true,saved:{'arcade-survivor-maker-v1':JSON.stringify(data)}});
   maker('resetGame();chooseUpgradeCards();rerollUpgradeCards();');
   assert.equal(maker('state.rerollsRemaining'), Math.max(0,count-1));
   maker('resetGame();');

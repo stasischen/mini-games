@@ -15,6 +15,6 @@ verdict: approve
 - Later: second weapon (紙飛機／泡泡棒) with weapon-specific synergies; 360° aiming marked not applicable.
 - Required overlaps noted: Isaac item stacking, Gungeon weapon synergies, weapon backlog, balance principles; extra useful overlaps (bullet split, slow/stun, orbit vs 泡泡護盾, 2-upgrade-line limit).
 - Source link to the archived inbox resolves relative to docs/.
-- Open questions are clearly left for Erin and the parent; nothing claimed as implemented.
+- Open questions are clearly left for the director and the parent; nothing claimed as implemented.
 
 No changes needed.

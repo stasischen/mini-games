@@ -1,6 +1,6 @@
 // 可移植案例：舊偏好 → 獨立偏好；明確選擇優先；偏好不改玩法、作品、血量。
 const assert=require('node:assert/strict'),createRun=require('./maker-support.cjs');
-const key='erin-survivor-player-settings-v1',old='erin-survivor-settings-v3',work='erin-survivor-maker-v1';
+const key='arcade-survivor-player-settings-v1',old='arcade-survivor-settings-v3',work='arcade-survivor-maker-v1';
 const seed=createRun(),data=JSON.parse(seed('JSON.stringify(SurvivorData.defaults())'));
 const legacy={...data,attackMode:'auto',attackModeChosen:true,joystick:{follow:false,radius:55,deadZone:8},hitJuice:{enabled:false,intensity:1.5}};
 delete legacy.playerDefaults;

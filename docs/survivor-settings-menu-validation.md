@@ -13,7 +13,7 @@
 
 ## 儲存與遷移契約
 
-個人設定鍵為 `erin-survivor-player-settings-v1`；僅儲存 `playerDefaults` 定義的偏好欄位，不寫入血量、傷害或整份作品。作品鍵維持 `erin-survivor-maker-v1`，新增可序列化的 `playerDefaults`，只作為沒有個人偏好的玩家起點。Maker 試玩尊重個人設定；內嵌展示與練習預覽使用作品預設，不能覆寫個人偏好。
+個人設定鍵為 `arcade-survivor-player-settings-v1`；僅儲存 `playerDefaults` 定義的偏好欄位，不寫入血量、傷害或整份作品。作品鍵維持 `arcade-survivor-maker-v1`，新增可序列化的 `playerDefaults`，只作為沒有個人偏好的玩家起點。Maker 試玩尊重個人設定；內嵌展示與練習預覽使用作品預設，不能覆寫個人偏好。
 
 載入優先序：個人設定 → 舊 v3 設定與舊作品的偏好 → 作品／內建預設。遷移只建立新鍵，不刪除或改寫舊鍵。舊作品缺 `playerDefaults` 時，由舊攻擊模式、搖桿及 `hitJuice` 轉入。舊 v3 攻擊模式只有 `attackModeChosen: true` 才保留自動，不能借用另一份作品的明確選擇標記；其餘未明確選過自動的舊紀錄使用手動。新作品中的舊根層欄位保留作為相容資料，Maker 只編輯 `playerDefaults`。
 
@@ -49,7 +49,7 @@
 4. Maker 的預設設定可收合／儲存；怪物頁無個人手感面板。修改作品預設不會蓋掉已有個人設定；移除個人鍵模擬新玩家後能採用作品預設。
 5. iPad／觸控拖動設定不會啟動遊戲搖桿，旋轉後沿用固定橫向與安全區；音訊仍遵守第一次使用者互動才解鎖。
 
-本紀錄是作者的實作與測試交接，Grok 仍需針對 erin-watch 提交後的完整 SHA 獨立審查。Erin 試玩與家長最後確認尚待審查通過後進行。
+本紀錄是作者的實作與測試交接，Grok 仍需針對 arcade-watch 提交後的完整 SHA 獨立審查。總監試玩與家長最後確認尚待審查通過後進行。
 
 ## Godot §11 對照
 
@@ -63,14 +63,14 @@
 
 處理 `20261026T083221Z-parent-nudge-settings-menu.md`：目前分支已有完成提交 `1a306bf`，此次提醒沒有新增規格。repo 未找到 `settings.md`，依本卡 brief、原始要求及追加要求續接；沒有重新製作已完成的功能，也沒有修改遊戲程式或版本號。
 
-重新執行指定的 `node games/survivor/tools/test.cjs`，各項皆輸出 PASS，包含 `settings-menu.cjs`，未執行 `--layout` 或瀏覽器。這是作者測試紀錄，尚待 Grok 針對 erin-watch 提交後的完整 SHA 獨立審查及上列兩種尺寸實際操作。
+重新執行指定的 `node games/survivor/tools/test.cjs`，各項皆輸出 PASS，包含 `settings-menu.cjs`，未執行 `--layout` 或瀏覽器。這是作者測試紀錄，尚待 Grok 針對 arcade-watch 提交後的完整 SHA 獨立審查及上列兩種尺寸實際操作。
 
-本輪僅更新收件匣、卡片及交接文件；Godot §11 適用檢查與差距沿用前節，沒有更動資料、規則或素材。目前無待 Erin 決定事項。commit、push、PR 由 erin-watch 代辦。
+本輪僅更新收件匣、卡片及交接文件；Godot §11 適用檢查與差距沿用前節，沒有更動資料、規則或素材。目前無待總監決定事項。commit、push、PR 由 arcade-watch 代辦。
 
 ## Grok 回饋修正（2026-10-26T08:50:37.143622Z）
 
 已處理 `20261026T084500Z-grok-feedback-settings-menu.md` 與 `20261026T084822Z-parent-nudge-settings-menu.md`。依 Grok 指定，將 `tests/levelup-layout.cjs` 的已取得卡片入口由 `openSettings()` 改為 `togglePause()`，同步修正註解，對應卡片現位於暫停選單的行為。沒有更動遊戲程式或資源，版本維持 `20261026aa`。repo 無 `settings.md`，以原始要求、追加要求及 Grok 審查紀錄續做。
 
-指定的 `node games/survivor/tools/test.cjs` 全數 PASS、exit 0；依要求未執行 `--layout` 或瀏覽器，修正後的版面測試請 Grok 在 erin-watch 提交的新 SHA 上重跑。Grok 先前在 1024×461、740×360 的操作結果見其審查紀錄。Maker 預設設定保持展開的非必要建議本輪未改。
+指定的 `node games/survivor/tools/test.cjs` 全數 PASS、exit 0；依要求未執行 `--layout` 或瀏覽器，修正後的版面測試請 Grok 在 arcade-watch 提交的新 SHA 上重跑。Grok 先前在 1024×461、740×360 的操作結果見其審查紀錄。Maker 預設設定保持展開的非必要建議本輪未改。
 
-Godot §11：本輪僅修改網頁操作測試入口與交接紀錄，不涉及規則、資料、事件、素材或音訊；平台版面測試仍由網頁環境驗證，前節移植差距不變。無待 Erin 決定事項；commit、push 與 PR 由 erin-watch 代辦。
+Godot §11：本輪僅修改網頁操作測試入口與交接紀錄，不涉及規則、資料、事件、素材或音訊；平台版面測試仍由網頁環境驗證，前節移植差距不變。無待總監決定事項；commit、push 與 PR 由 arcade-watch 代辦。

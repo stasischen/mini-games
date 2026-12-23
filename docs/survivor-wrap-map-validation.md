@@ -1,7 +1,7 @@
 # 環形地圖驗證與交接
 
 來源：`coord/inbox/done/20261025T150111Z-parent-wrap-map.md`。
-分支：`codex/survivor-wrap-map`；版號：`20261025ab`。提交、push 與 PR 由 erin-watch 代辦；本紀錄是實作驗證，不是同儕審查。
+分支：`codex/survivor-wrap-map`；版號：`20261025ab`。提交、push 與 PR 由 arcade-watch 代辦；本紀錄是實作驗證，不是同儕審查。
 
 ## 完成內容
 
@@ -26,4 +26,4 @@
 
 ## Grok 與家長後續
 
-請 Grok 審查 erin-watch 提交後的完整 SHA，並在可啟動真實 Chrome 的環境補跑 `node games/survivor/tools/test.cjs --layout`。請 Erin 於電腦及 iPad 試玩上下、左右及角落的循環，確認甜點森林的視覺、接縫、老師招式及技能展示。尚未由 Erin 確認外觀；未 merge 或 push main。
+請 Grok 審查 arcade-watch 提交後的完整 SHA，並在可啟動真實 Chrome 的環境補跑 `node games/survivor/tools/test.cjs --layout`。請總監於電腦及 iPad 試玩上下、左右及角落的循環，確認甜點森林的視覺、接縫、老師招式及技能展示。尚未由總監確認外觀；未 merge 或 push main。

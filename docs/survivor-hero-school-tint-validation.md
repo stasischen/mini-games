@@ -12,7 +12,7 @@
 
 指定一般測試：`node games/survivor/tools/test.cjs`。新案例涵蓋未選／中立、三系、同票與主系改變、三種雙色、實際像素生成的色盤／陰影／眼白／受傷表情、圖片快取、雙關卡／雙武器／左右朝向接合、變身及重開。
 
-依家長指示，Codex 不執行 Chrome／`--layout`。Grok 請審查 erin-watch 提交的最後實質 SHA，並在 Mac Studio 確認兩種背景的輪廓辨識、雷火花、兩把武器的移動／受傷／變身／雙色畫面。Erin 試玩時確認配色是否清楚。
+依家長指示，Codex 不執行 Chrome／`--layout`。Grok 請審查 arcade-watch 提交的最後實質 SHA，並在 Mac Studio 確認兩種背景的輪廓辨識、雷火花、兩把武器的移動／受傷／變身／雙色畫面。總監試玩時確認配色是否清楚。
 
 ## Godot §11
 

@@ -99,7 +99,7 @@ assert.equal(run('state.dashCharges'),1); assert.ok(run('state.bomb'));
 run('state.dashCooldown = 0; windowListeners.keydown[0](key(" ",true));'); assert.equal(run('state.dashCooldown'), 0);
 run('windowListeners.keydown[0](key("Escape"));'); assert.equal(run('state.mode'), 'paused');
 // 設定相容 v3、缺欄位補預設。
-const saved = setup({'erin-survivor-settings-v3': JSON.stringify({playerHealth:110,dashCooldown:99})});
+const saved = setup({'arcade-survivor-settings-v3': JSON.stringify({playerHealth:110,dashCooldown:99})});
 assert.equal(saved('gameSettings.playerHealth'), 110); assert.equal(saved('gameSettings.dashCooldown'), 8); assert.equal(saved('gameSettings.bombDamage'), 100);
 saved('updateSettingValue("bombDamage", 150); gameSettings = loadSavedSettings();'); assert.equal(saved('gameSettings.bombDamage'), 100); // 玩家儲存不再包含傷害數值
 // 座標測試包含非零原點、90 度旋轉與縮放；拖曳要沿玩家看到的遊戲方向。
@@ -138,7 +138,7 @@ run(`showOverlay('paused'); window.innerWidth = 900; window.innerHeight = 600;
   elements.gameCanvas.clientWidth = 800; elements.gameCanvas.clientHeight = 500; resize();`);
 assert.equal(run('state.mode'), 'paused'); assert.equal(run('state.width'),run('worldViewport(800,500).width'));
 assert.equal(run('typeof maybeShowPortraitHint'), 'undefined');
-assert.equal(run('storage["erin-survivor-portrait-hint-v1"]'), undefined);
+assert.equal(run('storage["arcade-survivor-portrait-hint-v1"]'), undefined);
 console.log('PASS: landscape/rotated/scaled joystick, multipointer actions, canvas size, resize input reset/progress/pause, removed portrait hint');
 console.log('PASS: dash duration/direction/wrap/invincibility, bomb delay/range/knockback/kills/boss, cooldown/pause/restart, multipointer/keyboard, settings');
 

@@ -16,7 +16,7 @@
 
 ## 只改資料做新卡的例子
 
-以下是開發者修改內建資料的示範，**本次沒有新增這張卡或決定其玩法**。名稱與數值僅用來示範；正式加入仍由 Erin 決定。
+以下是開發者修改內建資料的示範，**本次沒有新增這張卡或決定其玩法**。名稱與數值僅用來示範；正式加入仍由總監決定。
 
 1. 在 `data/defaults.js` 複製靜電卡，改成新 id/name/icon，保持完整欄位，例如 id `example-pulse`，effects 改成 `[{"type":"chain","feature":"example-pulse","power":1}]`。選用已存在的 icon。內建卡集合會成為 schema 的合法 id 集合；舊 Maker 作品仍由現有遷移補齊預設卡。
 2. 在 `engine/effect-blocks.js` 的 recipes 加入以下物件：

@@ -3,7 +3,7 @@ verdict: approve
 
 ## Files checked
 - games/survivor/game.js (BOSS_TUNING / BOSS_MOVES, beginBossMove, fireBossFan, ringPoints, updateBoss, drawBossMoves, tick, render)
-- games/survivor/index.html (?v=20261025n), sw.js (erin-games-v18)
+- games/survivor/index.html (?v=20261025n), sw.js (arcade-games-v18)
 - games/survivor/tests/boss-moves.cjs, balance.cjs, enemy-shoot.cjs
 - coord/tasks/survivor-boss-moves.json, coord/knowledge/DECISIONS.md, docs/survivor-boss-moves-validation.md
 
@@ -15,4 +15,4 @@ verdict: approve
 - Caps/pools: 8 hazards pooled, 36 teacher shots, shots have a 4 s life; reset/finishRun clear moves. dt-based timing; invincibility still shared with existing protection.
 - Conventions: tuning block at top of game.js with kid-readable ✏️ comments; ?v= and sw cache bumped; no new external assets; no roundRect/.at/structuredClone added.
 - Tests: node --check passes and all 9 games/survivor/tests/*.cjs pass on the Mac Studio.
-- Minor (non-blocking): new boss-move hits in bossHurtPlayer don't call navigator.vibrate like other hits do; can be aligned later. Balance (12 damage, pacing) still needs Erin's playtest.
+- Minor (non-blocking): new boss-move hits in bossHurtPlayer don't call navigator.vibrate like other hits do; can be aligned later. Balance (12 damage, pacing) still needs the director's playtest.

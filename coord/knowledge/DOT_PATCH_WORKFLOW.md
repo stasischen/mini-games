@@ -4,7 +4,7 @@ Status: active for the PR104 HUD pilot and subsequent parent-authorized cards. D
 
 ## Roles and sequence
 
-1. Erin controller opens/updates the one active task with acceptance criteria, allowed files, branch, full base SHA and expected version. Existing PRs stay on their branch; do not create another PR for review corrections.
+1. The director controller opens/updates the one active task with acceptance criteria, allowed files, branch, full base SHA and expected version. Existing PRs stay on their branch; do not create another PR for review corrections.
 2. Dot reads the pinned source and produces an exact unified patch (or exact before/after edits agreed by both sides), changed-file list, reasoning, patch digest and honest self-test/untested notes. This is a code proposal: Dot does not write the GitHub repository, push, open PRs or merge.
 3. A separate Luna session on Mac reviews the source/patch against the card, privacy and game rules. It either requests a revised patch from Dot or approves that exact patch hash. Reviewing Dot's own output is self-check, not independent approval.
 4. After review, Luna checks the base SHA, file allowlist and `git apply --check`, then applies exactly the reviewed patch to the task branch on Mac. It does not guess missing hunks, quietly rewrite logic or apply against a changed base. Any substantive correction returns to Dot and is re-reviewed. The applying reviewer is not the originator of the patch logic; this provenance is recorded.

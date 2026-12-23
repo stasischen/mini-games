@@ -169,7 +169,6 @@ a.game-card:focus-visible {
   .game-card--empty:nth-child(4n + 3) { grid-column: span 2; }
 }
 
-/* 頁尾 */
 @media (prefers-reduced-motion: reduce) {
   .game-card img { transition: none; }
 }

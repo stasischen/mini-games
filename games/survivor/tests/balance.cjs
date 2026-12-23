@@ -102,10 +102,10 @@ run('for (let i = state.effects.length; i < 90; i++) burst(0, 0, "#fff", 1); res
 assert.equal(run('state.effects.length'), 90);
 assert.equal(run('state.effects.some(e => e.text === "穿！")'), true);
 // 舊版設定不覆蓋新版預設；v3 自訂仍可保留；損毀存檔可開遊戲。
-const old = setup({ 'erin-survivor-settings-v1': JSON.stringify({ playerHealth: 200, enemySpeed: 30 }) });
+const old = setup({ 'arcade-survivor-settings-v1': JSON.stringify({ playerHealth: 200, enemySpeed: 30 }) });
 assert.equal(old('gameSettings.playerHealth'), 90);
 assert.equal(old('gameSettings.enemySpeed'), 75);
-const previous = setup({ 'erin-survivor-settings-v2': JSON.stringify({ playerHealth: 80, teacherHealth: 2400, enemyShotDamage: 8 }), 'erin-survivor-best-seconds-v1': '123.5' });
+const previous = setup({ 'arcade-survivor-settings-v2': JSON.stringify({ playerHealth: 80, teacherHealth: 2400, enemyShotDamage: 8 }), 'arcade-survivor-best-seconds-v1': '123.5' });
 assert.equal(previous('gameSettings.playerHealth'), 90);
 assert.equal(previous('gameSettings.teacherHealth'), 2000);
 assert.equal(previous('gameSettings.enemyShotDamage'), 6);
@@ -115,9 +115,9 @@ assert.equal(previous('gameSettings.playerHealth'), 90); // 玩家偏好不再�
 previous('resetSettingsButton.listeners.click(); resetGame(); state.player.x = 400; state.player.y = 300; updateCamera();');
 assert.equal(previous('state.player.health'), 110); // 恢復玩家偏好不改玩法或回血
 assert.equal(previous('bestRecord'), 123.5);
-const current = setup({ 'erin-survivor-settings-v3': JSON.stringify({ playerHealth: 110 }) });
+const current = setup({ 'arcade-survivor-settings-v3': JSON.stringify({ playerHealth: 110 }) });
 assert.equal(current('gameSettings.playerHealth'), 110);
-assert.equal(setup({ 'erin-survivor-settings-v3': '{bad' })('gameSettings.teacherHealth'), 2000);
+assert.equal(setup({ 'arcade-survivor-settings-v3': '{bad' })('gameSettings.teacherHealth'), 2000);
 fresh();
 assert.equal(run('state.bossRest'), 0);
 assert.equal(run('experienceNeeded()'), 5);

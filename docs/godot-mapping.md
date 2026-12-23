@@ -7,7 +7,7 @@
 1. 把 PNG 放在 `games/survivor/art/characters/`、`moves/`、`effects/`、`backgrounds/` 或 `icons/`。Godot 專案以 `games/survivor/` 為根時即為 `res://art/...`。保留可編輯原稿，來源寫入 `assets/CREDITS.md`。
 2. 在 `art-manifest.js` 找同一個穩定 id，將 `sheet: null` 改成例如 `art/characters/player.png`，修改 `frameSize`、動畫及錨點。所有其他欄位維持純資料；每個物件一行方便查找。清單用 classic JS 包裝以保留同步啟動、直接開檔與既有 Maker；裡面的物件可直接 JSON 序列化，沒有函式或 Canvas。
 3. 用 `version.json` 升版，再以 `tools/version.cjs --write` 同步 HTML、展示／練習入口及離線快取。新圖片也會納入快取檢查。未載好、載入失敗或缺少影格時使用原圖。HTML 圖示載好後會更新原節點。
-4. 交 Grok 檢查三個尺寸及實際操作；Erin 決定正式圖案與是否喜歡。這張卡未選擇新美術或引入外部素材。
+4. 交 Grok 檢查三個尺寸及實際操作；總監決定正式圖案與是否喜歡。這張卡未選擇新美術或引入外部素材。
 
 清單是美術唯一的路徑入口。`SPRITES` 保留舊程式覆寫相容介面，已移除另一套圖片載入器；新素材不再填它。造型選單仍使用 `spriteId`，舊 Maker 作品不需改格式。
 
@@ -78,7 +78,7 @@ frameDurations 為秒；可設 SpriteFrames animation_speed=1，逐幀相對 dur
 
 `SurvivorTiming`、武器／敵人／Boss 規則決定 windup → active → recovery → cooldown 及傷害進入事件。美術只讀這些狀態。cooldown 的顯示可用 idle；美術沒有命中回呼，不能使用 animation_finished、frame_changed 或方法軌道造成傷害，也不能因播放完畢提早收招。
 
-角色以走路、受傷、暈眩和既有攻擊狀態選動畫。`move/boss-<招式id>` 與 `move/enemy-<種類id>` 是附加在原本幾何上的招式裝飾，預警區／安全缺口／練習命中框仍依邏輯尺寸繪製，換圖不會刪除它們。顯示時計用遊戲秒數或 VFX 已過秒數；不影響時機積木。若希望新增完整逐階段演出，仍須由 Erin 決定表現，本卡不調整時長。
+角色以走路、受傷、暈眩和既有攻擊狀態選動畫。`move/boss-<招式id>` 與 `move/enemy-<種類id>` 是附加在原本幾何上的招式裝飾，預警區／安全缺口／練習命中框仍依邏輯尺寸繪製，換圖不會刪除它們。顯示時計用遊戲秒數或 VFX 已過秒數；不影響時機積木。若希望新增完整逐階段演出，仍須由總監決定表現，本卡不調整時長。
 
 ## 積木與 Godot Custom Resource
 
@@ -129,6 +129,6 @@ Maker 現存作品先經 `data/schema.js` 的驗證／舊作品遷移，再由�
 
 Codex 只執行 `node games/survivor/tools/test.cjs`（不加 --layout）。Grok 應補 740×360、1024×461、1180×820 操作與 layout：遊戲、Maker 造型、技能展示、招式練習、HUD 圓形像素按鈕，以及老師／小怪的預警是否與原先相同。
 
-本卡驗證結果：`node games/survivor/tools/test.cjs` 全部通過（exit 0）；`git diff --check` 通過。未執行 --layout 或 Godot；實機與三尺寸操作交 Grok。提交、push、開 PR 由 erin-watch 執行。
+本卡驗證結果：`node games/survivor/tools/test.cjs` 全部通過（exit 0）；`git diff --check` 通過。未執行 --layout 或 Godot；實機與三尺寸操作交 Grok。提交、push、開 PR 由 arcade-watch 執行。
 
 Grok 浮點尾差回饋修正：本輪僅調整測試、基準與交接文件，沒有更改遊戲資源，資源版本維持 20261026aw。Node 22 本機一般測試結果及 Node 24 待複驗項目見任務卡；Grok 先前的畫面與操作檢查見原審查紀錄，本輪未自行審查或執行 layout。

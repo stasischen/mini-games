@@ -1,6 +1,6 @@
 # 水流派卡片積木交接
 
-版本 `20261026ag`。作者 Codex；交 Grok 審查 erin-watch 提交的完整 SHA，沒有作者 approve。僅遷移 water-attack、water-skill、water-dash、water-ultimate、fusion-puddle、water-drop、water-fountain、water-bubble、water-wet、water-rain；不調整平衡、卡池或其他流派設計。
+版本 `20261026ag`。作者 Codex；交 Grok 審查 arcade-watch 提交的完整 SHA，沒有作者 approve。僅遷移 water-attack、water-skill、water-dash、water-ultimate、fusion-puddle、water-drop、water-fountain、water-bubble、water-wet、water-rain；不調整平衡、卡池或其他流派設計。
 
 ## 規則與接合
 
@@ -37,4 +37,4 @@ Codex 僅執行 `node games/survivor/tools/test.cjs`，未加 `--layout`。最�
 
 ## Godot §11
 
-適用 11.1／11.2／11.3／11.6／11.7：可序列化的積木規則、穩定 feature id、共用數值、純條件／規則運算、固定輸入輸出、秒與世界座標。沿用原事件和表現接合位置。差距：recipes 仍內建在 JavaScript，未抽外部 JSON；實體生命週期、合法目標查詢及表現尚未全面純化，也未新增事件匯流排或 Godot Resource。11.4／11.5 素材與音訊未動。沒有新增設計需要 Erin 決定；仍待她試玩。
+適用 11.1／11.2／11.3／11.6／11.7：可序列化的積木規則、穩定 feature id、共用數值、純條件／規則運算、固定輸入輸出、秒與世界座標。沿用原事件和表現接合位置。差距：recipes 仍內建在 JavaScript，未抽外部 JSON；實體生命週期、合法目標查詢及表現尚未全面純化，也未新增事件匯流排或 Godot Resource。11.4／11.5 素材與音訊未動。沒有新增設計需要總監決定；仍待她試玩。

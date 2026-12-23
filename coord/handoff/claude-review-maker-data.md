@@ -4,9 +4,9 @@
 
 ## 工作位置與固定範圍
 
-- 工作目錄：`/Users/maxstudio/Dev/projects/erin-upgrade-balance`
+- 工作目錄：`/Users/maxstudio/Dev/projects/arcade-upgrade-balance`
 - 分支：`codex/survivor-upgrade-balance`
-- [PR 113](https://github.com/stasischen/erin/pull/113)：OPEN／草稿，正式站未合併。
+- [PR 113](https://github.com/stasischen/mini-games-archive/pull/113)：OPEN／草稿，正式站未合併。
 - 本輪比較起點：`43979f8857f90a7bd1980b4d7e9a5045a7f09d20`
 - 本輪遊戲來源及測試頁來源：`5768808d3aa6c4454132f352be1ac1811b60ebc2`
 - 交接時分支 HEAD：`24714cf6765890319b2052107861d0fdeb77192f`
@@ -16,7 +16,7 @@
 請先核對 HEAD 與工作目錄，勿切換或清理其他工作目錄。主要 review 範圍是上述起點到遊戲來源，54 個檔案；大量行數是搬檔及將舊資料覆寫結果展開。PR 113 累積了更早的玩法改動，不能把本輪審查當成整張 PR 的完整批准。若要延伸檢查早期玩法，請分開報告範圍與證據。
 
 ```sh
-cd /Users/maxstudio/Dev/projects/erin-upgrade-balance
+cd /Users/maxstudio/Dev/projects/arcade-upgrade-balance
 git status --short
 git rev-parse HEAD
 git diff --stat 43979f8857f90a7bd1980b4d7e9a5045a7f09d20..5768808d3aa6c4454132f352be1ac1811b60ebc2
@@ -52,9 +52,9 @@ git diff --name-only 5768808d3aa6c4454132f352be1ac1811b60ebc2..HEAD
 
 本機證據目錄（不要把私人原圖與完整日誌加入 Git；僅從 GitHub 閱讀時無法存取這些檔案，請以公開審查紀錄與自行驗證結果為準，不宣稱看過本機日誌）：
 
-- 日誌：`/Users/maxstudio/.local/share/erin/logs/`
-- 腳本及比較原件：`/Users/maxstudio/.local/share/erin/history/survivor-upgrade-balance/`
-- 截圖：`/Users/maxstudio/.local/share/erin/art-review/`
+- 日誌：`/Users/maxstudio/.local/share/arcade/logs/`
+- 腳本及比較原件：`/Users/maxstudio/.local/share/arcade/history/survivor-upgrade-balance/`
+- 截圖：`/Users/maxstudio/.local/share/arcade/art-review/`
 - `maker-data-full.log`：完整套件。
 - `defaults-identity-final.log`／`defaults-identity.cjs`：完整資料深度比較、49 卡順序、舊作品驗證結果相同與獨立副本；baseline 原件已核對 Git 起點原文。
 - `maker-data-final.log`、`maker-data-independent.log`：740×360 真 Chrome，六分頁、卡片最高級／Boss 弱點／武器聚氣修改保存、重載、兩種試玩、暫停返回與時間不前進。
@@ -74,7 +74,7 @@ git diff --check
 
 ## 公開測試頁與限制
 
-[開啟固定來源測試頁](https://stasischen.github.io/erin-preview/pr-113/5768808d3aa6c4454132f352be1ac1811b60ebc2/games/survivor/)
+[開啟固定來源測試頁](https://stasischen.github.io/mini-games-preview/pr-113/5768808d3aa6c4454132f352be1ac1811b60ebc2/games/survivor/)
 
 Pages 部署 41792656294 成功；122 個候選檔的公開 HTTP 內容與本機候選逐位元相同，既有 1,736 檔保持。預覽提交為 `7a64af8b83259e3045e309318410a14dd7c845f0`。測試頁使用隔離存檔；不要把它的隔離鍵改成正式鍵。
 

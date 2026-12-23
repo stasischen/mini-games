@@ -16,4 +16,4 @@ baaa9c6c965f1d987d24a11b7e38fb6ec3c241ca
 - Hostile ids ("__proto__", null, objects, unknown) rejected by schema and picture().
 - In-game enemies resolve spriteId via ENEMY_TYPES by typeId, so Maker skin choices apply in play, Maker portrait, and preview iframe.
 - Ran `node games/survivor/tools/test.cjs --layout` on the Mac Studio: all tests pass, including real-Chrome levelup-layout at 5 viewport sizes (the SIGABRT in Codex's sandbox does not reproduce here). `tools/version.cjs` passes.
-- Non-blocking: the theme mix (teacher, 國字, exam papers vs dessert/forest monsters) is noted in docs as Codex was asked; Erin/parent to decide later. Renaming 甲本/乙本 display names changes the Lv8 notice text to 小熊軟糖, which is expected.
+- Non-blocking: the theme mix (teacher, 國字, exam papers vs dessert/forest monsters) is noted in docs as Codex was asked; the director/parent to decide later. Renaming 甲本/乙本 display names changes the Lv8 notice text to 小熊軟糖, which is expected.

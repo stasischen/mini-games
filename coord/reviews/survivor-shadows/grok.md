@@ -21,5 +21,5 @@ Reviewed `git diff main...codex/survivor-shadows` at the SHA above against docs/
 - Tests: I reran `node games/survivor/tools/test.cjs --layout` on the Mac Studio at this SHA: all pass, including real-Chrome levelup-layout at 5 sizes (preview 26.5–31.1%, blank 9.7–12.6%). The Chrome SIGABRT in Codex's sandbox does not reproduce here.
 - Non-blocking: the walk bob for enemies/teacher changed from sin (up and down) to |sin| (up only); barely visible. The teacher name label does not lift during the dash, which is fine.
 
-## For Erin to try
+## For the director to try
 Shadow size and darkness, and whether the teacher dash and exam-paper landing spots are easy to read.

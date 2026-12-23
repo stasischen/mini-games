@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '../../..');
 const cardIndex = process.argv.indexOf('--card');
 const CARD = cardIndex >= 0 ? process.argv[cardIndex + 1] : 'a0';
 if (!/^[a-z0-9-]+$/.test(CARD)) throw new Error('請用 --card 指定小寫卡號，例如 d1。');
-const OUT = path.join(os.homedir(), '.local/share/erin/art-review', CARD);
+const OUT = path.join(os.homedir(), '.local/share/arcade/art-review', CARD);
 const sizeIndex=process.argv.indexOf('--size');
 const sizeMap={'1024x461':[1024,461],'740x360':[740,360],'1180x820':[1180,820]};
 const SIZES=sizeIndex<0?[[1024,461],[740,360],[1180,820]]:[sizeMap[process.argv[sizeIndex+1]]||(()=>{throw new Error('未知尺寸，請用 1024x461、740x360 或 1180x820。')})()];
@@ -186,7 +186,7 @@ async function main() {
     if (fs.existsSync(file)) throw new Error(`拒絕覆寫既有截圖：${file}`);
   }
   const chrome = chromePath(), server = await serve();
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(),`erin-${CARD}-chrome-`));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(),`arcade-${CARD}-chrome-`));
   const browser = spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let stderr=''; browser.stderr.on('data',chunk => { stderr += chunk.toString(); });
   let socket;

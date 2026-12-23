@@ -26,7 +26,7 @@ Codex 只執行 `node games/survivor/tools/test.cjs`，沒有執行 `--layout` �
 3. 老師預警拉桿更新小場景作品資料。
 4. 真實 CDP 多點觸控同時移動與衝刺，及鍵盤移動與技能。
 
-**請 Grok 審查 erin-watch 提交的完整 SHA，並執行 `node games/survivor/tools/test.cjs --layout`。這些新瀏覽器斷言尚未實跑。** 另外實際操作手機／iPad：保持第一指拖曳、第二指連按動作鍵；確認投射物缺口、命中紅閃、閃避統計、十連閃與加速感受；收合／重開小預覽並改速度、範圍、預警，再按「試這隻」。請特別檢查旋轉後 iframe 的觸控與焦點、切 App 暫停，以及不擋住拇指的 HUD。
+**請 Grok 審查 arcade-watch 提交的完整 SHA，並執行 `node games/survivor/tools/test.cjs --layout`。這些新瀏覽器斷言尚未實跑。** 另外實際操作手機／iPad：保持第一指拖曳、第二指連按動作鍵；確認投射物缺口、命中紅閃、閃避統計、十連閃與加速感受；收合／重開小預覽並改速度、範圍、預警，再按「試這隻」。請特別檢查旋轉後 iframe 的觸控與焦點、切 App 暫停，以及不擋住拇指的 HUD。
 
 ## Godot §11 對照
 
@@ -36,7 +36,7 @@ Codex 只執行 `node games/survivor/tools/test.cjs`，沒有執行 `--layout` �
 - §11.4／11.5：沿用程式像素圖與木樁，不新增圖片或音訊；練習靜音。未匯出 PNG／WAV。
 - §11.7：秒制及世界範圍沿用正式規則；全螢幕、觸控座標、焦點與暫停留在 iframe／host 平台接合層。不同引擎的輸入與存檔仍需另做。
 
-本卡交 Grok 審查，不代表家長已核准上線；commit、push 與 PR 由 erin-watch 處理。
+本卡交 Grok 審查，不代表家長已核准上線；commit、push 與 PR 由 arcade-watch 處理。
 
 
 ## Grok 回饋修正：九尺寸測試工作階段隔離
@@ -47,6 +47,6 @@ Grok 在 box 與 Mac Studio 都定位到第二個尺寸重用原 session 時，`
 
 本輪只修 `tests/levelup-layout.cjs`：每個尺寸建立全新 target／session，`Page.enable` 在該 session 只執行一次；無論斷言成功或失敗，都在 finally 關閉該 target，避免前一輪動態 iframe、排程及輸入狀態殘留。載入事件另外比對 session id，避免其他頁面事件誤解開等待；鍵盤操作補齊 E 鍵釋放。保留九尺寸、全部原斷言與 45 秒上限，沒有改遊戲程式或資源版本。
 
-驗證：`node --check games/survivor/tests/levelup-layout.cjs` 通過；`node games/survivor/tools/test.cjs` 全部通過。依家長與 Grok 指示，Codex 未執行 `--layout`，因此尚未宣稱修正後九尺寸通過。請 Grok 對 erin-watch 新提交的完整 SHA 重跑 `node games/survivor/tools/test.cjs --layout`，確認九個尺寸全部完成，並更新自己的審查紀錄。
+驗證：`node --check games/survivor/tests/levelup-layout.cjs` 通過；`node games/survivor/tools/test.cjs` 全部通過。依家長與 Grok 指示，Codex 未執行 `--layout`，因此尚未宣稱修正後九尺寸通過。請 Grok 對 arcade-watch 新提交的完整 SHA 重跑 `node games/survivor/tools/test.cjs --layout`，確認九個尺寸全部完成，並更新自己的審查紀錄。
 
 Godot §11：本輪僅修改瀏覽器平台測試生命週期與交接文件；§11.6／11.7 的平台測試邊界適用，保留既有操作與預期結果。沒有改資料、遊戲規則、事件、素材或音訊，原先列出的移植差距仍保留。

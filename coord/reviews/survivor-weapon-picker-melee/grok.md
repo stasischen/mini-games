@@ -27,4 +27,4 @@ verdict: approve
 - Version bumped to 20261026k across index.html ?v=, manifest, sw.js cache name and precache list.
 - Scope matches the card. Hero recolouring is a separate queued card, correctly not included.
 
-No blocking issues. Balance (range, speed, close-combat risk) left for Erin's playtest.
+No blocking issues. Balance (range, speed, close-combat risk) left for the director's playtest.

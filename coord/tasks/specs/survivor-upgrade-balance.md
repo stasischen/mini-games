@@ -148,7 +148,7 @@ catalog、配裝與攻擊節奏、共用攻擊生命週期、武器畫圖分開�
 ## 十二武器三槽生存測試版（2026-11-04）
 
 十二武器各五級、最多三把同時自動攻擊；Boss試煉保留原三把擇一手動。升級頁移除效果圖，武器／配裝／攻擊／畫圖／介面分模組，六組新武器合體只有設計。PR113保持草稿，正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/dd90dcf3c446c011b1f1aec798165b85bd04230e/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/dd90dcf3c446c011b1f1aec798165b85bd04230e/games/survivor/
 
 來源dd90dcf3c446c011b1f1aec798165b85bd04230e，版本20261104a；完整本機 `node games/survivor/tools/test.cjs --layout` exit0、130行PASS，diff check通過，非作者審查approve（survival-arsenal-review.md）。真Chrome三尺寸正常流程、十二武器Lv1/3/5傷害及Maker兩入口已驗；不是手機實機或全配裝長局平衡認證。
 
@@ -167,7 +167,7 @@ https://stasischen.github.io/erin-preview/pr-113/dd90dcf3c446c011b1f1aec798165b8
 ## 九秘技與六條主動大招測試版（2026-11-04）
 
 一般生存新增九秘技、六條按鍵大招路線，各五級；三武器／兩秘技／一主動。三種不同同元素能力解鎖秘技；大招選定一路後專精，連兩次未出能力時下一次保留一格，重抽同樣保留。手機顯示路線名與等級。PR113維持草稿，正式站未變。
-https://stasischen.github.io/erin-preview/pr-113/6ef9cd0e472259ab4c600450f6f55378d42cfef4/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/6ef9cd0e472259ab4c600450f6f55378d42cfef4/games/survivor/
 
 來源6ef9cd0e472259ab4c600450f6f55378d42cfef4，版本20261104b。完整 Mac `node games/survivor/tools/test.cjs --layout` exit0／132行PASS，diff check通過；非作者兩輪後approve（abilities-review.md）。三尺寸自然取得潮汐／通道／裁決並真觸控施放及暫停續玩通過；十五能力各Lv1/3/5受控真Chrome作用驗證與圖像檢查通過。獨立真Chrome另驗護盾實際承傷、Boss與精英只緩速、狂歡三武器追加攻擊且全局被動不重複、兩種Maker真試玩入口。
 
@@ -281,10 +281,10 @@ Dot回覆已收： https://github.com/stasischen/lingo-agent-exchange/pull/2#iss
 
 ## Dot 派送計數核實（2026-11-09）
 
-核對本機 `~/AgentBoard/threads/20261103-000623-f12a.json`、bridge 實作 `~/.local/share/erin/coord-versions/kit-gap-erin-stable-path-20261108-reviewed/dispatch.py` 與 GitHub exchange PR #2 完整相關留言後，確認「Dot 已審兩輪」是本機計數器文字造成的誤判，不是 Dot 的拒絕：
+核對本機 `~/AgentBoard/threads/20261103-000623-f12a.json`、bridge 實作 `~/.local/share/arcade/coord-versions/kit-gap-arcade-stable-path-20261108-reviewed/dispatch.py` 與 GitHub exchange PR #2 完整相關留言後，確認「Dot 已審兩輪」是本機計數器文字造成的誤判，不是 Dot 的拒絕：
 
-- Dot 結果一：GitHub request comment `6581900807`，結果 comment `6581959499`，request/event `github-comment-6581900807`／`dot-erin-6581900807-scope-result-v1`，固定 base `364bc0fd446961fdcd3f289f6efef8b15cb41791`，verdict `incomplete_scope`。這是實作範圍／授權澄清，不是程式審查。
-- Dot 結果二：review request comment `6638166698` 綁 source `5607ab95ef2a1fb6bdda9528dc6713b58654c4c9`；結果 comment `6638519797`，event `dot-erin-6638166698-readability-result-v1`，程式增量 `approve_fixed_increment`、雲端 `partial_pass`。這是該 THREAD 唯一實際程式審查結果，且綁較早來源。
+- Dot 結果一：GitHub request comment `6581900807`，結果 comment `6581959499`，request/event `github-comment-6581900807`／`dot-arcade-6581900807-scope-result-v1`，固定 base `364bc0fd446961fdcd3f289f6efef8b15cb41791`，verdict `incomplete_scope`。這是實作範圍／授權澄清，不是程式審查。
+- Dot 結果二：review request comment `6638166698` 綁 source `5607ab95ef2a1fb6bdda9528dc6713b58654c4c9`；結果 comment `6638519797`，event `dot-arcade-6638166698-readability-result-v1`，程式增量 `approve_fixed_increment`、雲端 `partial_pass`。這是該 THREAD 唯一實際程式審查結果，且綁較早來源。
 - 本地計數是 `sum(message.from == "dot" for message in messages[1:])`，沒有按 request type 或 verdict 分類，因此把上述兩則都算為審查。PR #2 comment `6739115109` 的 `THREAD` 是 `20261105-122816-6daf`（結算摘要規格），與本卡無關，不在本機 thread 計數內。
 - 19:39:46 加入目前候選補測訊息時，本機 thread 的 `github.mirrored=5`、`github.after=6638519797`、總訊息數為 6；launchd 每 60 秒執行同一 `dispatch.py`。`_bridge_dot()` 在外部 `gh api .../issues/2/comments` 發文之前先檢查 Dot 訊息數；達到 2 就寫入本地 system 訊息、交給 human 並 return。故此次在本機派送前停止：PR #2 沒有 cf14 候選的新請求，也沒有 Dot 對新請求的拒絕或結果。
 - hand-off 路徑會呼叫既有 ntfy 發送函式一次，但該函式吞掉 HTTP 狀態，dispatch log 沒有此通知的 delivery receipt；本機 `pr113-unlock-ntfy-receipt-20261109.json` 是較早的解鎖通知，不是這個決策回執。未另發通知，避免重複；目前只能確認本機觸發了一次發送嘗試，不能宣稱已收到手機回執。
@@ -303,7 +303,7 @@ PR113仍為Draft，這次只補 Mac 移動／自然局證據；未重跑 `test.c
 
 ### 圖片交付核查（2026-11-09）
 
-主控只做一次有界核查：本次 CUA 執行記錄保留呼叫 metadata，但 `read_thread(includeOutputs=true)` 沒有返回影像附件或圖片 bytes；`~/.local/share/erin/screenshots/` 也沒有本次原圖。方向移動前後的即時截圖由呼叫 `call_5d0da1e0d8e74226991311f6406d6557` 與 `call_8a62be9f38c04ae38ddfcd2cb023db53` 顯示；自然死亡結算畫面由 `call_567d24620e0b4994813f7b5cb5ecf4c5` 顯示。這些呼叫編號可追到當時輸入及主控記錄，但不能讓Dot重新開啟原始像素圖，因此不宣稱Dot已親眼確認移動或結算截圖。未重開局、未補拍。主控觀察仍為：方向鍵前後主角相對巧克力大熊及地面物件位置明顯變化；結算第3波Lv.7、血量耗盡、84秒。
+主控只做一次有界核查：本次 CUA 執行記錄保留呼叫 metadata，但 `read_thread(includeOutputs=true)` 沒有返回影像附件或圖片 bytes；`~/.local/share/arcade/screenshots/` 也沒有本次原圖。方向移動前後的即時截圖由呼叫 `call_5d0da1e0d8e74226991311f6406d6557` 與 `call_8a62be9f38c04ae38ddfcd2cb023db53` 顯示；自然死亡結算畫面由 `call_567d24620e0b4994813f7b5cb5ecf4c5` 顯示。這些呼叫編號可追到當時輸入及主控記錄，但不能讓Dot重新開啟原始像素圖，因此不宣稱Dot已親眼確認移動或結算截圖。未重開局、未補拍。主控觀察仍為：方向鍵前後主角相對巧克力大熊及地面物件位置明顯變化；結算第3波Lv.7、血量耗盡、84秒。
 
 
 ### 整張 PR113 尚未完成的 gate（2026-11-09）
@@ -313,7 +313,7 @@ PR113仍為Draft，這次只補 Mac 移動／自然局證據；未重跑 `test.c
 
 ## Dot 雲端實玩（2026-11-10，三尺寸通過；槽位與圖片交付未完成）
 
-固定來源 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`、版本 `20261105a`。初次 result [#6769295694](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769295694)，event `dot-erin-cf14-cloud-ui-20261110-v1`；尺寸補測 result [#6769500536](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769500536)，request [#6769368844](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769368844)。
+固定來源 `cf14bc06f25fcb3cd8b93bd6842950b9b8749350`、版本 `20261105a`。初次 result [#6769295694](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769295694)，event `dot-arcade-cf14-cloud-ui-20261110-v1`；尺寸補測 result [#6769500536](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769500536)，request [#6769368844](https://github.com/stasischen/lingo-agent-exchange/pull/2#issuecomment-6769368844)。
 
 **已完成的雲端自然操作：** 初次在1331×894、DPR1、無iframe、Fullscreen=false的直接頁面移動、觀察自動攻擊，自然Lv2/Lv3各選一張後續玩，取得水球Lv2和旋轉餅乾Lv1。補測沒有重做這些項目；在1024×461及1180×820實際移動、自動攻擊，在740×360自然選「彩虹吸管」並續玩。
 

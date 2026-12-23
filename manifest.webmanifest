@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Erin 的遊戲",
-  "short_name": "Erin 遊戲",
+  "name": "巷口電動間",
+  "short_name": "巷口電動間",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

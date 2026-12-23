@@ -17,4 +17,4 @@ Files checked: games/survivor/render/world.js, data/defaults.js, data/schema.js,
 ## Tests (run by Grok on Mac Studio at this SHA)
 `node games/survivor/tools/test.cjs --layout` exit 0: all suites pass, including bg-calm.cjs and real-Chrome levelup-layout at all six sizes (Codex's SIGABRT was environment-only).
 
-Pending: Erin to judge on iPad whether the forests feel calm and characters/XP/warnings stand out, and whether density should go lower.
+Pending: the director to judge on iPad whether the forests feel calm and characters/XP/warnings stand out, and whether density should go lower.

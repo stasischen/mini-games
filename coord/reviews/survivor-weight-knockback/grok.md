@@ -3,7 +3,7 @@ verdict: approve
 
 Card: survivor-weight-knockback (PR #70), version 20261026r.
 
-Tests: full suite including --layout ran on Grok's cloud box (/workspace/erin-ci/run-review-tests.sh 5ad864e): 69 PASS lines, layout 6/6, RESULT: PASS.
+Tests: full suite including --layout ran on Grok's cloud box (/workspace/arcade-ci/run-review-tests.sh 5ad864e): 69 PASS lines, layout 6/6, RESULT: PASS.
 
 Files checked: games/survivor/engine/body-separation.js, engine/combat.js, engine/loop.js, data/defaults.js, data/schema.js, maker/maker.js, tests/weight-knockback.cjs, tests/maker-ui.cjs, tests/maker-data.cjs, tests/maker-traces.cjs, index.html/preview/version.json/sw.js version bumps, docs/survivor-weight-knockback-validation.md, coord/tasks card, brief.
 
@@ -15,4 +15,4 @@ Findings (§6 checklist):
 - Regression tests cover scaler, each path per kind (normal/tank/miniboss/boss), migration, rejection, and saved custom mass at runtime.
 - Godot §11 notes present.
 
-Minor (non-blocking): the bomb blast gust VFX used to always draw 40 px; it now draws the real push distance, which is the intended change. Playtest feel with Erin.
+Minor (non-blocking): the bomb blast gust VFX used to always draw 40 px; it now draws the real push distance, which is the intended change. Playtest feel with the director.

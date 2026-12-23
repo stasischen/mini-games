@@ -21,7 +21,7 @@ canvas{display:block;touch-action:none;outline:none}
 </style>
 </head>
 <body>
-<a id="portal" href="../../">回遊戲樂園</a>
+<a id="portal" href="../../">回電動間</a>
 <canvas id="game" role="img" aria-label="超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力。"></canvas>
 <script>
 {
@@ -584,9 +584,12 @@ const cam = { x: 230, y: 350, z: 1, sh: 0, kick: 0 };
 let S, P, E, PR, HZ, PT, POP, SH, UI = [], down = null, hs = 0, slow = 1, slowT = 0, clock = 0, flash = 0, door = 0, seen = { tap: 0, hold: 0, talk: 0 };
 const keys = {};
 // 只存在這台手機的收集紀錄；不能存就只記這一次
+const SVK = 'arcade-night-shift';
 const SV = { g: {}, r: {}, runs: 0, clear: 0, hell: 0, ko: 0, max: 0, le: [], lb: '' };
-try { const v = JSON.parse(localStorage.getItem('erin-night-shift') || 'null'); if (v && typeof v === 'object') for (const k in SV) if (typeof v[k] === typeof SV[k] && v[k] !== null) SV[k] = v[k]; } catch (e) { }
-const save = () => { try { localStorage.setItem('erin-night-shift', JSON.stringify(SV)); } catch (e) { } };
+// 改名前的紀錄（四個字母開頭）搬過來一次，之後只用新名字
+try { if (localStorage.getItem(SVK) === null) { const o = Object.keys(localStorage).find(k => /^[a-z]{4}-night-shift$/.test(k)); if (o) localStorage.setItem(SVK, localStorage.getItem(o)); } } catch (e) { }
+try { const v = JSON.parse(localStorage.getItem(SVK) || 'null'); if (v && typeof v === 'object') for (const k in SV) if (typeof v[k] === typeof SV[k] && v[k] !== null) SV[k] = v[k]; } catch (e) { }
+const save = () => { try { localStorage.setItem(SVK, JSON.stringify(SV)); } catch (e) { } };
 const OUT = ['splat', 'gone', 'fade', 'exit', 'bye'], NEWG = ['print', 'pay', 'coach', 'fate', 'pjs', 'refund', 'fish', 'over'];
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ev = k => S.mode === 'fight' && S.evs.includes(k), upz = () => S.up * (S.soups.bone ? 1.2 : 1);

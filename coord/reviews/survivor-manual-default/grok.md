@@ -3,7 +3,7 @@ fe918fa1465abce311d2b6664e9c7c1e49ea99fb
 
 # Grok review: survivor-manual-default
 
-Tests ran on: Grok's cloud box (`/workspace/erin-ci/run-review-tests.sh fe918fa…`): full suite including `--layout`, RESULT: PASS (83 PASS lines, 9 layout sizes passed).
+Tests ran on: Grok's cloud box (`/workspace/arcade-ci/run-review-tests.sh fe918fa…`): full suite including `--layout`, RESULT: PASS (83 PASS lines, 9 layout sizes passed).
 
 ## Files checked
 data/defaults.js, data/schema.js (legacy auto without attackModeChosen migrates to manual on load; validate keeps the flag), engine/state.js (player settings only keep attackMode when attackModeChosen is true), ui/settings.js (setAttackMode cancels manual holds/charge and J/K keys, saves the player setting outside Maker, updates buttons and controls), input.js (reset goes back to manual), ui/levelup.js, manual-attack.js (attack icon follows activeWeapon().icon, only re-rendered on change), maker/maker.js (round pixel switch at the top of 數值, with a note that it applies to the creation/practice room), index.html, style.css, version bump to 20261026z across pages plus sw.js cache name, the new tests/manual-default.cjs and the adjusted older tests (auto cases now set auto explicitly).
@@ -21,4 +21,4 @@ Scope matches the card; data stays serializable (string + boolean); no new asset
 
 ## Notes (not blocking)
 - The settings 本局四欄位 still shows 普攻「尚未取得」after picking a weapon; this predates this card.
-- Real-device check by Erin still recommended, especially the start-screen scroll on small phones.
+- Real-device check by the director still recommended, especially the start-screen scroll on small phones.

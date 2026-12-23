@@ -3,7 +3,7 @@ verdict: approve
 
 # Grok review: survivor-body-separation
 
-Tests: full suite including --layout on Grok's cloud computer (box) via /workspace/erin-ci/run-review-tests.sh — RESULT: PASS (67 PASS lines, layout 6/6, Chrome 156, node v24).
+Tests: full suite including --layout on Grok's cloud computer (box) via /workspace/arcade-ci/run-review-tests.sh — RESULT: PASS (67 PASS lines, layout 6/6, Chrome 156, node v24).
 
 ## Files checked
 - games/survivor/engine/body-separation.js (pure SurvivorBodies.solve + glue separateEnemyBodies)
@@ -29,4 +29,4 @@ Tests: full suite including --layout on Grok's cloud computer (box) via /workspa
 ## Minor notes (non-blocking)
 - Legacy 153-trace baseline now runs with separation off; Maker-vs-normal equivalence compares live traces instead. Reasonable, documented.
 - With separation on, the old pushEnemyBodies/"push only" path is skipped; push-only now just means "no contact damage" + new separation. Fine.
-- Feel values (12 u/s budget, enemyForce 0.25) are engineering defaults; Erin to playtest crowd passage, big-monster blocking, and post-dash contact.
+- Feel values (12 u/s budget, enemyForce 0.25) are engineering defaults; the director to playtest crowd passage, big-monster blocking, and post-dash contact.

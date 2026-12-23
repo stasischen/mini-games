@@ -11,8 +11,8 @@ verdict: approve
 ## Findings
 - Every hp-reducing path (damageEnemy, hitBuildTarget, bomb boss branch, shot boss branch) is now gated by canAttackTarget: target fully inside the camera, within 720 units of the player, and boss not in intro. Checks happen at hit time, so lingering puddles/clouds can't hit enemies that left the screen. Matches the parent's "only on-screen enemies" request.
 - Boss guide arrow uses screen coordinates after ctx.restore(), clamps to a 30px inset, hides once the teacher is visible, and is hand-drawn (no emoji font, no roundRect). "老師來了！" shown during intro. Good.
-- attackRadius sits in BUILD_TUNING with a kid-readable comment (Erin settings area).
+- attackRadius sits in BUILD_TUNING with a kid-readable comment (the director settings area).
 - Version query strings and SW cache bumped. No external assets, no new modern APIs.
 - All 8 tests in games/survivor/tests pass on this SHA (re-run by Grok).
-- Minor/non-blocking: fully-inside-camera rule is slightly stricter than "near the screen"; enemies at the very edge won't be hit until fully in. Fine for now; Erin playtest can decide.
+- Minor/non-blocking: fully-inside-camera rule is slightly stricter than "near the screen"; enemies at the very edge won't be hit until fully in. Fine for now; the director playtest can decide.
 - Scope stays within the card.

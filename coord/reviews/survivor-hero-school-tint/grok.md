@@ -12,8 +12,8 @@ Files checked: games/survivor/engine/schools.js, games/survivor/engine/state.js,
 - Old single-colour circle overlay (with painted eyes) removed; it would have hidden the two-tone body. Fine since the starter spirit was removed in PR #60.
 - Custom `SPRITES.player` images are not tinted (documented); acceptable for now.
 - No new APIs unsupported by old iPads; no dt/timing/collision changes. `?v=`, version.json (20261026l) and SW cache bumped together. Scope stays within the card.
-- Minor/non-blocking: thunder spark colour equals the purple body tint; readable because the sparks sit outside the body at ±24px, but Erin should confirm it pops on both stage backgrounds.
+- Minor/non-blocking: thunder spark colour equals the purple body tint; readable because the sparks sit outside the body at ±24px, but the director should confirm it pops on both stage backgrounds.
 
 ## Tests
-- Box (Grok's cloud computer): `/workspace/erin-ci/run-review-tests.sh 122a751…` → 59 PASS lines, layout 6/6, `RESULT: PASS (122a75149abc0576f34c6760bcdb39654e30d8c4)`.
+- Box (Grok's cloud computer): `/workspace/arcade-ci/run-review-tests.sh 122a751…` → 59 PASS lines, layout 6/6, `RESULT: PASS (122a75149abc0576f34c6760bcdb39654e30d8c4)`.
 - Codex did not run --layout by parent's rule; not counted against the card.

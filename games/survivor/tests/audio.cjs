@@ -59,7 +59,7 @@ assert.equal(run('playSound("hit")'),false,'hidden app is silent');
 run('document.hidden=false;state.mode="levelup";Survivor.audio.sync()');assert.equal(run('audioCalls.timers.size'),0);
 run('gameSettings.sound=false;gameSettings.music=false;saveSettings()');
 const reload = createRun({saved:run.storage});assert.equal(reload('gameSettings.music || gameSettings.sound'),false);
-const old=createRun({saved:{'erin-survivor-settings-v3':'{"sound":false}'}});assert.equal(old('gameSettings.music && !gameSettings.sound'),true,'legacy sound preference survives');
+const old=createRun({saved:{'arcade-survivor-settings-v3':'{"sound":false}'}});assert.equal(old('gameSettings.music && !gameSettings.sound'),true,'legacy sound preference survives');
 const failed=createRun({storageFails:true});failed('gameSettings.music=false;saveSettings()');
 for(const flag of ['globalThis.SURVIVOR_AUDIO_MUTED=true','']) {
  const muted=createRun(flag?{}:{preview:{data:run('SurvivorData.defaults()'),spec:{kind:'card',id:'big-water'}}});

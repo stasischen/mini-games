@@ -15,4 +15,4 @@ beea986d3a7e7adb2c78bfb34abfa8839ac22ed2
 
 正式 `gh pr review --approve` 已嘗試，但 GitHub 拒絕作者帳號 approval（`Review Can not approve your own pull request`）。因此這則是獨立 session 的審查紀錄留言，不是 GitHub 正式 approval。
 
-來源：獨立審查 session 的 PR #100 留言，主控僅匯入既有紀錄：https://github.com/stasischen/erin/pull/100#issuecomment-6437185882
+來源：獨立審查 session 的 PR #100 留言，主控僅匯入既有紀錄：https://github.com/stasischen/mini-games-archive/pull/100#issuecomment-6437185882

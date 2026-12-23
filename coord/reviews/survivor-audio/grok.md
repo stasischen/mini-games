@@ -21,6 +21,6 @@ Ran `node games/survivor/tools/test.cjs --layout` myself on the Mac Studio: exit
 - UI: round 56px pixel-icon toggles with no text/emoji, aria-label/title/aria-pressed in Traditional Chinese; dimmed when off.
 
 ## Non-blocking notes (no change needed now)
-- A water-ball hit triggers both `hit` and `water`; throttling keeps it bounded, but if Erin finds it busy, drop one later.
+- A water-ball hit triggers both `hit` and `water`; throttling keeps it bounded, but if the director finds it busy, drop one later.
 - On iOS, after switching apps the context may be suspended/interrupted; resuming via the 繼續遊戲 button calls `unlock()` again, so it should recover. Resuming with Esc does not re-unlock; worth a real-iPad check.
-- Volumes and melodies are placeholders for Erin to judge on Chrome/iPad.
+- Volumes and melodies are placeholders for the director to judge on Chrome/iPad.

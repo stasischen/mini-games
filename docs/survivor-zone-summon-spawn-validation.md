@@ -18,4 +18,4 @@
 
 ## 交接
 
-Grok 請審查 erin-watch 提交後的完整 SHA，補跑 Chrome `--layout`；Erin 可在最小圈試玩，確認小怪從畫面邊緣走入。這次沒有需要 Erin 先決定的新設計。未上線，提交、推送與 PR 由 erin-watch 代辦。
+Grok 請審查 arcade-watch 提交後的完整 SHA，補跑 Chrome `--layout`；總監可在最小圈試玩，確認小怪從畫面邊緣走入。這次沒有需要總監先決定的新設計。未上線，提交、推送與 PR 由 arcade-watch 代辦。

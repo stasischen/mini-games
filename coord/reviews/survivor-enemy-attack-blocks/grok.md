@@ -11,6 +11,6 @@ Findings:
 - The single requested fix is applied exactly; no other code changed.
 - §6 checklist: no new risk; scope limited to the test selector.
 
-Tests: run on Grok's box (cloud computer) with /workspace/erin-ci/run-review-tests.sh 002e945 — RESULT: PASS (78 PASS lines, full --layout included, 83s).
+Tests: run on Grok's box (cloud computer) with /workspace/arcade-ci/run-review-tests.sh 002e945 — RESULT: PASS (78 PASS lines, full --layout included, 83s).
 
 Hands-on: carried over from round 1 on 1d16dd6 (identical game code) at 1024x461 and 740x360 with touch emulation: monster and teacher move blocks collapse/expand, sliders update the live preview, 試這隻 starts the practice fight; all OK.

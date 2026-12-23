@@ -10,7 +10,7 @@ verdict: approve
 - docs/survivor-card-blocks-thunder-validation.md、coord/tasks/survivor-card-blocks-thunder.json
 
 ## 測試（在 Grok 的雲端電腦 box 上跑）
-- `/workspace/erin-ci/run-review-tests.sh 524fb2a…` → `RESULT: PASS`，PASS 80 行，含 --layout 全部尺寸，103 秒。
+- `/workspace/arcade-ci/run-review-tests.sh 524fb2a…` → `RESULT: PASS`，PASS 80 行，含 --layout 全部尺寸，103 秒。
 - Codex 沒跑 --layout，照家長規則由 Grok 補跑，不扣分。
 
 ## 親手操作（box 無頭 Chrome、觸控模擬，1024×461 與 740×360 都做）

@@ -16,4 +16,4 @@ Tests: `node games/survivor/tools/test.cjs --layout` re-run by Grok on Mac Studi
 ## Notes (non-blocking)
 - Bounce uses the visible screen rectangle, so shots bounce at screen edges, not the wrapped world; matches brief.
 - Rerolls now carry across stages (previously recomputed?); consistent with per-run quota test.
-- 5 items per run and other numbers are engineering defaults awaiting Erin's playtest.
+- 5 items per run and other numbers are engineering defaults awaiting the director's playtest.

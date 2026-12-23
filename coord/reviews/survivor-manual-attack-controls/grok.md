@@ -15,7 +15,7 @@ verdict: approve
 - 小建議（不擋）：普攻鍵圖示固定為糖果大劍，拿錘子或水球時也是劍；之後可改成跟著目前武器換圖示。
 
 ## 測試（Grok 的雲端電腦 box 執行）
-`/workspace/erin-ci/run-review-tests.sh 2060b53…` → `RESULT: PASS`，81 PASS，--layout 9/9 尺寸通過。
+`/workspace/arcade-ci/run-review-tests.sh 2060b53…` → `RESULT: PASS`，81 PASS，--layout 9/9 尺寸通過。
 
 ## 實際操作（box 無頭 Chrome，觸控模擬，1024×461 與 740×360 各跑一次）
 - Maker「數值」分頁點「攻擊模式」→「手動」，按儲存；`?maker=1&play=1` 重開後 GAME_DATA.attackMode = manual（儲存重開 OK）。主頁仍用預設資料（自動），與既有設計一致。

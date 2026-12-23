@@ -13,7 +13,7 @@ dfbfc7fe11ba4b163ac52b6e4ee525a886cfc808
 ## §6 checklist
 - iPad/phone: touch-action/contextmenu unchanged; joystick still Pointer Events + setPointerCapture, single pointerId, now only starts on left half; no hover media query; no roundRect/.at/structuredClone; resize resets imageSmoothingEnabled; JS rotation matches existing portrait CSS (rotate(90deg) translateY(-100%)), visualViewport resize+scroll handled with innerWidth fallback; dt cap unchanged.
 - Logic: movement in dt; invincibility order unchanged; resetGame rebuilds map and recenters; pools unchanged; enemies/boss/knockback clamped to map; shots culled by world bounds.
-- Conventions: ✏️ settings label updated in kid wording; ?v=20261025j; sw erin-games-v14; no external assets; scope matches card.
+- Conventions: ✏️ settings label updated in kid wording; ?v=20261025j; sw arcade-games-v14; no external assets; scope matches card.
 
 ## Non-blocking notes for a later card
 1. Spawn ring radius is 0.65×min(w,h); on landscape phones (e.g. 844×390) that is ~250px while half the screen width is ~420px, so enemies can pop in on-screen left/right. Consider spawning just outside the camera rectangle.

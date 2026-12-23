@@ -4,11 +4,11 @@
   "title": "續玩後立即恢復計時文字",
   "owner": "codex",
   "state": "done",
-  "repo": "erin",
+  "repo": "mini-games",
   "branch": "codex/survivor-upgrade-balance",
   "pr": 113,
   "brief": "coord/tasks/specs/survivor-timer-status-refresh.md",
-  "next": "已結案：Erin #113 合併 07d10ea8，當時 Pages 20261105a 已讀回。計時、暫停與續玩已驗；本次只對帳卡片。",
+  "next": "已結案：mini-games #113 合併 07d10ea8，當時 Pages 20261105a 已讀回。計時、暫停與續玩已驗；本次只對帳卡片。",
   "reviewers": [
     "independent-subagent"
   ],

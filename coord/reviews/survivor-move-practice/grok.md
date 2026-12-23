@@ -11,4 +11,4 @@ Findings:
 - Version 20261026t synced across cache-busting query strings and sw.js. No gameplay data, pure functions, or events changed (§11 notes in validation doc are accurate).
 - Optional slider debounce not added; fine, live update was the requested behaviour.
 
-Tests: full suite incl. --layout run by Grok on the box (cloud computer) via /workspace/erin-ci/run-review-tests.sh at 4f4f9cb: RESULT PASS, 70 PASS lines, layout 6/6 (includes the new practice-room check).
+Tests: full suite incl. --layout run by Grok on the box (cloud computer) via /workspace/arcade-ci/run-review-tests.sh at 4f4f9cb: RESULT PASS, 70 PASS lines, layout 6/6 (includes the new practice-room check).

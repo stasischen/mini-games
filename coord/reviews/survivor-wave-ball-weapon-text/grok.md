@@ -18,7 +18,7 @@ verdict: approve
 
 ## 小提醒（不擋合併）
 - 拿棒棒糖錘時，看效果的說明改成直接顯示 descriptionMelee，所以衝刺卡少了原本「有 N 格衝刺、結束後第一次攻擊強化」那句，數值型說明也變成通用文字。之後可考慮在近戰說明後補回衝刺次數。
-- 浪花數值是初版，等 Erin 試玩再調。
+- 浪花數值是初版，等總監試玩再調。
 
 ## 測試
-- 在 Grok 的雲端電腦（box）跑 `/workspace/erin-ci/run-review-tests.sh 2869a3b…`，含 --layout：60 PASS、layout 6/6，RESULT: PASS。
+- 在 Grok 的雲端電腦（box）跑 `/workspace/arcade-ci/run-review-tests.sh 2869a3b…`，含 --layout：60 PASS、layout 6/6，RESULT: PASS。

@@ -20,7 +20,7 @@ Maker → 老師／怪物 → 王的試煉：可調各王血量、階段門檻�
 
 一般部位是 0.2 倍；開啟弱點是 3 倍。只有真正 `posture-break` 訊號仍有效、弱點開啟、且命中帶 `charged` 時，刺客另乘可調的 1.5 倍，合計 4.5 倍輸入傷害；不再乘老師暈眩的 3 倍。武器本來的蓄力倍率在輸入傷害中已算好。其他 Boss 沒有此額外設定，保持原規則。
 
-每 Boss 紀錄是兩個獨立的 JSON map（id → 活動秒數）：`engine/state.js` 的 `TRIAL_RECORD_KEY = "erin-survivor-trial-best-seconds-v1"` 與 `MAKER_TRIAL_RECORD_KEY = "erin-survivor-maker-trial-best-seconds-v1"`。新增 localStorage 讀寫也只在此檔；公開候選 adapter 必須將這兩個新字面 key 一併依候選隔離，不能沿用正式站 key。`?maker=1` 或由自訂作品進入的試煉使用 Maker map。舊一王／三王作品保留既有值，只補新的刺客資料。
+每 Boss 紀錄是兩個獨立的 JSON map（id → 活動秒數）：`engine/state.js` 的 `TRIAL_RECORD_KEY = "arcade-survivor-trial-best-seconds-v1"` 與 `MAKER_TRIAL_RECORD_KEY = "arcade-survivor-maker-trial-best-seconds-v1"`。新增 localStorage 讀寫也只在此檔；公開候選 adapter 必須將這兩個新字面 key 一併依候選隔離，不能沿用正式站 key。`?maker=1` 或由自訂作品進入的試煉使用 Maker map。舊一王／三王作品保留既有值，只補新的刺客資料。
 
 ## 共用積木與 Godot §11
 

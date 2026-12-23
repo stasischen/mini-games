@@ -14,8 +14,8 @@ Tests: re-ran `node games/survivor/tools/test.cjs --layout` on Mac Studio at thi
 - Conventions: ?v= and sw.js cache bumped to 20261026g, new engine files added to sw.js precache; text Traditional Chinese, kid-friendly; scope matches the brief (N-school registry, 3 per run, 5 per school pool, legendary extra chance, 3-card transform, 5-card ultimate, 2+2 fusion, owned/starter weighting, bullet colour by main school, gradient for fusion, aura on transform, all values in schoolRules with Maker sliders and SCHOOL_BOUNDS).
 - Godot §11: sampling/eligibility/weights/appearance/growth events are pure functions with RNG injected; honest about remaining gaps.
 
-Findings (non-blocking, for Erin's playtest / later cards):
+Findings (non-blocking, for the director's playtest / later cards):
 1. Ultimates now stack (several can be active at once) — intended per brief, but may be strong late game; watch balance.
 2. schoolCombat (incl. placed lightning rods) carries into stage 2; rods expire on their own lifetime, so harmless but worth noting.
-3. Legendary 2.5% per offer per card is an engineering default; Erin may want it a bit higher so she actually sees the gold glow.
+3. Legendary 2.5% per offer per card is an engineering default; the director may want it a bit higher so she actually sees the gold glow.
 4. Main-school colour with multiple fusion cards uses the first one in data order — fine for now.

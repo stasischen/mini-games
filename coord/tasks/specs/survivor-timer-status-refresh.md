@@ -17,4 +17,4 @@ Godot §11：只修既有HUD文字快取失效判斷，不新增模組或資料�
 主控候選125檔／920runtime請求及七key隔離驗證通過。推送遇Claude同時新增玩法建議文件，已正常merge保留；cf14bc0至整合後HEAD的games/survivor與sw.js無差異，不重跑同套測試。沒有force push，不合併main；本輪未派Dot，前輪雲端未測限制仍保留。
 
 Pages41967715588成功，預覽提交cd42279a40ce4ee0bb7ecb5b057e652fc44fed1c；保留1980既有檔，新增122候選檔。公開核對未完成：Python下載連線重設，Chrome loaded逾時，已停止重試；不能宣稱公開全檔bytes或公開試玩通過。本機固定候選隔離與真Chrome均通過。
-https://stasischen.github.io/erin-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/
+https://stasischen.github.io/mini-games-preview/pr-113/cf14bc06f25fcb3cd8b93bd6842950b9b8749350/games/survivor/

@@ -12,16 +12,16 @@
 
 ## 執行紀錄
 
-- 搬動前先完整備份 coord、舊暫存佇列、AGENTS／GAME_WORKFLOW／SETUP、watcher 腳本與 plist、Git 本機 exclude；備份位於本機 `~/.local/share/erin/backups/20261027T085511Z/`，502 個協作／佇列原檔的 SHA-256 清單同存備份內。
+- 搬動前先完整備份 coord、舊暫存佇列、AGENTS／GAME_WORKFLOW／SETUP、watcher 腳本與 plist、Git 本機 exclude；備份位於本機 `~/.local/share/arcade/backups/20261027T085511Z/`，502 個協作／佇列原檔的 SHA-256 清單同存備份內。
 - 保存原完整交接於本機 `history/handoff-before-workflow-alignment.md`，公開 latest 改成現況摘要；保留 PR #100 的被審／merge SHA、測試、部署及限制，不把完整對話公開。
 - 原暫存佇列完整保存在本機 `history/legacy-queue/`；六卡正式規格匯入 `coord/tasks/specs/`，狀態在對應 JSON。舊卡的私人轉述前言不匯入公開規格；技術要求保留，過時的「不加 --layout」改為現行完整測試。其他舊暫存原件沒有自動重開成待辦。舊 /tmp 只留副本與轉址說明，避免破壞性刪除。
 - hotfix 卡更新為 done、PR 100；匯入獨立審查員已發表的 PR 留言作為公開審查檔，主控沒有自行重新給自己的程式 approval。其餘五卡維持 todo、依順序相依，不代表已授權自動開始。
 - 新私人原話放本機 inbox，截圖放 screenshots，完整日誌放 logs；本次兩份 hotfix 測試日誌與舊 watcher 執行紀錄已複製到固定位置。原本未追蹤的 hotfix 原話已校驗後移到本機 inbox/done；既有公開歷史不批次刪除或重寫。
 - 移除本機 .git/info/exclude 的整個 /coord/ 忽略，新增 repo .gitignore 僅排除私人／日誌／截圖目錄與 .log，不忽略遊戲 PNG 或公開 coord。
-- launchd `com.stasischen.erin-watch` 已執行 disable 與 bootout；服務停用且不載入。舊腳本仍保留但不能執行自動接卡。沒有新增任何排程、GitHub CI 或替代自動寫入服務。
+- launchd `com.stasischen.arcade-watch` 已執行 disable 與 bootout；服務停用且不載入。舊腳本仍保留但不能執行自動接卡。沒有新增任何排程、GitHub CI 或替代自動寫入服務。
 - 更新 AGENTS、GAME_WORKFLOW、GAMES 範例與 SETUP；計畫 §3 標為歷史設計，以 AGENTS 為唯一現行流程，避免舊權限與分工覆寫新安排。
 
-本機備份與服務狀態詳情見 `~/.local/share/erin/migration.json`；session 對照在同目錄 session-state.json，不需發布完整對話。
+本機備份與服務狀態詳情見 `~/.local/share/arcade/migration.json`；session 對照在同目錄 session-state.json，不需發布完整對話。
 
 ## GROKBOT 恢復時依序讀取
 

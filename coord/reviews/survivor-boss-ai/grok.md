@@ -13,7 +13,7 @@ afb4a1a7456f73706b6114fc03396cdb83dba4f5
 - docs/survivor-boss-ai-validation.md
 
 ## Tests
-- Box `/workspace/erin-ci/run-review-tests.sh afb4a1a` hit the recurring box Chrome timeout (ECONNRESET; 100 PASS lines before it). Box infra, not the card.
+- Box `/workspace/arcade-ci/run-review-tests.sh afb4a1a` hit the recurring box Chrome timeout (ECONNRESET; 100 PASS lines before it). Box infra, not the card.
 - Fallback on the Mac Studio: `node games/survivor/tools/test.cjs --layout` at afb4a1a, rc=0, 101 PASS. Trusted.
 
 ## Hands-on (box headless Chrome, touch emulation, 1024×461, 740×360, 1180×820)

@@ -21,7 +21,7 @@ Reviewed `git diff main...codex/survivor-elite-chocobear` (24 files) against §6
 - iPad/phone: no new touch handling; no roundRect/structuredClone/.at(); level-up heading uses existing overlay. OK
 - Logic: all new timers use dt/countdown; slam hazard damage checked after warning, respects dash + invincibility; restart and stage change go through resetGame -> resetEncounters. OK
 - Pools/limits: elites limit 3, syrup cap 48, split queue cap 18, hazards cap 8, ENEMY_LIMIT respected. OK
-- Conventions: data in data/defaults.js with ✏️ Erin comments, schema bounds + ability whitelist, Maker toggles; ?v= bumped to 20261026f everywhere; no external URLs; Traditional Chinese, nothing scary. OK
+- Conventions: data in data/defaults.js with ✏️ comments, schema bounds + ability whitelist, Maker toggles; ?v= bumped to 20261026f everywhere; no external URLs; Traditional Chinese, nothing scary. OK
 - Scope matches the inbox request.
 
 ## Spec check
@@ -30,6 +30,6 @@ Reviewed `git diff main...codex/survivor-elite-chocobear` (24 files) against §6
 - Armor first (breaking hit does not pierce), HP bar + name banner with 糖衣盔甲 suffix, pick-two reward without duplicates and stale-event guard. OK
 
 ## Notes (non-blocking)
-- Elite reward is +5 XP sparkle instead of a chest drop; fine as an initial value, Erin can judge.
+- Elite reward is +5 XP sparkle instead of a chest drop; fine as an initial value, the director can judge.
 - Whole dash duration (dashTimer>0) now ignores ground hazards, including teacher hazards; intentional for dodging the slam, but makes dash a bit stronger.
 - If the stage ends in the same tick the bear dies, the pending two-card reward is dropped by resetGame; very unlikely edge case.

@@ -21,5 +21,5 @@ b66cac8ccbee9472208c3b35800c6a88486364ba
 - `node tools/version.cjs` PASS
 - `node tools/test.cjs --layout` exit 0, all suites PASS, including real-Chrome level-up layout at 5 sizes (preview 26.5–31.1%, blank 9.7–12.6%). The Chrome SIGABRT Codex hit did not reproduce.
 
-## For Erin to try
+## For the director to try
 - Is the smaller 小水球 and the gap to the dummies comfortable to watch?

@@ -29,7 +29,7 @@ let ui=setup();ui.ids.makerLink.fire('click');assert.equal(ui.state.mode,'maker'
 const defaults=JSON.parse(vm.runInContext('JSON.stringify(SurvivorData.defaults())',ui.context));
 const slider=(label,value)=>{const n=ui.nodes().find(n=>n.tag==='input'&&n.attrs['aria-label']===label);assert.ok(n,label);n.value=value;n.fire('input');return n;};
 const choose=(tab,id)=>{ui.tab(tab);ui.item(id);};
-const saved=()=>JSON.parse(ui.storage['erin-survivor-maker-v1']);
+const saved=()=>JSON.parse(ui.storage['arcade-survivor-maker-v1']);
 for(const tab of ['weapons','cards','enemies','boss','stages','rules']) {ui.tab(tab);assert.ok(ui.nodes().length);assert.equal(ui.nodes().filter(n=>n.className==='maker-item-heading').length,1);}
 ui.ids.save.fire('click');assert.deepEqual(saved(),JSON.parse(vm.runInContext('JSON.stringify(SurvivorData.validate(SurvivorData.defaults()).data)',ui.context)),'切分頁只補相容時機格式，不改戰鬥數值');
 choose('cards','schools');ui.field('水','彩虹水');
@@ -86,7 +86,7 @@ assert.equal(data.playerDefaults.joystickRadius,50);assert.equal(data.playerDefa
 ui=setup({saved:ui.storage});ui.ids.save.fire('click');assert.deepEqual(saved(),data,'重新載入保留全部修改');
 ui.ids.play.fire('click');assert.equal(ui.location.href,'?maker=1&play=1');
 // 前置卡循環與儲存失敗仍擋住試玩。
-choose('cards',defaults.cards[0].id);ui.click('＋ 連發水球');const before=ui.storage['erin-survivor-maker-v1'];ui.location.href='';ui.ids.play.fire('click');assert.equal(ui.location.href,'');assert.equal(ui.storage['erin-survivor-maker-v1'],before);assert.ok(ui.ids.makerStatus.textContent.includes('圈'));
+choose('cards',defaults.cards[0].id);ui.click('＋ 連發水球');const before=ui.storage['arcade-survivor-maker-v1'];ui.location.href='';ui.ids.play.fire('click');assert.equal(ui.location.href,'');assert.equal(ui.storage['arcade-survivor-maker-v1'],before);assert.ok(ui.ids.makerStatus.textContent.includes('圈'));
 ui.ids.reset.fire('click');assert.deepEqual(saved(),JSON.parse(vm.runInContext('JSON.stringify(SurvivorData.validate(SurvivorData.defaults()).data)',ui.context)));
 ui=setup({fails:true});ui.ids.play.fire('click');assert.equal(ui.location.href,'');assert.ok(ui.ids.makerStatus.textContent.includes('無法儲存'));
 ui=setup({search:'?editor=1'});assert.equal(ui.state.mode,'maker');ui.ids.makerClose.fire('click');assert.equal(ui.state.mode,'ready');assert.equal(ui.ids.settingsPanel.hidden,false);
@@ -151,7 +151,7 @@ console.log('PASS: shared five-part enemy/teacher editors, folded state, canonic
   const row=m.nodes().find(n=>n.className==='maker-number'&&n.textContent.startsWith('靜電傷害'));
   assert.ok(row);row.children[1].children.find(n=>n.tag==='button'&&n._text==='＋').fire('click');
   m.ids.save.fire('click');
-  const saved=JSON.parse(m.storage['erin-survivor-maker-v1']);
+  const saved=JSON.parse(m.storage['arcade-survivor-maker-v1']);
   assert.equal(saved.schoolRules.staticDamage,21);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('thunder-static');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
@@ -173,11 +173,11 @@ console.log('PASS: ten thunder card stacks, fold/preview persistence, shared num
     m.click('看這個積木的效果');assert.equal(m.calls[m.calls.length-1].spec.id,id);
     assert.equal(m.nodes().find(n=>n.className==='card-block-stack').open,true);
   }
-  m.ids.save.fire('click');const beforePush=JSON.parse(m.storage['erin-survivor-maker-v1']).schoolRules.fountainPush;
+  m.ids.save.fire('click');const beforePush=JSON.parse(m.storage['arcade-survivor-maker-v1']).schoolRules.fountainPush;
   m.item('water-fountain');
   const row=m.nodes().find(n=>n.className==='maker-number'&&n.textContent.startsWith('噴泉擊退距離'));
   assert.ok(row);row.children[1].children.find(n=>n.tag==='button'&&n._text==='＋').fire('click');
-  m.ids.save.fire('click');const saved=JSON.parse(m.storage['erin-survivor-maker-v1']);
+  m.ids.save.fire('click');const saved=JSON.parse(m.storage['arcade-survivor-maker-v1']);
   assert.equal(saved.schoolRules.fountainPush,beforePush+1);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('water-fountain');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
@@ -199,11 +199,11 @@ console.log('PASS: ten water card stacks, fold/preview persistence, shared edit 
     m.click('看這個積木的效果');assert.equal(m.calls[m.calls.length-1].spec.id,id);
     assert.equal(m.nodes().find(n=>n.className==='card-block-stack').open,true);
   }
-  m.ids.save.fire('click');const beforePush=JSON.parse(m.storage['erin-survivor-maker-v1']).schoolRules.gustPush;
+  m.ids.save.fire('click');const beforePush=JSON.parse(m.storage['arcade-survivor-maker-v1']).schoolRules.gustPush;
   m.item('wind-gust');
   const row=m.nodes().find(n=>n.className==='maker-number'&&n.textContent.startsWith('吹飛距離'));
   assert.ok(row);row.children[1].children.find(n=>n.tag==='button'&&n._text==='＋').fire('click');
-  m.ids.save.fire('click');const saved=JSON.parse(m.storage['erin-survivor-maker-v1']);
+  m.ids.save.fire('click');const saved=JSON.parse(m.storage['arcade-survivor-maker-v1']);
   assert.equal(saved.schoolRules.gustPush,beforePush+1);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('wind-gust');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
@@ -225,11 +225,11 @@ console.log('PASS: ten wind card stacks, fold/preview persistence, shared edit a
     m.click('看這個積木的效果');assert.equal(m.calls[m.calls.length-1].spec.id,id);
     assert.equal(m.nodes().find(n=>n.className==='card-block-stack').open,true);
   }
-  m.ids.save.fire('click');const beforePush=JSON.parse(m.storage['erin-survivor-maker-v1']).tuning.waterSizePerLevel;
+  m.ids.save.fire('click');const beforePush=JSON.parse(m.storage['arcade-survivor-maker-v1']).tuning.waterSizePerLevel;
   m.item('big-water');
   const row=m.nodes().find(n=>n.className==='maker-number'&&n.textContent.startsWith('每級水球大小加成'));
   assert.ok(row);row.children[1].children.find(n=>n.tag==='button'&&n._text==='＋').fire('click');
-  m.ids.save.fire('click');const saved=JSON.parse(m.storage['erin-survivor-maker-v1']);
+  m.ids.save.fire('click');const saved=JSON.parse(m.storage['arcade-survivor-maker-v1']);
   assert.ok(Math.abs(saved.tuning.waterSizePerLevel-(beforePush+.01))<1e-12);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('big-water');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
@@ -254,13 +254,13 @@ console.log('PASS: nine support card stacks, fold/preview persistence, shared ed
   m.click('看這個積木的效果');assert.equal(m.calls[m.calls.length-1].spec.id,'item-'+id);
   assert.equal(m.nodes().find(n=>n.className==='card-block-stack').open,true);
  }
- m.ids.save.fire('click');const data=JSON.parse(m.storage['erin-survivor-maker-v1']);
+ m.ids.save.fire('click');const data=JSON.parse(m.storage['arcade-survivor-maker-v1']);
  assert.equal(data.neutralRules.cookieKills,21);assert.equal(data.neutralRules.crownHealth,19); // default 18 + one Maker increment
  assert.equal(data.neutralRules.bankEvery,11);assert.equal(data.cards.find(c=>c.id==='item-clover').effects[0].feature,'item-clover');
  const reload=setup({saved:m.storage});reload.tab('cards');reload.item('item-crown');
  assert.ok(reload.nodes().find(n=>n.className==='card-block-stack'));
  assert.ok(!reload.ids.editor.textContent.includes('原本組合：'));
- reload.ids.save.fire('click');assert.deepEqual(JSON.parse(reload.storage['erin-survivor-maker-v1']).neutralRules,data.neutralRules);
+ reload.ids.save.fire('click');assert.deepEqual(JSON.parse(reload.storage['arcade-survivor-maker-v1']).neutralRules,data.neutralRules);
 }
 console.log('PASS: ten neutral card stacks, folding/preview, shared bounded edits and old-work reload');
 // Wave stacks are editable through the same folding shells; targeted trial keeps stage selection.
@@ -273,7 +273,7 @@ console.log('PASS: ten neutral card stacks, folding/preview, shared bounded edit
  ui.click('布丁');
  ui.click('預覽');assert.ok(ui.ids.editor.textContent.includes('×4'));
  ui.ids.save.fire('click');
- const data=JSON.parse(ui.storage['erin-survivor-maker-v1']);
+ const data=JSON.parse(ui.storage['arcade-survivor-maker-v1']);
  assert.equal(data.stages[1].waves[0].count,4);
  assert.equal(data.stages[1].waves[0].typeId,'pudding');
  ui.click('試玩');assert.equal(ui.location.href,'?maker=1&play=1&stage=playground');
@@ -284,7 +284,7 @@ console.log('PASS: ten neutral card stacks, folding/preview, shared bounded edit
  assert.ok(reload.ids.makerStatus.textContent.includes('事件時間需遞增'));
  reload.click('試玩');assert.equal(reload.location.href,'');
  first.value=30;first.fire('input');reload.ids.save.fire('click');
- assert.equal(JSON.parse(reload.storage['erin-survivor-maker-v1']).pacing.eventTimes[0],30);
+ assert.equal(JSON.parse(reload.storage['arcade-survivor-maker-v1']).pacing.eventTimes[0],30);
 }
 console.log('PASS: wave block number/type edits, preview refresh, persistence, targeted stage trial and invalid timing recovery');
 
@@ -295,7 +295,7 @@ console.log('PASS: wave block number/type edits, preview refresh, persistence, t
   ui.item(id);ui.location.href='';ui.ids.play.fire('click');
   const stage=['classroom','playground'].includes(id)?'&stage='+id:'';
   assert.equal(ui.location.href,'?maker=1&play=1'+stage,'footer trial: '+id);
-  assert.ok(ui.storage['erin-survivor-maker-v1'],'footer saves before trial');
+  assert.ok(ui.storage['arcade-survivor-maker-v1'],'footer saves before trial');
  }
  ui.item('playground');ui.tab('rules');ui.location.href='';ui.ids.play.fire('click');
  assert.equal(ui.location.href,'?maker=1&play=1','other tab ignores the previously selected stage');
@@ -304,8 +304,8 @@ console.log('PASS: wave block number/type edits, preview refresh, persistence, t
  ui.item('pacing');
  const first=ui.nodes().find(n=>n.tag==='input'&&n.attrs['aria-label']==='第一個事件秒數');
  first.value=100;first.fire('input');
- const before=ui.storage['erin-survivor-maker-v1'];ui.location.href='';ui.ids.play.fire('click');
- assert.equal(ui.location.href,'');assert.equal(ui.storage['erin-survivor-maker-v1'],before);
+ const before=ui.storage['arcade-survivor-maker-v1'];ui.location.href='';ui.ids.play.fire('click');
+ assert.equal(ui.location.href,'');assert.equal(ui.storage['arcade-survivor-maker-v1'],before);
  assert.ok(ui.ids.makerStatus.textContent.includes('事件時間需遞增'));
  first.value=30;first.fire('input');ui.item('classroom');ui.ids.play.fire('click');
  assert.equal(ui.location.href,'?maker=1&play=1&stage=classroom');
@@ -362,7 +362,7 @@ const weakStorage={...ui.storage};ui=setup({saved:weakStorage});choose('boss','w
 assert.equal(Number(ui.nodes().find(n=>n.tag==='input'&&n.attrs['aria-label']==='弱點傷害倍率').value),4);
 choose('boss','podium-leap');ui.click('試這隻');assert.equal(ui.calls.at(-1).data.boss.weakpoint.criticalMultiplier,4);
 choose('boss','weakpoint');slider('弱點開啟秒數',.5);slider('弱點關閉提示秒數',1);ui.ids.save.fire('click');
-assert.equal(ui.ids.makerStatus.className,'error');assert.equal(JSON.parse(ui.storage['erin-survivor-maker-v1']).boss.weakpoint.parts[0].duration,2.5);
+assert.equal(ui.ids.makerStatus.className,'error');assert.equal(JSON.parse(ui.storage['arcade-survivor-maker-v1']).boss.weakpoint.parts[0].duration,2.5);
 slider('弱點開啟秒數',2.5);ui.click('移除弱點積木');ui.ids.save.fire('click');assert.equal(saved().boss.weakpoint,null);
 ui.click('加入弱點積木');ui.ids.save.fire('click');assert.equal(saved().boss.weakpoint.criticalMultiplier,3);
 console.log('PASS: weakpoint Maker numbers / AND / after-move / multiple parts / separate Boss settings / save reload / current draft trial / invalid timing / remove reinstall');

@@ -12,7 +12,7 @@ Checks run: `node games/survivor/tests/balance.cjs` PASS; `node --check games/su
 - Logic: walk phase advances by actual distance moved (dt-based), stops at walls and when idle; blink uses `state.elapsed` so it freezes when paused (better than old performance.now blink). New player fields (walkPhase, moving, facing) are reset in resetGame. Collision radius/speed/HP unchanged; leaves are decorative.
 - Hero pictures are drawn once to two offscreen canvases at startup; no per-frame allocation.
 - SPRITES loader now keeps null until the PNG loads, fixing a latent bug where a filename string would be passed to drawImage.
-- Conventions: ✏️ Erin color/pixel table with simple comments; `?v=20261025b` bumped for game.js and style.css; SW cache bumped to v6; scope limited to the card.
+- Conventions: ✏️ color/pixel table with simple comments; `?v=20261025b` bumped for game.js and style.css; SW cache bumped to v6; scope limited to the card.
 
 ## Notes (non-blocking)
 - The old white hit-flash for the player is replaced by the hurt face + translucent blink; that is fine and arguably clearer.

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const createRun = require('./maker-support.cjs');
-const key = 'erin-survivor-player-settings-v1';
-const legacyKey='erin-survivor-settings-v3';
+const key = 'arcade-survivor-player-settings-v1';
+const legacyKey='arcade-survivor-settings-v3';
 // Normal survival ignores historical attack preferences, preserving the preference itself.
 for (const saved of [{}, {attackMode:'auto', sound:false}, {attackMode:'manual',attackModeChosen:true}]) {
   const run = createRun({saved:{[legacyKey]:JSON.stringify(saved)}});
@@ -33,7 +33,7 @@ const player=createRun();player('updateAttackModeButtons()');assert.equal(player
 const data = run('SurvivorData.defaults()');
 for (const chosen of [false, true]) {
   const saved = {...data, attackMode:'auto',attackModeChosen:chosen}; delete saved.playerDefaults;
-  const maker = createRun({maker:true,saved:{'erin-survivor-maker-v1':JSON.stringify(saved)}});
+  const maker = createRun({maker:true,saved:{'arcade-survivor-maker-v1':JSON.stringify(saved)}});
   assert.equal(maker('GAME_DATA.attackMode'), chosen ? 'auto' : 'manual');
   maker('SurvivorData.save(GAME_DATA)');
   assert.equal(createRun({maker:true,saved:maker.storage})('GAME_DATA.attackMode'), chosen ? 'auto' : 'manual');

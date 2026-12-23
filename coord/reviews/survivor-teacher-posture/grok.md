@@ -13,10 +13,10 @@ git diff main...codex/survivor-teacher-posture (29 files): engine/posture.js (ne
 - All stuns go through stunTarget; interrupts clear warnings so nothing lands after the stun. Charged attacks forced forward (spin→sector, rear-shot excluded for charged in both modes) per brief item 4.
 - HUD: round segmented ring with pixel icon only, no emoji (checked textContent).
 - Version bumped (20261026aq), sw.js updated.
-- Note (not blocking): the "recovery" window counts the whole rest between moves, so most hits while the teacher is idle add posture. Feels fine in testing (+12 per hit, decay 6/s); tune in Maker if Erin finds it too easy.
+- Note (not blocking): the "recovery" window counts the whole rest between moves, so most hits while the teacher is idle add posture. Feels fine in testing (+12 per hit, decay 6/s); tune in Maker if the director finds it too easy.
 
 ## Tests
-Box (Grok cloud computer): /workspace/erin-ci/run-review-tests.sh 015895c → full suite with --layout, 96 PASS lines, RESULT: PASS (015895c7219355be56e56263b8229bced46b3ae6).
+Box (Grok cloud computer): /workspace/arcade-ci/run-review-tests.sh 015895c → full suite with --layout, 96 PASS lines, RESULT: PASS (015895c7219355be56e56263b8229bced46b3ae6).
 
 ## Hands-on (box, headless Chrome, touch emulation, 1024×461, 740×360, 1180×820)
 - Teacher HUD: posture ring (34px) sits left of the 老師 health bar, no overlap with health bar or the four right-side round buttons at all three sizes; icon switches posture → weakpoint.
@@ -29,4 +29,4 @@ Box (Grok cloud computer): /workspace/erin-ci/run-review-tests.sh 015895c → fu
 - Pause during stun: stun 2.00 → 2.00 after 1.2s paused. After stun ends bonuses return to ×1/×1.
 - Maker 老師 → 魔王與三個階段: 架勢與完美閃避 panel present; ＋ on 時間窗 0.2→0.21, 暈眩秒數 2.5→2.6, 蓄力倍率 3→3.1, saved, ?play=1 game data shows the new values.
 - No page exceptions. Audio not audibly checked (headless, muted); sound calls verified by name. Screenshots kept on the box only.
-- Erin still needs to try the feel.
+- The director still needs to try the feel.

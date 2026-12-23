@@ -10,5 +10,5 @@ verdict: approve
 - Docs-only: `git diff main...` touches only docs/ and coord/; no game code, Maker, data, or version changes. Matches the "只寫文件" brief.
 - All inbox items covered: Hades (armor bar, arena lock, better reward, more moves, random affixes), Brotato (telegraph, big elite mixed in waves with charge/ring/summon, guaranteed chest, horde alternative), and the starred mid-stage dessert mini-boss proposal.
 - Overlap notes are accurate: linked engine/data files exist; `chocolate-bear` exists as a skin (render/monsters.js) and is correctly described as appearance-only; ties to elite, shield, splitter, ring burst, horde, and teacher moves from earlier sections are clear and avoid double-counting.
-- Keeps the visible-telegraph rule and leaves all decisions to Erin and the parent. Card JSON valid, state peer_review, waitingFor null.
+- Keeps the visible-telegraph rule and leaves all decisions to the director and the parent. Card JSON valid, state peer_review, waitingFor null.
 - No issues found.

@@ -20,7 +20,7 @@ c37f43002f6e8dcd86fcad95784197fca90018b8
 7. Version bumped to ao everywhere incl. sw.js cache. OK
 
 ## Tests
-Machine: Grok box (cloud computer), /workspace/erin-ci/run-review-tests.sh c37f430…
+Machine: Grok box (cloud computer), /workspace/arcade-ci/run-review-tests.sh c37f430…
 Full suite incl. --layout: RESULT: PASS (93 PASS lines, layout 9/6, 236s).
 
 ## Hands-on (box, headless Chrome, touch emulation, DPR 2) at 740×360, 1024×461, 1180×820
@@ -33,4 +33,4 @@ Full suite incl. --layout: RESULT: PASS (93 PASS lines, layout 9/6, 236s).
 - No page exceptions.
 
 ## Findings
-None blocking. Minor (not required): non-integer zoom may give slightly uneven pixel widths on sprites; looked fine in screenshots, Erin can judge on the real device.
+None blocking. Minor (not required): non-integer zoom may give slightly uneven pixel widths on sprites; looked fine in screenshots, the director can judge on the real device.

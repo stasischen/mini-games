@@ -9,11 +9,11 @@ verdict: approve
 - Game code, assets and version (`20261026ab`) are identical to a259afc, which was already hands-on checked.
 
 ## Tests
-- Box (Grok's cloud computer): `/workspace/erin-ci/run-review-tests.sh 99013df4699018d05d200adfe0f0f3beac71af5a` → `RESULT: PASS`, full suite including `--layout` on all 9 sizes, 0 failures.
+- Box (Grok's cloud computer): `/workspace/arcade-ci/run-review-tests.sh 99013df4699018d05d200adfe0f0f3beac71af5a` → `RESULT: PASS`, full suite including `--layout` on all 9 sizes, 0 failures.
 - Codex's local `--layout` Chrome SIGABRT is not counted against the card.
 
 ## Hands-on
 - No game/UI code changed since a259afc. Round-1 hands-on at 1024×461 and 740×360 (6 tabs, item list + single-item editor, collapsible preview, per-item 試玩, 預設設定 stays open, settings bottom bar) all worked and still applies.
 
 ## §6 checklist
-- Scope limited to the requested test fix; no gameplay, data or asset changes; no Lingo/invest files touched; no pending decisions for Erin.
+- Scope limited to the requested test fix; no gameplay, data or asset changes; no Lingo/invest files touched; no pending decisions for the director.

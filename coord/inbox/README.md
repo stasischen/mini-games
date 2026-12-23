@@ -1,6 +1,6 @@
 # 公開需求摘要
 
-本目錄與既有 done/ 已進 Git。新紀錄只寫適合公開的遊戲需求摘要；若原話含私人資訊或完整對話，留在 Mac Studio `~/.local/share/erin/inbox/`，不直接提交。
+本目錄與既有 done/ 已進 Git。新紀錄只寫適合公開的遊戲需求摘要；若原話含私人資訊或完整對話，留在 Mac Studio `~/.local/share/arcade/inbox/`，不直接提交。
 
 可公開紀錄沿用 kind: request|feedback|approve、lane: none、ref: 卡片 id、分隔線與內容。不要把 agent 的建議寫成家長已決定；只有家長明確授權才記 approve，並附所授權的完整 SHA 或清楚的範圍授權，不冒稱逐版核准。
 

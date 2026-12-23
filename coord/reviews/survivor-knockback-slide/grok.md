@@ -11,7 +11,7 @@ Findings:
 - Optional bump/dust effect on enemy-on-enemy stop (decision item 3) not added; it was optional, not blocking.
 
 Tests:
-- Box (/workspace/erin-ci/run-review-tests.sh) ran twice and both times hit "FAIL: Chrome 測試逾時" (box Chrome timeout) after the 740×360 layout pass; all non-layout tests passed. Treated as a box infra issue.
+- Box (/workspace/arcade-ci/run-review-tests.sh) ran twice and both times hit "FAIL: Chrome 測試逾時" (box Chrome timeout) after the 740×360 layout pass; all non-layout tests passed. Treated as a box infra issue.
 - Mac Studio: node games/survivor/tools/test.cjs --layout at a70be52, 97 PASS, no FAIL. Trusted this result.
 
 Hands-on (box, headless Chrome, touch emulation, 1024×461, 740×360, 1180×820), real attack-button taps with candy-hammer:

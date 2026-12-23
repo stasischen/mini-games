@@ -7,7 +7,7 @@ ec5c7f102d276390eb7c8ac9bb44009a93aa2dc1
 `git diff main...codex/survivor-boss-gallery-1` (32 files): engine/gallery.js (new), render/gallery.js (new), engine/loop.js, engine/boss.js, engine/combat.js, engine/posture.js, input.js, index.html, style.css, sw.js, render/world.js, render/hud.js, ui/levelup.js, data/defaults.js, data/schema.js, maker/maker.js, practice-engine.js, practice.html, practice-host.js, art-manifest.js, art/characters/gatekeeper.png, tools/gatekeeper-art.py, assets/CREDITS.md, tests/boss-gallery.cjs, tests/art-manifest.cjs, version.json, docs/survivor-boss-gallery-1.md.
 
 ## Tests
-- Box (`/workspace/erin-ci/run-review-tests.sh ec5c7f1…`): the usual box Chrome timeout (`FAIL: Chrome 測試逾時`, ECONNRESET) after 102 PASS lines; box infra issue seen on previous cards.
+- Box (`/workspace/arcade-ci/run-review-tests.sh ec5c7f1…`): the usual box Chrome timeout (`FAIL: Chrome 測試逾時`, ECONNRESET) after 102 PASS lines; box infra issue seen on previous cards.
 - Mac Studio fallback: `node games/survivor/tools/test.cjs --layout` at this SHA, rc=0, 103 PASS lines. Trusted per rule.
 
 ## §6 checklist
@@ -32,4 +32,4 @@ ec5c7f102d276390eb7c8ac9bb44009a93aa2dc1
 ## Notes (non-blocking)
 - The 王的試煉 button is also visible in the normal pause menu, so tapping it leaves the current run without asking (same as the existing 自己設計 button).
 - HUD still shows 「1關 · Lv.1」 and a timer during the trial.
-- Natural phase-2 sampling in ~9 s didn't pick charge; forced charge works. Difficulty/feel left to Erin's play-test.
+- Natural phase-2 sampling in ~9 s didn't pick charge; forced charge works. Difficulty/feel left to the director's play-test.

@@ -2,7 +2,7 @@
 const {spawn}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const chrome=process.env.CHROME_BIN || (process.platform==='darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'chromium');
-const profile=fs.mkdtempSync(path.join(os.tmpdir(),'erin-layout-'));
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'arcade-layout-'));
 const child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--allow-file-access-from-files',`--user-data-dir=${profile}`,'--remote-debugging-pipe'],{stdio:['ignore','ignore','pipe','pipe','pipe']});
 const exited=new Promise(resolve=>child.once('exit',resolve));
 let nextId=0,buffer='',errorText='',loadedPage;const pending=new Map();

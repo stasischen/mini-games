@@ -26,7 +26,7 @@ I ran `node games/survivor/tools/test.cjs --layout` myself on the Mac Studio at 
 - Scope matches brief: 8 behaviours, theme + 2 random, 45/90 s events from pool, alternating waves, offscreen spawn (jelly children at death spot as allowed), every attack warned, sandbag (jaben) always present (≥1 in 3), Maker-tunable density/pattern/HP/speed.
 
 ## Findings (non-blocking, for playtest)
-1. Bomber blast cancels if the bomber leaves view during the fuse (by design); it stops moving while fusing, so it should be dodgeable — Erin to confirm the 2 s red flash reads clearly.
+1. Bomber blast cancels if the bomber leaves view during the fuse (by design); it stops moving while fusing, so it should be dodgeable — the director to confirm the 2 s red flash reads clearly.
 2. `plan()` assumes every stage id has a themes entry; fine today because themes/stages are locked by schema, but adding a new stage later must add a theme row.
 3. Events stay on absolute 45/90 s; if Maker shortens the teacher time the later event simply doesn't happen — acceptable for v1, documented.
-4. Density, event count and shield fairness are engineering defaults; tune in Maker after Erin plays.
+4. Density, event count and shield fairness are engineering defaults; tune in Maker after the director plays.

@@ -38,7 +38,7 @@
 - 地面先畫、敵人與狀態接著畫，傷害數字最後畫，避免水窪與爆炸遮字。暈眩／緩速包含老師。
 - 新特效最多 48 個、重複使用物件；與原有 90 個粒子／文字、18 個地面效果分開計算。粒子滿時，新傷害數字優先替換普通粒子。
 - 新繪圖使用 arc、ellipse、lineTo、rect 等既有 Canvas API；沒有新增套件、外部素材或新版 Safari 專用 API。
-- 資源查詢版號 `20261025l`；根目錄 `sw.js` 快取升至 `erin-games-v16`。
+- 資源查詢版號 `20261025l`；根目錄 `sw.js` 快取升至 `arcade-games-v16`。
 
 ## 已執行工程驗證
 
@@ -54,18 +54,18 @@
 `clean-hud.cjs` 的落雷路徑斷言改為驗證目標上方 80px 的世界座標與目標落點，配合新的雷雲形狀。
 `node --check games/survivor/game.js` 與 `git diff --check` 通過。
 
-## Grok 與家長／Erin 接手
+## Grok 與家長／總監接手
 
 以上為 DOM／Canvas 指令 stub 工程測試，不能證明 Safari 真機顯示、字體、辨識度或 60fps。
 本工作階段啟動 `python3 -m http.server 8000` 遭沙盒 `PermissionError`，且內嵌瀏覽器不可用，因此未完成瀏覽器截圖或手機／iPad 試玩。
-請 Grok 審查 erin-watch 提交後的 SHA；程式作者沒有寫自己的審查紀錄。
+請 Grok 審查 arcade-watch 提交後的 SHA；程式作者沒有寫自己的審查紀錄。
 
 家長可在 repo 根目錄啟動 `python3 -m http.server 8000`，開啟 `http://localhost:8000/games/survivor/`。
-請 Erin 在手機與 iPad 試看：
+請總監在手機與 iPad 試看：
 
 1. 跳電是否一眼看得出「從這隻跳到那隻」，星星是否容易認出暈眩。
 2. 一邊移動一邊放泡泡、衝刺，水窪和閃電是否留在正確地點。
 3. 三種終極與三張合體是否能分辨；滿場時是否仍看得清怪、數字與主角。
 4. 直拿／橫拿、多指操作、暫停／恢復／重開與離線重新載入；真機效能是否順暢。
 
-目前沒有待決定的玩法或架構事項；辨識度與特效喜好交由 Erin 試玩回饋。commit、push、開 PR 由 erin-watch 處理；尚未上線。
+目前沒有待決定的玩法或架構事項；辨識度與特效喜好交由總監試玩回饋。commit、push、開 PR 由 arcade-watch 處理；尚未上線。

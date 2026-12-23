@@ -7,7 +7,7 @@ fb1414caaf5b7d393d29ba5cf90c05b01fe6cabe
 engine/timing.js（新）、engine/pacing.js、engine/loop.js、engine/combat.js、manual-attack.js、data/defaults.js、data/schema.js、maker/maker.js、maker/style.css、practice-engine.js、practice-rules.js、practice-host.js、practice.html、preview.html、preview.js、render/world.js、manifest.js、index.html、version.json、sw.js、tests/timing.cjs、tests/maker-ui.cjs、tests/manual-attack.cjs、docs/survivor-timing-block-validation.md、卡片與收件匣。
 
 ## 測試
-- 跑測試的機器：Grok 雲端電腦（box），`/workspace/erin-ci/run-review-tests.sh fb1414c…`：完整套件含 `--layout`，RESULT: PASS（75 PASS，layout 9 種尺寸全過）。
+- 跑測試的機器：Grok 雲端電腦（box），`/workspace/arcade-ci/run-review-tests.sh fb1414c…`：完整套件含 `--layout`，RESULT: PASS（75 PASS，layout 9 種尺寸全過）。
 - Codex 沒跑 `--layout`，依規定不計入。
 
 ## 規格對照
@@ -30,8 +30,8 @@ engine/timing.js（新）、engine/pacing.js、engine/loop.js、engine/combat.js
 ## §6 清單
 - iPad／手機：沒有新增觸控元素以外的 media query、沒有 roundRect／at()／structuredClone；新增的是 Maker 內 span 時間軸。✅
 - 遊戲邏輯：時間都用 dt 秒；暫停凍結；重開清除。✅
-- 專案慣例：defaults.js 有 ✏️ Erin 可以改 註解；index.html、practice/preview 的 ?v= 與 sw.js 快取名都升到 20261026ac，timing.js 加進 precache 與 manifest。✅
+- 專案慣例：defaults.js 有 ✏️ 可以改 註解；index.html、practice/preview 的 ?v= 與 sw.js 快取名都升到 20261026ac，timing.js 加進 precache 與 manifest。✅
 - 無外部素材、繁中短字、範圍未超出卡片。✅
 
 ## 小備註（不擋）
-- 預設手動普攻起手 0.1／收招 0.12，比之前討論的大劍 0.18／0.3 輕，等 Erin 試玩後在 Maker 調。
+- 預設手動普攻起手 0.1／收招 0.12，比之前討論的大劍 0.18／0.3 輕，等總監試玩後在 Maker 調。

@@ -18,11 +18,11 @@
 9. 補上缺少的 effect／gust 等特效條目。
 
 ## 測試圖檔與測試
-- 加一張程式產生的佔位測試 PNG（3 方向＋鏡像的 64×64 sheet，不含任何 Erin 資料），證明 S／E／N 與鏡像 W 都能正確畫出。
+- 加一張程式產生的佔位測試 PNG（3 方向＋鏡像的 64×64 sheet，不含任何總監資料），證明 S／E／N 與鏡像 W 都能正確畫出。
 - 純函式測試：欄位預設值、方向選擇與鏡像、格子座標、syncToPhase 時間換算、缺動畫退回、舊清單等價（畫面邏輯與玩法一致）。
 - 更新 docs/godot-mapping.md：方向／鏡像 → AnimatedSprite2D flip_h、SpriteFrames 動畫命名、syncToPhase → speed_scale、vfx 欄位對應。
 - 升版本號（version.json、?v=、sw.js）；實作者與審查員都在 Mac Studio 跑 `node games/survivor/tools/test.cjs --layout`，全部 PASS。Grok 審查會在 740×360、1024×461、1180×820 實際操作檢查。
 
 ## 共同規則
 - 所有攻擊有預警；HUD 圓形、只有像素圖示，不用 emoji；固定橫向、全螢幕。
-- 不放 Erin 個人資料、不放截圖到 repo。
+- 不放總監個人資料、不放截圖到 repo。
