@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -669,7 +674,7 @@ function titleDraw(dt) {
   else { wideScene(); CX = Math.max(212, VW * .265); wideLogo(CX, 92, 104, titleT); }
   const x0 = CX - 195; panel(x0 + 54, by, 282, 76, { fill: '#fff6e0' }); T(L.n, CX, by + 20, 21, { fill: '#a3201c', max: 262 }); T(lock ? `先過「${LEVELS[selL - 1].n}」` : L.sub, CX, by + 42, 13.5, { fill: INK, w: 700, max: 266 }); const best = SV.best[L.id]; T(best ? `最高 ${best} 公分` : '還沒有紀錄', CX - 52, by + 61, 13.5, { fill: '#a3201c' }); for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(CX + 50 + i * 27, by + 69); ctx.scale(.22, .22); ctx.globalAlpha = i < (SV.medal[L.id] || 0) ? 1 : .22; bowlArt(ctx, i < (SV.medal[L.id] || 0) ? 4 : 0); ctx.restore(); }
   button('prev', x0 + 3, by + 13, 46, 48, '', { fill: selL ? '#ffd23f' : '#a59c94', off: !selL }); button('next', x0 + 341, by + 13, 46, 48, '', { fill: '#ffd23f', off: selL >= 3 }); for (const s of [-1, 1]) { const X = CX + s * 167, y = by + 37; poly([[X + s * 8, y], [X - s * 6, y - 10], [X - s * 6, y + 10]]); ink(INK, 0); }
-  button('go', x0 + 60, by + 87, 270, 60, lock ? '還沒解鎖' : selL === 3 ? '我在減肥' : '我吃飽了', { fill: '#e2352b', dk: '#7a1410', size: 27, off: lock, sub: lock ? '' : '（按下去就開始）' }); button('home', x0 + 8, by + 156, 120, 50, '回遊戲樂園', { fill: '#8a7078', dk: '#54424a', size: 15 }); button('dex', x0 + 134, by + 156, 126, 50, `阿嬤食譜 ${dexN()}/${DK.length}`, { fill: '#2f7d4f', dk: '#174a2c', size: 15 }); button('snd', x0 + 266, by + 156, 116, 50, SV.sound ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c', size: 15 }); T('原版《小丑拋接球》設計：Erin', CX, VH - 9, 11.5, { fill: '#fff', st: INK, lw: 3.4 }); CX = C0;
+  button('go', x0 + 60, by + 87, 270, 60, lock ? '還沒解鎖' : selL === 3 ? '我在減肥' : '我吃飽了', { fill: '#e2352b', dk: '#7a1410', size: 27, off: lock, sub: lock ? '' : '（按下去就開始）' }); button('home', x0 + 8, by + 156, 120, 50, '回電動間', { fill: '#8a7078', dk: '#54424a', size: 15 }); button('dex', x0 + 134, by + 156, 126, 50, `阿嬤食譜 ${dexN()}/${DK.length}`, { fill: '#2f7d4f', dk: '#174a2c', size: 15 }); button('snd', x0 + 266, by + 156, 116, 50, SV.sound ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c', size: 15 }); CX = C0;
 }
 // 橫的畫面：左邊字、右邊一整疊
 function wideScene() { const C0 = CX; CX = VW * .7; const cy = VH - 142, n = clamp(Math.floor((cy - 56 - 158) / 33), 4, 10), [tx, ty] = titleScene(cy, n, 1.12, 0), ax = CX + 160; ladderT(ax, ty + 66, cy + 60); titleAma(ax, ty + 66, 2, tx, ty, 'chick'); if (VW - ax > 230) sbub(['才吃一點點', '你太瘦了', '這塊沒有油', '剩一點點而已'][Math.floor(clock / 2.6) % 4], ax + 52, ty - 22, 1, { size: 21, max: 130, k: (clock % 2.6) / .15 }); sbub('阿嬤，夠了', CX - 118, cy - 96, -1, { size: 19, max: 200 }); CX = C0; }
@@ -716,3 +721,5 @@ function onKey(k) {
   if (k === 'Enter' || k === ' ') { if (mode === 'title') { if (selL <= SV.open) newRun(selL); } else if (mode === 'result') { if (resT > .4) newRun(R.li); } else mode = 'title'; return true; } if (mode === 'title') { if (k === 'ArrowLeft') selL = Math.max(0, selL - 1); if (k === 'ArrowRight') selL = Math.min(3, selL + 1); } return false;
 }
 A.on = !!SV.sound; boot();
+
+})();
