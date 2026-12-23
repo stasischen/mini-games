@@ -1,4 +1,4 @@
-"use strict";
+"use strict";(() => {
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -68,7 +68,12 @@ const NI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const nf = n => { 
 const chord = c => { const m = c.endsWith('m'), r = nf((m ? c.slice(0, -1) : c) + '3'); return [r, r * (m ? 1.1892 : 1.2599), r * 1.4983]; };
 const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? null : q);
 
-let lastT = 0; function loop(t) { const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = []; frame(dt); A.tick(); requestAnimationFrame(loop); }
+let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
+  try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
+}
 const boot = () => { fit(); const go = () => requestAnimationFrame(t => { lastT = t; loop(t); }); const f = document.fonts; if (f && f.load) Promise.race([Promise.all([f.load('900 20px TW', '牠'), f.load('700 20px TW', '的')]), new Promise(r => setTimeout(r, 1800))]).then(go, go); else go(); };
 
 // ---------- 共用介面：存檔、標題字、特效、對話框、暫停 ----------
@@ -703,7 +708,7 @@ function title(dt) {
   logo('大獎呢？', CX + 10, 62 + (S - .95) * 60, 84 * Math.min(1.1, S + .05), titleT, { fill: '#ffd21f', mid: '#fff', edge: '#8a0f22', max: Math.min(VW - 18, 420) }); const sy = b - 206 * S; { const q = clock % 5.2; if (q < 4.2) { const s = TSAY[Math.floor(clock / 5.2) % 4]; sideSay(s, Math.max(104, CX - 77 * S - 6), b - 146 * S, q / .2); } }
   const w = 262, m = SV.medal[L.id] || 0; panel(CX - w / 2, py, w, 80, { fill: lk ? '#cfc4b8' : '#fffdf0' }); T(lk ? '？？？' : L.n, CX, py + 20, 23, { fill: lk ? '#7a6f64' : '#c8202f', max: w - 20 }); T(lk ? `先撐過「${LEVELS[selL - 1].n}」` : L.sub, CX, py + 43, 14, { fill: '#5b4038', w: 700, max: w - 16 }); if (!lk) { const bs = SV.best[L.id]; T(bs ? (L.hell ? `最遠第 ${(SV.far || 0) + 1} 盤　得意 ${bs}` : `最佳 得意 ${bs}`) : '還沒有紀錄', CX - 30, py + 64, 13.5, { fill: '#8a3a4a', max: 170 }); for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(CX + 74 + i * 20, py + 64); starP(ctx, 9); ink(i < m ? '#ffd21f' : '#e2d6c4', 1.8, i < m ? INK : '#b8a898'); ctx.restore(); } }
   button('prev', CX - w / 2 - 51, py + 16, 46, 50, '◀', { fill: '#fff3d6', dk: '#b59a6a', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 5, py + 16, 46, 50, '▶', { fill: '#ffd21f', dk: '#b5801a', col: INK, nost: 1, off: selL === 3 });
-  button('go', CX - 118, VH - 132, 236, 58, lk ? '還沒開' : '五元，開戳！', { size: 27, off: lk, fill: '#e8283c', dk: '#8a1220' }); const bw = 114; button('home', CX - 182, VH - 67, bw, 46, '回遊戲樂園', { fill: '#7a5a8a', dk: '#4a3258', size: 16 }); button('book', CX - 57, VH - 67, bw, 46, `獎品 ${gotN()}/${ALLK.length}`, { fill: '#2fae7a', dk: '#176044', size: 16 }); button('sound', CX + 68, VH - 67, bw, 46, SV.sound ? '聲音開' : '聲音關', { fill: '#3f8fd9', dk: '#235a90', size: 16 }); T('原版《記憶翻牌》設計：Erin', CX, VH - 8, 12, { fill: '#fff', st: '#4a0c18', lw: 4, w: 700 });
+  button('go', CX - 118, VH - 132, 236, 58, lk ? '還沒開' : '五元，開戳！', { size: 27, off: lk, fill: '#e8283c', dk: '#8a1220' }); const bw = 114; button('home', CX - 182, VH - 67, bw, 46, '回電動間', { fill: '#7a5a8a', dk: '#4a3258', size: 16 }); button('book', CX - 57, VH - 67, bw, 46, `獎品 ${gotN()}/${ALLK.length}`, { fill: '#2fae7a', dk: '#176044', size: 16 }); button('sound', CX + 68, VH - 67, bw, 46, SV.sound ? '聲音開' : '聲音關', { fill: '#3f8fd9', dk: '#235a90', size: 16 });
 }
 function titleSide() { for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, k = i >> 1, x = CX + s * (268 + k * 96), y = VH - 30 + k * 6; if (x < -20 || x > VW + 20) continue; ctx.save(); ctx.translate(x, y); ctx.scale(-s * 2.3, 2.3); folk(ctx, { ...FOLKS[i % 4 < 2 ? 'student' : 'girl'], hair: ['buzz', 'pony', 'cap', 'short', 'spike', 'long'][i], capc: '#ffd21f', t: clock + i, mood: ['shock', 'angry', 'shout', 'smug', 'ok', 'happy'][i], armR: i % 3 === 0 ? -.4 : undefined, look: .6, talk: Math.floor(clock / 2.4) % 6 === i ? 1 : 0 }); ctx.restore(); if (Math.floor(clock / 2.4) % 6 === i) bubble(['在他背後啦！', '他假髮在動！', '老闆！後面！', '我三年級就知道了。', '娃娃露出來了。', '戳下去！'][i], x, y - 186, { size: 17, max: 180, k: (clock % 2.4) / .2 }); } for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = CX + s * (300 + i * 66); if (x > 20 && x < VW - 20) stamp(bake(`stp${s}${i}`, 40, 200, g => strip(g, 0, -78, 5 - (i % 2), i + (s > 0 ? 3 : 0)), 3), x, 78 + Math.sin(clock * 1.4 + i) * 2, Math.sin(clock * 1.2 + i) * .03, 1); } }
 // ---------- 獎品簿 ----------
@@ -750,3 +755,5 @@ function onKey(k) {
   if (k === ' ' || k === 'Enter') { if (G.ph === 'show') onUI('memo'); else if (G.ph === 'bust') { if (G.pt > .6) toShoot(); } else if (G.ph === 'shoot') shoot(bossX(), bossY()); else if (G.ph === 'win') { if (G.pt > 1.2) nextRound(); } else if (G.ph === 'fail') { if (G.pt > .7) finish(false); } else if (G.cam && !G.cam.back) camBack(); else if (G.ph === 'poke') { G.curOn = 1; pressCell(at(G.cur)); } return true; } return false;
 }
 boot();
+
+})();
