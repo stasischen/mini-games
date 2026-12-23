@@ -13,7 +13,7 @@ function T(s, x, y, size, o = {}, c = ctx) {
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -28,11 +28,30 @@ const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3), back = t => 
 
 // ---------- 按鈕 ----------
 let UI = [], held = null; const PTR = { down: 0, x: 0, y: 0, id: null };
+// 每款遊戲在自己的 render.js 寫 const BTN = { mat: 材質, q: [底色, 深色] }。
+// q 是「安靜色」：回電動間、聲音、回標題這些次要按鈕都用它，讓主要按鈕最顯眼。沒寫就照按鈕自己的顏色
+// mat 的種類看 btnMat；沒有字的按鈕（卡片、商品格）只留上緣一條細線，不會蓋到裡面的圖
+const QUIET = { home: 1, sound: 1, snd: 1, title: 1, quit: 1 }, btnOpt = () => typeof BTN === 'undefined' ? {} : BTN;
+function btnMat(m, x, y, w, h, r) {
+  const line = (d, c, lw, dash) => { rr(x + d, y + d, w - d * 2, h - d * 2, Math.max(2, r - d)); if (dash) ctx.setLineDash(dash); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]); }, dot = (a, b, q, c) => { ctx.beginPath(); ctx.arc(a, b, q, 0, 7); ctx.fillStyle = c; ctx.fill(); };
+  if (m === 'sign') line(5, 'rgba(255,255,255,.5)', 1.6); // 琺瑯招牌：一圈白線
+  else if (m === 'gold') line(5, 'rgba(255,214,110,.85)', 1.8); // 春聯紙：一圈金線
+  else if (m === 'stitch') line(5, 'rgba(255,255,255,.55)', 1.8, [6, 5]); // 布：車線
+  else if (m === 'ticket') { line(5, 'rgba(255,255,255,.4)', 1.4, [2.5, 4]); for (const q of [x, x + w]) dot(q, y + h / 2, 6, '#2a1712'); } // 票券：兩邊撕口
+  else if (m === 'plate') { line(4.5, 'rgba(255,255,255,.35)', 1.4); for (const q of [x + 12, x + w - 12]) { dot(q, y + 9, 2.6, 'rgba(42,23,18,.65)'); dot(q - .6, y + 8.4, 1, 'rgba(255,255,255,.8)'); } } // 車牌、鐵牌：上面兩顆螺絲
+  else if (m === 'wood') { ctx.strokeStyle = 'rgba(42,23,18,.2)'; ctx.lineWidth = 1.6; for (const [k, a] of [[.24, 3], [.52, -3], [.8, 2.5]]) { ctx.beginPath(); ctx.moveTo(x, y + h * k); ctx.quadraticCurveTo(x + w * .3, y + h * k + a * 1.6, x + w * .55, y + h * k); ctx.quadraticCurveTo(x + w * .8, y + h * k - a * 1.4, x + w, y + h * k + a * .5); ctx.stroke(); } } // 木板：木紋
+  else if (m === 'print') { for (let i = 0; i * 7 < w; i++) for (let j = 0; j < 3; j++) dot(x + i * 7 + (j % 2) * 3.5, y + h - 3 - j * 6, 2.5 - j * .7, 'rgba(42,23,18,.2)'); } // 便宜印刷：網點
+  else if (m === 'foam') { for (let i = 0; i < w / 9; i++) { const k = Math.sin(i * 91.7) * 43758.5, q = k - Math.floor(k); dot(x + 5 + i * 9, y + 5 + q * (h - 10), 1.6 + q, 'rgba(255,255,255,.28)'); } } // 保麗龍：一粒一粒
+  else if (m === 'bulb') { for (let i = 0, n = Math.max(3, Math.round(w / 17)); i < n; i++) for (const q of [y + 5, y + h - 5]) dot(x + 9 + i * (w - 18) / (n - 1), q, 1.9, 'rgba(255,240,170,.9)'); } // 夜市燈泡框
+  else if (m === 'jelly') { rr(x + 9, y + 5, Math.min(26, w * .22), 5, 2.5); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); dot(x + 9 + Math.min(26, w * .22) + 7, y + 7.5, 2.5, 'rgba(255,255,255,.6)'); } // 塑膠、磁鐵：左上一點反光
+  else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(x, y, w, 4); }
+}
 function button(id, x, y, w, h, label, o = {}) {
-  UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0);
-  if (!o.flat) { rr(x, y + d, w, h, o.r || 14); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, o.r || 14); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
-  if (!o.flat && !o.off) { ctx.save(); rr(x, yy, w, h, o.r || 14); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(x, yy, w, h * .42); ctx.restore(); }
-  if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 12, { fill: o.col || '#fff', w: 700, max: w - 14 });
+  const B = btnOpt(); if (B.q && QUIET[id] && !o.keep) o = { ...o, fill: B.q[0], dk: B.q[1] };
+  UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0), r = o.r || B.r || 14;
+  if (!o.flat) { rr(x, y + d, w, h, r); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, r); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
+  if (!o.flat && !o.off) { ctx.save(); rr(x + 1, yy + 1, w - 2, h - 2, Math.max(2, r - 1)); ctx.clip(); btnMat(label && h >= 40 ? o.mat || B.mat : 0, x, yy, w, h, r); ctx.restore(); }
+  if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 13, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 3, w: 800, max: w - 14 });
 }
 const hitUI = (x, y) => { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6) return b; } return null; };
 const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / SC, (e.clientY - r.top) / SC]; };
@@ -696,7 +715,7 @@ const SAFE = 8;
 function hud() {
   const p = G.p, x0 = CX - UW / 2; ctx.fillStyle = 'rgba(20,8,4,.55)'; ctx.fillRect(0, 0, VW, 9); ctx.fillStyle = '#5bc0ff'; ctx.fillRect(0, 0, VW * Math.min(1, G.xp / G.need), 8); line([[0, 9], [VW, 9]], 2, INK);
   rr(x0 + 10, 18, 172, 20, 10); ink('#3a1c12', 2.6); const q = clamp(p.hp / p.max, 0, 1); if (q > .02) { rr(x0 + 12, 20, 168 * q, 16, 8); ctx.fillStyle = q > .5 ? '#6fd06a' : q > .25 ? '#ffb43a' : Math.sin(clock * 12) > 0 ? '#ff4a34' : '#ff8f6a'; ctx.fill(); } T('膽量', x0 + 20, 28.5, 12, { al: 'left', st: INK, lw: 3.5 }); T(Math.ceil(p.hp), x0 + 174, 28.5, 13, { al: 'right', st: INK, lw: 3.5 });
-  T(G.st.loop ? mmss(G.t) : G.boss ? '頭目' : mmss(Math.max(0, G.st.bossAt - G.t)), x0 + 224, 24, 21, { st: INK, lw: 5, fill: G.boss ? '#ff8f6a' : '#fff' }); T(G.st.loop ? '撐住' : G.boss ? '打死牠' : '後頭目來', x0 + 224, 42, 10, { st: INK, lw: 3, w: 700 });
+  T(G.st.loop ? mmss(G.t) : G.boss ? '頭目' : mmss(Math.max(0, G.st.bossAt - G.t)), x0 + 224, 24, 21, { st: INK, lw: 5, fill: G.boss ? '#ff8f6a' : '#fff' }); T(G.st.loop ? '撐住' : G.boss ? '打死牠' : '後頭目來', x0 + 224, 42, 12, { st: INK, lw: 3.2 });
   T(`${G.kills} 隻`, x0 + UW - 58, 28, 17, { al: 'right', st: INK, lw: 4.5 }); button('pause', x0 + UW - 48, 15, 38, 30, '', { flat: 1, r: 9, fill: 'rgba(42,23,18,.7)' }); for (const q of [-6, 6]) line([[x0 + UW - 29 + q * .8, 24], [x0 + UW - 29 + q * .8, 36]], 4.6, '#fff');
   let i = 0; for (const k in G.w4) { const x = x0 + 24 + i++ * 34; el(x, 58, 14.5, 14.5); ink(G.evo[k] ? '#ffd23f' : 'rgba(255,253,244,.92)', 2); stamp(icon(G.evo[k] ? WEAPONS[k].evo : k), x, 58, 0, .62); if (!G.evo[k]) T(G.w4[k], x + 11, 68, 11, { st: INK, lw: 3.4 }); } let j = 0; for (const k in G.ps) { const x = x0 + 19 + j++ * 27; el(x, 87, 10.5, 10.5); ink('rgba(191,227,255,.92)', 1.8); stamp(icon(k), x, 87, 0, .44); T(G.ps[k], x + 8, 94, 9.5, { st: INK, lw: 3 }); }
   if (G.inv.length) { ctx.save(); ctx.translate(x0 + UW - 28, 64); ctx.rotate(.1); rr(-9, -12, 18, 23, 1); ink('#fffdf4', 2); T('發票', 0, -5, 6.4, { fill: '#c8352a' }); ctx.restore(); T('×' + G.inv.length, x0 + UW - 42, 64, 14, { al: 'right', st: INK, lw: 4 }); }
@@ -728,8 +747,8 @@ function levelUI(dt) {
 function pauseUI() { dim(.68); T('先喘口氣', CX, VH * .2, 40, { fill: '#ffd23f', st: INK, lw: 10 }); T('蟑螂也在等你', CX, VH * .2 + 38, 16, { st: INK, lw: 4.5, w: 700 }); const x = CX - 115, y = VH * .34; button('resume', x, y, 230, 58, '繼續打', { size: 24 }); button('sound', x, y + 76, 230, 50, SV.sound ? '聲音：開' : '聲音：關', { fill: '#4a90d9', dk: '#285a94' }); button('quit', x, y + 142, 230, 50, '認輸，出去住', { fill: '#8d7a80', dk: '#5c4c50' }); let i = 0; for (const k in G.w4) { const X = CX - 105 + i++ * 70; el(X, y + 246, 25, 25); ink(G.evo[k] ? '#ffd23f' : '#fff6e2', 2.6); stamp(icon(G.evo[k] ? WEAPONS[k].evo : k), X, y + 246); T(G.evo[k] ? EVOS[WEAPONS[k].evo].n : WEAPONS[k].n, X, y + 282, 12, { st: INK, lw: 4, max: 68 }); } }
 
 function titleUI(dt) {
-  titleT += dt; const t = titleT, S = STAGES[selS], g = ctx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, '#ffcf4a'); g.addColorStop(.5, '#ff8f3a'); g.addColorStop(1, '#c23b22'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-  const cy = VH * .36; ctx.save(); ctx.translate(CX, cy); ctx.rotate(t * .06); for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.moveTo(0, 0); const a = i * TAU / 14; ctx.lineTo(Math.cos(a) * 1200, Math.sin(a) * 1200); ctx.lineTo(Math.cos(a + .22) * 1200, Math.sin(a + .22) * 1200); ctx.fillStyle = 'rgba(255,240,170,.28)'; ctx.fill(); } ctx.restore();
+  titleT += dt; const t = titleT, S = STAGES[selS], wy = VH * .4; ctx.fillStyle = '#ffd98a'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = '#79b39a'; ctx.fillRect(0, wy, VW, VH); ctx.fillStyle = '#5b917b'; ctx.fillRect(0, wy, VW, 5); ctx.fillStyle = '#ffe6ae'; el(CX, VH * .2, Math.max(230, VW * .42), VH * .16); ctx.fill();
+  const cy = VH * .36; rentWall(t, cy);
   // 地板
   const fy = VH * .56; ctx.fillStyle = '#d9cdb4'; ctx.fillRect(0, fy, VW, VH); line([[0, fy], [VW, fy]], 4, INK); let sd = 5; for (let i = 0; i < 170; i++) { sd = sd * 16807 % 2147483647; const x = sd % 1000 / 1000 * VW; sd = sd * 16807 % 2147483647; const y = fy + 6 + sd % 1000 / 1000 * (VH - fy); ctx.fillStyle = ['#a89878', '#8d9a86', '#c08a6a', '#f3ead8'][i % 4]; ctx.fillRect(x, y, 5, 3.4); }
   // 大蟑螂
@@ -781,5 +800,14 @@ function onKey(k) {
   if (k === ' ' || k === 'Enter') { if (mode === 'title') onUI(selS <= SV.stage ? 'go' : 'prev'); else if (mode === 'play') { if (paused) paused = false; else callMom(); } else if (mode === 'result' && R.t > .6) onUI('again'); return true; } if ((k === 'p' || k === 'P' || k === 'Escape') && mode === 'play') { paused = !paused; return true; } if (mode === 'level' && '123'.includes(k) && G.cardT > .3) { choose(+k - 1); return true; } if (mode === 'title') { if (k === 'ArrowLeft') onUI('prev'); if (k === 'ArrowRight') onUI('next'); } return k.startsWith('Arrow');
 }
 A.on = !!SV.sound; boot();
+const BTN = { mat: 'sign', q: ['#54666b', '#2c3a3e'], main: ['#ff7a2f', '#a33a12'] }; // 按鈕的材質和安靜色，見 kit.js
+// 租屋處的牆：上面一片壁癌、一個開關、房東的字條，還有牠投在牆上的大影子
+function rentWall(t, cy) {
+  const fy = VH * .56; ctx.fillStyle = 'rgba(190,130,60,.2)'; for (let i = 0; i < 9; i++) { el(VW - 30 - i * 11, 6 + (i * 37 % 40), 26 - i, 13 + (i * 7 % 9), .3); ctx.fill(); }
+  ctx.save(); ctx.translate(CX + 62, cy - 26); ctx.rotate(Math.PI - .55 + Math.sin(t * 1.7) * .08); const s = UW / 390 * 1.5; ctx.scale(s, -s); ctx.globalAlpha = .2; ctx.drawImage(ttlSh().c, -190, -160, 380, 320); ctx.restore();
+  const x = 34, y = VH * .33; rr(x - 15, y - 20, 30, 40, 4); ink('#f7f2e4', 3); rr(x - 6, y - 11, 12, 22, 3); ink('#fff', 2.2); ctx.fillStyle = '#e8432e'; ctx.fillRect(x - 3, y - 8, 6, 3);
+  ctx.save(); ctx.translate(VW - 50, fy - 62); ctx.rotate(.05); rr(-34, -25, 68, 50, 2); ink('#fff6b8', 2.6); T('房東：', -3, -11, 13, { fill: INK }); T('不准養寵物', 0, 8, 12, { fill: '#b3271c' }); ctx.restore();
+}
+const ttlSh = () => bake('ttlsh', 380, 320, q => { roachArt(q, 70, '#000', '#000', 0, true); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#5a2a10'; q.fillRect(-190, -160, 380, 320); q.globalCompositeOperation = 'source-over'; }, 1);
 
 })();

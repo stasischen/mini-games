@@ -13,7 +13,7 @@ function T(s, x, y, size, o = {}, c = ctx) {
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -28,11 +28,30 @@ const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3), back = t => 
 
 // ---------- 按鈕 ----------
 let UI = [], held = null; const PTR = { down: 0, x: 0, y: 0, id: null };
+// 每款遊戲在自己的 render.js 寫 const BTN = { mat: 材質, q: [底色, 深色] }。
+// q 是「安靜色」：回電動間、聲音、回標題這些次要按鈕都用它，讓主要按鈕最顯眼。沒寫就照按鈕自己的顏色
+// mat 的種類看 btnMat；沒有字的按鈕（卡片、商品格）只留上緣一條細線，不會蓋到裡面的圖
+const QUIET = { home: 1, sound: 1, snd: 1, title: 1, quit: 1 }, btnOpt = () => typeof BTN === 'undefined' ? {} : BTN;
+function btnMat(m, x, y, w, h, r) {
+  const line = (d, c, lw, dash) => { rr(x + d, y + d, w - d * 2, h - d * 2, Math.max(2, r - d)); if (dash) ctx.setLineDash(dash); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]); }, dot = (a, b, q, c) => { ctx.beginPath(); ctx.arc(a, b, q, 0, 7); ctx.fillStyle = c; ctx.fill(); };
+  if (m === 'sign') line(5, 'rgba(255,255,255,.5)', 1.6); // 琺瑯招牌：一圈白線
+  else if (m === 'gold') line(5, 'rgba(255,214,110,.85)', 1.8); // 春聯紙：一圈金線
+  else if (m === 'stitch') line(5, 'rgba(255,255,255,.55)', 1.8, [6, 5]); // 布：車線
+  else if (m === 'ticket') { line(5, 'rgba(255,255,255,.4)', 1.4, [2.5, 4]); for (const q of [x, x + w]) dot(q, y + h / 2, 6, '#2a1712'); } // 票券：兩邊撕口
+  else if (m === 'plate') { line(4.5, 'rgba(255,255,255,.35)', 1.4); for (const q of [x + 12, x + w - 12]) { dot(q, y + 9, 2.6, 'rgba(42,23,18,.65)'); dot(q - .6, y + 8.4, 1, 'rgba(255,255,255,.8)'); } } // 車牌、鐵牌：上面兩顆螺絲
+  else if (m === 'wood') { ctx.strokeStyle = 'rgba(42,23,18,.2)'; ctx.lineWidth = 1.6; for (const [k, a] of [[.24, 3], [.52, -3], [.8, 2.5]]) { ctx.beginPath(); ctx.moveTo(x, y + h * k); ctx.quadraticCurveTo(x + w * .3, y + h * k + a * 1.6, x + w * .55, y + h * k); ctx.quadraticCurveTo(x + w * .8, y + h * k - a * 1.4, x + w, y + h * k + a * .5); ctx.stroke(); } } // 木板：木紋
+  else if (m === 'print') { for (let i = 0; i * 7 < w; i++) for (let j = 0; j < 3; j++) dot(x + i * 7 + (j % 2) * 3.5, y + h - 3 - j * 6, 2.5 - j * .7, 'rgba(42,23,18,.2)'); } // 便宜印刷：網點
+  else if (m === 'foam') { for (let i = 0; i < w / 9; i++) { const k = Math.sin(i * 91.7) * 43758.5, q = k - Math.floor(k); dot(x + 5 + i * 9, y + 5 + q * (h - 10), 1.6 + q, 'rgba(255,255,255,.28)'); } } // 保麗龍：一粒一粒
+  else if (m === 'bulb') { for (let i = 0, n = Math.max(3, Math.round(w / 17)); i < n; i++) for (const q of [y + 5, y + h - 5]) dot(x + 9 + i * (w - 18) / (n - 1), q, 1.9, 'rgba(255,240,170,.9)'); } // 夜市燈泡框
+  else if (m === 'jelly') { rr(x + 9, y + 5, Math.min(26, w * .22), 5, 2.5); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); dot(x + 9 + Math.min(26, w * .22) + 7, y + 7.5, 2.5, 'rgba(255,255,255,.6)'); } // 塑膠、磁鐵：左上一點反光
+  else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(x, y, w, 4); }
+}
 function button(id, x, y, w, h, label, o = {}) {
-  UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0);
-  if (!o.flat) { rr(x, y + d, w, h, o.r || 14); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, o.r || 14); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
-  if (!o.flat && !o.off) { ctx.save(); rr(x, yy, w, h, o.r || 14); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(x, yy, w, h * .42); ctx.restore(); }
-  if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 12, { fill: o.col || '#fff', w: 700, max: w - 14 });
+  const B = btnOpt(); if (B.q && QUIET[id] && !o.keep) o = { ...o, fill: B.q[0], dk: B.q[1] };
+  UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0), r = o.r || B.r || 14;
+  if (!o.flat) { rr(x, y + d, w, h, r); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, r); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
+  if (!o.flat && !o.off) { ctx.save(); rr(x + 1, yy + 1, w - 2, h - 2, Math.max(2, r - 1)); ctx.clip(); btnMat(label && h >= 40 ? o.mat || B.mat : 0, x, yy, w, h, r); ctx.restore(); }
+  if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 13, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 3, w: 800, max: w - 14 });
 }
 const hitUI = (x, y) => { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6) return b; } return null; };
 const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / SC, (e.clientY - r.top) / SC]; };
@@ -110,7 +129,7 @@ function fxDraw() { for (const p of FX.p) { const q = 1 - p.t / p.T; ctx.save();
 // 進度條、暫停鈕、暫停畫面。暫停畫面的按鈕 id：resume again sound quit home
 function bar(x, y, w, h, q, c, o = {}) { rr(x, y, w, h, h / 2); ink(o.bg || '#4a3630', 2.8); q = clamp(q, 0, 1); if (q > .01) { ctx.save(); rr(x, y, w, h, h / 2); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(x, y, w * q, h); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x, y + 2, w * q, h * .3); ctx.restore(); rr(x, y, w, h, h / 2); ink(null, 2.8); } if (o.label) T(o.label, x + w / 2, y + h / 2 + .5, h * .72, { st: INK, lw: 3.4 }); }
 function pauseBtn(x = VW - 50, y = 10) { button('pause', x, y, 40, 40, '', { fill: '#5b4a44', dk: '#2a1712', r: 12 }); ctx.fillStyle = '#fff'; ctx.fillRect(x + 13, y + 11, 5, 17); ctx.fillRect(x + 22, y + 11, 5, 17); }
-function pauseUI(title, sub, soundOn) { dim(.68); const y = VH * .22, x = CX - 120; T(title, CX, y, 38, { fill: '#ffd23f', st: INK, lw: 10, max: VW - 30 }); T(sub, CX, y + 40, 16, { st: INK, lw: 4.5, w: 700, max: VW - 30 }); const b = VH * .22 + 74; button('resume', x, b, 240, 56, '繼續'); button('again', x, b + 68, 240, 50, '重來', { fill: '#3f9a5a', dk: '#22643a' }); button('sound', x, b + 130, 240, 50, soundOn ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c' }); button('quit', x, b + 192, 240, 50, '回標題', { fill: '#8a7078', dk: '#54424a' }); }
+function pauseUI(title, sub, soundOn) { dim(.68); const y = VH * .22, x = CX - 120; T(title, CX, y, 38, { fill: '#ffd23f', st: INK, lw: 10, max: VW - 30 }); T(sub, CX, y + 40, 16, { st: INK, lw: 4.5, w: 700, max: VW - 30 }); const b = VH * .22 + 74; const M = btnOpt(), qq = M.q || ['#3f9a5a', '#22643a'], mm = M.main || []; button('resume', x, b, 240, 56, '繼續', { fill: mm[0], dk: mm[1] }); button('again', x, b + 68, 240, 50, '重來', { fill: qq[0], dk: qq[1] }); button('sound', x, b + 130, 240, 50, soundOn ? '聲音開' : '聲音關', { fill: '#4a90d9', dk: '#26578c' }); button('quit', x, b + 192, 240, 50, '回標題', { fill: '#8a7078', dk: '#54424a' }); }
 // ---------- 基本音效 ----------
 const SFX0 = {
   click() { A.hiss(.03, .4, 2500); A.tone(1200, .03, .18, 'square'); }, no() { A.tone(180, .16, .2, 'square', 150); }, coin(p = 1) { if (A.gap('coin', .03)) return; A.tone(1180 * p, .06, .1, 'square'); A.tone(1570 * p, .09, .09, 'square', 0, .04); }, good(p = 1) { A.tone(700 * p, .07, .2, 'triangle'); A.tone(1050 * p, .14, .2, 'triangle', 0, .06); }, great() { [523, 659, 784, 1047].forEach((f, i) => A.tone(f, .18, .2, 'triangle', 0, i * .06)); }, bad() { A.tone(300, .18, .26, 'sawtooth', 140); A.hiss(.1, .2, 700); },
@@ -614,7 +633,7 @@ function amaDraw(c, X, side, o = {}) {
 // 阿嬤的菜會掉在哪裡：虛線，綠色代表對準了
 function guide(c) { if (!c.it) return; const tp = topOf(), ty = sy(tp.y), dx = Math.abs(c.x - tp.x), col = dx < 9 ? '#8fe05a' : dx < tp.t / 2 + 8 ? '#ffd23f' : '#ff6b4a', y0 = Y.hold + ITEM[c.it].h / 2 + 6, rel = c.st === 'rel'; ctx.save(); ctx.globalAlpha = rel ? 1 : .85; ctx.setLineDash && ctx.setLineDash([.1, 15]); ctx.lineDashOffset = -clock * 50; ctx.lineCap = 'round'; for (const [w, s] of [[rel ? 11.5 : 9, INK], [rel ? 7.4 : 5.2, col]]) { ctx.beginPath(); ctx.moveTo(c.x, y0); ctx.lineTo(c.x, Math.max(y0 + 4, ty - 5)); ctx.lineWidth = w; ctx.strokeStyle = s; ctx.stroke(); } ctx.setLineDash && ctx.setLineDash([]); ctx.restore(); el(c.x, ty - 2, 13, 4); ink(col, 2.4); }
 // ---------- 尺：旁邊的高度對照 ----------
-function ruler() { const top = Y.hold - 20, fx = G.mkFx; for (let i = 0; i < MARKS.length; i++) { const [cm, n] = MARKS[i], y = mkY(cm); if (y < Y.hold + 8 || y > VH - 96) continue; const on = i < G.mk, hot = fx && i === G.mk - 1; ctx.globalAlpha = on ? 1 : .8; line([[318, y], [390, y]], 2, on ? '#ffd23f' : 'rgba(255,255,255,.75)'); if (!hot) { ctx.font = `900 12px ${FONT}`; const w = ctx.measureText(n).width + 12; rr(388 - w, y - 17, w, 16, 5); ink(on ? '#ffd23f' : 'rgba(42,23,18,.72)', on ? 1.8 : 0); T(n, 388 - w / 2, y - 8.6, 12, { fill: on ? INK : '#fff' }); } ctx.globalAlpha = 1; }
+function ruler() { const top = Y.hold - 20, fx = G.mkFx; for (let i = 0; i < MARKS.length; i++) { const [cm, n] = MARKS[i], y = mkY(cm); if (y < Y.hold + 8 || y > VH - 96) continue; const on = i < G.mk, hot = fx && i === G.mk - 1; ctx.globalAlpha = on ? 1 : .92; line([[318, y], [390, y]], 2, on ? '#ffd23f' : 'rgba(255,255,255,.75)'); if (!hot) { ctx.font = `900 12px ${FONT}`; const w = ctx.measureText(n).width + 12; rr(388 - w, y - 17, w, 16, 5); ink(on ? '#ffd23f' : 'rgba(42,23,18,.82)', on ? 1.8 : 0); T(n, 388 - w / 2, y - 8.6, 12, { fill: on ? INK : '#fff' }); } ctx.globalAlpha = 1; }
   if (fx) { const y = clamp(mkY(MARKS[G.mk - 1][0]), Y.hold + 60, VH - 110), k = back((fx.T - fx.t) / .2) * Math.min(1, fx.t * 6), z = 18 * k; ctx.font = `900 18px ${FONT}`; const w = ctx.measureText(fx.s).width + 22; ctx.save(); ctx.translate(388 - w / 2, y - 14); ctx.scale(k, k); rr(-w / 2, -16, w, 32, 9); ink('#ffd23f', 3); T(fx.s, 0, .5, 18, { fill: '#a3201c' }); ctx.restore(); } }
 // ---------- 上面一排 ----------
 function hud() {
@@ -661,8 +680,18 @@ function playDraw(dt) {
 // ---------- 標題 ----------
 const TS = ['cake', 'fish', 'pork', 'kue', 'leg', 'zong', 'box', 'egg', 'soup', 'saus', 'chick', 'nian', 'crab', 'dump', 'pine', 'cab', 'jar'];
 function titleStack(x, y, n, S = 1) { let h = RIM * S; const w = Math.sin(clock * 1.5); let Yt = y; for (let i = 0; i < n; i++) { const k = TS[i % TS.length], d = ITEM[k], q = h + d.h * S / 2, X = x + w * Math.pow(i / 9, 1.6) * 15 + (hs(i + 3) - .5) * 20; dish(k, X, y - q, w * .02 * i / 6 + (hs(i) - .5) * .1, S); h += d.h * S * (k === 'zong' ? .74 : .94); Yt = y - h; } return [x + w * Math.pow(n / 9, 1.6) * 15, Yt]; }
+// 阿嬤家客廳的牆：舊壁紙、木頭牆裙、日曆、春字、掛鐘
+function homeWall(wide, hy) {
+  ctx.fillStyle = '#ffd98c'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = '#f8cb72'; for (let j = 0, y = 20; y < hy; j++, y += 46) for (let x = CX % 52 - 52 + (j % 2) * 26; x < VW + 20; x += 52) { for (let a = 0; a < 5; a++) { el(x + Math.cos(a * TAU / 5) * 4.4, y + Math.sin(a * TAU / 5) * 4.4, 3.5, 3.5); ctx.fill(); } }
+  const dy = hy - 56; ctx.fillStyle = '#b8653a'; ctx.fillRect(0, dy, VW, VH); ctx.fillStyle = '#a5552e'; for (let x = CX % 34 - 34; x < VW; x += 34) ctx.fillRect(x, dy, 3, VH); ctx.fillStyle = '#d98a55'; ctx.fillRect(0, dy, VW, 7); line([[0, dy], [VW, dy]], 3, INK);
+  const L = wide ? CX - 330 : 46, y0 = wide ? VH * .3 : VH * .235, cl = clock; ctx.save(); ctx.translate(L, y0); ctx.rotate(-.03 + Math.sin(cl) * .008); rr(-27, -34, 54, 74, 3); ink('#fffdf2', 3); ctx.fillStyle = '#d8352a'; ctx.fillRect(-25.5, -32.5, 51, 17); T('農民曆', 0, -23, 12, { fill: '#fff' }); T('8', 0, 7, 32, { fill: '#d8352a' }); T('宜 吃', 0, 31, 11.5, { fill: INK }); ctx.restore();
+  ctx.save(); ctx.translate(L + 2, y0 + 92); ctx.rotate(TAU / 8); rr(-21, -21, 42, 42, 2); ink('#d8352a', 3); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.6; ctx.strokeRect(-16, -16, 32, 32); ctx.rotate(-TAU / 8 + Math.PI); T('春', 0, 1, 25, { fill: '#ffd23f' }); ctx.restore();
+  if (wide) { const X = CX + 372, Y = VH * .3; el(X, Y, 36, 36); ink('#8a4a2a', 3.6); el(X, Y, 28, 28); ink('#fffdf2', 2.4); line([[X, Y], [X, Y - 18]], 3.4, INK); line([[X, Y], [X + 13, Y + 4]], 4.4, INK); }
+}
+// 辦桌紅桌巾：一圈一圈的牡丹
+function clothBg() { ctx.fillStyle = '#c9453a'; ctx.fillRect(0, 0, VW, VH); for (let j = 0, y = 36; y < VH + 40; j++, y += 92) for (let x = CX % 104 - 104 + (j % 2) * 52; x < VW + 60; x += 104) { ctx.fillStyle = '#d65a4a'; for (let a = 0; a < 6; a++) { el(x + Math.cos(a * TAU / 6) * 15, y + Math.sin(a * TAU / 6) * 15, 12, 12); ctx.fill(); } el(x, y, 9, 9); ctx.fillStyle = '#e3795c'; ctx.fill(); ctx.strokeStyle = '#b93a31'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 52, y, 17, .4, 2.7); ctx.stroke(); } }
 function titleScene(cy, n, S, ax) {
-  const wide = VW > 840; rays(CX, VH * .4, '#f7b733', '#ffcb57', clock * .05, 18);
+  const wide = VW > 840; homeWall(wide, cy + 66);
   const hy = cy + 66; const R0 = wide ? 372 : 262; for (const [k, x, s] of wide ? [['agong', -272, 2.1], ['mom', -178, 1.9], ['auntie', 188, 2], ['dad', 282, 2]] : [['agong', -146, 1.45], ['auntie', 150, 1.45]]) { ctx.save(); ctx.translate(CX + x, hy + 22); ctx.scale(x > 0 ? -s : s, s); folk(ctx, { ...FOLKS[k], half: 1, t: clock, seed: x, mood: x % 4 ? 'shock' : 'happy', look: .8, armR: -.5 + Math.sin(clock * 6 + x) * .3, hold: g => { line([[-2, 2], [9, -13]], 2.6, INK, g); line([[2, 2], [13, -11]], 2.6, INK, g); } }); ctx.restore(); }
   el(CX, hy + 14, R0, 60); ink('#8a1c18', 4); ctx.fillStyle = '#8a1c18'; el(CX, hy, R0, 56); ink('#de3a2f', 4); el(CX, hy - 2, R0 - 18, 47); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.6; ctx.stroke(); el(CX, hy - 2, R0 * .72, 34); ink('rgba(200,240,240,.55)', 3); ['cab', 'saus', 'tofu', 'guava', 'corn', 'fish', 'moon', 'ball'].forEach((k, i) => { const a = i * TAU / 8 + clock * .18; if (Math.sin(a) < .75) dish(k, CX + Math.cos(a) * R0 * .56, hy - 18 + Math.sin(a) * 19, 0, wide ? .95 : .66); });
   const [tx, ty] = (() => { ctx.save(); ctx.translate(CX, cy); ctx.scale(S, S); kid(0, 0, { belly: .75, side: -1, mood: 'scared', talk: Math.sin(clock * .8) > 0 ? 1 : 0, sweat: 1 }); ctx.restore(); return titleStack(CX, cy, n, S); })();
@@ -690,7 +719,7 @@ function dexDraw() {
 }
 // ---------- 結算：體重計＋阿嬤的健康檢查表 ----------
 function resultDraw(dt) {
-  resT += dt; const t = resT, w = Math.min(VW - 20, 372), x0 = CX - w / 2; rays(CX, 110, '#c9503f', '#d45f4c', clock * .04, 16); if (VW > 640) { for (const [x, k, s] of [[CX - 330, 'agong', 2.6], [CX + 340, 'mom', 2.6]]) { ctx.save(); ctx.translate(x, VH - 60); ctx.scale(x < CX ? s : -s, s); folk(ctx, { ...FOLKS[k], t: clock, mood: 'happy', look: .7 }); ctx.restore(); } dogArt(CX - 440, VH - 80, { fat: .9, s: 2 }); stool(ctx, CX + 450, VH - 56, 2.6); }
+  resT += dt; const t = resT, w = Math.min(VW - 20, 372), x0 = CX - w / 2; clothBg(); if (VW > 640) { for (const [x, k, s] of [[CX - 330, 'agong', 2.6], [CX + 340, 'mom', 2.6]]) { ctx.save(); ctx.translate(x, VH - 60); ctx.scale(x < CX ? s : -s, s); folk(ctx, { ...FOLKS[k], t: clock, mood: 'happy', look: .7 }); ctx.restore(); } dogArt(CX - 440, VH - 80, { fat: .9, s: 2 }); stool(ctx, CX + 450, VH - 56, 2.6); }
   // 體重計
   const cy = 74, kg = +R.kg, q = Math.min(1, t / .8), a = -Math.PI * .5 + (Math.sin(t * 9) * Math.exp(-t * 2.4) * .5 + ease(q)) * Math.min(2.2, kg * .16); rr(CX - 112, 6, 224, 106, 20); ink('#ff9fbd', 3.6); rr(CX - 100, 16, 200, 86, 14); ink('#ffc4d6', 2.4); for (let i = 0; i < 9; i++) line([[CX - 88 + i * 6, 88], [CX - 88 + i * 6, 96]], 2, '#e07a9c'); ctx.save(); ctx.beginPath(); ctx.rect(CX - 80, 8, 160, 74); ctx.clip(); el(CX, cy + 24, 66, 66); ink('#fff', 3); for (let i = -6; i < 7; i++) { const b = -Math.PI / 2 + i * .24; line([[CX + Math.cos(b) * 60, cy + 24 + Math.sin(b) * 60], [CX + Math.cos(b) * (i % 3 ? 54 : 49), cy + 24 + Math.sin(b) * (i % 3 ? 54 : 49)]], 2, INK); } line([[CX, cy + 26], [CX + Math.cos(a) * 50, cy + 26 + Math.sin(a) * 50]], 4, '#e2352b'); ctx.restore(); rr(CX - 62, 79, 124, 28, 8); ink('#3a2a28', 2.8); T(`＋${(kg * ease(q)).toFixed(1)} 公斤`, CX, 93.5, 19, { fill: '#ffd23f' });
   // 檢查表
@@ -721,5 +750,6 @@ function onKey(k) {
   if (k === 'Enter' || k === ' ') { if (mode === 'title') { if (selL <= SV.open) newRun(selL); } else if (mode === 'result') { if (resT > .4) newRun(R.li); } else mode = 'title'; return true; } if (mode === 'title') { if (k === 'ArrowLeft') selL = Math.max(0, selL - 1); if (k === 'ArrowRight') selL = Math.min(3, selL + 1); } return false;
 }
 A.on = !!SV.sound; boot();
+const BTN = { mat: 'gold', q: ['#8f4a3a', '#54231a'], main: ['#e2352b', '#7a1410'] }; // 按鈕的材質和安靜色，見 kit.js
 
 })();
