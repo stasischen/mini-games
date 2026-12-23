@@ -6,7 +6,7 @@
 
 本次卡號：A0
 
-你這次只做「美術快車道」，規則以 docs/ART_FAST_TRACK.md 為準。這是家長授權的例外：A 系列卡不走 Dot patch／Luna／Grok 流程，由家長看截圖直接驗收。AGENTS.md 其他規則（Git 安全、不自動接卡、私人資料不進 repo）照常。
+你這次只做「美術快車道」，規則以 docs/ART_FAST_TRACK.md 為準。這是家長授權的例外：A 系列卡不走 Dot patch／Luna／獨立審查流程，由家長看截圖直接驗收。AGENTS.md 其他規則（Git 安全、不自動接卡、私人資料不進 repo）照常。
 
 請依序：
 1. 讀 docs/ART_FAST_TRACK.md、../arcade-art/STYLE_GUIDE.md、games/survivor/art/README.md、games/survivor/art-manifest.js。

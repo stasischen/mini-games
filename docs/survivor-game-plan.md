@@ -2,12 +2,14 @@
 
 # 總監的新遊戲企劃：像素割草生存遊戲（類 Vampire Survivors / Brotato）
 
-總監當遊戲總監出主意，家長操作 Codex、Grok、Claude 分工協作，並把關上線。
+總監當遊戲總監出主意，家長操作 Codex、Claude 分工協作，並把關上線。
+
+> 這是 2026-10 開始時的企劃，階段 0～6 都已完成；目前狀態見 [交接](../coord/handoff/latest.md)。
 
 > **怎麼讀這份文件**
 > - **家長**：先看 §0 總覽、§4 安全設定、§5 的階段 0。
 > - **總監**：和家長一起看 §2「總監的遊戲工作室」，以及 §5 每個階段的「總監先決定」「總監試玩」「總監自己改」。
-> - **Codex／Grok／Claude**：先讀 `GAMES.md`、`GAME_WORKFLOW.md`、`ASSETS.md`，再讀完整份文件，照 §3 協作（階段 0 之後以根目錄 `AGENTS.md` 為準）。§3 改編自 `stasischen/agent-coord-kit` 的 `templates/RULES.md`、`templates/AGENTS.md`，卡片和收件匣格式照 `coord/cards.py`、`coord/inbox.py`。
+> - **Codex／Claude**：先讀 `AGENTS.md`、`GAMES.md`、`GAME_WORKFLOW.md`、`ASSETS.md`，再讀這份文件。協作規則以 `AGENTS.md` 為準，這裡只看遊戲設計。
 
 ## 0. 總覽
 
@@ -15,20 +17,20 @@
 |---|---|
 | 做什麼 | iPad、手機、電腦都能玩的像素風「割草」生存遊戲，放在 `games/survivor/` |
 | 誰決定 | **總監是遊戲總監**：遊戲叫什麼、主角和敵人長怎樣、好不好玩，都由她決定 |
-| 誰寫程式 | Codex 寫、Grok 審查；兩個都解決不了才找 Claude；家長核准才上線 |
+| 誰寫程式 | Codex 寫、另一個獨立 session 審查；解決不了才找 Claude；家長核准才上線 |
 | 誰操作 AI | **家長**：AI 工具都登入家長的帳號，由家長打字、把回覆唸給總監聽或兩人一起看；總監坐在旁邊可以直接對 AI 口述想法。總監不自己開 AI 對話（原因見 §4），其他都可以自己動手：改程式和設定數字、畫圖、試玩、在家長旁邊打字和跑 git |
-| 怎麼協作 | 照 agent-coord-kit 的任務卡、審查紀錄、收件匣格式，放在本 repo 的 `coord/`。先用**輕量模式**：不裝自動協調器、不排程，由家長說「看卡片」叫 agent 接手 |
+| 怎麼協作 | 照根目錄 `AGENTS.md`；任務卡、審查紀錄放在本 repo 的 `coord/`，不裝自動協調器、不排程 |
 | 節奏 | 一次只做一個階段（0～6）；每個階段結束都能玩，總監試玩、自己動手改，想改多少都可以，再進下一階段 |
 
 每個階段都照這個循環走：
 
 ```text
-總監說想法 → Codex 寫程式 → Grok 檢查 → 總監試玩 ─→ 家長說 OK → 上線
+總監說想法 → Codex 寫程式 → 獨立審查 → 總監試玩 ─→ 家長說 OK → 上線
      ↑                                       │
      └──────── 想改的地方（總監的回饋）←────┘
 ```
 
-圖裡總監說的想法和回饋，可以由她坐在家長旁邊直接說出來、家長照打給 Codex、Grok；它們的回覆由家長唸給總監聽，或兩人一起看。
+圖裡總監說的想法和回饋，可以由她坐在家長旁邊直接說出來、家長照打給 Codex；它的回覆由家長唸給總監聽，或兩人一起看。
 
 `GAME_WORKFLOW.md` 的 Gem 這次這樣用（Gem 也是 AI，一樣由家長操作）：遊戲規劃師 → 階段 0 的設計單；範圍裁切 → 已切成 §5 的階段；遊戲程式設計師 → 由 Codex 直接在 repo 裡做；除錯教練 → 總監說回饋的方式（§2）；遊戲美術素材 → 階段 5 畫圖前找靈感；作品分享 → 階段 6。
 
@@ -85,15 +87,15 @@ AI 由家長操作：總監坐在家長旁邊，直接把想法說出來，家�
 |---|---|---|
 | 總監 | 🎬 遊戲總監 | 決定遊戲長怎樣、要加什麼功能；試玩；說哪裡好玩、哪裡要改；自己改程式和數字、畫角色並放進遊戲 |
 | Codex | 🛠️ 程式工程師 | 照總監的想法（家長轉述）寫程式，把她說的話整理成任務 |
-| Grok | 🔍 測試審查員 | 檢查 Codex 寫的程式有沒有問題、在 iPad 上會不會壞 |
-| Claude | 🧭 顧問 | Codex 和 Grok 意見不合、或都不會的時候才出場 |
-| 家長 | 🎟️ 製作人 | 操作 Codex、Grok、Claude，幫總監把想法告訴它們；管安全；決定什麼時候可以上線（放到網站上給大家玩） |
+| 獨立審查 session | 🔍 測試審查員 | 檢查 Codex 寫的程式有沒有問題、在 iPad 上會不會壞 |
+| Claude | 🧭 顧問 | Codex 和審查員意見不合、或都不會的時候才出場 |
+| 家長 | 🎟️ 製作人 | 操作 Codex、Claude，幫總監把想法告訴它們；管安全；決定什麼時候可以上線（放到網站上給大家玩） |
 
 ### 總監每個階段做的四件事
 1. **先決定**：回答這個階段的設計問題（§5 每個階段都有），例如「敵人叫什麼？什麼顏色？」
-2. **叫隊友開工**：坐在家長旁邊直接說「Codex，開工了」，家長幫你打字送出；Codex 做好了，再一起請 Grok 檢查（家長的做法見 §3.9）。
+2. **叫隊友開工**：坐在家長旁邊直接說「Codex，開工了」，家長幫你打字送出；Codex 做好了，再請審查員檢查。
 3. **試玩**：在 iPad 和電腦上玩，說出好玩和想改的地方。
-4. **自己改**：用 VS Code 打開 `games/survivor/game.js`，在最上面的 ✏️ 設定區改數字，或改資料表、程式的其他地方，重新整理看看變怎樣。改壞了也沒關係，git 可以退回去。這一步不用 AI，自己動手；改好可以在家長旁邊自己 commit（§3.7）。
+4. **自己改**：用 VS Code 打開 `games/survivor/game.js`，在最上面的 ✏️ 設定區改數字，或改資料表、程式的其他地方，重新整理看看變怎樣。改壞了也沒關係，git 可以退回去。這一步不用 AI，自己動手；改好可以在家長旁邊自己 commit。
 
 ### 怎麼說出想改的地方
 坐在家長旁邊直接說出來，家長會照你的話打給 Codex。用 `GAME_WORKFLOW.md`「遊戲除錯教練」的四個問題，一次只講一件事：
@@ -112,58 +114,9 @@ AI 由家長操作：總監坐在家長旁邊，直接把想法說出來，家�
 - 自己改檔案、改完自己存檔（commit）都可以；改的時候跟家長說一聲，免得 Codex 同時改同一個檔案。
 - 要放到網站上（上線），一定要家長說 OK。
 
-## 3. Agent 協作規則（給 Codex、Grok、Claude）
+## 3. 協作規則
 
-> 本節保留階段 0 的歷史規劃與卡片格式。2026-10-27 起，協作規則只以根目錄 `AGENTS.md` 為準：公開 coord 進 Git、私人原話與完整日誌留本機、正式卡在 `coord/tasks/`、Mac Studio 全套含 --layout、不用 GitHub CI、主控安排獨立 session 審查，經授權後合併並回報再問下一步。舊的 watcher 自動接卡／代提交、禁止實作者 push、以及只由家長親手合併等不同流程均不再適用。本節的歷史工具路徑不代表目前安裝狀態。
-
-改編自 `stasischen/agent-coord-kit`：照 kit 的格式記錄任務卡、審查和收件匣，讓不同廠牌、不同電腦上的 agent 都看同一份紀錄接手。先用**輕量模式**：不安裝自動協調器、不設排程。階段 0 會把這一節整理成 repo 根目錄的 `AGENTS.md`，之後以 `AGENTS.md` 為準。
-
-### 3.1 這台 MacBook 上的工具
-
-| 卡片裡的名稱 | 工具 | 怎麼開 |
-|---|---|---|
-| `codex` | ChatGPT 桌面版裡的 Codex | 在 ChatGPT.app 開 Codex，打開 `~/Dev/projects/arcade`。終端機用 `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`；PATH 上 npm 裝的 `codex`（0.128 版）目前壞掉，不要用 |
-| `grok` | Grok Bot.app | 開新對話先說：「先讀 `~/Dev/projects/arcade/AGENTS.md`，然後看卡片」 |
-| `claude` | Claude 桌面版／Claude Code | 家長在 arcade 資料夾另開 session |
-
-三個工具都登入家長的帳號，由家長操作；總監可以坐在旁邊直接口述，但不自己開 AI 對話（見 §4）。
-
-卡片和審查都存在 repo 裡，所以別台電腦（macOS 或 Windows）上的 agent 也能接手：clone 後照同一份 `AGENTS.md` 做。工作分支要先由家長 push，別台才看得到。
-
-### 3.2 角色與權限
-
-| 名稱 | 做什麼 | 不做什麼 |
-|---|---|---|
-| `codex` | 協調與實作：讀卡片和收件匣、開卡、寫程式、開分支、commit、更新自己的卡、開試玩伺服器 | 不審自己的程式；不 push；不 merge 到 `main` |
-| `grok` | 照 §6 審查 `codex` 的分支；需要時透過家長幫總監找靈感、照 `ASSETS.md` 查素材授權 | 不改 `codex` 的程式和卡片；不審自己寫的東西；不 merge |
-| `claude` | 只處理 `codex`、`grok` 解決不了或意見衝突的問題，以及架構類決定 | 不做日常工作 |
-| `arcade` | 遊戲總監：設計、試玩、決定功能和好不好玩；自己改程式、設定數字和美術素材，在家長旁邊 commit；可以是 `waitingFor` 的對象 | 不自己開 AI 對話（她可以當場口述，由 `user` 打字）；不當審查者（kit 規定審查者必須是非人類 agent） |
-| `user`（家長） | 操作 Codex、Grok、Claude，轉述總監的話；最後審查者（kit 的 `finalReviewer`）；決定 `risk`；核准上線；管安全設定 | — |
-
-- 作者和審查者必須不同：`codex` 寫的給 `grok` 審；`grok` 寫的（例如素材建議）給 `codex` 核對。
-- 同一個檔案同一時間只有一個人改：`codex` 做完並 commit 後才叫 `grok`；`grok` 只寫自己的審查檔。總監正在改的檔案，`codex` 先不碰，等她 commit 再接著做。
-- commit 只加指名的檔案，不用 `git add .`／`git commit -a`（別人可能有還沒存的東西）。
-- 打字的是家長（`user`），總監常常坐在旁邊直接口述。總監的話照原話記進收件匣；要給總監的回覆，寫成家長可以直接唸給她聽的話。不要請總監自己開 AI 對話。
-- 總監的修改要求在這個階段範圍內的，`codex` 直接做；她想加的小功能（例如新敵人、新升級卡、新顏色）也直接做，記進收件匣就好；只有會大改架構或拖慢進度的新點子，才先記下來等總監和家長決定後開卡。
-- 不確定能不能做、或缺資訊時不要猜：卡片改 `blocked`，`waitingFor` 寫要問誰。
-
-### 3.3 檔案放哪裡
-
-```text
-coord/                          # kit 預設的 coordRoot
-├── tasks/<卡片id>.json          # 任務卡，一張卡一個檔
-├── reviews/<卡片id>/<審查者>.md  # 審查紀錄
-├── inbox/                      # 總監和家長的原話
-│   └── done/                   # 已處理的
-└── knowledge/
-    ├── DECISIONS.md            # 總監和家長做過的決定，一條一行，附日期
-    ├── PITFALLS.md             # 踩過的坑（先放 §6 標了 commit 的舊坑）
-    └── SETUP.md                # 這台電腦的工具與啟動方式
-```
-
-kit 的 `lanes/`、`requests/`、`results/`、`approvals/` 要裝協調器才用得到，現在不建。
-
-`arcade` repo 是公開的（GitHub Pages），`coord/` 也會公開：只寫遊戲相關內容，不寫總監的全名、學校、年齡、照片或住址。如果家長希望卡片不公開，可以改放在另一個 private repo，其他規則不變。
+協作規則只以根目錄 [AGENTS.md](../AGENTS.md) 為準。階段 0 時寫的工具、角色、審查、收件匣、Git 與叫醒流程都已作廢並刪除，要查原文看 git 紀錄。這裡只留還在用的卡片格式和試玩方式。
 
 ### 3.4 任務卡
 
@@ -181,7 +134,7 @@ kit 的 `lanes/`、`requests/`、`results/`、`approvals/` 要裝協調器才用
  "pr": null,
  "brief": "docs/survivor-game-plan.md",
  "next": "階段 0 完成後開工：搖桿、WASD、敵人追逐與碰撞",
- "reviewers": ["grok"],
+ "reviewers": ["independent"],
  "waitingFor": null,
  "risk": "low",
  "updated": "2026-10-22T00:00:00Z",
@@ -194,64 +147,16 @@ kit 的 `lanes/`、`requests/`、`results/`、`approvals/` 要裝協調器才用
 |---|---|---|
 | `todo` | 可以開始了 | 排隊中 |
 | `doing` | owner 正在做 | 製作中 |
-| `peer_review` | 做完了，等 `grok` 審查 | Grok 檢查中 |
+| `peer_review` | 做完了，等獨立審查 | 檢查中 |
 | `review` | 審查通過，等總監試玩和家長最後確認 | 換你試玩了！ |
 | `blocked` | 卡住了；`waitingFor` 寫在等誰，`next` 寫需要什麼 | 在等某人回答 |
-| `done` | 已 merge 到 `main` 並 push | 上線了 🎉 |
+| `done` | PR 已合併到 `main` | 上線了 🎉 |
 
 - `id` 用小寫英數和 `-`；`title` 最多 60 字；沒完成的卡 `next` 要寫（最多 120 字）；`updated` 用 UTC，例如 `2026-10-22T08:30:00Z`。
 - `pr` 填 PR 編號（數字）或 `null`，不要填網址。
-- 要等另一張卡：用 `dependsOn`，維持 `todo`，不要用 `blocked`。要等總監決定或畫圖：`blocked`、`waitingFor: "arcade"`。
-- `risk` 由家長決定。只改 `games/survivor/`、首頁卡片和文件的卡預設 `low`；改 `AGENTS.md` 或協作規則屬 kit 的 B 級，要家長決定。**不管 risk 多少，merge 到 `main` 和 push 都要家長明確說 OK**（比 kit 預設嚴，沿用本 repo「推送前先讓使用者確認」的規則）。
+- 要等另一張卡：用 `dependsOn`，維持 `todo`，不要用 `blocked`。要等總監決定或畫圖：`blocked`、`waitingFor: "director"`。
+- `risk` 由家長決定。只改遊戲、首頁卡片和文件的卡預設 `low`；改協作規則要家長決定。合併授權見 `AGENTS.md`。
 - 只改自己的卡；每次交接更新 `state`、`next`、`updated`、`updatedBy`。
-
-### 3.5 審查紀錄
-
-`coord/reviews/<卡片id>/grok.md`：
-
-```text
-verdict: approve
-sha: <被審 commit 的完整 40 碼 SHA>
-
-看了什麼：（approve 也要寫看了哪些檔案、試了什麼）
-問題與建議：（changes 時逐條寫）
-```
-
-- 第 1 行只能是 `verdict: approve` 或 `verdict: changes`；第 2 行是完整 40 碼 SHA；第 3 行之後一定要有內容。
-- approve 只對那個 SHA 有效，之後有新 commit 就要重審。唯一例外：新 commit 只新增審查檔、收件匣檔，或只改卡片的流程欄位（`state`、`branch`、`pr`、`updated`、`updatedBy`、`waitingFor`），而且看過完整 diff 確認。
-- 總監自己改的 commit 不用每次都叫 `grok`；上線前 `grok` 對分支最新的 head 看一次就好（反正 approve 只對最後那個 SHA 有效）。
-- 意見不合：各自改 3 次還收斂不了，卡片改 `blocked`、`waitingFor: "claude"`，`next` 寫清楚要 Claude 決定什麼、已經試過什麼。
-- 審查時發現的範圍外問題寫在審查檔裡，由家長決定要不要開新卡，不順手改。
-
-### 3.6 收件匣：記下總監和家長的原話
-
-家長轉述的總監想法和試玩回饋，以及家長自己的核准，由正在跟家長對話的 agent 寫成 `coord/inbox/<UTC時間>-<短名>.md`（例：`coord/inbox/20261022T083000Z-director-slime-speed.md`），格式照 kit 的 `coord/inbox.py`，**原話照抄、不改寫**。家長盡量照總監說的打；repo 是公開的，原話裡如果有總監的全名、學校、住址這類個人資料，要先拿掉：
-
-```text
-kind: feedback
-lane: none
-ref: survivor-stage-1-move
----
-史萊姆太快了，我都跑不掉。可以慢一點嗎？
-```
-
-- `kind`：`request`（想法、新點子）、`feedback`（試玩回饋）、`approve`（家長核准上線，要在 `ref` 下面多一行 `sha: <40 碼>`，就是 `grok` approve 的那個 commit）。
-- 只有家長能核准。總監說「好玩！可以了」記成 `feedback`。
-- `codex` 把收件匣的內容做成卡片或程式修改後，把檔案移到 `coord/inbox/done/`。
-- 這些原話到階段 6 會變成總監介紹作品的材料。
-
-### 3.7 Git 流程
-1. `codex` 從最新的 `main` 開分支 `codex/<卡片id>`（例：`codex/survivor-stage-1-move`），卡片改 `doing`、填 `branch`。
-2. 做完並 commit，卡片改 `peer_review`，告訴家長「可以請 Grok 檢查了」。
-3. `grok` 在本機看 `git diff main...codex/<卡片id>`，照 §6 審查，把審查檔 commit 到同一個分支。
-4. 通過後 `codex` 把卡片改 `review`，開試玩伺服器（§3.8）讓總監試玩。總監有想改的地方（家長轉述），就回到 `doing`。
-5. 總監滿意、家長說 OK：agent 把家長的話寫成 `approve` 收件匣檔，`codex` 把卡片改 `done`；家長（或家長當場指定的 agent）merge 到 `main` 並 push。GitHub Pages 約 1～3 分鐘後更新。
-
-- 總監可以在家長旁邊自己下 `git add <檔名>`、`git commit`、`git status`、`git diff`，在工作分支上改；push 和 merge 到 `main` 還是由家長做。
-- commit 訊息：卡片用 `task: <卡片id> <state>`、審查用 `review: <卡片id> grok <approve|changes>`（kit 的寫法）；總監自己改的用 `director:` 開頭（例：`director: 主角速度改成 200`），讓 git 紀錄看得到她的貢獻；其他照 repo 現有的 `feat:`、`fix:`。
-- agent 不 force-push、不做破壞性刪除；push 到 `main` 只在家長當場說可以時才做（kit 預設禁止 agent 做這三件事）。
-- `GAMES.md` 第 3 步的 `git add .`、`git push` 是家長手動流程；agent 照這一節做。
-- 需要在 GitHub 上看（例如別台電腦的 agent 要審）時，由家長 push 工作分支並開 PR，卡片 `pr` 填 PR 編號。
 
 ### 3.8 試玩方式
 - 總監可以自己開試玩伺服器、自己在 iPad 打開網址。
@@ -259,47 +164,18 @@ ref: survivor-stage-1-move
 - **iPad／手機**（和 Mac 連同一個 Wi-Fi）：打開 `http://<Mac 的 IP>:8000/games/survivor/`，IP 用 `ipconfig getifaddr en0` 查。第一次 macOS 可能會問要不要允許連入，由家長按允許。
 - 改版後更新 `?v=` 版本號；iPad 還是舊畫面就重新整理。
 
-### 3.9 叫醒方式：「看卡片」
-沒有排程、不輪詢。由家長對 agent 說「看卡片」：
-- `codex`：先處理 `coord/inbox/` 還沒處理的原話；再看自己 `doing` 的卡（有審查意見先修）；都沒有，就照 `dependsOn` 開下一張 `todo`。
-- `grok`：找 `reviewers` 有 `grok`、狀態 `peer_review` 的卡，審分支目前的 head。
-- `claude`：找 `blocked` 且 `waitingFor` 是 `claude` 的卡。
-- 做完的回報寫成家長可以直接唸給總監聽的話：做了什麼、她現在可以做什麼。
-
-### 3.10 什麼時候才裝自動協調器
-現在不裝。出現這些需求再評估：同時進行的卡約 5 張以上、要照 `dependsOn` 自動派工、要無人值守、要控制模型額度，或想在手機收到「可以試玩了」的通知（只要通知的話，先評估 kit 的 `notifyOnly` 模式）。到時設定檔放 `~/.config/agent-coord/arcade.json`（不進 repo），角色對應大致如下，安裝前再照 kit README 補齊 `stateDir`、`coordClone` 等：
-
-```json
-{
- "github": {"owner": "stasischen"},
- "coordRepo": "arcade", "coordBranch": "main", "coordRoot": "coord",
- "repos": ["arcade"],
- "agents": {
-  "user": {"kind": "human"}, "arcade": {"kind": "human"},
-  "codex": {"kind": "local-session", "provider": "codex", "thread": "<Codex 對話名稱>"},
-  "grok": {"kind": "cloud"}, "claude": {"kind": "cloud"}
- },
- "messages": {"language": "zh-Hant", "rules": "AGENTS.md"},
- "finalReviewer": "user",
- "executables": {"codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"}
-}
-```
-
-kit 目前沒有 Grok 的介接，`grok` 只能設成 `cloud`：協調器不會自動叫它，還是要家長去叫 Grok 看卡片。
-
 ## 4. 安全設定（家長在階段 0 完成）
 
 AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入和其他專案，所以：
-1. **由家長操作 AI**：Codex、Grok、Claude 和 `GAME_WORKFLOW.md` 的 Gem 都由家長打字、讀回覆；總監坐在旁邊可以直接口述想法，但不自己開 AI 對話，家長不在時也不用。各服務都有使用年齡限制：OpenAI 規定 13 歲以上（未滿 18 要家長同意），Claude 要 18 歲以上，Grok 也有年齡規定，以各服務最新條款為準。不碰 AI 的部分都放手讓總監做：改程式和設定數字、用 Piskel 畫圖並放進 `assets/`、試玩、跑試玩伺服器，家長在旁邊時也可以自己打字和跑 git。
-2. **Codex 權限**：Codex 每個對話可以各自選權限。開給這個遊戲用的對話選「只能改工作資料夾、其他動作先詢問」，不要用完整權限；也讓它直接在 `~/Dev/projects/arcade` 工作，不要開雲端任務或另一個工作副本，不然 Grok 和總監看不到同一份檔案。終端機版用 `codex -s workspace-write -a on-request -C ~/Dev/projects/arcade`，或建立 `~/.codex/arcade.config.toml`（內容 `sandbox_mode = "workspace-write"`、`approval_policy = "on-request"`），再用 `codex -p arcade` 開。
-3. **Grok Bot 權限**：本機工具改成每次執行前詢問，家長看過再按允許。
-4. **上線權限**：agent 可 push 自己的 `codex/<卡片id>` 分支並開 PR，但不得 push 或 merge 到 `main`。合併上線由家長明確核准後執行。
-5. **建議再多一層**：開一個專門做這個遊戲的 macOS「標準」使用者帳號，只 clone `arcade` repo、不登入家長的 GitHub。家長在這個帳號裡操作 Codex 和 Grok，agent 就碰不到家長的其他專案和憑證；要上線時家長再用自己的帳號 push。家長離開時鎖定這個帳號，避免總監單獨使用 AI。
-6. **隱私**：家長打給 AI 的內容和收件匣的原話，都不放總監的全名、學校、年齡、照片或住址（見 §3.3、§3.6）。
+1. **由家長操作 AI**：Codex、Claude 和 `GAME_WORKFLOW.md` 的 Gem 都由家長打字、讀回覆；總監坐在旁邊可以直接口述想法，但不自己開 AI 對話，家長不在時也不用。各服務都有使用年齡限制：OpenAI 規定 13 歲以上（未滿 18 要家長同意），Claude 要 18 歲以上，以各服務最新條款為準。不碰 AI 的部分都放手讓總監做：改程式和設定數字、用 Piskel 畫圖並放進 `assets/`、試玩、跑試玩伺服器，家長在旁邊時也可以自己打字和跑 git。
+2. **Codex 權限**：Codex 每個對話可以各自選權限。開給這個遊戲用的對話選「只能改工作資料夾、其他動作先詢問」，不要用完整權限；也讓它直接在 `~/Dev/projects/arcade` 工作，不要開雲端任務或另一個工作副本，不然審查員和總監看不到同一份檔案。終端機版用 `codex -s workspace-write -a on-request -C ~/Dev/projects/arcade`，或建立 `~/.codex/arcade.config.toml`（內容 `sandbox_mode = "workspace-write"`、`approval_policy = "on-request"`），再用 `codex -p arcade` 開。
+3. **上線權限**：agent 可 push 自己的 `codex/<卡片id>` 分支並開 PR，但不得 push 或 merge 到 `main`。合併上線由家長明確核准後執行。
+4. **建議再多一層**：開一個專門做這個遊戲的 macOS「標準」使用者帳號，只 clone `arcade` repo、不登入家長的 GitHub。家長在這個帳號裡操作 Codex，agent 就碰不到家長的其他專案和憑證；要上線時家長再用自己的帳號 push。家長離開時鎖定這個帳號，避免總監單獨使用 AI。
+5. **隱私**：家長打給 AI 的內容和收件匣的原話，都不放總監的全名、學校、年齡、照片或住址（見 `AGENTS.md`）。
 
 ## 5. 分階段計畫
 
-一次只做一個階段，每個階段都要能玩。每個階段一張卡（owner `codex`、reviewers `["grok"]`，用 `dependsOn` 串起來）。「Grok 特別檢查」是除了 §6 通用清單以外，這個階段要多看的地方。「總監先決定」由總監回答（可以當場對 Codex 口述，家長打字）；「總監試玩」的回饋也一樣。「總監自己改」列的只是建議，她想改別的也可以。
+一次只做一個階段，每個階段都要能玩。每個階段一張卡（owner `codex`、reviewers `["independent"]`，用 `dependsOn` 串起來）。「審查特別檢查」是除了 §6 通用清單以外，這個階段要多看的地方。「總監先決定」由總監回答（可以當場對 Codex 口述，家長打字）；「總監試玩」的回饋也一樣。「總監自己改」列的只是建議，她想改別的也可以。
 
 ### 階段 0：開工準備（`survivor-stage-0-setup`）
 - **開始方式**：家長在 Codex 打開 arcade 資料夾，說「讀 `docs/survivor-game-plan.md`，做階段 0」。`AGENTS.md` 建好以前，這份文件就是規則。
@@ -315,7 +191,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
   總監坐在旁邊說，家長照她的話打給 Codex；Codex 記成收件匣 `kind: request`，原話照抄。
 - **家長**：完成 §4 安全設定；確認 §3 的分工。
 - **Codex 做**：建立 `AGENTS.md`（整理 §3）、`CLAUDE.md`（只寫一行 `@AGENTS.md`，讓 Claude Code 讀同一份規則）、`coord/` 目錄和 `knowledge/` 三個檔、階段 0～6 的任務卡；把總監的設計單整理進 `DECISIONS.md`。這個階段不寫遊戲程式。
-- **Grok 特別檢查**：卡片、審查、收件匣格式符合 §3；`AGENTS.md` 沒有和 kit 的 `RULES.md` 衝突。
+- **審查特別檢查**：卡片與審查格式正確；`AGENTS.md` 規則前後一致。
 - **完成條件**：家長確認規則（改協作規則屬 kit 的 B 級）並 merge。
 
 ### 階段 1：移動與敵人（`survivor-stage-1-move`）
@@ -327,7 +203,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
   - 血量歸零 → 結束畫面 → 重新開始（不用重新整理網頁）；暫停按鈕。
   - ✏️ 設定區，以及 `ENEMY_TYPES`、`SPRITES` 資料表的骨架。
   - 首頁加遊戲卡片（說明先寫「製作中」）。
-- **Grok 特別檢查**：搖桿和暫停按鈕不互相干擾；無敵計時在碰撞判定之後才扣。
+- **審查特別檢查**：搖桿和暫停按鈕不互相干擾；無敵計時在碰撞判定之後才扣。
 - **總監試玩**：搖桿好不好按？主角太快還是太慢？被撞到會不會太痛？
 - **總監自己改**：主角速度、主角血量、敵人速度、主角顏色。
 - **學到什麼**：座標（x, y）、速度＝每秒走多遠、遊戲迴圈（畫面一秒更新很多次）、碰撞＝兩個圓靠得太近。
@@ -336,7 +212,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
 ### 階段 2：自動攻擊與經驗（`survivor-stage-2-attack`）
 - **總監先決定**：她在設計單選的攻擊是什麼顏色、多大？經驗寶石什麼顏色？敵人被打倒時要怎麼消失？
 - **Codex 做**：自動朝最近的敵人發射子彈；敵人有血量；受擊閃白、死亡粒子、傷害數字；死亡掉經驗寶石，靠近自動吸取；經驗條。
-- **Grok 特別檢查**：「最近的敵人」算得對；子彈、粒子、寶石都有上限並重複使用；飛出畫面的子彈會回收。
+- **審查特別檢查**：「最近的敵人」算得對；子彈、粒子、寶石都有上限並重複使用；飛出畫面的子彈會回收。
 - **總監試玩**：打怪爽不爽？寶石被吸過來的感覺好不好？
 - **總監自己改**：射速、子彈傷害、子彈速度、吸寶石的範圍。
 - **學到什麼**：陣列（一群敵人、一堆子彈）、找最近的（一個一個比距離）。
@@ -349,7 +225,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
   - 子彈數 +1、攻速提升、傷害提升
   - 新武器：環繞角色旋轉的劍、朝隨機方向的閃電、周圍範圍傷害光環
   - 總監設計的那張卡
-- **Grok 特別檢查**：三張不重複；選完正確回到遊戲；同一種升級疊加多次也正確。
+- **審查特別檢查**：三張不重複；選完正確回到遊戲；同一種升級疊加多次也正確。
 - **總監試玩**：哪張卡最好用？有沒有太強或沒用的卡？
 - **總監自己改（挑戰）**：照著表格裡的例子，自己在 `UPGRADES` 加一張卡，或改一張卡的數字。
 - **學到什麼**：資料表（每張卡是一筆資料）、隨機抽 3 張不重複。
@@ -358,7 +234,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
 ### 階段 4：時間、難度和 Boss（`survivor-stage-4-waves`）
 - **總監先決定**：設計一種新敵人（名字、顏色、快或慢、幾滴血）；Boss 叫什麼、長什麼樣子？撐幾分鐘算贏（例如 5 分鐘）？
 - **Codex 做**：計時；`WAVES` 資料表（第幾秒開始出哪種敵人、出多快）；快速小隻、慢速大隻和總監設計的敵人；最後出現 Boss；勝利畫面。前 30 秒幾乎不會死。
-- **Grok 特別檢查**：敵人多的時候手機也不卡；難度照 `WAVES` 表走；打倒 Boss 或撐到時間都會正確結束。
+- **審查特別檢查**：敵人多的時候手機也不卡；難度照 `WAVES` 表走；打倒 Boss 或撐到時間都會正確結束。
 - **總監試玩**：玩 3 次，每次記下「第幾分鐘開始變太難或太簡單」。
 - **總監自己改**：調 `WAVES` 表的數字，找到「有點難但贏得了」的感覺。遊戲設計師叫這個「平衡」。
 - **學到什麼**：計時器、難度曲線、用表格設計關卡。
@@ -372,7 +248,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
   - 最佳紀錄存在 `localStorage`（讀寫包 try/catch）。
   - 開始畫面、結算畫面；設定：音效開關、畫面震動開關。
   - 首頁卡片說明改成正式介紹；`GAMES_IDEAS.md` 的「已完成」表加一行。
-- **Grok 特別檢查**：圖片、音效都在本地；用了外部素材就有 `assets/CREDITS.md`；圖片放大後保持像素感；聲音不會一打開就很吵。
+- **審查特別檢查**：圖片、音效都在本地；用了外部素材就有 `assets/CREDITS.md`；圖片放大後保持像素感；聲音不會一打開就很吵。
 - **總監試玩**：自己畫的角色放進遊戲裡看起來怎麼樣？要不要再修圖？
 - **總監自己改**：音量、震動強度，或回 Piskel 修圖再換上。
 - **學到什麼**：圖片也是用座標畫上去的、存檔（localStorage）、音效。
@@ -383,7 +259,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
 - **Codex 做**：把 `coord/inbox/done/` 裡總監每個階段說過的話整理成時間軸給她參考（只整理，不替她寫講稿）。
 - **完成條件**：總監發表完；她「下次想改什麼」記進收件匣（`kind: request`），之後再決定要不要做。
 
-## 6. Grok 審查清單（每個階段都要看）
+## 6. 審查清單（每個階段都要看）
 
 標了 commit 的是這個 repo 以前真的踩過的坑，階段 0 要抄進 `coord/knowledge/PITFALLS.md`。
 
@@ -421,7 +297,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
 - 總監的設計決定和試玩回饋都有原話紀錄（收件匣）並整理進 `DECISIONS.md`。
 
 **協作流程**
-- 每張卡都有 `grok` 對最後一個實質 commit 的 approve 審查檔。
+- 每張卡都有獨立審查對最後一個實質 commit 的 approve 審查檔。
 - 每次上線都有家長的 `approve` 收件匣檔；沒有 agent 自己 push（推送前一定先讓家長確認）。
 
 
@@ -453,7 +329,7 @@ AI 工具都登入家長的帳號，這台電腦上也有家長的 GitHub 登入
 4. 每場隨機抽一個「今日教室事件」，例如停電視野小、全班加速、寶石雨；Boss 前出現精英怪。事件內容與精英設計後續確認。
 5. 打倒老師後選傳說卡；局外用 ⭐ 解鎖新角色／武器／卡。效果、解鎖與勝利後流程待後續確認。
 
-數值統一放在「✏️ 設定區」，附小學生看得懂的註解；每步改版都更新資源版本號與 Service Worker 快取，完成後送 Grok 審查與總監試玩。步驟 2～5 尚未開工，依後續總監與家長決定分卡製作。
+數值統一放在「✏️ 設定區」，附小學生看得懂的註解；每步改版都更新資源版本號與 Service Worker 快取，完成後送獨立審查與總監試玩。步驟 2～5 尚未開工，依後續總監與家長決定分卡製作。
 
 ## 10. 未來可以加的技能（備忘，不實作）
 

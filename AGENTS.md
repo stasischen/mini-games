@@ -1,6 +1,6 @@
 # 協作規則
 
-本檔為目前有效流程，依家長截至 2026-10-28 的指示整理。舊卡、歷史交接及 `docs/survivor-game-plan.md` §3 的不同流程不再適用；遊戲規格仍依計畫、正式任務卡、`GAMES.md`、`GAME_WORKFLOW.md` 與 `ASSETS.md`。家長可隨時更新本檔。
+本檔為目前有效流程，依家長截至 2026-10-28 的指示整理，之後的更新註明日期。舊卡與歷史交接裡的不同流程不再適用；遊戲規格仍依計畫、正式任務卡、`GAMES.md`、`GAME_WORKFLOW.md` 與 `ASSETS.md`。家長可隨時更新本檔。
 
 ## 2026-10-31 更新（與下文衝突時以本節為準）
 
@@ -10,12 +10,17 @@
 - **不再等跨專案 auto-resume。** agent-coord-kit v1（continuation／PR443）已凍結；總監不等它。跨 agent 交棒改用 `~/Dev/agent-coord-kit/v2`（本機留言板；Dot 經 exchange PR #2；試跑中，未開排程）。
 - 全域守則與踩坑：`~/.codex/AGENTS.md`、`~/Dev/knowledge/20-pitfalls/索引.md`。
 
+## 2026-12-23 更新
+
+- Grok 已停用，不再等它恢復或交接。審查由獨立 Codex session 負責，審查代號改寫 `independent`；審查標準、合併授權與其他規則不變。
+- 舊卡、舊審查紀錄與驗證文件裡的 Grok 是當時的歷史，不改寫，也不是待辦。
+
 ## 角色
 
 - 主控 `codex`：開卡、固定來源與允許檔、安排並追蹤獨立 session，處理 Mac 分支／機械版本同步／完整測試／Git／PR／測試版發布及回報。從 PR104 血條小修起，新增邏輯由 Dot 提供 patch，不代寫後自批；既有 Codex 實作仍由非作者完整審查。
 - 作者 `dot`：讀固定來源，交付綁 base／路徑／SHA256 的精確 patch 文字及誠實自查；不直接寫 repo、push、開 PR 或 merge。發布後用自己雲端電腦驗指定隔離候選，這是作者功能測試，不是獨立 code approval。
 - 審查／套用 `luna`：不同 session 獨立審查 Dot 的精確 patch，再在 Mac 嚴格機械套用已通過內容；先檢查 base、allowlist、apply-check、pre/postimage。不得猜補 hunk 或自寫邏輯後自批；需改邏輯退回 Dot，新 patch 重審。實際角色失聯／base 漂移即停在原卡。
-- 審查 `grok`：獨立 session 審查 diff、Mac Studio 自動化測試、核實 Dot 雲端試玩證據、寫自己的審查紀錄；有問題交回實作者，不代寫待審程式。目前由獨立 Codex session 暫代，GROKBOT 額度恢復後由主控依家長指示交回。
+- 審查 `independent`：獨立 Codex session，審查 diff、Mac Studio 自動化測試、核實 Dot 雲端試玩證據、寫自己的審查紀錄；有問題交回實作者，不代寫待審程式。
 - `claude`：只處理雙方無法解決的衝突或架構決定。
 - `director`：遊戲總監，決定設計並試玩，可在家長旁修改程式、素材與數值；不當審查者、不自行開 AI 對話。
 - `user`（家長）：決定範圍、風險與下一步，操作 AI、轉述原話、管理安全設定並授權上線。
@@ -32,7 +37,7 @@
 - `coord/handoff/latest.md`：目前卡、PR、SHA、版本、負責角色、結果與下一步；歷史摘要另檔保留。
 - `coord/inbox/`：只放可公開的需求摘要；既有 `done/` 為歷史來源，新的私人原話不直接放進來。
 
-Mac Studio 本機根目錄 `~/.local/share/arcade/`：`inbox/` 放私人原話、`logs/` 放完整日誌、`screenshots/` 放截圖、`history/` 放完整對話與舊暫存原件、`backups/` 放備份。這些資料不加入提交，也不是正式任務狀態來源。`/tmp/arcade-queue/` 已退役；六卡以 repo 正式卡為準，其餘舊暫存原件只留本機備份，不自動新增待辦。
+Mac Studio 本機根目錄 `~/.local/share/arcade/`：`inbox/` 放私人原話、`logs/` 放完整日誌、`screenshots/` 放截圖、`history/` 放完整對話與舊暫存原件、`backups/` 放備份。這些資料不加入提交，也不是正式任務狀態來源。`/tmp/arcade-queue/` 已退役；正式任務以 repo 的卡片為準，其餘舊暫存原件只留本機備份，不自動新增待辦。
 
 公開 repo 不寫總監的名字，也不記錄學校、年齡、照片、住址或私人對話。公開摘要只寫遊戲要求；私人原話完整留本機，不擅自改寫。不建立額外協調器 `lanes/`、`requests/`、`results/`、`approvals/`。文件裡的 `arcade` 是代稱（本機資料夾、舊服務、舊工作區的名稱），實際名稱看本機，不寫進 repo；提交訊息與分支名稱也一樣。
 
@@ -42,7 +47,7 @@ Mac Studio 本機根目錄 `~/.local/share/arcade/`：`inbox/` 放私人原話�
 
 狀態：`todo` 排隊、`doing` 製作、`peer_review` 獨立審查、`review` 等家長／總監決定、`blocked` 等指定回答、`done` 已合併；若 Pages 未成功，交接另標上線待處理，不宣稱完成上線。
 
-家長指定順序：hotfix → artv2 → weakpoint → boss3 → boss4 → boss5；正式 id 與分支見 `coord/tasks/README.md`。一次一張，前卡合併且主控回報後，仍等家長對下一步表示意見才開工。另行授權的流程維護不代表遊戲下一卡已開工。
+家長指定順序：hotfix → artv2 → weakpoint → boss3 → boss4 → boss5。前四張已完成，剩 boss4、boss5；正式 id 與分支見 `coord/tasks/README.md`。一次一張，前卡合併且主控回報後，仍等家長對下一步表示意見才開工。另行授權的流程維護不代表遊戲下一卡已開工。
 
 `risk` 由家長決定；遊戲與一般文件預設 low，協作規則屬 B 級，須家長授權範圍；本輪流程整理已獲授權。範圍內要求直接處理並記錄；大改架構、超範圍或拖慢進度的點子先交家長與總監決定。
 
@@ -67,13 +72,13 @@ Mac Studio 本機根目錄 `~/.local/share/arcade/`：`inbox/` 放私人原話�
 - 審查檔第一行只能 `verdict: approve` 或 `verdict: changes`，第二行只有完整 40 碼 SHA；後記看過檔案、測試及重現方式。新實質修改需重審；只新增審查、PR 編號或流程狀態的提交，仍看完整 diff 確認無實質變更。
 - 有問題用 `gh pr review --request-changes`；通過用 `gh pr review --approve`。共用作者帳號若被拒絕，改用 PR 留言記錄判定、SHA 與證據，清楚說明非 GitHub 正式 approval，不要求另開帳號；獨立 session 審查紀錄仍需存在。
 - 家長已授權目前六卡與本輪流程整理：獨立審查通過後由審查員合併，不再逐次確認；不授權作者合併自己實作，也不擴及未指定範圍。用 `gh pr merge <PR> --merge --match-head-commit <最新確認SHA>`，不 squash、不 force、不直接 push main。
-- 審查員可提交自己的公開審查檔，訊息 `review: <id> grok <approve|changes>`。有審查／流程提交時，合併前重新看最新 HEAD 與完整差異；不能以流程提交名義跳過實質修改。
+- 審查員可提交自己的公開審查檔，訊息 `review: <id> independent <approve|changes>`。有審查／流程提交時，合併前重新看最新 HEAD 與完整差異；不能以流程提交名義跳過實質修改。
 - 等 merge SHA 對應的既有 Pages 部署成功，開線上首頁及遊戲確認版本。純流程 PR 遊戲版本保持原值；部署失敗或舊版本需處理並記錄，不宣稱完成。合併後新增的流程狀態與部署證據先記 PR 留言及本機交接，由主控隨下一個家長授權分支提交；不為寫 done 直接改 main，也不為此自動開新卡。
 
-## 主控回報與 GROKBOT 交接
+## 主控回報
 
 主控負責安排、通知與追蹤審查、協調修正，不把派審工作丟回家長。每張 PR 結束主動用繁中三至五句回報：改動、怎麼試玩、測試／上線結果、小毛病，再說預計下一步並問家長意見；未收到下一步指示不開新卡。
 
-沒有自動接卡或定時叫醒。舊 launchd `com.stasischen.arcade-watch` 已於 2026-10-27 停用並卸載，舊腳本保留供查核；不得自動切分支、提交、push 或接卡，未經家長授權不能恢復。家長叫醒後先看 latest、進行中卡與審查意見；審查只接已交 PR。GROKBOT 恢復時主控交付最新 PR/SHA/版本、卡片進度、規則變更、測試證據與未解事項，再交回審查角色。
+沒有自動接卡或定時叫醒。舊 launchd `com.stasischen.arcade-watch` 已於 2026-10-27 停用並卸載，舊腳本保留供查核；不得自動切分支、提交、push 或接卡，未經家長授權不能恢復。家長叫醒後先看 latest、進行中卡與審查意見；審查只接已交 PR。
 
 試玩在 repo 根目錄執行 `python3 -m http.server 8000`，開 `http://localhost:8000/games/survivor/`。同 Wi-Fi 行動裝置以 Mac IP 取代 localhost，首次連入由家長操作。工具安全設定由家長管理，不因更新流程自行降低權限。

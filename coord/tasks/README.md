@@ -1,14 +1,17 @@
 # 正式任務來源
 
-狀態快照讀 `<id>.json`，規格讀其 `brief`，完成狀態另核對 PR／部署證據；合併後流程快照由主控在下一個經授權分支提交，不直接 push main。本輪六卡由舊 `/tmp/arcade-queue/` 整理匯入；舊副本與私人轉述留在本機歷史，不再編輯或據此派工。原先「不跑 --layout」的舊指示已改為 Mac Studio 全套含 --layout；規則以根目錄 AGENTS.md 為準。
+這裡的卡片都屬於《小怪獸》（`games/survivor/`）與協作流程。狀態讀 `<id>.json`，規格讀其 `brief`，完成狀態另核對 PR 與部署；規則以根目錄 [AGENTS.md](../../AGENTS.md) 為準。
 
-| 順序／舊別名 | 正式卡 | 指定分支 | 目前狀態 |
-|---|---|---|---|
-| 1 hotfix.md | [survivor-trial-hotfix](survivor-trial-hotfix.json) | `codex/survivor-trial-hotfix` | PR #100 已合併，20261027e 已上線 |
-| 2 artv2.md | [survivor-art-manifest-v2](survivor-art-manifest-v2.json) | `codex/survivor-artv2` | 等家長決定開工 |
-| 3 weakpoint.md | [survivor-weakpoint](survivor-weakpoint.json) | `codex/survivor-weakpoint` | 等前卡與家長指示 |
-| 4 boss3.md | [survivor-boss-gallery-3](survivor-boss-gallery-3.json) | `codex/survivor-boss3` | 同上 |
-| 5 boss4.md | [survivor-boss-gallery-4](survivor-boss-gallery-4.json) | `codex/survivor-boss4` | 同上 |
-| 6 boss5.md | [survivor-boss-gallery-5](survivor-boss-gallery-5.json) | `codex/survivor-boss5` | 同上 |
+2026-12-22 起的台味重做與目錄頁更新沒有開卡，紀錄在 [交接](../handoff/latest.md) 與公開 repo 的 PR。
 
-這張表是路線摘要，進度以 JSON、PR 和 `coord/handoff/latest.md` 核對。另有家長授權的 `coord-workflow-alignment` 流程維護；不代表第 2 張已開工。舊任務卡不在本輪自動重排或重開，避免把歷史 peer_review 誤當新任務。
+## 還沒結案
+
+| 正式卡 | 指定分支 | 目前狀態 |
+|---|---|---|
+| [survivor-boss-gallery-4](survivor-boss-gallery-4.json) | `codex/survivor-boss4` | 未上線。舊 repo 做過一版草稿（封存的 PR #105），與主線衝突；要做時從新 repo 的 main 重做。等家長指示 |
+| [survivor-boss-gallery-5](survivor-boss-gallery-5.json) | `codex/survivor-boss5` | 未開工，排在 boss4 後面 |
+| [art-polish](art-polish.json) | `art/polish` | 卡片仍寫等家長看畫面，是否結案由家長決定 |
+
+家長指定的六張卡 hotfix、artv2、weakpoint、boss3 已完成並上線，剩 boss4、boss5。
+
+其餘卡片都是 `done`。卡片 `pr` 欄是舊 repo 的編號，完整討論在私人的 `stasischen/mini-games-archive`；跟現在公開 repo 的 PR 編號無關。舊卡的 `reviewers` 與說明保留當時的寫法，不代表目前分工。

@@ -7,7 +7,7 @@
 1. 把 PNG 放在 `games/survivor/art/characters/`、`moves/`、`effects/`、`backgrounds/` 或 `icons/`。Godot 專案以 `games/survivor/` 為根時即為 `res://art/...`。保留可編輯原稿，來源寫入 `assets/CREDITS.md`。
 2. 在 `art-manifest.js` 找同一個穩定 id，將 `sheet: null` 改成例如 `art/characters/player.png`，修改 `frameSize`、動畫及錨點。所有其他欄位維持純資料；每個物件一行方便查找。清單用 classic JS 包裝以保留同步啟動、直接開檔與既有 Maker；裡面的物件可直接 JSON 序列化，沒有函式或 Canvas。
 3. 用 `version.json` 升版，再以 `tools/version.cjs --write` 同步 HTML、展示／練習入口及離線快取。新圖片也會納入快取檢查。未載好、載入失敗或缺少影格時使用原圖。HTML 圖示載好後會更新原節點。
-4. 交 Grok 檢查三個尺寸及實際操作；總監決定正式圖案與是否喜歡。這張卡未選擇新美術或引入外部素材。
+4. 交獨立審查檢查三個尺寸及實際操作；總監決定正式圖案與是否喜歡。這張卡未選擇新美術或引入外部素材。
 
 清單是美術唯一的路徑入口。`SPRITES` 保留舊程式覆寫相容介面，已移除另一套圖片載入器；新素材不再填它。造型選單仍使用 `spriteId`，舊 Maker 作品不需改格式。
 
@@ -118,7 +118,7 @@ Maker 現存作品先經 `data/schema.js` 的驗證／舊作品遷移，再由�
 
 ## 等價測試與 §11 交接
 
-`tests/art-baseline.json` 記錄本卡改動前來源（分支起點 `6d28ed2838c3af7201305d8332d34faf72017b3c`）的六組 Canvas 指令 SHA-256 與既有 153 組固定亂數戰鬥 trace 的 SHA-256，沒有截圖或個資。六組包含主角／怪物／地面、移動受傷、閃電／旋風／影子、VFX、近戰、完整場景的水球／寶石／命中特效。戰鬥紀錄在 hash 前將所有數字四捨五入到小數六位（`Number(value.toFixed(6))`），容許不同執行環境的三角函式尾差；Canvas 指令 hash 仍逐值精確比較。`battleNumberDecimals: 6` 記錄此比較規則。修正後的戰鬥基準仍從上述改動前 SHA 的原始碼重新產生，並非採用重構後結果。測試也確認 Grok 提供的兩個尾差值 hash 相同，而相差 0.000002 的值仍可辨識。這只是測試正規化，不改遊戲數值；日後 Godot 等價測試也應明確約定浮點容差。測試比較重構後固定輸入的輸出；其他既有測試繼續覆蓋老師預警、積木、Maker、觸控等行為。
+`tests/art-baseline.json` 記錄本卡改動前來源（分支起點 `6d28ed2838c3af7201305d8332d34faf72017b3c`）的六組 Canvas 指令 SHA-256 與既有 153 組固定亂數戰鬥 trace 的 SHA-256，沒有截圖或個資。六組包含主角／怪物／地面、移動受傷、閃電／旋風／影子、VFX、近戰、完整場景的水球／寶石／命中特效。戰鬥紀錄在 hash 前將所有數字四捨五入到小數六位（`Number(value.toFixed(6))`），容許不同執行環境的三角函式尾差；Canvas 指令 hash 仍逐值精確比較。`battleNumberDecimals: 6` 記錄此比較規則。修正後的戰鬥基準仍從上述改動前 SHA 的原始碼重新產生，並非採用重構後結果。測試也確認審查提供的兩個尾差值 hash 相同，而相差 0.000002 的值仍可辨識。這只是測試正規化，不改遊戲數值；日後 Godot 等價測試也應明確約定浮點容差。測試比較重構後固定輸入的輸出；其他既有測試繼續覆蓋老師預警、積木、Maker、觸控等行為。
 
 `tests/art-manifest.cjs` 另測純查詢、非法路徑、未知 id／動畫、負時間、循環／末幀、描述不洩漏可變參照、模擬圖片載入與裁格／錨點／快取／缺格回退，以及動畫 fps 不影響時機狀態。Godot 將相同輸入與預期數字移到 GdUnit 案例，以 `godot --headless --path <project> ...` 執行；GdUnit 的實際 runner 參數留待選定 Godot／GdUnit 版本，這次未執行 Godot 測試。
 
@@ -127,8 +127,8 @@ Maker 現存作品先經 `data/schema.js` 的驗證／舊作品遷移，再由�
 - §11.5：本卡未改音訊；合成資料與將來 WAV／OGG 匯出仍沿用既有音訊交接。
 - §11.7：美術只讀世界位置與時間；未改 CSS、全螢幕、橫向、控制或碰撞尺寸。
 
-Codex 只執行 `node games/survivor/tools/test.cjs`（不加 --layout）。Grok 應補 740×360、1024×461、1180×820 操作與 layout：遊戲、Maker 造型、技能展示、招式練習、HUD 圓形像素按鈕，以及老師／小怪的預警是否與原先相同。
+Codex 只執行 `node games/survivor/tools/test.cjs`（不加 --layout）。獨立審查應補 740×360、1024×461、1180×820 操作與 layout：遊戲、Maker 造型、技能展示、招式練習、HUD 圓形像素按鈕，以及老師／小怪的預警是否與原先相同。
 
-本卡驗證結果：`node games/survivor/tools/test.cjs` 全部通過（exit 0）；`git diff --check` 通過。未執行 --layout 或 Godot；實機與三尺寸操作交 Grok。提交、push、開 PR 由 arcade-watch 執行。
+本卡驗證結果：`node games/survivor/tools/test.cjs` 全部通過（exit 0）；`git diff --check` 通過。未執行 --layout 或 Godot；實機與三尺寸操作交獨立審查。以上是該卡當時的紀錄；現行測試與 PR 流程見 `AGENTS.md`。
 
-Grok 浮點尾差回饋修正：本輪僅調整測試、基準與交接文件，沒有更改遊戲資源，資源版本維持 20261026aw。Node 22 本機一般測試結果及 Node 24 待複驗項目見任務卡；Grok 先前的畫面與操作檢查見原審查紀錄，本輪未自行審查或執行 layout。
+審查回饋的浮點尾差修正：本輪僅調整測試、基準與交接文件，沒有更改遊戲資源，資源版本維持 20261026aw。Node 22 本機一般測試結果及 Node 24 待複驗項目見任務卡；審查員先前的畫面與操作檢查見原審查紀錄，本輪未自行審查或執行 layout。

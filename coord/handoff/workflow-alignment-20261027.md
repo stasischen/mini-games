@@ -1,10 +1,12 @@
-# 2026-10-27 協作流程調整與 GROKBOT 交接
+# 2026-10-27 協作流程調整（歷史）
+
+> 這是當時的紀錄，現行規則見 [AGENTS.md](../../AGENTS.md)。原本的 Grok 恢復清單已刪除：Grok 已停用，審查固定由獨立 Codex session 負責。
 
 本輪依家長明確授權整理協作規則；維護分支 `codex/coord-workflow-alignment`，基底為 PR #100 的 merge SHA `11613a82642a33d793b083ca29af1892d3bf5f1a`。不開始遊戲下一卡，不改遊戲資源版本或安全權限。
 
 ## 已確認的決定
 
-1. 主控安排、通知與追蹤獨立審查，修正也由主控協調；獨立是不同 session，不需另一個 GitHub 帳號。GROKBOT 額度恢復後由家長指示切回，主控整理交接。
+1. 主控安排、通知與追蹤獨立審查，修正也由主控協調；獨立是不同 session，不需另一個 GitHub 帳號。
 2. 所有測試都在 Mac Studio 做，完整套件包含 --layout。撤回新增 GitHub CI／required check 的建議，不建立測試 workflow；既有 Pages 部署保留。
 3. 公開任務、決策、審查與交接摘要留 repo 的 coord/，繼續 Git 管理。撤回「全部 coord 退出 Git」及「交接不 commit」的舊建議；私人原話、截圖、完整日誌與完整對話只留 repo 外。
 4. 一次一張，開 PR 後實作者停手；審查 changes 回原分支修正並重審同 PR。通過後由獨立審查員按授權 merge commit 合併、確認 Pages 與線上版本。
@@ -22,14 +24,6 @@
 - 更新 AGENTS、GAME_WORKFLOW、GAMES 範例與 SETUP；計畫 §3 標為歷史設計，以 AGENTS 為唯一現行流程，避免舊權限與分工覆寫新安排。
 
 本機備份與服務狀態詳情見 `~/.local/share/arcade/migration.json`；session 對照在同目錄 session-state.json，不需發布完整對話。
-
-## GROKBOT 恢復時依序讀取
-
-1. 最新 origin/main 的 AGENTS.md、coord/README.md、coord/handoff/latest.md 與本檔；不要從舊對話複製指示。
-2. 正式卡 JSON／brief、正在審的 PR 與確切 HEAD，核對主控與審查 session 是否已停手，取得單一寫入權後才操作。
-3. 既有審查與測試證據；自己的審查需在 Mac Studio 重跑含 --layout，遊戲改動補三尺寸實玩。共用帳號正式 review 被拒絕時，以 PR 留言明確記錄 session 判定及 SHA。
-4. 保留 reviewer 身分，只處理主控交出的 PR；不代改待審程式、不從 todo 自行開工。通過按授權合併，等待 Pages，向主控提供結果。
-5. 不恢復舊 watcher、不恢復 /tmp 佇列、不使用 GitHub CI，也不把私人內容搬回 repo。若要改服務或擴大工作範圍，另由家長授權。
 
 ## 驗證與回復
 
