@@ -23,6 +23,7 @@
 - 新增 3D 遊戲《台風夜送貨》（`games/typhoon-delivery/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 10 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。
 - 新增 3D 遊戲《恐龍法官》（`games/dinosaur-judge/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 9 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。人物和案件都是虛構的。
 - 新增 3D 遊戲《垃圾車等等我》（`games/garbage-truck/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 5 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。人物、店家和招牌都是虛構的，配樂是公版的〈給愛麗絲〉。
+- 《垃圾車等等我》繞圈路的地面字改掉：兩個迴圈只留「挖」「補」兩種大字輪流出現，迴圈前加橫幅「挖了又補　補了又挖」，拿掉路邊看不清的「機車慢慢等」。
 
 ## 還沒做或沒確認
 
