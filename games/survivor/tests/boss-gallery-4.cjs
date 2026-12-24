@@ -61,7 +61,7 @@ for(const [boss,id,px]of [['stone-hands','hand-slam',90],['stone-hands','hand-cl
 }
 fresh('mask-statue','mask-rush',1,150);run('m.ai.phase="windup";m.ai.left=.05');assert.equal(run('teacherDodgeThreat()'),null);run('m.ai.phase="active";m.ai.left=.5;b.x=state.player.x-75');assert.equal(run('teacherDodgeThreat()===m'),true);
 // 舊作品只有一、三、四隻魔王時補上新的，自訂值保留；數量不對仍拒絕。
-for(const n of [1,3,4]){run(`globalThis.work=SurvivorData.defaults();work.gallery.bosses=work.gallery.bosses.slice(0,${n});work.gallery.bosses[0].hp=1900;globalThis.checked=SurvivorData.validate(work)`);assert.equal(run('checked.valid'),true);assert.equal(run('checked.data.gallery.bosses.length'),7);assert.equal(run('checked.data.gallery.bosses[0].hp'),1900);}
+for(const n of [1,3,4,7]){run(`globalThis.work=SurvivorData.defaults();work.gallery.bosses=work.gallery.bosses.slice(0,${n});work.gallery.bosses[0].hp=1900;globalThis.checked=SurvivorData.validate(work)`);assert.equal(run('checked.valid'),true);assert.equal(run('checked.data.gallery.bosses.length'),10);assert.equal(run('checked.data.gallery.bosses[0].hp'),1900);}
 run('work=SurvivorData.defaults();work.gallery.bosses.pop()');assert.equal(run('SurvivorData.validate(work).valid'),false);
 const edit=(code)=>{run(`work=SurvivorData.defaults();globalThis.mv=id=>work.gallery.bosses.flatMap(b=>b.moves).find(m=>m.id===id).blocks.moves[0];${code};checked=SurvivorData.validate(work)`);return run('checked.valid');};
 assert.equal(edit("mv('hand-slam').effect.slam.reach=200;mv('hand-slam').effect.expose.seconds=.5;mv('cube-roll').effect.roll.cell=50;mv('eye-laser').effect.laser.preview=4;mv('eye-laser').shape.radius=10;mv('mask-rush').effect.rush.speed=500"),true);assert.deepEqual(json('checked.data.gallery'),json('work.gallery'));
@@ -73,4 +73,4 @@ for(const [w,h]of [[740,360],[1024,461],[1180,820]])for(const id of IDS){
  assert.equal(run('trialBodies().every(b=>Math.hypot(b.x-state.trial.arena.x,b.y-state.trial.arena.y)<=state.trial.arena.radius-b.r+.001)'),true);
  run('state.trial.elapsed=21.25;finishRun(true)');assert.equal(run(`loadTrialRecords()['${id}']`),21.25);
 }
-console.log('PASS: alternating locked slams / core only while a hand is raised; one-cell rolls inside arena; laser preview, lock and beam; rush wall stun with back-only weakpoint; dodge timing; migration 1/3/4 to 7, roundtrip, rejection; three views');
+console.log('PASS: alternating locked slams / core only while a hand is raised; one-cell rolls inside arena; laser preview, lock and beam; rush wall stun with back-only weakpoint; dodge timing; migration 1/3/4/7 to 10, roundtrip, rejection; three views');

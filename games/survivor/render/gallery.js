@@ -79,7 +79,8 @@ function drawTrialEncounter(){
      ctx.save();ctx.translate(f.x,f.y);
      if(f.kind==='feather'||f.projectile){
        ctx.rotate(Math.atan2(f.vy,f.vx));
-       if(f.projectile){const palette=SurvivorArt.lookup(f.artId).palette;ctx.beginPath();ctx.ellipse(0,0,11,8,0,0,Math.PI*2);ctx.fillStyle='#fff8e4';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,7,5,0,0,Math.PI*2);ctx.fillStyle=palette[2];ctx.fill();ctx.fillStyle=palette[0];ctx.fillRect(-1,-3,5,2.4);}
+       if(f.artId==='move/coin'){ctx.beginPath();ctx.arc(0,0,f.radius+2.5,0,Math.PI*2);ctx.fillStyle='#ffd23a';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle='#a8650f';ctx.fillRect(-1.4,-4,2.8,8);}
+       else if(f.projectile){const palette=SurvivorArt.lookup(f.artId).palette;ctx.beginPath();ctx.ellipse(0,0,11,8,0,0,Math.PI*2);ctx.fillStyle='#fff8e4';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,7,5,0,0,Math.PI*2);ctx.fillStyle=palette[2];ctx.fill();ctx.fillStyle=palette[0];ctx.fillRect(-1,-3,5,2.4);}
        else {ctx.fillStyle=SurvivorNeon.INK;ctx.fillRect(-15,-11,30,22);ctx.fillStyle='#fff8e4';ctx.fillRect(-12.5,-8.5,25,17);ctx.fillStyle='#e23a2e';ctx.fillRect(-9,-5.5,12,2.6);ctx.fillStyle='#8f8a79';ctx.fillRect(-9,-.5,18,1.8);ctx.fillRect(-9,3.5,15,1.8);}
      }else {
        ctx.beginPath();ctx.arc(0,0,f.radius,0,Math.PI*2);ctx.fillStyle=f.warning>0?'rgba(255,52,28,.22)':f.kind==='ice'?'rgba(150,226,255,.7)':'rgba(255,248,228,.6)';ctx.fill();ctx.lineWidth=3;SurvivorNeon.stroke(ctx,'orange');
@@ -89,11 +90,12 @@ function drawTrialEncounter(){
    });
  }
  if(t.entry>0)return;
+ drawTrialVents();
  for(const b of trialBodies())for(const m of b.moves){
    if(!['windup','active'].includes(m.ai.phase))continue;
    const s=t.definition.moves.find(d=>d.id===m.id).blocks.moves[0],active=m.ai.phase==='active';
    if(s.effect.relocate&&m.teleported&&m.ai.phase==='windup'&&m.ai.left<=s.effect.relocate.flash)SurvivorArt.paint('move/white-flash',{context:ctx,x:b.x-30,y:b.y-60,width:60,height:60,time:state.elapsed},()=>{const palette=SurvivorArt.lookup('move/white-flash').palette;ctx.save();ctx.fillStyle=palette[0];ctx.fillRect(b.x-24,b.y-34,48,6);ctx.fillRect(b.x-3,b.y-55,6,48);ctx.restore();});
-   if(s.effect.slam||s.effect.roll||s.effect.laser||s.effect.rush){drawTrialBlockWarning(b,m,s,active);continue;}
+   if(s.effect.slam||s.effect.roll||s.effect.laser||s.effect.rush||s.effect.lob||s.effect.leap||s.effect.bounce||s.effect.slip||m.gapAngle!==undefined){drawTrialBlockWarning(b,m,s,active);continue;}
    const origin=['dive','icefall','meteor'].includes(m.id)?m.target:b,shape=trialUsesBlocks(t.definition)?{...s.shape}:encounterShape(m,s.shape);
    if(m.id==='frost-dash')shape.length=SurvivorTrialRules.rayLength(b,m.angle,t.arena);
    const angle=['ring','cross'].includes(shape.type)?shape.angle:m.angle;
@@ -119,11 +121,31 @@ function drawTrialEncounter(){
  }
 }
 // 砸地陰影、亮格、預告線與箭頭；範圍直接取自命中判定用的同一塊積木。
+function drawTrialVents(){
+ for(const v of state.trial.vents||[])SurvivorArt.paint('move/steam-vent',{context:ctx,...SurvivorArt.shapeOptions({type:'circle',radius:v.r},v,0),animation:v.phase==='active'?'active':v.phase==='warning'?'windup':'idle',time:state.elapsed},()=>{
+  ctx.save();ctx.translate(v.x,v.y);
+  if(v.phase!=='rest'){ctx.beginPath();ctx.arc(0,0,v.r*(v.phase==='active'?1:.4+.6*v.progress),0,Math.PI*2);ctx.fillStyle=v.phase==='active'?'rgba(255,120,40,.5)':'rgba(255,170,70,.3)';ctx.fill();ctx.beginPath();ctx.arc(0,0,v.r,0,Math.PI*2);ctx.lineWidth=3;SurvivorNeon.stroke(ctx,'orange');}
+  ctx.fillStyle=SurvivorNeon.INK;ctx.fillRect(-20,-14,40,28);ctx.fillStyle='#b7c3cb';ctx.fillRect(-17,-11,34,22);ctx.fillStyle='#5b6670';for(let i=0;i<4;i++)ctx.fillRect(-13,-8+i*5,26,2.4);
+  const puffs=v.phase==='active'?6:v.phase==='warning'?2:0;
+  for(let i=0;i<puffs;i++){const k=(state.elapsed*(v.phase==='active'?1.5:.7)+i/puffs)%1,x=Math.sin(i*2.4+state.elapsed*3)*12*(1-k*.3),y=-4-k*(v.phase==='active'?70:34),r=(v.phase==='active'?13:7)*(.5+k);ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=v.phase==='active'?'#fff3df':'#f1f1ec';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=1.8;ctx.stroke();}
+  ctx.restore();
+ });
+}
 function drawTrialBlockWarning(b,m,s,active){
  const e=s.effect,area=trialBlockRegion(b,m,s),{shape,origin,angle}=area,p=active?1:1-m.ai.left/s.timing.windup;
  SurvivorArt.paint('move/'+m.id,{context:ctx,...SurvivorArt.shapeOptions(shape,origin,angle),animation:m.ai.phase,time:state.elapsed,...SurvivorArt.phaseContext(m.ai,s.timing)},()=>{
   ctx.save();
-  if(e.slam){
+  if(e.bounce){
+   const points=m.path||[],from=active?m.wall||0:0;ctx.lineJoin='round';
+   ctx.beginPath();ctx.moveTo(active?b.x:points[0].x,active?b.y:points[0].y);for(const q of points.slice(from+1))ctx.lineTo(q.x,q.y);
+   ctx.lineWidth=b.r*2;ctx.strokeStyle=active?'rgba(255,52,28,.16)':'rgba(255,52,28,.24)';ctx.stroke();
+   if(!active||Math.floor(state.elapsed*10)%2){ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');}
+   points.slice(from+1).forEach((q,i)=>{ctx.beginPath();ctx.arc(q.x,q.y,13,0,Math.PI*2);ctx.fillStyle='#ffd23a';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=SurvivorNeon.INK;ctx.font='900 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(from+i+1,q.x,q.y+1);});
+  }else if(e.projectiles){
+   // 一圈危險範圍留一個缺口，跟真的會飛出去的方向同一個角度。
+   const half=e.projectiles.gap*Math.PI/360,reach=70+50*p;
+   ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.arc(b.x,b.y,reach,m.gapAngle+half,m.gapAngle+Math.PI*2-half);ctx.closePath();SurvivorNeon.danger(ctx,active?.62:.4);ctx.lineWidth=3;SurvivorNeon.stroke(ctx,'orange');
+  }else if(e.slam||e.lob||e.leap){
    drawTrialShape(shape,origin,angle,active);
    ctx.fillStyle='rgba(42,38,56,.42)';ctx.beginPath();ctx.ellipse(origin.x,origin.y,shape.radius*(.25+.7*p),shape.radius*(.2+.56*p),0,0,Math.PI*2);ctx.fill();
   }else if(e.roll){
@@ -146,15 +168,19 @@ function drawTrialBlockWarning(b,m,s,active){
 // 石膏手、滾動的電視、露出拉鍊的背面：依招式積木決定姿勢，不看魔王名字。
 function drawTrialBlockBody(body,m,x,y){
  const moves=state.trial.definition.moves,effects=moves.map(d=>d.blocks.moves[0].effect),s=m&&moves.find(d=>d.id===m.id).blocks.moves[0],e=s&&s.effect;
- if(!effects.some(f=>f.slam||f.roll||f.rush))return false;
+ if(!effects.some(f=>f.slam||f.roll||f.rush||f.lob||f.leap||f.bounce||f.slip))return false;
  const fit=Math.min(1/(state.zoom||1),Math.max(.1,(state.height/2-14)/(116*2.5)))*2.5,live=m&&['windup','active'].includes(m.ai.phase);
  const paint=(id,px,py,scale,animation,rotate=0,flip=1)=>{ctx.save();ctx.translate(px,py);if(rotate){ctx.translate(0,-54*scale);ctx.rotate(rotate);ctx.translate(0,54*scale);}ctx.scale(scale*flip,scale);SurvivorArt.drawCharacter(id,{context:ctx,animation,elapsed:state.elapsed,flash:!!body.impactFlash});ctx.restore();};
- const stunned=body.posture.stun>0,open=body.artId+'-open',showOpen=SurvivorArtManifest.assets[open]&&(e&&e.laser&&live||effects.some(f=>f.rush)&&stunned);
+ const stunned=body.posture.stun>0,open=body.artId+'-open',weak=Object.values(body.weakpoints||{}).some(w=>w.phase!=='closed'),showOpen=SurvivorArtManifest.assets[open]&&(e&&e.laser&&live||weak);
+ const asleep=state.trial.entry>0&&SurvivorArtManifest.assets[body.artId+'-sleep']?body.artId+'-sleep':null;
+ const ball=e&&e.bounce&&(m.ai.phase==='active'||m.ai.phase==='windup'&&m.ai.left<s.timing.windup*.6),hop=e&&e.leap&&m.ai.phase==='active'?Math.sin((1-m.ai.left/s.timing.active)*Math.PI)*70:0;
  const rolling=e&&e.roll&&m.ai.phase==='active'?1-m.ai.left/s.timing.active:0;
  const turn=rolling?(Math.cos(m.angle)<-.5||Math.sin(m.angle)<-.5?-1:1)*(rolling-1)*Math.PI/2:0;
  // 弱點（胸口、眼睛、拉鍊）畫在碰撞中心，雷射才會從眼睛射出來。
  const size=fit*(effects.some(f=>f.roll)?.62:.8),feet=y+(115-(effects.some(f=>f.slam)?80:66))*size*.9;
- paint(showOpen?open:body.artId,x,feet-Math.sin(rolling*Math.PI)*12,size,body.impactFlash?'hurt':stunned&&!showOpen?'stun':effects.some(f=>f.slam)||showOpen||e&&e.roll?'idle':m&&m.ai.phase||'idle',turn);
+ if(ball)paint('character/snow-ball',x,y+45*size*.9,size*.85,'idle',m.ai.phase==='active'?state.elapsed*13:0);
+ else paint(asleep||(showOpen?open:body.artId),x,feet-Math.sin(rolling*Math.PI)*12-hop,size,body.impactFlash?'hurt':stunned&&!showOpen?'stun':effects.some(f=>f.slam)||showOpen||e&&e.roll?'idle':m&&m.ai.phase||'idle',turn);
+ if(live&&e.lob)drawTrialThrown(e.lob.artId,m.from,m.target,m.ai.phase==='active'?1:Math.max(0,(1-m.ai.left/s.timing.windup-.35)/.65),m.ai.phase==='active');
  if(effects.some(f=>f.slam)){
   const hand=fit*.42,progress=live&&m.ai.phase==='windup'?1-m.ai.left/s.timing.windup:1;
   for(const side of [-1,1]){
@@ -167,12 +193,22 @@ function drawTrialBlockBody(body,m,x,y){
  }
  return true;
 }
+// 丟出去的東西沿拋物線飛，落地那一刻就是命中。
+function drawTrialThrown(id,from,to,p,landed){
+ if(p<=0||landed)return;
+ const x=from.x+(to.x-from.x)*p,y=from.y-30+(to.y-from.y+30)*p-Math.sin(p*Math.PI)*90;
+ SurvivorArt.paint(id,{context:ctx,x:x-16,y:y-16,width:32,height:32,time:state.elapsed},()=>{
+  ctx.save();ctx.translate(x,y);ctx.rotate(state.elapsed*9);ctx.lineWidth=3;ctx.strokeStyle=SurvivorNeon.INK;ctx.beginPath();
+  if(id==='move/ice-cube')ctx.rect(-13,-13,26,26);else ctx.arc(0,0,15,0,Math.PI*2);
+  ctx.fillStyle='#eafaff';ctx.fill();ctx.stroke();ctx.fillStyle=id==='move/ice-cube'?'#8fd4f0':'#e23a2e';ctx.beginPath();if(id==='move/ice-cube')ctx.rect(-10,3,20,7);else ctx.arc(0,-2,11,Math.PI,0);ctx.fill();ctx.restore();
+ });
+}
 function drawTrialBodies(){
  for(const body of trialBodies())withTrialBody(body,()=>{
    if(body.vanished)return;
    const m=body.moves[0],air=m&&m.id==='dive'&&['windup','active'].includes(m.ai.phase)?m.ai.phase==='windup'?60:60*m.ai.left/m.duration:0,art=SurvivorArt.lookup(body.artId);
    const x=body.x,y=body.y,scale=body.r/32*(m&&m.ai.phase==='windup'?1+Math.sin(state.elapsed*12)*.05:1);
-   drawGroundShadow(x,y+(state.trial.definition.moves.some(d=>{const f=d.blocks.moves[0].effect;return f.slam||f.roll||f.rush;})?body.r*.5:0),body.r,air);
+   drawGroundShadow(x,y+(state.trial.definition.moves.some(d=>{const f=d.blocks.moves[0].effect;return f.slam||f.roll||f.rush||f.lob||f.leap||f.bounce||f.slip;})?body.r*.5:0),body.r,air);
    if(art&&art.renderId&&drawTrialBlockBody(body,m,x,y)){}
    else if(art&&art.renderId){const fit=Math.min(1/(state.zoom||1),Math.max(.1,(state.height/2-14)/(116*2.5)))*(state.trial.definition.id==='frostfire'?.5:1);ctx.save();ctx.translate(x,y-air);ctx.scale(fit*2.5,fit*2.5);SurvivorArt.drawCharacter(body.artId,{context:ctx,animation:body.impactFlash?'hurt':m&&m.ai.phase||'idle',elapsed:state.elapsed,flash:!!body.impactFlash});ctx.restore();}
    else drawOutlinedSprite(ctx,trialPicture(),...SurvivorArt.bounds(body.artId,x-32*scale,y-air-36*scale,64*scale,64*scale,{displayScale:scale}),undefined,art.outline);
