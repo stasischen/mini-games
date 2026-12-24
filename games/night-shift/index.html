@@ -17,12 +17,15 @@ html,body{height:100%;margin:0;background:#0a2733;overflow:hidden;overscroll-beh
 body{display:flex;justify-content:center;align-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none;outline:none}
 #portal{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:7px 14px;border:3px solid #10222b;border-radius:20px;background:#fff;box-shadow:0 5px 0 #10222b;color:#10222b;font:900 16px/1.4 NightShift,sans-serif;text-decoration:none;touch-action:manipulation}
-#portal[hidden]{display:none}
+#portal[hidden],#turn[hidden]{display:none}
+#turn{display:none;position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));top:50%;white-space:nowrap;padding:10px 12px;transform:translateY(-50%);border:3px solid #10222b;border-radius:16px;background:#ffd35a;color:#10222b;font:900 16px/1.45 NightShift,sans-serif;text-align:center}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{display:block}}
 </style>
 </head>
 <body>
 <a id="portal" href="../../">回電動間</a>
-<canvas id="game" role="img" aria-label="超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力。"></canvas>
+<div id="turn">手機拿直的<br>畫面比較大</div>
+<canvas id="game" role="img" aria-label="超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力，Esc 暫停。"></canvas>
 <script>
 {
 // ---------- 內容：奧客、台詞、稱號（改這裡就能加新奧客） ----------
@@ -594,20 +597,20 @@ const OUT = ['splat', 'gone', 'fade', 'exit', 'bye'], NEWG = ['print', 'pay', 'c
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ev = k => S.mode === 'fight' && S.evs.includes(k), upz = () => S.up * (S.soups.bone ? 1.2 : 1);
 let SRC = null;
-// 難度：普通班只有最後一波和魔王會認真；地獄每一層都多一點
+// 難度：普通班只有最後一波和魔王會認真；地獄第 1 層只比普通班難一點，之後每一層都多一點，第 9 層到頂
 const HL = () => S.hell, lv = () => Math.min(8, S.hell - 1);
 const D = {
-  hp: w => S.hell ? [[3.4, 4.6, 5.6], [4.6, 6, 7.6], [5.6, 7.6, 10]][w][Math.random() * 3 | 0] * (1 + .17 * lv()) : 0,
-  atk: () => S.hell ? 5 + S.wave * .5 + (S.hell > 2 ? 1 : 0) : 3 + S.wave,
-  wd: () => S.hell ? Math.max(.42, .53 - .025 * lv()) : [.62, .57, .53][S.wave],
-  cd: () => S.hell ? rnd(.25, .75) * (1 - .05 * lv()) : rnd(.5, 1.2) - S.wave * .15,
+  hp: w => S.hell ? [[3.4, 4.6, 5.6], [4.6, 6, 7.6], [5.6, 7.6, 10]][w][Math.random() * 3 | 0] * (.82 + .09 * lv()) : 0,
+  atk: () => S.hell ? 4 + S.wave * .5 + lv() * .3 : 3 + S.wave,
+  wd: () => S.hell ? Math.max(.44, .56 - .015 * lv()) : [.62, .57, .53][S.wave],
+  cd: () => S.hell ? rnd(.45, 1) * (1 - .06 * lv()) : rnd(.5, 1.2) - S.wave * .15,
   firm: e => { if (e.mini || e.st === 'air' || e.st === 'down') return false; e.hc = (e.hc || 0) + 1; return S.hell ? S.hell > 2 || e.hc % 3 !== 0 : e.hc % 2 === 1; },
-  reach: () => S.hell ? 125 + 5 * lv() : [90, 105, 115][S.wave], // 夠得到就撲過來
+  reach: () => S.hell ? 115 + 4 * lv() : [90, 105, 115][S.wave], // 夠得到就撲過來
   arm: () => S.hell ? 1 : Math.random() < [.2, .5, .8][S.wave] ? 1 : 0,
   bask: () => S.hell ? Math.random() < Math.min(.42, .18 + .06 * lv()) : 0,
   evd: () => S.hell > 1 && Math.random() < Math.min(.6, .22 + .1 * lv()),
-  hurt: d => Math.round(d * (S.hell ? Math.min(2.7, 1.8 + .17 * lv()) : S.mode === 'boss' ? 1.55 : 1.4)),
-  heal: v => S.hell ? Math.max(3, Math.round(v * (.32 - .05 * lv()))) : v,
+  hurt: d => Math.round(d * (S.hell ? 1.45 + .09 * lv() : S.mode === 'boss' ? 1.55 : 1.4)),
+  heal: v => S.hell ? Math.max(4, Math.round(v * (.7 - .07 * lv()))) : v,
 };
 
 function resize() {
@@ -694,7 +697,7 @@ function hurtE(e, dx, dy, pow, dmg, how = 'hit') {
 }
 function hurtBoss(e, dx, dy, pow, dmg, how) {
   if (['enter', 'grow', 'down', 'bye'].includes(e.st)) { A.sfx('bonk', .6); return; }
-  const m = e.st === 'stun' ? S.hell ? 1.5 : 1.8 : 1; e.hp -= dmg * (how === 'spin' ? .95 : how === 'chain' ? 1.1 : how === 'ref' ? 1.7 : how === 'truck' ? 1.4 : .39) * m * (S.hell ? .68 / (1 + .06 * lv()) : .85); if (how === 'hit' && e.st === 'idle') e.cnt = (e.cnt || 0) + 1; e.fl = .09; e.sq = -.16; e.poise = (e.poise || 0) + dmg * (how === 'hit' ? 1 : 3);
+  const m = e.st === 'stun' ? S.hell ? 1.5 : 1.8 : 1; e.hp -= dmg * (how === 'spin' ? .95 : how === 'chain' ? 1.1 : how === 'ref' ? 1.7 : how === 'truck' ? 1.4 : .39) * m * (S.hell ? .95 / (1 + .06 * lv()) : .85); if (how === 'hit' && e.st === 'idle') e.cnt = (e.cnt || 0) + 1; e.fl = .09; e.sq = -.16; e.poise = (e.poise || 0) + dmg * (how === 'hit' ? 1 : 3);
   S.combo++; S.comboT = 2.4; S.st.max = Math.max(S.st.max, S.combo); S.st.hits++; if (T.combo[S.combo]) S.banner = { s: T.combo[S.combo], t: 0, d: 1, small: 1 };
   const z = 45 * e.k; burst(e.x, e.y + 2, z, 9, pow > 1.2); pop(pick(T.bang), e.x + rnd(-40, 40), e.y - z - 50 * e.k, pow > 1.2 ? 54 : 34, pow > 1.2 ? CORAL : BUTTER); A.sfx(pow > 1.2 ? 'big' : 'clang', .8 + Math.min(S.combo, 24) * .02);
   for (let i = 0; i < 2; i++) part({ k: 'paper', x: e.x, y: e.y, z: z + 20, vx: rnd(-160, 160), vz: rnd(100, 260), vr: rnd(-6, 6), d: 1.6 });
@@ -771,7 +774,7 @@ function startFight() {
 }
 function startWave() {
   if (soupN() < Math.min(2, S.wave)) return openSoup(startWave);
-  const w = WAVES[S.wave], e = S.ev[S.wave] || []; S.evs = e; S.did.push(...e); S.n = Math.round(w.n * (e.includes('twin') ? .68 : 1) * (S.hell ? [1.6, 1, .85][S.wave] : 1)); S.left = S.n; S.spawnT = .5; S.up = w.up || 1; S.wt = 0; S.tr = null; S.ins = null; S.it = []; S.itT = e.includes('sale') ? .2 : S.wave ? 2 : 3.2;
+  const w = WAVES[S.wave], e = S.ev[S.wave] || []; S.evs = e; S.did.push(...e); S.n = Math.round(w.n * (e.includes('twin') ? .68 : 1) * (S.hell ? [1.3, .9, .8][S.wave] + .02 * lv() : 1)); S.left = S.n; S.spawnT = .5; S.up = w.up || 1; S.wt = 0; S.tr = null; S.ins = null; S.it = []; S.itT = e.includes('sale') ? .2 : S.wave ? 2 : 3.2;
   S.banner = e.length ? { s: EVENTS[e[0]].t, s2: e[1] ? '還有，' + EVENTS[e[1]].t : EVENTS[e[0]].s, t: 0, d: 2, ev: 1 } : { s: w.t, s2: w.s, t: 0, d: 1.7 }; if (S.hell && !S.wave) { S.banner = { s: '地獄第 ' + S.hell + ' 層', s2: HTIP[Math.min(HTIP.length, S.hell) - 1], t: 0, d: 1.9, boss: 1 }; S.spawnT = 1.3; }
   if (e.includes('dark')) A.sfx('off'); else if (S.wave) A.sfx('full'); if (e.includes('look')) S.ins = { t: 0, ph: 'back', x: 330, y: FT + 40, n: 0 };
   P.hp = Math.min(P.max, P.hp + (S.wave ? D.heal(S.hell ? 25 : 18) : 0)); S.comp = Math.max(S.comp, 14);
@@ -844,7 +847,7 @@ function update(rdt) {
   if (m === 'snap') { if (S.t > .95 && !S.broke) { S.broke = 1; A.sfx('twang'); shake(18); flash = .8; } if (S.t > 2.5) startFight(); }
   if (m === 'fight') {
     S.wt += dt; const w = WAVES[S.wave], alive = E.filter(e => !['fade', 'gone', 'splat'].includes(e.st) && !(e.st === 'air' && e.ko)).length;
-    if (S.left > 0 && alive < w.c + (S.hell ? 4 + Math.min(3, lv()) : 2) && !(S.ins && S.ins.ph === 'look') && (S.spawnT -= dt) < 0) { spawn(); S.left--; S.spawnT = S.hell ? rnd(.05, .3) : rnd(.2, .6) - S.wave * .08; }
+    if (S.left > 0 && alive < w.c + (S.hell ? 2 + Math.min(5, Math.ceil(lv() * .65)) : 2) && !(S.ins && S.ins.ph === 'look') && (S.spawnT -= dt) < 0) { spawn(); S.left--; S.spawnT = S.hell ? rnd(.05, .3) : rnd(.2, .6) - S.wave * .08; }
     if (S.left <= 0 && !alive && !E.length) { if (S.wave < WAVES.length - 1) { S.wave++; startWave(); } else startBoss(); }
   }
   if (m === 'finish') updFinish(dt, rdt);
@@ -1066,6 +1069,15 @@ function bubble(s, x, y, o = {}) { // x,y 是尾巴尖端（螢幕座標）
 function btn(id, x, y, w, h, fn, o = {}) { const d = down && down.ui === id && down.in; UI.push({ id, x, y, w, h, fn }); if (!o.ghost) { rr(g, x, y + 5, w, h, o.r || 15); g.fillStyle = INK; g.fill(); } const oy = d ? 4 : 0; if (!o.ghost) box(g, x, y + oy, w, h, o.r || 15, o.c || '#fff', 3.2); return y + oy; }
 function fit(s, x, y, size, max, col, o = {}) { while (size > 13 && wide(g, s, size, o.w) > max) size -= .5; txt(g, s, x, y, size, col, o); }
 function hudPill(x, y, w, h, c) { rr(g, x, y, w, h, h / 2); ink(g, c, 3); }
+// ----- 暫停：打到一半切出去也會自動停 -----
+let paused = false;
+const canPause = () => ['talk', 'spree', 'back', 'soup', 'fight', 'boss', 'finish'].includes(S.mode);
+function pause(on) { if (on === paused || on && !canPause()) return; paused = on; down = null; keys.sp = 0; if (P) P.chg = P.hold = 0; if (!A.on || on) return; A.sfx('tick'); }
+function pauseBtn() { const y = btn('pause', VW - 48, 10, 38, 38, () => pause(true), { r: 19, c: '#fff' }); for (const k of [-1, 1]) line(g, [[VW - 29 + k * 5, y + 12], [VW - 29 + k * 5, y + 26]], INK, 5); }
+function pauseUI() {
+  UI = []; g.fillStyle = 'rgba(13,49,64,.8)'; g.fillRect(0, 0, VW, VH); const y = VH / 2 - 130; txt(g, '先停一下', VW / 2, y, 46, '#fff', { a: 'center', k: 11 });
+  [['resume', '回去上班', CORAL, () => pause(false)], ['pmute', A.on ? '聲音：開' : '聲音：關', '#fff', () => { A.init(); A.mute(); }], ['quit', '不打了，回標題', '#fff', () => { paused = false; A.music(''); A.hell = 0; reset(); titleT = 0; }]].forEach((q, i) => { const yy = btn(q[0], 55, y + 40 + i * 74, VW - 110, 58, q[3], { c: q[2], r: 18 }); txt(g, q[1], VW / 2, yy + 39, 25, i ? INK : '#fff', { a: 'center', k: i ? 0 : 7 }); });
+}
 function muteBtn() { const x = VW - 48, y = 10; btn('mute', x, y, 38, 38, () => { A.init(); A.mute(); }, { r: 19, c: '#fff' }); const oy = down && down.ui === 'mute' ? 4 : 0; g.save(); g.translate(x + 17, y + 19 + oy); g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-8, -4); g.lineTo(-3, -4); g.lineTo(3, -9); g.lineTo(3, 9); g.lineTo(-3, 4); g.lineTo(-8, 4); g.closePath(); g.fillStyle = INK; g.fill(); if (A.on) { g.beginPath(); g.arc(4, 0, 6, -.9, .9); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); } else { line(g, [[7, -4], [13, 4]], CORAL, 3); line(g, [[13, -4], [7, 4]], CORAL, 3); } g.restore(); }
 const hhmm = m => { m = Math.floor(m) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
@@ -1101,7 +1113,7 @@ function render() {
   if (flash > 0 && !calm) { g.fillStyle = `rgba(255,255,255,${Math.min(.85, flash)})`; g.fillRect(0, 0, VW, VH); }
   if (m === 'talk') talkUI(); else if (m === 'snap') snapUI(); else if (m === 'soup') soupUI(); else fightUI();
   if (S.banner) banner(S.banner); if (S.call !== undefined && S.call !== null) callUI();
-  if (m !== 'snap') muteBtn();
+  if (paused) pauseUI(); else if (canPause()) pauseBtn(); else if (m !== 'snap') muteBtn();
 }
 function drawIt(q) { g.save(); g.translate(q.x, q.y - 8 - q.z - (q.z ? 0 : Math.abs(Math.sin(clock * 4)) * 7)); g.rotate(q.z ? q.z * .03 : .35); g.translate(0, 14); weapon(g, q.id, .78); g.restore(); if (!q.z && !ev('dark')) { txt(g, WP[q.id].n, q.x, q.y + 27, 15, '#fff', { a: 'center', k: 5 }); } }
 const INSP = { hair: 'cap', hc: '#4d6b8a', top: '#8fb0c9', pants: '#33475b', acc: ['glasses', 'stache'], prop: 'clip', skin: SK[1], voice: 1 };
@@ -1249,7 +1261,7 @@ function resultCard() {
   g.restore();
   if (t > 1) {
     const yb = VH - bh, bw = (VW - 40 - 48 - 24) / 3, X = i => 76 + i * (bw + 8), un = SV.clear > 0, h = btn('home', 20, yb, 48, 52, () => { A.music(''); reset(); titleT = 0; }, { c: '#fff' }); g.save(); g.translate(44, h + 27); g.beginPath(); g.moveTo(-13, 0); g.lineTo(0, -12); g.lineTo(13, 0); g.lineTo(9, 0); g.lineTo(9, 11); g.lineTo(-9, 11); g.lineTo(-9, 0); g.closePath(); ink(g, BUTTER, 3); g.restore();
-    const lb = S.lost === 2, a = btn('again', X(0), yb, bw, 52, lb ? retryBoss : () => start(S.lost ? S.hell : 0), { c: BUTTER }); fit(lb ? '再打魔王' : '再值一班', X(0) + bw / 2, a + 33, 20, bw - 10, INK, { a: 'center' });
+    const lb = S.lost, a = btn('again', X(0), yb, bw, 52, lb === 2 ? retryBoss : lb ? retryWave : () => start(0), { c: BUTTER }); fit(lb === 2 ? '再打魔王' : lb ? '再打這波' : '再值一班', X(0) + bw / 2, a + 33, 20, bw - 10, INK, { a: 'center' });
     const nx = S.hell ? S.lost ? S.hell : S.hell + 1 : SV.hell + 1; const pw = S.first && !calm ? Math.sin(clock * 6) * 2 : 0, c = btn('more', X(1), yb + pw, bw, 52, un ? () => start(nx) : () => openAlbum(0), { c: un ? '#5a1520' : '#fff' }); fit(un ? '地獄 ' + nx + ' 層' : '看圖鑑', X(1) + bw / 2, c + 33, 20, bw - 10, un ? BUTTER : INK, { a: 'center' });
     const b = btn('copy', X(2), yb, bw, 52, copyResult, { c: '#fff' }); fit(S.copied || '複製戰績', X(2) + bw / 2, b + 33, 20, bw - 8, INK, { a: 'center' });
     if (S.first && t > 1.4 && (t < 4.5 || VH > 640)) { const k = back(clamp((t - 1.4) / .2, 0, 1)); g.save(); g.translate(VW / 2 + 20, yb - 24); g.scale(k, k); box(g, -118, -19, 236, 36, 18, '#5a1520', 3.5); txt(g, '地獄大夜班，解鎖了', 0, 6, 18, BUTTER, { a: 'center' }); g.restore(); }
@@ -1260,6 +1272,9 @@ function copyResult() {
   try { navigator.clipboard.writeText(s).then(() => { S.copied = '複製好了'; }, () => { S.copied = '不能複製，請截圖'; }); } catch (e) { S.copied = '不能複製，請截圖'; }
 }
 function retryBoss() { A.init(); const { st, comp, hell, soups, bk } = S; reset({ st, comp, hell, soups, bk }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; S.st.hurt = 1; S.wave = 2; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; startBoss(); P.hp = P.max; }
+function retryWave() { // 輸給奧客：從倒下的那一波重來，湯料和戰績留著
+  A.init(); const { st, comp, hell, soups, bk, ev, did, met, wave } = S; delete did.sl; reset({ st, comp, hell, soups, bk, ev, did, met }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; P.hp = P.max; S.st.hurt = 1; S.wave = wave; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; setMode('fight'); A.music('fight'); startWave();
+}
 function openAlbum(tab) { S.tab = tab; S.back = S.back || (S.mode === 'album' ? 'title' : S.mode); S.pickG = null; setMode('album'); }
 
 // ----- 輸入 -----
@@ -1267,7 +1282,7 @@ const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.l
 const inB = (b, x, y) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6;
 function onDown(e) {
   if (e.cancelable) e.preventDefault(); if (down && down.id !== e.pointerId) return; const [x, y] = pt(e); A.init(); const b = [...UI].reverse().find(q => inB(q, x, y)); down = { id: e.pointerId, x, y, ui: b ? b.id : null, in: true, t: clock }; try { cv.setPointerCapture(e.pointerId); } catch (_) { }
-  if (b) return; if (S.mode === 'talk') skipTalk(); else if (S.call === undefined || S.call === null) { P.hold = 0; const w = toW(x, y); tap(w[0], w[1]); }
+  if (b || paused) return; if (S.mode === 'talk') skipTalk(); else if (S.call === undefined || S.call === null) { P.hold = 0; const w = toW(x, y); tap(w[0], w[1]); }
 }
 function onMove(e) { if (!down || down.id !== e.pointerId) return; const [x, y] = pt(e); down.x = x; down.y = y; if (down.ui) { const b = UI.find(q => q.id === down.ui); down.in = !!b && inB(b, x, y); } }
 function onUp(e, cancel) { if (!down || down.id !== e.pointerId) return; const d = down; down = null; A.init(); if (d.ui) { const b = UI.find(q => q.id === d.ui); if (!cancel && b && d.in) { if (b.id !== 'mute') A.sfx('tick'); b.fn(); } } else release(); }
@@ -1275,21 +1290,22 @@ cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', o
 cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 const press = id => { const b = UI.find(q => q.id === id); if (b) b.fn(); return !!b; };
 addEventListener('keydown', e => {
-  const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (e.repeat) return; A.init(); keys[k] = 1;
+  const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (e.repeat) return; A.init();
+  if (k === 'escape' || k === 'p') { pause(!paused); return; } if (paused) { if (k === 'enter') pause(false); else if (k === 'm') A.mute(); return; } keys[k] = 1;
   if (k === '1' || k === '2' || k === '3') press('o' + (k - 1)) || press('s' + (k - 1)); else if (k === '4') press('whack'); else if (k === 'm') A.mute(), 0; else if (k === 'enter' || k === ' ') { if (k === 'enter' && (press('start') || press('again'))) return; if (['title', 'result', 'soup', 'album'].includes(S.mode)) return; if (S.mode === 'talk') { skipTalk(); return; } if (k === ' ') { keys.sp = 1; P.hold = 0; if (S.mode !== 'finish') { const e2 = near(P.x + P.face * 30, P.y - 36, 170); tap(e2 ? e2.x : P.x + P.face * 60, e2 ? e2.y - 36 * e2.k - e2.z : P.y - 30); } } }
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = 0; if (k === ' ' && keys.sp) { keys.sp = 0; release(); } });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
-document.addEventListener('visibilitychange', () => { if (!A.x) return; if (document.hidden) A.x.suspend().catch(() => 0); else A.x.resume().catch(() => 0); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); if (!A.x) return; if (document.hidden) A.x.suspend().catch(() => 0); else A.x.resume().catch(() => 0); });
 addEventListener('resize', resize);
 
 // ----- 主迴圈 -----
 let last = 0;
-function frame(ts) { const dt = Math.min(.034, Math.max(.001, (ts - last) / 1000 || .016)); last = ts; update(dt); render(); A.tick(); requestAnimationFrame(frame); }
+function frame(ts) { const dt = Math.min(.034, Math.max(.001, (ts - last) / 1000 || .016)); last = ts; if (!paused) { update(dt); A.tick(); } render(); requestAnimationFrame(frame); }
 resize(); bake(); reset(); requestAnimationFrame(frame);
 if (document.fonts && document.fonts.load) document.fonts.load('900 20px "NightShift"', '好累超商').then(bake).catch(() => 0);
 
-{ const a = document.getElementById('portal'); setInterval(() => { a.hidden = S.mode !== 'title'; }, 200); }
+{ const a = document.getElementById('portal'); setInterval(() => { a.hidden = document.getElementById('turn').hidden = S.mode !== 'title'; }, 200); }
 }
 </script>
 <script src="../../register-sw.js" defer></script>
