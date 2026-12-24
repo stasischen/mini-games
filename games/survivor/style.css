@@ -255,6 +255,8 @@ a:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 3px; }
 .skill-button { flex-basis:84px; width:84px; height:84px; }
 .skill-button > span,.special-button > span { background:radial-gradient(circle at 35% 25%,#765064,#322345 76%); }
 .boss-hud { top:max(88px,var(--safe-top)); }
+/* 很窄的手機：計數移到按鈕下面，才不會蓋住中間的秒數。 */
+.game-shell[data-short~="small"] .hud-counters { top:calc(max(10px,var(--safe-top)) + 42px); right:max(10px,var(--safe-right)); }
 @media (orientation:landscape) {
   body.boss-trial .game-shell[data-short~="compact"] .hud { height:auto; bottom:0; }
   body.boss-trial .game-shell[data-short~="compact"] .hud .health-wrap { top:auto; bottom:max(10px,var(--safe-bottom)); }

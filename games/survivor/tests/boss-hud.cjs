@@ -37,7 +37,7 @@ assert.equal(nodes.bossHud.hidden, false);
 assert.equal(nodes.bossSummary.hidden, true);
 assert.deepEqual(rows().map(row => row.dataset.actorId), ['frost', 'fire']);
 assert.deepEqual(widths(), ['80%', '25%']);
-assert.deepEqual(rows().map(row => row.children[0].textContent), ['冰火雙子 · 綠豆湯', '冰火雙子 · 貢丸湯']);
+assert.deepEqual(rows().map(row => row.children[0].textContent), ['綠豆湯', '貢丸湯']);
 const reused = rows()[0];
 frost.hp = 60; update();
 assert.equal(rows()[0], reused, 'same roster reuses DOM rows');

@@ -24,7 +24,8 @@ function bossHudEntries() {
   if (!['playing', 'paused', 'settings', 'levelup'].includes(state.mode)) return [];
   if (state.trial) return trialBodies().filter(body => body.hp > 0).map((body, index) => ({
     id: String(body.actorId || state.trial.definition.id || index),
-    name: state.trial.definition.name + (body.role === 'frost' ? ' · 綠豆湯' : body.role === 'fire' ? ' · 貢丸湯' : ''),
+    // 雙湯兩條血條並排，只寫各自的名字，手機上才放得下。
+    name: body.role === 'frost' ? '綠豆湯' : body.role === 'fire' ? '貢丸湯' : state.trial.definition.name,
     ratio: Math.max(0, Math.min(1, body.hp / body.maxHp))
   }));
   const body = state.miniboss || state.boss;
