@@ -299,6 +299,8 @@ fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H2
   fan:o(32,32,26,CREAM)+['0','120','240'].map(k=>`<g transform="rotate(${k} 32 32)">${p('M32 30 Q18 24 24 9 Q36 6 37 20Z','#5cc26a')}</g>`).join('')+o(32,32,6,YEL),
   twister:l('M10 14 H54 M16 26 H50 M23 38 H45 M29 50 H38','#5cc26a',6),
   paper:p('M10 12 L46 6 L56 46 L20 54Z',CREAM)+d('M19 21 L43 17 M22 31 L46 27 M24 41 L40 38',2.4,'#7a94a8'),
+  // 空空的紅書包，蓋子翻開，裡面一本都沒有。
+  bag:d('M22 14 Q22 5 32 5 Q42 5 42 14',4)+r(4,30,9,20,'#b5231f',3)+r(51,30,9,20,'#b5231f',3)+r(11,13,42,45,RED,8)+r(17,18,30,13,'#3a2430',4)+r(18,37,28,15,'#b5231f',4)+r(28,34,8,8,YEL,1),
   bolt:p('M38 4 L13 35 H28 L22 60 L51 25 H35 L43 4Z',YEL),
   cloud:p('M16 45 A13 13 0 0 1 15 19 A16 16 0 0 1 43 14 A15.500 15.500 0 0 1 50 45Z','#6f7690'),
   socket:r(9,9,46,46,CREAM,8)+f('M20 20 H26 V34 H20Z M38 20 H44 V34 H38Z')+f('M27 44 a5 5 0 1 1 10 0Z'),
@@ -355,7 +357,7 @@ fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H2
   'fusion-puddle':mark('puddle','bolt',34,24,.66),'fusion-storm':mark('cloud','twister',34,47,.52),'fusion-dash':mark('run','bolt',47,17,.48),
   home:s.home,settings:s.settings,pause:s.pause,play:s.play,boss:s.teacher,monster:s.book,maker:s.pencil,save:s.save,close:s.close,win:s.cup,over:mark('kid','bandage',46,20,.4),tree:s.tree,numbers:s.numbers,sound:s.sound,mute:mark('sound','close',49,33,.5),vibration:s.phone,common:s.gem,rare:s.star,epic:three('star'),legendary:s.award,
   'water-drop':mark('drop','plus',45,45,.46),'water-fountain':s.fountain,'water-bubble':mark('shield','drop',32,34,.6),'water-wet':small(s.drop,20,26,.6)+small(s.drop,43,24,.6)+small(s.drop,32,44,.6),'water-rain':s.rain,
-  'wind-blade':mark('paper','wind',44,46,.46),'wind-gust':mark('wind','arrow',47,45,.42),'wind-refund':mark('shoe','reroll',48,18,.44),'wind-light':s.paper,'wind-eye':s.eye,
+  'wind-blade':mark('paper','wind',44,46,.46),'wind-gust':mark('wind','arrow',47,45,.42),'wind-refund':mark('shoe','reroll',48,18,.44),'wind-light':s.bag,'wind-eye':s.eye,
   posture:s.shield,weakpoint:s.target,'thunder-charge':s.battery,'thunder-rod':mark('rod','bolt',30,18,.5),'thunder-step':mark('shoe','bolt',49,17,.46),'thunder-static':s.hair,'thunder-super':s.socket,
   'secret-ice':s.popsicle,'secret-meteor':s.cracker
  };
