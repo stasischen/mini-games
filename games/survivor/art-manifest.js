@@ -256,69 +256,110 @@ SurvivorArtManifest.assets['character/player'].worldScale=.85;
 SurvivorArtManifest.assets['effect/weapon-wave']={...JSON.parse(JSON.stringify(SurvivorArtManifest.assets['effect/hammer-swing'])),mode:'procedural'};
 SurvivorArtManifest.assets['effect/water-hit'].light={alpha:.55,glow:.12,radius:12,rays:4};
 SurvivorArtManifest.assets['effect/sparkle'].light={alpha:.45,rays:4};
-// Curved silhouettes shared by DOM and Canvas icons; no font or pixel-grid dependency.
+// 圖示和角色同一套尪仔標畫法：平塗大色塊、黑邊、外面一圈米白紙邊；DOM 和 Canvas 共用。
 SurvivorArtManifest.clayIcons=(()=>{
- const path=d=>`<path d="${d}"/>`, line=d=>`<path d="${d}" fill="none" stroke="url(#clay)" stroke-width="7"/>`;
- const circle=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
- const rect=(x,y,w,h,r=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+ const INK='#221a24',CREAM='#fff8e4',RED='#e23a2e',YEL='#f8c331',GRN='#3f9f55',BLU='#3b8fd0',SKY='#8fd3f5',PNK='#f0679c',ORG='#f2852c',BRN='#8a5a36',GRY='#aab3b8',WHT='#ffffff';
+ const p=(d,c=BLU)=>`<path d="${d}" fill="${c}"/>`, o=(x,y,r,c=BLU)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const r=(x,y,w,h,c=BLU,q=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`;
+ const e=(x,y,a,b,c=BLU)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
+ // l：粗線（米邊、黑邊、色線三層）；d：只有黑色細線；f：沒有邊的小色塊。
+ const l=(d,c=BLU,w=6)=>[[CREAM,w+8],[INK,w+5],[c,w]].map(([k,n])=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${n}"/>`).join('');
+ const d=(q,w=2.6,c=INK)=>`<path d="${q}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+ const f=(q,c=INK)=>`<path d="${q}" fill="${c}" stroke="none"/>`;
+ const t=(x,y,k,q)=>`<g transform="translate(${x} ${y}) rotate(${k} 32 32)">${q}</g>`;
+ const word=(w,x,y,size,c=INK)=>`<text x="${x}" y="${y}" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" font-weight="900" font-size="${size}" text-anchor="middle" fill="${c}" stroke="none">${w}</text>`;
+ const small=(q,x=45,y=45,k=.42)=>`<g transform="translate(${x} ${y}) scale(${k}) translate(-32 -32)">${q}</g>`;
+ const eyes=(x,y)=>f(`M${x-7} ${y} a2.6 3 0 1 0 5.2 0 a2.6 3 0 1 0 -5.2 0 M${x+2} ${y} a2.6 3 0 1 0 5.2 0 a2.6 3 0 1 0 -5.2 0`);
  const s={
-  drop:path('M32 7 C27 18 13 29 13 40 A19 19 0 0 0 51 40 C51 29 37 18 32 7Z'),
-  wave:path('M8 43 Q13 18 34 17 Q52 16 53 30 Q45 20 37 29 Q30 40 55 43 L55 53 L8 53Z'),
-  puddle:'<ellipse cx="32" cy="42" rx="25" ry="12"/>',
-  cloud:path('M15 40 A12 12 0 0 1 14 16 A15 15 0 0 1 40 13 A14 14 0 0 1 51 40Z'),
-  bolt:path('M36 7 L16 34 Q14 38 20 38 L29 38 L25 57 L49 28 Q51 24 46 24 L35 24Z'),
-  wind:line('M10 23 H39 Q53 23 49 13 Q43 6 38 14 M8 34 H50 M12 45 H38 Q50 45 46 54 Q40 60 35 53'),
-  swirl:line('M12 15 Q49 5 52 22 Q55 36 25 34 Q13 34 15 44 Q17 53 35 53 L29 59'),
-  leaf:path('M10 53 Q6 14 54 9 Q57 52 10 53Z')+line('M13 49 L42 23'),
-  shield:path('M32 7 Q42 14 52 14 L50 37 Q48 51 32 58 Q16 51 14 37 L12 14 Q22 14 32 7Z'),
-  heart:path('M32 54 C17 43 6 33 9 21 C13 7 26 9 32 19 C38 9 51 7 55 21 C58 33 47 43 32 54Z'),
-  plus:line('M32 13 V51 M13 32 H51'), minus:line('M13 32 H51'),
-  arrow:path('M9 26 H35 V13 L56 32 L35 51 V38 H9Z'),
-  shoe:path('M20 12 H34 L38 31 Q43 38 55 39 L57 51 H10 L10 32 H20Z'),
-  sword:'<g transform="rotate(-43 32 32)">'+rect(9,27,21,10)+path('M28 24 Q45 20 59 29 Q63 32 59 35 Q45 44 28 40Z')+rect(25,17,6,30,3)+'</g>',
-  hammer:'<g transform="rotate(-43 32 32)">'+rect(7,28,29,9)+rect(30,12,23,40,10)+rect(32,12,5,40,2)+rect(46,12,5,40,2)+'</g>',
-  magnet:path('M12 10 H25 V34 Q25 43 32 43 Q39 43 39 34 V10 H52 V35 Q52 56 32 56 Q12 56 12 35Z'),
-  crown:path('M10 48 L7 17 L22 29 L32 10 L42 29 L57 17 L54 48Z')+rect(11,47,42,8,3),
-  gem:path('M20 9 H44 L57 27 L32 57 L7 27Z')+line('M9 27 H55'),
-  star:path('M32 6 L40 23 L58 25 L45 39 L48 57 L32 48 L16 57 L19 39 L6 25 L24 23Z'),
-  cookie:circle(32,32,24)+'<g fill="#9a6250" stroke="none">'+circle(24,22,3)+circle(41,27,4)+circle(23,40,4)+circle(39,44,3)+'</g>',
-  bird:path('M9 31 Q19 12 37 24 Q40 9 50 15 Q58 19 53 29 L60 34 L51 37 Q46 54 27 51 Q13 47 9 31Z')+'<circle cx="47" cy="23" r="2" fill="#443347"/>',
-  bag:path('M22 10 H42 L37 23 Q58 39 50 51 Q32 61 14 51 Q6 39 27 23Z')+line('M22 23 H42'),
-  clover:[circle(23,20,12),circle(42,20,12),circle(23,39,12),circle(42,39,12),line('M33 35 Q36 49 27 57')].join(''),
-  home:path('M8 29 L32 8 L56 29 L51 29 V54 H38 V38 H26 V54 H13 V29Z'),
-  settings:circle(32,32,17)+[0,1,2,3,4,5,6,7].map(i=>`<g transform="rotate(${i*45} 32 32)">${rect(27,5,10,15,4)}</g>`).join('')+'<circle cx="32" cy="32" r="7" fill="#303650"/>',
-  pause:rect(14,10,12,44,5)+rect(38,10,12,44,5),play:path('M19 10 Q15 8 15 14 V50 Q15 56 20 53 L53 35 Q58 32 53 29Z'),
-  close:line('M17 17 L47 47 M47 17 L17 47'),confirm:line('M12 32 L26 46 L53 17'),
-  reroll:line('M12 27 A21 21 0 0 1 50 18 M52 37 A21 21 0 0 1 14 46')+path('M42 18 H56 V5Z M22 46 H8 V59Z'),
-  face:circle(32,33,23)+'<g fill="#443347" stroke="none">'+circle(24,31,3)+circle(40,31,3)+'</g><path d="M25 43 Q32 49 39 43" fill="none" stroke="#70526c" stroke-width="3"/>',
-  save:rect(10,8,44,48,8)+'<g fill="#f6eddb">'+rect(20,9,24,16,3)+rect(18,36,28,16,3)+'</g>',
-  tree:line('M32 12 V32 M14 46 V32 H50 V46')+circle(32,12,7)+circle(14,49,8)+circle(50,49,8),
-  cup:path('M19 10 H45 V31 Q45 45 32 45 Q19 45 19 31Z')+line('M18 17 H8 V26 Q8 36 21 36 M46 17 H56 V26 Q56 36 43 36 M32 44 V55 M22 56 H42'),
-  music:line('M25 44 V15 L50 10 V39')+'<ellipse cx="18" cy="47" rx="10" ry="7"/><ellipse cx="43" cy="42" rx="10" ry="7"/>',
-  sound:path('M9 23 H21 L37 10 V54 L21 41 H9Z')+line('M46 20 Q57 32 46 44'),
-  phone:rect(18,7,28,50,7)+line('M10 20 Q4 32 10 44 M54 20 Q60 32 54 44'),
-  eye:path('M6 32 Q32 4 58 32 Q32 60 6 32Z')+'<circle cx="32" cy="32" r="10" fill="#303650"/>',
-  pencil:'<g transform="rotate(40 32 32)">'+rect(25,8,14,36,5)+path('M25 42 L32 58 L39 42Z')+'</g>',
-  numbers:line('M10 20 L18 12 V51 M31 19 Q49 4 52 22 Q52 28 32 47 V51 H53')
+  // 水球：綁了結的氣球。
+  balloon:p('M27 8 L37 8 L33 15 Q52 18 52 38 Q51 57 32 57 Q13 57 12 38 Q12 18 31 15Z','#45aef0')+f('M19 33 Q20 24 28 22 Q24 28 23 36Z',WHT),
+  drop:p('M32 7 C27 18 13 29 13 40 A19 19 0 0 0 51 40 C51 29 37 18 32 7Z','#45aef0')+f('M20 41 Q20 33 26 29 Q24 37 25 44Z',WHT),
+  splash:p('M32 9 L38 21 L52 16 L47 30 L59 36 L46 42 L49 55 L36 49 L28 58 L24 47 L10 50 L16 38 L6 28 L20 26 L17 12 L28 19Z',SKY),
+  wave:p('M6 46 Q9 16 34 13 Q55 13 56 31 Q46 22 39 30 Q34 40 58 45 L58 56 L6 56Z','#45aef0')+f('M34 13 Q55 13 56 31 Q46 22 39 30 Q38 20 34 13Z',CREAM),
+  puddle:e(32,42,26,12,SKY)+d('M18 41 Q25 36 32 41 T46 41',2.6,WHT),
+  bucket:p('M12 22 H52 L47 56 H17Z',RED)+e(32,22,20,7,SKY)+d('M13 20 Q32 -4 51 20',3)+f('M18 35 H47 L46 42 H19Z',CREAM),
+  mop:t(0,0,32,r(28,3,8,36,'#d9a760')+p('M18 36 H46 L50 58 Q43 53 39 59 Q35 53 31 59 Q27 53 23 59 Q19 54 14 58Z',CREAM)+r(18,33,28,8,BLU)+d('M27 44 V54 M37 44 V54')),
+  broom:t(0,0,32,r(28,2,8,32,'#b9d15a')+d('M28 14 H36 M28 24 H36')+p('M22 34 H42 L50 60 H14Z','#d99a3c')+d('M27 40 L23 58 M32 40 V58 M37 40 L41 58')+r(21,31,22,7,RED)),
+  slipper:t(0,0,24,p('M18 15 Q18 4 32 4 Q47 4 47 17 Q47 28 43 36 Q43 41 45 47 Q46 61 32 61 Q18 61 20 47 Q22 39 20 32 Q18 24 18 15Z','#dbeefb')+d('M27 47 H38 M26 52 H39',2.400,'#8bb8d6')+p('M14 30 Q15 11 32 11 Q49 11 51 30 Q42 23 32 23 Q23 23 14 30Z',BLU)),
+  yoyo:d('M34 32 Q48 18 40 3',3)+o(30,37,21,RED)+o(30,37,13,YEL)+o(30,37,5,CREAM),
+  ball:o(32,32,22,GRN)+f('M12 25 Q32 14 52 25 Q53 32 52 36 Q32 25 12 38 Q10 31 12 25Z',YEL)+d('M12 25 Q32 14 52 25 M12 38 Q32 25 52 36')+f('M20 20 Q24 14 30 14 Q26 18 24 23Z',WHT),
+  cracker:t(0,0,18,p('M32 7 L38 20 Q50 25 50 40 Q50 57 32 57 Q14 57 14 40 Q14 25 26 20Z',CREAM)+f('M16 34 H48 L49 45 H15Z',RED)+d('M16 34 H48 M15 45 H49'))+p('M47 4 L50 11 L58 9 L53 15 L59 21 L51 20 L48 27 L45 19 L38 19 L43 14 L39 7 L46 10Z',YEL),
+fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H22Z',GRY)+r(4,13,8,23,GRY,2)+p('M50 41 C48 46 43 50 43 55 A7.500 7.500 0 0 0 58 55 C58 50 52 46 50 41Z','#45aef0')+d('M16 24 H42',2.600,CREAM),
+  popsicle:r(28,42,8,18,'#e8c485')+p('M17 21 Q17 5 32 5 Q47 5 47 21 V44 H17Z','#f28aa5')+d('M27 17 V35 M37 17 V35',3,CREAM),
+  pad:t(0,0,-10,r(12,12,38,44,GRN)+f('M17 17 H45 V24 H17Z',CREAM)+d('M18 33 H44 M18 41 H44 M18 49 H36',2,'#a9e0a9'))+p('M48 5 L37 27 H45 L41 43 L58 20 H49 L54 5Z',YEL),
+  plane:p('M4 30 L60 7 L42 55 L30 39Z',CREAM)+p('M60 7 L30 39 L27 56 L36 46Z','#cfd8dc')+d('M4 30 L30 39'),
+  laser:t(0,0,-38,r(8,26,28,12,'#4a4f63')+r(34,28,7,8,RED)+r(15,24,8,5,YEL,2))+l('M45 20 L58 9','#ff3b30',4)+o(58,9,4,'#ff3b30'),
+  whistle:o(24,38,18,RED)+p('M24 20 H57 V33 H38Z',RED)+o(24,38,7,CREAM),
+  shirt:p('M22 9 L32 16 L42 9 L58 20 L51 32 L45 29 V57 H19 V29 L13 32 L6 20Z',WHT)+f('M40 32 H50 V40 H40Z',YEL)+d('M32 17 V56 M22 9 L32 20 L42 9'),
+  coin:p('M10 14 H23 V36 Q23 44 32 44 Q41 44 41 36 V14 H54 V37 Q54 58 32 58 Q10 58 10 37Z',RED)+r(10,8,13,11,GRY,1)+r(41,8,13,11,GRY,1),
+  bandage:t(0,0,-35,r(3,21,58,22,'#f3c79a',11)+r(20,21,24,22,'#fbe4c8',1)+f('M26 27 h3 v3 h-3z M35 27 h3 v3 h-3z M26 34 h3 v3 h-3z M35 34 h3 v3 h-3z',BRN)),
+  shoe:p('M9 25 Q14 30 22 27 L25 19 H34 L43 32 Q58 34 59 47 V52 H7 V28Z',WHT)+f('M7 45 H59 V54 H7Z',RED)+d('M7 45 H59 M31 26 L36 23 M35 32 L40 29'),
+  run:p('M12 22 Q18 27 27 24 L30 16 H38 L46 29 Q60 31 60 43 V48 H12Z',WHT)+f('M12 42 H60 V50 H12Z',ORG)+d('M12 42 H60 M2 26 H8 M0 35 H7 M3 44 H8',3),
+  wind:l('M8 23 H37 Q52 23 48 13 Q43 6 37 14 M8 34 H53 M12 45 H36 Q49 45 45 54 Q40 60 34 53','#5cc26a',5),
+  fan:o(32,32,26,CREAM)+['0','120','240'].map(k=>`<g transform="rotate(${k} 32 32)">${p('M32 30 Q18 24 24 9 Q36 6 37 20Z','#5cc26a')}</g>`).join('')+o(32,32,6,YEL),
+  twister:l('M10 14 H54 M16 26 H50 M23 38 H45 M29 50 H38','#5cc26a',6),
+  paper:p('M10 12 L46 6 L56 46 L20 54Z',CREAM)+d('M19 21 L43 17 M22 31 L46 27 M24 41 L40 38',2.4,'#7a94a8'),
+  bolt:p('M38 4 L13 35 H28 L22 60 L51 25 H35 L43 4Z',YEL),
+  cloud:p('M16 45 A13 13 0 0 1 15 19 A16 16 0 0 1 43 14 A15.500 15.500 0 0 1 50 45Z','#6f7690'),
+  socket:r(9,9,46,46,CREAM,8)+f('M20 20 H26 V34 H20Z M38 20 H44 V34 H38Z')+f('M27 44 a5 5 0 1 1 10 0Z'),
+  battery:r(12,15,36,38,GRN)+r(22,7,16,10,YEL,2)+f('M34 20 L22 37 H30 L27 49 L40 32 H32Z',CREAM),
+  rod:r(8,26,44,12,YEL,1)+p('M52 26 L62 32 L52 38Z','#f3c79a')+r(3,26,9,12,PNK,2)+f('M58 30 L62 32 L58 34Z'),
+  hair:o(32,37,20,'#ffd7ad')+p('M12 35 L4 17 L16 21 L17 5 L27 16 L33 2 L38 16 L49 6 L48 21 L60 18 L52 35 Q32 21 12 35Z','#3a2b35')+eyes(33,40)+d('M27 48 Q32 52 37 48'),
+  magnet:p('M10 10 H24 V34 Q24 43 32 43 Q40 43 40 34 V10 H54 V35 Q54 57 32 57 Q10 57 10 35Z',RED)+r(10,8,14,11,CREAM,1)+r(40,8,14,11,CREAM,1),
+  award:r(7,9,50,46,'#ffe9a8',2)+d('M12 14 H52 V50 H12Z',2,RED)+word('獎',32,42,25,RED),
+  pig:e(31,36,23,18,PNK)+p('M14 24 L11 12 L24 19Z',PNK)+r(17,50,8,9,PNK,2)+r(37,50,8,9,PNK,2)+e(12,38,6,7,'#ffb3cb')+f('M10 36 h1.600 v4 h-1.600z M13.400 36 h1.600 v4 h-1.600z')+f('M27 20 H41 V23.500 H27Z')+f('M20 29 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0')+o(34,9,6,YEL),
+  bird:p('M7 35 Q14 14 37 19 Q41 9 52 15 Q59 20 55 31 Q51 55 27 53 Q11 51 7 35Z','#2b2b35')+p('M53 20 L63 24 L53 29Z',YEL)+p('M17 34 Q28 24 38 35 Q30 46 17 34Z',CREAM)+o(47,21,3,CREAM)+d('M25 53 V61 M34 52 V60',3,ORG),
+  lot:t(0,0,14,r(23,3,18,58,'#ffe9a8',2)+f('M23 3 H41 V16 H23Z',RED)+d('M23 16 H41'))+word('大',29,36,14,RED)+word('吉',26,51,14,RED),
+  cookie:r(9,13,46,38,'#e3b069',5)+f(['19 22','32 22','45 22','19 32','45 32','19 42','32 42','45 42'].map(q=>{const [x,y]=q.split(' ');return `M${x-1.800} ${y} a1.800 1.800 0 1 0 3.600 0 a1.800 1.800 0 1 0 -3.600 0`;}).join(' '),BRN)+d('M27 32 H37',2.400,BRN),
+  // 帽子後面也長眼睛。
+  back:p('M22 46 H42 V58 H22Z','#ffd7ad')+p('M8 44 Q6 8 32 8 Q58 8 56 44 Q32 54 8 44Z',YEL)+o(23,31,7.500,WHT)+o(41,31,7.500,WHT)+eyes(32,32),
+  arrow:p('M8 25 H34 V11 L58 32 L34 53 V39 H8Z',ORG),
+  gem:o(32,32,21,'#8fdcb0')+f('M16 38 Q28 14 48 25 Q36 46 16 38Z','#1f8f63')+f('M22 22 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0',WHT),
+  star:p('M32 5 L40 23 L59 25 L45 38 L49 58 L32 48 L15 58 L19 38 L5 25 L24 23Z',YEL),
+  shield:p('M32 6 Q42 13 53 13 L51 37 Q48 52 32 59 Q16 52 13 37 L11 13 Q22 13 32 6Z',BLU)+f('M32 13 Q39 18 46 19 L45 36 Q43 46 32 51Z',SKY),
+  heart:p('M32 56 C15 44 5 33 8 21 C12 7 26 8 32 19 C38 8 52 7 56 21 C59 33 49 44 32 56Z',RED)+f('M15 24 Q17 16 24 16 Q19 20 19 27Z',WHT),
+  plus:l('M32 14 V50 M14 32 H50',GRN,7),minus:l('M14 32 H50',RED,7),
+  home:p('M10 29 V56 H54 V29Z',CREAM)+p('M4 31 L32 7 L60 31 L52 35 L32 19 L12 35Z',RED)+r(26,38,12,18,BRN,1),
+  settings:[0,45,90,135].map(k=>`<g transform="rotate(${k} 32 32)">${r(26,4,12,56,YEL,3)}</g>`).join('')+o(32,32,19,YEL)+f([0,45,90,135].map(()=>'').join('')+'M27 14 H37 V50 H27Z M14 27 H50 V37 H14Z',YEL)+o(32,32,8,CREAM),
+  pause:r(13,10,14,44,YEL,4)+r(37,10,14,44,YEL,4),play:p('M16 9 L56 32 L16 55Z',GRN),
+  close:l('M17 17 L47 47 M47 17 L17 47',RED,7),confirm:l('M11 33 L26 47 L53 17',GRN,8),
+  reroll:l('M13 28 A20 20 0 0 1 48 18 M51 36 A20 20 0 0 1 16 46',BLU,6)+p('M40 21 H57 V4Z M24 43 H7 V60Z',BLU),
+  kid:o(32,38,20,'#ffd7ad')+p('M8 32 Q9 7 32 7 Q55 7 56 32 Q32 23 8 32Z',YEL)+eyes(33,40)+d('M27 49 Q32 53 37 49'),
+  teacher:o(32,36,20,'#ffd7ad')+p('M10 38 Q4 6 32 6 Q60 6 54 38 Q50 20 32 22 Q14 20 10 38Z','#3a2430')+d('M16 34 h13 v9 h-13z M35 34 h13 v9 h-13z M29 37 h6',2.800)+d('M26 51 H38',3,RED),
+  book:p('M12 9 H50 V55 H12Z','#3bb0b8')+r(18,15,26,13,CREAM,1)+word('甲',31,26,11)+eyes(32,38)+d('M26 48 L32 45 L38 48'),
+  save:r(9,9,46,46,BLU,5)+r(20,9,24,16,CREAM,1)+r(17,34,30,21,CREAM,1)+d('M23 41 H41 M23 48 H36',2.400),
+  tree:l('M32 14 V32 M14 46 V32 H50 V46',GRY,4)+o(32,13,8,YEL)+o(14,48,9,'#45aef0')+o(50,48,9,'#5cc26a'),
+  cup:l('M18 17 H9 V24 Q9 34 21 35 M46 17 H55 V24 Q55 34 43 35',YEL,4)+p('M17 9 H47 V29 Q47 44 32 44 Q17 44 17 29Z',YEL)+r(28,43,8,9,YEL,1)+r(19,50,26,8,BRN,2),
+  music:l('M25 45 V16 L49 11 V40',PNK,4)+e(18,47,10,7,PNK)+e(42,42,10,7,PNK),
+  sound:p('M8 24 H20 L37 10 V54 L20 40 H8Z',ORG)+l('M47 20 Q58 32 47 44',ORG,4),
+  phone:r(19,8,26,48,CREAM,5)+r(23,15,18,30,SKY,1)+d('M10 20 Q4 32 10 44 M54 20 Q60 32 54 44',3.400),
+  eye:p('M4 32 Q32 2 60 32 Q32 62 4 32Z',WHT)+o(32,32,12,'#5cc26a')+f('M27 32 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0'),
+  pencil:t(0,0,40,r(24,5,16,38,YEL,2)+r(24,3,16,9,PNK,2)+p('M24 42 L32 60 L40 42Z','#f3c79a')+f('M29.500 53 L32 60 L34.500 53Z')),
+  numbers:r(7,11,50,42,CREAM,3)+word('100',32,41,24,RED),
+  bell:p('M32 7 Q50 9 50 31 L55 46 H9 L14 31 Q14 9 32 7Z',YEL)+o(32,51,6,RED),
+  target:o(32,32,25,CREAM)+o(32,32,17,RED)+o(32,32,8,CREAM),
+  desk:r(5,17,54,11,'#d9a760',2)+r(10,27,8,31,GRY,1)+r(46,27,8,31,GRY,1)+r(19,28,26,12,BRN,1),
+  rain:p('M14 32 Q15 8 32 8 Q50 8 51 32 Q46 27 39 31 Q32 26 25 31 Q19 27 14 32Z',YEL)+d('M32 29 V52 Q32 58 26 56',3.400)
  };
- const small=(shape,x=40,y=39)=>`<g transform="translate(${x} ${y}) scale(.34) translate(-32 -32)">${shape}</g>`;
- const combo=(base,mark)=>s[base]+small(s[mark]);
- const multi=(shape)=>`<g transform="translate(2 9) scale(.65)">${s[shape]}</g><g transform="translate(23 0) scale(.65)">${s[shape]}</g>`;
+ const mark=(base,q,x,y,k)=>s[base]+small(s[q],x,y,k);
+ const three=q=>small(s[q],20,40,.58)+small(s[q],45,40,.58)+small(s[q],32,20,.58);
  const shapes={
-  'candy-sword':s.sword,'candy-hammer':s.hammer,'item-wall':combo('drop','arrow'),'item-candy':combo('cookie','star'),'item-bird':s.bird,'item-bank':s.bag,
-  'item-split':multi('drop'),'item-magnet':s.magnet,'item-crown':s.crown,'item-clover':s.clover,'item-rear':s.arrow+`<g transform="rotate(180 32 32)">${small(s.arrow,18,45)}</g>`,'item-cookie':s.cookie,
-  plus:s.plus,minus:s.minus,music:s.music,'music-off':combo('music','close'),'skill-tree':s.tree,reroll:s.reroll,confirm:s.confirm,
-  'big-water':s.drop,'rapid-water':combo('drop','bolt'),'multi-water':multi('drop')+small(s.plus,14,49),'onion-dash':combo('face','leaf'),'bubble-shield':s.heart,'gem-magnet':combo('magnet','gem'),'piercing-water':combo('drop','sword'),'splash-water':combo('drop','wave'),'auto-heal':combo('heart','plus'),
-  'water-attack':combo('wave','drop'),'water-skill':s.puddle,'water-dash':combo('shoe','drop'),'water-ultimate':s.wave,
-  'wind-attack':s.wind,'wind-dash':s.swirl,'wind-speed':s.shoe,'wind-ultimate':combo('swirl','star'),
-  'thunder-attack':s.bolt,'thunder-skill':combo('drop','bolt')+small(s.plus,15,46),'thunder-counter':combo('shield','bolt'),'thunder-ultimate':combo('cloud','bolt'),
-  'fusion-puddle':combo('puddle','bolt'),'fusion-storm':combo('cloud','swirl'),'fusion-dash':combo('shoe','bolt'),
-  home:s.home,settings:s.settings,pause:s.pause,play:s.play,boss:combo('face','crown'),monster:s.face,maker:s.pencil,save:s.save,close:s.close,win:s.cup,over:combo('face','reroll'),tree:s.tree,numbers:s.numbers,sound:s.sound,mute:combo('sound','close'),vibration:s.phone,common:s.gem,rare:s.star,epic:multi('gem'),legendary:s.crown,
-  'water-drop':combo('drop','plus'),'water-fountain':combo('puddle','arrow'),'water-bubble':combo('shield','drop'),'water-wet':multi('drop')+small(s.wave,42,52),'water-rain':combo('cloud','drop'),
-  'wind-blade':combo('sword','leaf'),'wind-gust':combo('wind','arrow'),'wind-refund':combo('shoe','reroll'),'wind-light':s.leaf,'wind-eye':s.eye,
-  posture:s.shield,weakpoint:combo('gem','eye'),'thunder-charge':combo('bolt','plus'),'thunder-rod':combo('pencil','bolt'),'thunder-step':combo('shoe','star'),'thunder-static':combo('bolt','shield'),'thunder-super':combo('bolt','star')
+  'candy-sword':s.broom,'candy-hammer':s.mop,'water-ball':s.balloon,'orbit-cookie':s.yoyo,'return-donut':s.slipper,'bounce-bean':s.ball,'popcorn-bomb':s.cracker,'soda-fountain':s.fountain,'ice-spikes':s.popsicle,'cotton-cloud':s.pad,'honey-bees':s.plane,'rainbow-straw':s.laser,
+  'item-wall':mark('balloon','arrow'),'item-candy':s.cracker,'item-bird':s.bird,'item-bank':s.pig,
+  'item-split':small(s.balloon,20,38,.66)+small(s.balloon,45,27,.66),'item-magnet':s.magnet,'item-crown':s.award,'item-clover':s.lot,'item-rear':s.back,'item-cookie':s.cookie,
+  plus:s.plus,minus:s.minus,music:s.music,'music-off':mark('music','close'),'skill-tree':s.tree,reroll:s.reroll,confirm:s.confirm,
+  'big-water':s.balloon,'rapid-water':mark('balloon','bolt',46,46,.5),'multi-water':three('balloon'),'onion-dash':s.run,'bubble-shield':s.shirt,'gem-magnet':mark('magnet','gem',32,16,.44),'piercing-water':mark('balloon','pencil',45,43,.56),'splash-water':s.splash,'auto-heal':s.bandage,
+  'water-attack':mark('splash','drop',32,33,.5),'water-skill':s.puddle,'water-dash':mark('shoe','drop',49,16,.42),'water-ultimate':s.wave,
+  'wind-attack':s.wind,'wind-dash':s.twister,'wind-speed':s.shoe,'wind-ultimate':s.fan,
+  'thunder-attack':s.bolt,'thunder-skill':mark('bucket','bolt',45,42,.56),'thunder-counter':mark('shield','bolt',32,33,.6),'thunder-ultimate':mark('cloud','bolt',33,46,.56),
+  'fusion-puddle':mark('puddle','bolt',34,24,.66),'fusion-storm':mark('cloud','twister',34,47,.52),'fusion-dash':mark('run','bolt',47,17,.48),
+  home:s.home,settings:s.settings,pause:s.pause,play:s.play,boss:s.teacher,monster:s.book,maker:s.pencil,save:s.save,close:s.close,win:s.cup,over:mark('kid','bandage',46,20,.4),tree:s.tree,numbers:s.numbers,sound:s.sound,mute:mark('sound','close',49,33,.5),vibration:s.phone,common:s.gem,rare:s.star,epic:three('star'),legendary:s.award,
+  'water-drop':mark('drop','plus',45,45,.46),'water-fountain':s.fountain,'water-bubble':mark('shield','drop',32,34,.6),'water-wet':small(s.drop,20,26,.6)+small(s.drop,43,24,.6)+small(s.drop,32,44,.6),'water-rain':s.rain,
+  'wind-blade':mark('paper','wind',44,46,.46),'wind-gust':mark('wind','arrow',47,45,.42),'wind-refund':mark('shoe','reroll',48,18,.44),'wind-light':s.paper,'wind-eye':s.eye,
+  posture:s.shield,weakpoint:s.target,'thunder-charge':s.battery,'thunder-rod':mark('rod','bolt',30,18,.5),'thunder-step':mark('shoe','bolt',49,17,.46),'thunder-static':s.hair,'thunder-super':s.socket,
+  'secret-ice':s.popsicle,'secret-meteor':s.cracker
  };
- return {shapes,palettes:{blue:['#f3fdff','#83d7ef','#3988b7'],green:['#edfff3','#8dd7b1','#438873'],pink:['#fff2f9','#e9acd0','#a0629d'],gold:['#fff9dc','#f1d18a','#ac784a']}};
+ return {shapes,ink:INK,paper:CREAM};
 })();
 
 // Rounded, opaque element material; danger warnings retain their separate palette.

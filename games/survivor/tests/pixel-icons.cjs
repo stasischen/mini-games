@@ -17,7 +17,8 @@ for (const id of run('SurvivorIcons.ids')) {
   assert.ok(html.includes('aria-hidden="true"') && html.includes('alt=""'));
   assert.ok(run(`!!SurvivorArtManifest.clayIcons.shapes[${JSON.stringify(id)}]`),id+' has a clay silhouette');
   assert.ok(html.includes('clay-icon'));
-  assert.ok(decodeURIComponent(html).includes('linearGradient'));
+  assert.ok(decodeURIComponent(html).includes('stroke'));
+  assert.ok(!decodeURIComponent(html).includes('Gradient'));
   assert.ok(!decodeURIComponent(html).includes('crispEdges'));
 }
 for (const bad of ['__proto__','constructor','<script>','unknown',null,{}]) assert.equal(run(`SurvivorIcons.normalize(${JSON.stringify(bad)})`),'common');

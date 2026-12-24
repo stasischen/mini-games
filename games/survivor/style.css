@@ -226,7 +226,7 @@ a:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 3px; }
 }
 .boss-health-row .boss-track, .boss-summary .boss-track { min-width: 0; width: 100%; }
 
-/* D5: moonlit-clay arcade HUD. */
+/* 街機式抬頭顯示：版位。 */
 .hud { top:0; left:0; right:0; height:86px; z-index:2; }
 .hud .health-wrap { position:absolute; top:calc(max(10px,var(--safe-top)) + 5px); left:max(10px,var(--safe-left)); display:flex; align-items:center; gap:8px; width:208px; max-width:calc(100vw - 250px); min-width:0; height:62px; padding:4px; border:1px solid rgba(120,207,255,.5); border-radius:14px; background:rgba(24,20,48,.72); }
 .hud-avatar { display:block; flex:0 0 54px; width:54px; height:54px; border:2px solid #78cfff; border-radius:50%; background:radial-gradient(circle at 35% 28%,#3b4b83,#211b43 72%); box-shadow:0 0 10px rgba(53,185,255,.45); image-rendering:auto; }
@@ -257,44 +257,6 @@ a:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 3px; }
   body.boss-trial .game-shell[data-short~="compact"] .hud .health-wrap { top:auto; bottom:max(10px,var(--safe-bottom)); }
 }
 
-/* Moonlit clay: shared surface treatment, preserving existing responsive geometry. */
-body { font-family: ui-rounded, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
-.overlay { background:rgba(12,10,28,.72); }
-.message-card, .upgrade-panel, .settings-panel, .trial-panel, .trial-confirm {
-  color:#e8f6ff; border:1px solid rgba(146,174,228,.42); border-radius:20px;
-  background:linear-gradient(145deg,#302949,#17172e 72%);
-  box-shadow:0 18px 60px #08071980,inset 0 1px 0 #e2ebff14;
-}
-.message-card { padding:30px; }
-.message-card h2 { color:#f4f4ff; letter-spacing:.12em; text-shadow:0 2px 0 #0e1128; }
-.message-card p { color:#b5bfd8; font-weight:500; }
-.start-button { border:1px solid #a5e5ff; border-radius:12px; color:#102b45;
-  background:linear-gradient(160deg,#c1efff,#73c8ef); box-shadow:0 4px 0 #27638b,0 8px 22px #35b9ff20; }
-.settings-action { border-radius:10px; border:1px solid #7887ae70; background:#35334d; color:#dce9ff; box-shadow:0 3px 0 #111025; }
-.message-card .menu-settings:not(.gear-button) { background:#35334d; color:#c2cde5; }
-.message-card .gear-button { background:#201e37; border:1px solid #7887ae70; }
-.settings-panel h2, .trial-panel h2 { color:#e8f6ff; letter-spacing:.06em; }
-.skill-preview-host { border:1px solid #7887ae50; border-radius:12px; background:#16172b; color:#dce9ff; }
-.settings-panel > .settings-actions { background:transparent; }
-.trial-choice { color:#dce9ff; }
-.trial-choice img { border:2px solid #8d9fc5; background:#292840; box-shadow:0 5px 18px #08071960; }
-.trial-confirm { border-radius:14px; }
-.hud .health-wrap { background:rgba(24,20,48,.86); border-color:#7887ae70; }
-.hud-avatar { box-shadow:0 0 8px #35b9ff24; }
-.hud .status { text-shadow:0 2px 4px #080719,0 0 10px #35b9ff38; }
-.hud .health-track, .hud .health-fill { box-shadow:none; }
-.pause-button { border:1px solid #91bdd7; box-shadow:0 3px 0 #0c1027; }
-.skill-button,.special-button { box-shadow:0 0 9px #ffa94d38,0 4px 0 #122038; }
-button { transition:background-color .15s, border-color .15s; }
-@media (hover:hover) {
-  .start-button:hover { background:#d6f6ff; }
-  .settings-action:hover, .upgrade-card:hover { border-color:#c1efff; }
-}
-:where(.game-shell[data-short~="compact"]) .message-card { padding:22px 58px 22px 24px; }
-:where(.game-shell[data-short~="compact"]) .message-card h2 { font-size:32px; margin:0 0 8px; }
-:where(.game-shell[data-short~="compact"]) .message-card p { margin:6px 0 16px; }
-@media (prefers-reduced-motion:reduce) { button { transition:none; } }
-
 .survival-route {display:block;text-align:left;margin:8px 0 12px;font-size:13px;color:#bdd5e7;}
 .survival-route[hidden] {display:none;}
 .survival-route select {display:block;width:100%;min-height:40px;margin:4px 0;padding:7px 9px;border:1px solid #7faebf;border-radius:10px;background:#203d51;color:#edf7ff;font:700 13px system-ui;}
@@ -303,4 +265,83 @@ button { transition:background-color .15s, border-color .15s; }
 .game-shell.low-health::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:3; box-shadow:inset 0 0 clamp(40px,12vmin,110px) rgba(255,40,80,.55); animation:low-health-pulse 1s ease-in-out infinite alternate; }
 @keyframes low-health-pulse { from { opacity:.45; } to { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .game-shell.low-health::after { animation:none; opacity:.8; } }
-.hud .status .boss-eta { display:block; text-align:center; font-size:13px; line-height:1.2; font-weight:800; color:#ffd9e4; text-shadow:0 1px 3px #080719; }
+.hud .status .boss-eta { display:block; text-align:center; font-size:13px; line-height:1.2; font-weight:800; }
+
+/* 尪仔標紙卡：只換底色、墨線與陰影，尺寸沿用前面的定義。 */
+:root { --ink:#221a24; --paper:#fff8e4; --paper-2:#f4e7c4; --paper-3:#e4d3a4; --red:#cf3228; --red-deep:#8d1d18; --sun:#ffd23a; --sky:#2465a8; --soft:#5d4f45; }
+body { color:var(--ink); background:#3d2c22; font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif; }
+.stage { background:#d9c9a0; }
+.overlay { background:rgba(34,26,36,.58); }
+.message-card, .upgrade-panel, .settings-panel, .trial-panel, .trial-confirm {
+  color:var(--ink); border:3px solid var(--ink); border-radius:16px; background:var(--paper);
+  box-shadow:0 0 0 4px var(--paper),0 0 0 7px var(--ink),0 12px 0 7px rgba(34,26,36,.45);
+}
+.message-card { padding:26px 30px; }
+.message-card h2 { color:var(--red); font-weight:900; letter-spacing:.06em; text-shadow:none; }
+.message-card p { color:var(--soft); font-weight:650; }
+.start-button { border:3px solid var(--ink); border-radius:12px; color:#fff; background:var(--red); box-shadow:0 5px 0 var(--ink); }
+.start-button:active { transform:translateY(3px); box-shadow:0 2px 0 var(--ink); }
+.settings-action, .attack-mode-toggle { border:2px solid var(--ink); border-radius:10px; background:var(--paper-2); color:var(--ink); box-shadow:0 3px 0 var(--ink); }
+.settings-action.settings-done { background:var(--red); border-color:var(--ink); color:#fff; }
+.message-card .menu-settings:not(.gear-button) { background:var(--paper-2); color:var(--ink); }
+.message-card .gear-button { background:var(--paper-2); border:2px solid var(--ink); }
+.attack-mode-toggle { border-radius:24px; }
+.mode-pixel { border:2px solid var(--ink); background:#fff; box-shadow:none; }
+.mode-pixel::after, .attack-mode-toggle[aria-checked="true"] .mode-pixel::after { width:14px; height:14px; border-radius:50%; background:#b8ab8b; box-shadow:none; transform:none; }
+.attack-mode-toggle[aria-checked="true"] .mode-pixel::after { background:var(--red); }
+button:focus-visible, a:focus-visible, .attack-mode-toggle:focus-visible, .trial-choice:focus-visible { outline:3px solid var(--sky); outline-offset:3px; }
+.settings-panel h2, .trial-panel h2 { color:var(--ink); letter-spacing:.04em; }
+.settings-panel > p { color:var(--soft); }
+.settings-panel > .settings-actions { background:transparent; }
+.settings-controls fieldset { border:2px solid var(--paper-3); border-radius:10px; }
+.setting-row { background:var(--paper-2); border-radius:8px; }
+.setting-value { color:var(--sky); }
+.setting-row input { accent-color:var(--red); }
+.tree-details summary { color:var(--sky); font-weight:800; }
+.skill-tree span { border-left-color:var(--paper-3); color:var(--soft); }
+.skill-tree .owned { color:var(--ink); background:#ffe9a0; border-color:var(--red); }
+.build-slots > span { color:var(--ink); background:var(--paper-2); border:1px solid var(--ink); border-radius:6px; }
+.skill-preview-host { border:2px solid var(--ink); border-radius:12px; background:var(--paper-2); color:var(--ink); }
+.trial-choice { color:var(--ink); font-weight:800; }
+.trial-choice img { padding:6px; border:3px solid var(--ink); background:var(--sun); box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink); }
+.trial-choice:nth-child(2n) img { background:#8fd0f2; }
+.trial-choice:nth-child(3n) img { background:#f7a7b8; }
+.survival-route { color:var(--soft); font-weight:700; }
+.survival-route select { border:2px solid var(--ink); background:#fff; color:var(--ink); }
+
+/* 戰鬥中的資訊：紙底墨字，任何地板上都看得清楚。 */
+.hud .health-wrap { border:2px solid var(--ink); border-radius:14px; background:var(--paper); }
+.hud-avatar { border:2px solid var(--ink); background:var(--sun); box-shadow:none; }
+.hud-player-name { color:var(--ink); font-family:inherit; }
+.hud-player-level { color:var(--sky); font-family:inherit; }
+.hud .health-track { height:10px; border:2px solid var(--ink); background:#e9d9b0; box-shadow:none; }
+.hud .health-fill { background:#e23a2e; box-shadow:none; }
+.hud .experience-wrap, .hud .experience-track { height:6px; }
+.hud .experience-track { background:rgba(34,26,36,.55); }
+.hud .experience-fill { background:var(--sun); box-shadow:none; }
+.hud .status { color:#fff; font-family:inherit; font-weight:900; text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 3px 0 var(--ink); }
+.hud .status .boss-eta { color:var(--sun); text-shadow:-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),1px 1px 0 var(--ink); }
+.hud-counter { border:2px solid var(--ink); color:var(--ink); background:var(--paper); font-family:inherit; }
+.hud-counter-symbol { width:10px; height:10px; flex-basis:10px; border:1.5px solid var(--ink); background:#e23a2e; box-shadow:none; }
+.hud-counter-gems .hud-counter-symbol { width:11px; height:11px; flex-basis:11px; border-radius:50%; background:radial-gradient(circle at 50% 50%,#2f9a4c 0 38%,#c9f2d6 40%); box-shadow:none; transform:none; }
+.pause-button, .topbar .back { color:var(--ink); background:var(--paper); border:2px solid var(--ink); box-shadow:0 3px 0 var(--ink); }
+.action-button { border:3px solid var(--ink); box-shadow:0 4px 0 var(--ink); }
+.action-button > span, .skill-button > span, .special-button > span { background:var(--paper); }
+.action-button[aria-disabled="true"] > span { background:#cbbf9f; }
+.skill-button, .special-button { border-color:var(--ink); box-shadow:0 4px 0 var(--ink); }
+.skill-button[data-ability-label]:not([data-ability-label=""])::after { bottom:-4px; padding:2px 0; border-radius:8px; color:#fff; background:var(--ink); text-shadow:none; }
+.boss-hud { color:var(--ink); background:var(--paper); border:2px solid var(--ink); border-radius:12px; }
+.boss-track { border:2px solid var(--ink); border-radius:6px; background:#e9d9b0; }
+.boss-health-fill { background:var(--red); }
+.posture-gauge { border-color:var(--ink); box-shadow:none; }
+.posture-gauge > span { background:var(--paper); }
+.enemy-notice { border:2px solid var(--ink); border-radius:10px; background:var(--sun); color:var(--ink); font-weight:900; }
+button { transition:background-color .15s, border-color .15s; }
+@media (hover:hover) {
+  .start-button:hover, .settings-action.settings-done:hover { background:#b9281f; }
+  .settings-action:hover { background:#ffe9a0; }
+}
+:where(.game-shell[data-short~="compact"]) .message-card { padding:18px 58px 18px 24px; }
+:where(.game-shell[data-short~="compact"]) .message-card h2 { font-size:30px; margin:0 0 6px; }
+:where(.game-shell[data-short~="compact"]) .message-card p { margin:4px 0 12px; }
+@media (prefers-reduced-motion:reduce) { button { transition:none; } }

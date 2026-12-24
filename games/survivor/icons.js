@@ -273,6 +273,16 @@
   patterns["thunder-step"] = ["雷步", "..##..../.##...../####..../..#..##./....##../...####./.....#../........"];
   patterns["thunder-static"] = ["靜電", "...#..../#..#..#./.#....#./...##.../.#.##.#./#......#/...#..../........"];
   patterns["thunder-super"] = ["超導體", "#..#...#/.#.##.#./..####../###..###/###..###/..####../.#.##.#./#..#...#"];
+  patterns["water-ball"] = ["水球", "...##.../...##.../..####../.#+####./.######./.######./..####../........"];
+  patterns["orbit-cookie"] = ["溜溜球", ".....#../....#.../..####../.##..##./.#.++.#./.##..##./..####../........"];
+  patterns["return-donut"] = ["藍白拖", "...###../..#####./..#+++#./...####./...###../..####../..####../...##..."];
+  patterns["bounce-bean"] = ["彈力球", "..####../.######./###++###/#++++++#/##++++##/########/.######./..####.."];
+  patterns["popcorn-bomb"] = ["摔炮", "......#./...#.#../..###.../.#####../.#+++#../.#####../..###.../........"];
+  patterns["soda-fountain"] = ["飲水機", "..###.../...#..../######../#######./.....##./......../.....#../.....#.."];
+  patterns["ice-spikes"] = ["枝仔冰", "..####../..#+##../..#+##../..#+##../..####../...##.../...##.../........"];
+  patterns["cotton-cloud"] = ["靜電墊板", "#####.#./#+++##../#++###../#++++##./#+++#.../#++#+.../#####.../........"];
+  patterns["honey-bees"] = ["紙飛機", ".......#/.....###/...####./.####+#./...#+##./....##../....#.../........"];
+  patterns["rainbow-straw"] = ["雷射筆", ".......#/......#./.....#../...##.../..##..../.##...../##....../........"];
   const palette = ['#64c7ef','#79d5ad','#d4a0ef','#ffdc83'];
   const ids = Object.keys(patterns);
   const owns = (table, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key);
@@ -289,10 +299,9 @@
   function clayUrl(id) {
     const art=root.SurvivorArtManifest?.clayIcons, key=aliases[id]||id;
     if(urls[id]&&art)return urls[id];
-    const family=key==='candy-sword'?'blue':/wind|clover|bird|magnet/.test(key)?'green':/thunder|crown|legendary|win|home|confirm/.test(key)?'gold':/heart|heal|shield|cookie|candy|monster/.test(key)?'pink':'blue';
-    const colors=art?.palettes[family]||['#f3fdff','#83d7ef','#3988b7'];
-    const shape=art?.shapes[key]||'<circle cx="32" cy="32" r="22"/>';
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64"><defs><linearGradient id="clay" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="50" y2="64"><stop stop-color="${colors[0]}"/><stop offset=".42" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 2)" opacity=".22" fill="${colors[2]}" stroke="${colors[2]}" stroke-width="3">${shape}</g><g fill="url(#clay)" stroke="${colors[2]}" stroke-width="1.6">${shape}</g></g></svg>`;
+    const shape=art?.shapes[key]||'<circle cx="32" cy="32" r="22" fill="#8fd3f5"/>',ink=art?.ink||'#221a24',paper=art?.paper||'#fff8e4';
+    // 先畫一層米白紙邊，再畫黑邊平塗的本體；深色、淺色按鈕上都看得到。
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-3 -3 70 70"><g stroke-linejoin="round" stroke-linecap="round"><g stroke="${paper}" stroke-width="8">${shape}</g><g stroke="${ink}" stroke-width="3.2">${shape}</g></g></svg>`;
     const url='data:image/svg+xml,'+encodeURIComponent(svg);
     if(art)urls[id]=url;return url;
   }
