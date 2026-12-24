@@ -4,7 +4,7 @@
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 20 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 21 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261223a`。
 
@@ -22,9 +22,11 @@
 - 新增 3D 遊戲《鴿子佔領騎樓》（`games/pigeon-street/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔，內含 three.js 與 fflate（MIT，聲明在檔案開頭）。
 - 新增 3D 遊戲《台風夜送貨》（`games/typhoon-delivery/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 10 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。
 - 新增 3D 遊戲《恐龍法官》（`games/dinosaur-judge/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 9 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。人物和案件都是虛構的。
+- 新增 3D 遊戲《垃圾車等等我》（`games/garbage-truck/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 5 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。人物、店家和招牌都是虛構的，配樂是公版的〈給愛麗絲〉。
 
 ## 還沒做或沒確認
 
+- 《垃圾車等等我》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《恐龍法官》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《台風夜送貨》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《鴿子佔領騎樓》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
