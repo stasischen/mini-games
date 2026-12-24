@@ -3,7 +3,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "mimic-box",
   "name": "沒收箱",
   "artId": "character/mimic-box",
-  "hp": 2100,
+  "hp": 2400,
   "radius": 30,
   "speed": 40,
   "phases": [
@@ -81,7 +81,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
               },
               "projectiles": {
                 "count": 22,
-                "speed": 175,
+                "speed": 200,
                 "life": 3,
                 "radius": 7,
                 "artId": "move/coin",
@@ -123,7 +123,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
               "angle": 0
             },
             "timing": {
-              "windup": 0.7,
+              "windup": 0.6,
               "active": 0.4,
               "recovery": 1.5,
               "cooldown": 0.4

@@ -6,7 +6,7 @@
 
 - 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 21 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
-- `games/survivor/version.json` 目前是 `20261225c`。
+- `games/survivor/version.json` 目前是 `20261225d`。
 
 ## 2026-12-22 到 12-23 做了什麼
 

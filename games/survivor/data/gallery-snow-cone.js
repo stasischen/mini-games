@@ -3,7 +3,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "snow-cone",
   "name": "福利社剉冰",
   "artId": "character/snow-cone",
-  "hp": 1800,
+  "hp": 2200,
   "radius": 30,
   "speed": 70,
   "phases": [
@@ -44,7 +44,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
       "id": "snow-throw",
       "name": "加料不用錢",
       "minPhase": 1,
-      "weight": 1,
+      "weight": 3,
       "ai": {
         "minDistance": 0,
         "maxDistance": 600,
@@ -72,7 +72,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
               "cooldown": 0.3
             },
             "effect": {
-              "damage": 13,
+              "damage": 11,
               "speed": 0,
               "sequence": {
                 "count": 3,
@@ -124,7 +124,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
               "cooldown": 0.4
             },
             "effect": {
-              "damage": 16,
+              "damage": 14,
               "speed": 0,
               "bounce": {
                 "speed": 400,

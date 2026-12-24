@@ -134,7 +134,7 @@ function drawTrialVents(){
 }
 function drawTrialBlockWarning(b,m,s,active){
  const e=s.effect,area=trialBlockRegion(b,m,s),{shape,origin,angle}=area,p=active?1:1-m.ai.left/s.timing.windup;
- SurvivorArt.paint('move/'+m.id,{context:ctx,...SurvivorArt.shapeOptions(shape,origin,angle),animation:m.ai.phase,time:state.elapsed,...SurvivorArt.phaseContext(m.ai,s.timing)},()=>{
+ SurvivorArt.paint('move/'+m.id,{context:ctx,...SurvivorArt.shapeOptions(shape,origin,angle),animation:m.ai.phase,time:state.elapsed,...SurvivorArt.phaseContext(m.ai,trialBlockTiming(m,s))},()=>{
   ctx.save();
   if(e.bounce){
    // 照實際會走到的路畫；快撞到的牆依序編號，第三下就會暈。
@@ -146,9 +146,9 @@ function drawTrialBlockWarning(b,m,s,active){
    }
    ends.forEach((q,i)=>{const at=(m.wall||0)+i+1,wall=m.path[at];if(!wall||Math.hypot(q.x-wall.x,q.y-wall.y)>1)return;ctx.beginPath();ctx.arc(q.x,q.y,13,0,Math.PI*2);ctx.fillStyle='#ffd23a';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=SurvivorNeon.INK;ctx.font='900 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(at,q.x,q.y+1);});
   }else if(e.projectiles){
-   // 一圈危險範圍留一個缺口，跟真的會飛出去的方向同一個角度。
-   const half=e.projectiles.gap*Math.PI/360,reach=70+50*p;
-   ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.arc(b.x,b.y,reach,m.gapAngle+half,m.gapAngle+Math.PI*2-half);ctx.closePath();SurvivorNeon.danger(ctx,active?.62:.4);ctx.lineWidth=3;SurvivorNeon.stroke(ctx,'orange');
+   // 場內全部標紅，只留下整個人站進去就不會中的缺口。
+   const arena=state.trial.arena;ctx.beginPath();ctx.arc(arena.x,arena.y,arena.radius,0,Math.PI*2);ctx.clip();
+   ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.beginPath();SurvivorArt.gapPath(ctx,shape);SurvivorNeon.danger(ctx,active?.5:.16+.2*p);ctx.lineWidth=3;SurvivorNeon.stroke(ctx,'orange');
   }else if(e.slam||e.lob||e.leap){
    drawTrialShape(shape,origin,angle,active);
    ctx.fillStyle='rgba(42,38,56,.42)';ctx.beginPath();ctx.ellipse(origin.x,origin.y,shape.radius*(.25+.7*p),shape.radius*(.2+.56*p),0,0,Math.PI*2);ctx.fill();

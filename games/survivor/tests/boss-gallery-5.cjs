@@ -78,6 +78,28 @@ const swept=(boss,id,radius,px0=120)=>{
 };
 for(const r of [30,60]){swept('snow-cone','snow-bounce',r);swept('frozen-lunch','ice-slide',r);}
 swept('snow-cone','snow-throw',50);swept('mimic-box','box-leap',62);swept('frozen-lunch','ice-drop',50);
+// 零錢缺口：標示安全的地方真的不會中，標示危險的地方才算威脅；包含 Dot 的反例和改過的缺口、零錢大小。
+const outcome=()=>{run(`globalThis.warned=trialAreaHits(trialBlockAreas(b,m,s));globalThis.threat=Number.isFinite(trialBlockContact(b,m,s));m.ai.count=1;for(let i=0;i<225&&state.player.health===hp;i++)updateTrial(.01);globalThis.hurt=state.player.health<hp`);return json('[warned,threat,hurt]');};
+const stand=(deg,d)=>run(`globalThis.a=m.gapAngle+${deg}*Math.PI/180;state.player.x=b.x+Math.cos(a)*${d};state.player.y=b.y+Math.sin(a)*${d}`);
+fresh('mimic-box','coin-burst');stand(-13.7,50);const near=outcome();fresh('mimic-box','coin-burst');stand(13.7,50);const far=outcome();
+assert.ok(near[2]||far[2],'反例要重現得出來');for(const o of [near,far]){assert.equal(o[0],true);assert.equal(o[1],true);}
+for(const [gap,radius]of [[70,7],[40,7],[120,16]])for(const d of [40,60,90,140])for(let deg=-180;deg<180;deg+=15){
+ fresh('mimic-box','coin-burst');run(`globalThis.kept=[s.effect.projectiles.gap,s.effect.projectiles.radius];s.effect.projectiles.gap=${gap};s.effect.projectiles.radius=${radius};aimTrialBlock(b,m,s.effect,state.trial.arena)`);stand(deg,d);
+ const [warned,threat,hurt]=outcome();run('[s.effect.projectiles.gap,s.effect.projectiles.radius]=kept');assert.equal(threat,warned,`${gap} ${radius} ${d} ${deg}`);if(!warned)assert.equal(hurt,false,`安全區被打到 ${gap} ${radius} ${d} ${deg}`);
+}
+fresh('mimic-box','coin-burst');stand(0,90);assert.deepEqual(outcome(),[false,false,false],'缺口中央要是安全的');
+// 反彈：每個合法的場地大小、速度、撞牆次數、出手秒數都撞得完、會暈。
+for(const radius of [200,300])for(const speed of [250,600])for(const walls of [1,3,4])for(const active of [.1,3.6])for(const dt of [.013,.05]){
+ run(`globalThis.old=GAME_DATA.gallery.arenaRadius;GAME_DATA.gallery.arenaRadius=${radius}`);fresh('snow-cone','snow-bounce',1,70,50);
+ run(`globalThis.keep=JSON.stringify([s.effect.bounce,s.timing]);s.effect.bounce.speed=${speed};s.effect.bounce.walls=${walls};s.timing.active=${active};aimTrialBlock(b,m,s.effect,state.trial.arena);state.player.damageDisabled=true;globalThis.hits=0;for(let i=0;i<1200&&!(b.posture.stun>0)&&b.moves.length;i++){updateTrial(${dt});hits+=state.trial.events.filter(e=>e.type==='bounced').length}`);
+ const at=[radius,speed,walls,active,dt].join();assert.equal(run('hits'),walls,at);assert.equal(run('b.posture.stun>0'),true,at);run('updateBossWeakpoints(.01);updateBossWeakpoints(.2)');assert.equal(run('b.weakpoints.core.phase'),'open',at);
+ run('[s.effect.bounce,s.timing]=JSON.parse(keep);GAME_DATA.gallery.arenaRadius=old');
+}
+// 滑再快、畫面再慢，經過正在噴的蒸氣口都會融化；離得夠遠就不會。
+for(const speed of [150,380,600])for(const dt of [.01,.05,.2])for(const [side,melts]of [[0,true],[51.5,true],[53,false]]){
+ fresh('frozen-lunch','ice-slide');run(`globalThis.keep=s.effect.slip.speed;s.effect.slip.speed=${speed};state.player.damageDisabled=true;state.trial.ventSeconds=0;updateTrial(.001);globalThis.v=state.trial.vents[0];b.x=v.x-60;b.y=v.y+${side};m.angle=0;m.ai.phase='active';m.ai.left=.9;state.trial.ventSeconds=3.2;globalThis.melted=false;for(let t=0;t<120/${speed};t+=${dt}){updateTrial(${dt});if(state.trial.events.some(e=>e.type==='melted'))melted=true}s.effect.slip.speed=keep`);
+ assert.equal(run('melted'),melts,`${speed} ${dt} ${side}`);
+}
 // 資料：可調的值存得回來，超出範圍或放錯招式都拒絕。
 const edit=code=>{run(`globalThis.work=SurvivorData.defaults();globalThis.mv=id=>work.gallery.bosses.flatMap(b=>b.moves).find(m=>m.id===id).blocks.moves[0];globalThis.boss=id=>work.gallery.bosses.find(b=>b.id===id);${code};globalThis.checked=SurvivorData.validate(work)`);return run('checked.valid');};
 assert.equal(edit("mv('snow-bounce').effect.bounce.walls=2;mv('coin-burst').effect.projectiles.gap=90;mv('coin-burst').effect.projectiles.count=30;mv('box-leap').effect.leap.reach=200;mv('ice-slide').effect.slip.speed=300;mv('snow-throw').effect.lob.reach=200;boss('frozen-lunch').vents.count=4"),true);assert.deepEqual(json('checked.data.gallery'),json('work.gallery'));

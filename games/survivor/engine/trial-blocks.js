@@ -59,6 +59,7 @@ globalThis.SurvivorTrialBlocks=(()=>{
   }
   return {position:{x:at.x,y:at.y},angle,wall,finished:wall===points.length-1,segments};
  }
+ function pathLength(points){return points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);}
  // 蒸氣口：每個輪流錯開，先冒煙預告，再噴。
  function vents(config,arena,seconds){
   const cycle=config.rest+config.warning+config.active;
@@ -99,6 +100,8 @@ globalThis.SurvivorTrialBlocks=(()=>{
  // 預警、命中、閃避判定與繪圖共用同一塊範圍；移動的招式是從現在位置掃到終點。
  function region(effect,shape,move,body,arena,left=1,total=left){
   const path=motion(effect,move,body,arena,left,total);if(path)return sweep(shape,path);
+  const shots=effect.projectiles;
+  if(shots&&shots.gap)return {shape:{type:'gap',radius:shots.speed*shots.life+shots.radius,half:shots.gap*Math.PI/360,outer:shape.angle*Math.PI/360,inset:shots.radius},origin:body,angle:move.gapAngle};
   if(effect.slam||effect.lob||effect.leap)return {shape,origin:move.target,angle:move.angle};
   if(effect.laser)return {shape:{...shape,length:SurvivorTrialRules.rayLength(body,move.angle,arena)},origin:body,angle:move.angle};
   return {shape,origin:body,angle:move.angle};
@@ -107,7 +110,7 @@ globalThis.SurvivorTrialBlocks=(()=>{
   const result={...previous};if(won&&Number.isFinite(seconds)&&seconds>0&&(!Number.isFinite(result[id])||seconds<result[id]))result[id]=seconds;
   return result;
  }
- return {count,start,advance,behind,slide,slam,rollStep,bouncePath,travel,vents,wallDistance,motion,motions,sweep,reach,region,record};
+ return {count,start,advance,behind,slide,slam,rollStep,bouncePath,pathLength,travel,vents,wallDistance,motion,motions,sweep,reach,region,record};
 })();
 SurvivorEffectBlocks.trialMoves=SurvivorTrialBlocks;
 Survivor.engine['trial-blocks']={rules:SurvivorTrialBlocks};
@@ -133,16 +136,26 @@ function updateTrialVents(dt){
  const t=state.trial,config=t.definition.vents;if(!config)return;
  t.ventSeconds=(t.ventSeconds||0)+dt;t.vents=SurvivorTrialBlocks.vents(config,t.arena,t.ventSeconds);
  for(const vent of t.vents.filter(v=>v.phase==='active')){
-  for(const body of trialBodies())if(Math.hypot(body.x-vent.x,body.y-vent.y)<vent.r+body.r*.6&&!trialMelted(body)&&!(body.posture.stun>0))withTrialBody(body,()=>{
-   triggerBossWeakpoint(body,'environment',.5);body.flash=.3;clearBossMoves();state.bossRest=1.6;t.events.push({type:'melted',id:body.actorId});burst(body.x,body.y,'#bfe9ff',22);
-  });
   if(SurvivorTrialRules.contains({type:'circle',radius:vent.r},vent,0,state.player))withTrialBody(trialBodies()[0],()=>bossHurtPlayer(config.damage));
   if(state.trial!==t)return;
  }
 }
+// 在魔王移動之後檢查；用這一步掃過的整段路，滑再快、畫面再慢都不會穿過去。
+function meltTrialBodies(before){
+ const t=state.trial;if(!t.definition.vents)return;
+ for(const body of trialBodies()){
+  const from=before.get(body)||body,dx=body.x-from.x,dy=body.y-from.y,length=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+  if(trialMelted(body)||body.posture.stun>0)continue;
+  if(t.vents.some(vent=>vent.phase==='active'&&SurvivorTrialRules.contains({type:'capsule',radius:body.r*.6,length},from,angle,vent)))withTrialBody(body,()=>{
+   triggerBossWeakpoint(body,'environment',.5);body.flash=.3;clearBossMoves();state.bossRest=1.6;t.events.push({type:'melted',id:body.actorId});burst(body.x,body.y,'#bfe9ff',22);
+  });
+ }
+}
 function trialMelted(body){return !!(body.weakpointSignals&&body.weakpointSignals.environment>0)||Object.values(body.weakpoints||{}).some(w=>w.phase!=='closed');}
-function trialBlockLeft(m,s){return m.ai.phase==='active'?m.ai.left:s.timing.active;}
-function trialBlockRegion(b,m,s){return SurvivorTrialBlocks.region(s.effect,s.shape,m,b,state.trial.arena,trialBlockLeft(m,s),s.timing.active);}
+// 反彈的出手秒數由路線長度和速度決定，不管怎麼調都一定撞得完、會暈。多留一點給浮點誤差。
+function trialBlockTiming(m,s){return s.effect.bounce&&m.path?{...s.timing,active:SurvivorTrialBlocks.pathLength(m.path)/s.effect.bounce.speed+.05}:s.timing;}
+function trialBlockLeft(m,s){return m.ai.phase==='active'?m.ai.left:trialBlockTiming(m,s).active;}
+function trialBlockRegion(b,m,s){return SurvivorTrialBlocks.region(s.effect,s.shape,m,b,state.trial.arena,trialBlockLeft(m,s),trialBlockTiming(m,s).active);}
 // 這一招接下來會打到的全部範圍；反彈有好幾段，其他招式一塊。
 function trialBlockAreas(b,m,s){
  const paths=SurvivorTrialBlocks.motions(s.effect,m,b,state.trial.arena,trialBlockLeft(m,s),s.timing.active);
@@ -153,6 +166,12 @@ function trialAreaHits(areas){return areas.some(area=>SurvivorTrialRules.contain
 function trialBlockContact(b,m,s){
  const e=s.effect,active=m.ai.phase==='active',paths=SurvivorTrialBlocks.motions(e,m,b,state.trial.arena,trialBlockLeft(m,s),s.timing.active);
  let wait=active?0:m.ai.left;
+ if(e.projectiles&&e.projectiles.gap){
+  if(active||!trialAreaHits([trialBlockRegion(b,m,s)]))return Infinity;
+  // 站在兩發中間也算在危險範圍裡，用整圈零錢掃到的時間當接觸時間。
+  const p=state.player,q=e.projectiles,direct=Math.min(...trialVolley(b,m,s).map(shot=>SurvivorPosture.contact(shot.x-p.x,shot.y-p.y,shot.vx,shot.vy,q.radius+p.r)));
+  return wait+(direct<=q.life?direct:Math.max(0,Math.hypot(p.x-b.x,p.y-b.y)-p.r-q.radius)/q.speed);
+ }
  for(const path of paths){const seconds=SurvivorTrialBlocks.reach(path,s.shape.radius,state.player);if(Number.isFinite(seconds))return wait+seconds;wait+=path.length/path.speed;}
  if(paths.length||e.bounce||active&&!e.laser&&!e.leap)return Infinity;
  // 跳砸是落地那一刻才打。
@@ -173,7 +192,7 @@ function updateTrialBlockActor(dt){
   b.vanished=!!s.effect.relocate;playSound('warning');return;
  }
  const m=state.bossMoves[0],s=def.moves.find(move=>move.id===m.id).blocks.moves[0],e=s.effect;
- const result=SurvivorTrialBlocks.advance(m.ai,s.timing,dt);
+ const result=SurvivorTrialBlocks.advance(m.ai,trialBlockTiming(m,s),dt);
  for(const event of result.timeline){
   if(event.type==='segment'){
    if(event.phase==='windup'&&e.relocate&&!m.teleported&&s.timing.windup-event.left+event.dt>=e.relocate.vanish-1e-8){

@@ -119,7 +119,8 @@ SurvivorMakerModules['actors'] = function (ctx) {
           ctx.range(field,m,'minPhase',[1,2,1],'開始階段');ctx.range(field,m,'weight',[0,100,1],'AI 選招權重');
           ctx.range(field,m.ai,'minDistance',[0,10000,10],'AI 最近距離');ctx.range(field,m.ai,'maxDistance',[0,10000,10],'AI 最遠距離');ctx.range(field,m.ai,'phaseWeight',[0,10,.1],'AI 第二階段加權');
           ctx.range(field,s.shape,'radius',s.effect.laser?[6,60,1]:[30,200,5],s.effect.laser?'光束半寬':'形狀半徑');if(['sector','ring'].includes(s.shape.type))ctx.range(field,s.shape,'angle',[0,360,5],s.shape.type==='ring'?'安全缺口角度':'扇形角度');
-          for(const [key,bounds,label] of [['windup',[.6,3,.05],'預警'],['active',[.1,4,.05],'出手'],['recovery',[.2,3,.05],'收招'],['cooldown',[.1,8,.1],'冷卻']])ctx.range(field,s.timing,key,bounds,label+'秒數');
+          for(const [key,bounds,label] of [['windup',[.6,3,.05],'預警'],['active',[.1,4,.05],'出手'],['recovery',[.2,3,.05],'收招'],['cooldown',[.1,8,.1],'冷卻']])if(key!=='active'||!s.effect.bounce)ctx.range(field,s.timing,key,bounds,label+'秒數');
+          // 反彈會一直滾到撞完牆，出手秒數由路線和速度算，不給調。
           ctx.range(field,s.effect,'damage',[0,40,1],'傷害');ctx.range(field,s.effect,'speed',[0,600,10],'招式移速');
           if(s.effect.sequence){ctx.range(field,s.effect.sequence,'count',[1,8,1],'前半場連打次數');ctx.range(field,s.effect.sequence,'phaseCount',[1,8,1],'後半場連打次數');ctx.el('p','每刀固定使用預警＋出手秒數；只有整組最後才收招。連段開始鎖定刀數，中途半血仍完成原節拍。',field);}
           if(s.effect.relocate)for(const [key,bounds,label]of [['distance',[40,160,2],'背後換位距離'],['vanish',[.1,1,.05],'消失秒數'],['flash',[.2,.5,.05],'白閃預警秒數']])ctx.range(field,s.effect.relocate,key,bounds,label);

@@ -77,7 +77,7 @@ function encounterDodgeThreat(){
    const origin=['dive','icefall','meteor'].includes(m.id)?m.target:b;
    let shape=encounterShape(m,s.shape),near=SurvivorGalleryRules.contains(shape,origin,p);
    if(trialUsesBlocks(t.definition)){
-    if(s.effect.projectiles){
+    if(s.effect.projectiles&&!s.effect.projectiles.gap){
      if(m.ai.phase!=='windup')continue;
      const q=s.effect.projectiles;
      const contact=Math.min(...trialVolley(b,m,s).map(shot=>SurvivorPosture.contact(shot.x-p.x,shot.y-p.y,shot.vx,shot.vy,q.radius+p.r)));
@@ -102,10 +102,12 @@ function updateTrialEncounter(dt){
  });
  if(state.trial!==t)return;
  updateTrialVents(dt);if(state.trial!==t)return;
+ const before=new Map(trialBodies().map(b=>[b,{x:b.x,y:b.y}]));
  for(const b of trialBodies()){
    if(b.feedbackFrozen)continue;
    withTrialBody(b,()=>updateTrialActor(dt));if(state.trial!==t)return;
  }
+ meltTrialBodies(before);
  updateHud();
 }
 function updateTrialActor(dt){
