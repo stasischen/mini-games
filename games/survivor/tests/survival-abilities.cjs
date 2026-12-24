@@ -43,7 +43,7 @@ const carry=fresh();carry(`SurvivorAbilities.acquire('active-tide');SurvivorAbil
 // Legacy manual/author preview stays on the original path and Maker common settings actually scale new effects.
 const legacy=create({maker:true});legacy('startGame();applyUpgrade(0)');assert.equal(legacy('SurvivorAbilities.enabled()'),false);
 const tuning=fresh();tuning(`globalThis.before=SurvivorAbilities.settings('active-tide',1);gameSettings.bombDamage*=2;gameSettings.bombRadius*=2;gameSettings.bombCooldown*=2;globalThis.after=SurvivorAbilities.settings('active-tide',1)`);for(const key of ['damage','radius','cooldown'])assert.equal(tuning(`after.${key}/before.${key}`),2);
-const pause=fresh();pause("SurvivorAbilities.acquire('active-tide');showOverlay('paused')");assert.ok(pause.elements.buildSlots.innerHTML.includes('潮汐爆破 Lv1'));assert.ok(!pause.elements.buildSlots.innerHTML.includes('技能</b> <span>尚未取得'));
+const pause=fresh();pause("SurvivorAbilities.acquire('active-tide');showOverlay('paused')");assert.ok(pause.elements.buildSlots.innerHTML.includes('大掃除 Lv1'));assert.ok(!pause.elements.buildSlots.innerHTML.includes('技能</b> <span>尚未取得'));
 console.log('PASS: 15 abilities Lv1/3/5, unlock/slots/locked branch/pity, real shield/heal/freeze/haste/lure/pull, unique waves/orbits, stage/reset and legacy/Maker settings');
 // Review regressions: legacy signed inputs, elite immunity, and a cast ending the stage.
 const signed=fresh();signed(`SurvivorAbilityActions.start('secret-jelly',1);globalThis.shieldBefore=state.abilities.shield.remaining`);

@@ -6,8 +6,8 @@ globalThis.SurvivorPracticeRules = (() => {
   const seconds=n=>String(Number(n.toFixed(3)));
   function moves(data) {
     return [{id:'water-ball',name:'水球',icon:'big-water',kind:'weapon'},
-      {id:'candy-sword',name:'糖果大劍',icon:'candy-sword',kind:'weapon'},
-      {id:'candy-hammer',name:'棒棒糖錘',icon:'candy-hammer',kind:'weapon'},
+      {id:'candy-sword',name:'竹掃把',icon:'candy-sword',kind:'weapon'},
+      {id:'candy-hammer',name:'濕拖把',icon:'candy-hammer',kind:'weapon'},
       {id:'item-wall',name:data.cards.find(c=>c.id==='item-wall').name,icon:'item-wall',kind:'weapon'},
       ...['pudding','mushroom','fairy','donut','pop-candy'].map(id=>({id,name:data.enemies.find(e=>e.id===id).name,icon:'monster',kind:'enemy'}))];
   }

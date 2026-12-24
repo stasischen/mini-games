@@ -41,7 +41,7 @@ SURVIVOR_DEFAULTS.waves = [
 SURVIVOR_DEFAULTS.stages = [
   {
     "id": "classroom",
-    "name": "糖果森林",
+    "name": "放學後的教室",
     "background": "candy-forest",
     "decorationDensity": 0.25,
     "enemyHealthScale": 1,
@@ -88,7 +88,7 @@ SURVIVOR_DEFAULTS.stages = [
   },
   {
     "id": "playground",
-    "name": "餅乾森林",
+    "name": "曬到發燙的操場",
     "background": "cookie-forest",
     "decorationDensity": 0.25,
     "enemyHealthScale": 1.12,
@@ -164,7 +164,7 @@ SURVIVOR_DEFAULTS.elites = {
 
 SURVIVOR_DEFAULTS.chocobear = {
   "enabled": true,
-  "name": "巧克力大熊",
+  "name": "超重書包",
   "stageFraction": 0.5,
   "hp": 450,
   "armor": 180,

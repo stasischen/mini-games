@@ -3,12 +3,12 @@
   "canvas": [
     "6f69c85180b73d21cf1e0b8c4594b47acdda5f2690dcf49846d8e82298521ee9",
     "3010162cd869fa89708fa141197d40627047ab2797db4af81489e4aa97548b7d",
-    "8e592ec675234d2528b1c6a9cc7258b2a1c5ebe8bddf09e1ccc561980a7de201",
-    "8206ec66581a681fb0b16fff9345667480fe8ff33658415d8fd408085cde50f3",
+    "37c43fca2ae68ccb60e45d97027e763a61852560edf63485dfa0937fa0c82930",
+    "1e69113ef9d2233fe23b3f7d335c2cb19ff0f5d32c54d0b849ab66a2a7888fd1",
     "7d39dfe0c4c8da62ed78bef1e0242a5e151021d93423835c91c1c9c784a4874e",
-    "aba37dabdb32d2977980e553c75551a33760b3861bea98d4b85d3a2f8c452bc0"
+    "323186df73d5a0c913e95192cb955f25d4973bb6d9186e2e0dbe61f526c29b16"
   ],
   "battle": "fe9c4372e1287b323877e4617d3d8bc869759b9131b17e5f262249245a531164",
   "battleNumberDecimals": 6,
-  "canvasNote": "2026-11-04: only canvas[2:6] updated for rounded lightning/wind and opaque shared element stroke; player/ground [0:2] and battle baseline unchanged"
+  "canvasNote": "2026-11-04: only canvas[2:6] updated for rounded lightning/wind and opaque shared element stroke; player/ground [0:2] and battle baseline unchanged. 2026-12-24: only canvas[2], [3], [5] updated for the Taiwanese paper-disc art (flat ink outline, halftone, bolt spikes drawn at the wrapped position); battle baseline unchanged"
 }

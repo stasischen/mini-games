@@ -15,7 +15,7 @@ function drawHammerSwingPlaceholder(v, progress) {
     // 尖細突刺光，沿出手方向伸長；不畫矩形判定區。
     const tip=v.radius*(.65+.35*progress), bladeWidth=Math.max(width*.4,v.width*.35);
     ctx.fillStyle=SurvivorMaterials.gradient(ctx,SurvivorMaterials.ink(schools[0]),tip);ctx.beginPath();ctx.moveTo(12,-bladeWidth);ctx.lineTo(tip,0);ctx.lineTo(12,bladeWidth);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#fff9de';ctx.lineWidth=heavy?4:2;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(tip,0);SurvivorNeon.stroke(ctx,ink.neon);
+    ctx.lineWidth=heavy?4:2;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(tip,0);SurvivorNeon.stroke(ctx,ink.neon);
   } else {
     const direction=v.reverse?-1:1, head=-v.arc/2+v.arc*(v.reverse?1-(.2+.8*progress):(.2+.8*progress));
     const tail=head-direction*Math.min(v.arc*(.2+.8*progress),1.8), outer=v.radius, inner=Math.max(1,outer-width);
@@ -48,37 +48,29 @@ function drawHammerSwingPlaceholder(v, progress) {
   }
 }
 
-// Smooth, pre-painted toy weapons. UI icons remain separate from world objects.
+// 手上那支掃具只畫一次就快取；選單圖示另外在 icons.js。
 const CLAY_WEAPON_IMAGES={};
 function clayWeaponImage(id) {
   if(CLAY_WEAPON_IMAGES[id])return CLAY_WEAPON_IMAGES[id];
   const image=document.createElement('canvas');image.width=192;image.height=112;
-  const g=image.getContext('2d'), palette=SurvivorArtManifest.assets['layer/draw-held-weapon'].clayPalette;
+  const g=image.getContext('2d'), INK=SurvivorNeon.INK;
   g.scale(2,2);g.translate(12,28);g.lineJoin='round';g.lineCap='round';
-  const fill=(colors,y=-18,h=36)=>{
-    const grad=g.createLinearGradient?.(0,y,0,y+h);
-    if(!grad?.addColorStop)return colors[1];
-    colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));return grad;
-  };
-  const pill=(x1,y1,x2,y2,width,colors)=>{
-    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineWidth=width+2;g.strokeStyle=colors[2];g.stroke();
-    g.lineWidth=width;g.strokeStyle=fill(colors,-width/2,width);g.stroke();
-  };
-  pill(-3,0,31,0,9,palette.handle);
+  const shape=(points,fill,line=2.4)=>{g.beginPath();points.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();if(line){g.strokeStyle=INK;g.lineWidth=line*2;g.stroke();}g.fillStyle=fill;g.fill();};
+  const rod=(x1,x2,width,fill,light)=>{shape([[x1,-width/2],[x2,-width/2],[x2,width/2],[x1,width/2]],fill);g.fillStyle=light;g.fillRect(x1+1,-width/2+.6,x2-x1-2,1.4);};
   if(id==='candy-hammer') {
-    pill(37,-12,37,12,25,palette.hammer);
-    pill(27,-11,27,11,7,palette.trim);pill(48,-11,48,11,7,palette.trim);
-    g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(35,-12,7,3,-.12,0,Math.PI*2);g.fill();
+    // 濕拖把：木柄、鐵夾，一整把垂下來的棉線，還在滴水。
+    rod(-10,33,6,'#d99a4e','#f6cf8a');shape([[31,-11],[37,-11],[37,11],[31,11]],'#3b8fd0');
+    const strands=[-13,-8.5,-4,.5,5,9.5,14];
+    for(const pass of [0,1])strands.forEach((y,i)=>{g.beginPath();g.moveTo(37,y*.72);g.quadraticCurveTo(48,y*1.05,56+(i%3)*3,y*1.25+(i%2?2:-2));g.lineWidth=pass?5:9;g.strokeStyle=pass?(i%2?'#fff8e4':'#dfe6e4'):INK;g.stroke();});
+    g.beginPath();g.arc(66,-13,2.6,0,Math.PI*2);g.arc(69,8,2.1,0,Math.PI*2);g.strokeStyle=INK;g.lineWidth=2.4;g.stroke();g.fillStyle='#45aef0';g.fill();
   } else {
-    g.beginPath();g.moveTo(13,-8);g.quadraticCurveTo(38,-12,62,-3);g.quadraticCurveTo(69,0,62,3);
-    g.quadraticCurveTo(38,12,13,8);g.closePath();g.fillStyle=fill(palette.blade,-10,20);g.fill();
-    g.strokeStyle=palette.blade[2];g.lineWidth=1.5;g.stroke();
-    g.beginPath();g.moveTo(19,-4);g.quadraticCurveTo(39,-6,60,-1);g.strokeStyle='#edfbff';g.lineWidth=3;g.stroke();
-    pill(12,-12,12,12,6,palette.trim);
-    g.fillStyle=palette.hammer[1];g.beginPath();g.arc(12,0,4,0,Math.PI*2);g.fill();
+    // 竹掃把：一把細竹枝，用紅色塑膠繩綁兩圈。
+    rod(-10,30,5.5,'#7fa04a','#c3d98a');for(const x of [2,16]){g.fillStyle=INK;g.fillRect(x,-2.8,1.4,5.6);}
+    shape([[26,-4.5],[42,-9],[68,-13],[64,-7],[73,-5],[67,0],[74,4],[65,7],[69,13],[42,9],[26,4.5]],'#c98f3f');
+    g.strokeStyle='#7a4f1c';g.lineWidth=1.3;for(const y of [-8,-4.5,-1,2.5,6,9]){g.beginPath();g.moveTo(32,y*.42);g.lineTo(65,y);g.stroke();}
+    g.fillStyle='#e23a2e';g.fillRect(29,-6,3.4,12);g.fillRect(35,-7.4,3.4,14.8);
   }
-  // A soft clay mitten closes around the grip, attaching the prop to the character.
-  g.fillStyle=fill(['#fff0d9','#ecc79e','#bc8c69'],-5,10);g.beginPath();g.ellipse(1,0,6,6,0,0,Math.PI*2);g.fill();
+  g.beginPath();g.ellipse(1,0,5.6,5.6,0,0,Math.PI*2);g.strokeStyle=INK;g.lineWidth=4.4;g.stroke();g.fillStyle='#ffd9b0';g.fill();
   CLAY_WEAPON_IMAGES[id]=image;return image;
 }
 function drawClayHeldWeapon(weapon) {
@@ -107,7 +99,7 @@ function drawHeldWeaponPlaceholder() {
   if(a) {
     ctx.save();ctx.strokeStyle=a.charge>=weapon.chargeSeconds?'#ffe28a':'#8bdcff';ctx.lineWidth=3;
     if(weapon.chargeEnabled && a.charge>0 && moveFeedback(weapon,'charge').hint) {ctx.beginPath();ctx.arc(state.player.x,state.player.y,state.player.r+9,-Math.PI/2,-Math.PI/2+Math.PI*2*a.charge/weapon.chargeSeconds);SurvivorNeon.stroke(ctx,'blue');}
-    if(weapon.comboEnabled && a.number && moveFeedback(weapon,'combo').hint) {ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText(String(a.number)+' / '+weapon.comboEvery,state.player.x-12,state.player.y-94-(state.player.airHeight||0));}
+    if(weapon.comboEnabled && a.number && moveFeedback(weapon,'combo').hint) {SurvivorNeon.lettering(ctx,String(a.number)+' / '+weapon.comboEvery,state.player.x,state.player.y-94-(state.player.airHeight||0),13,'#fff');}
     ctx.restore();
   }
   if(typeof drawManualAim === 'function') drawManualAim();

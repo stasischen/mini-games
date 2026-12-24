@@ -51,27 +51,27 @@ const SETTING_CONTROLS = [
   { key: "dashCooldown", label: "衝刺後休息幾秒", min: 1, max: 8, step: 0.5, unit: " 秒" },
   { key: "dashSeconds", label: "衝刺持續幾秒", min: 0.1, max: 0.4, step: 0.05, unit: " 秒" },
   { key: "dashMultiplier", label: "衝刺是平常速度的幾倍", min: 2, max: 5, step: 0.5, unit: " 倍" },
-  { key: "bombCooldown", label: "泡泡炸彈用完休息幾秒", min: 2, max: 15, step: 1, unit: " 秒" },
-  { key: "bombDelay", label: "泡泡放下後幾秒爆開", min: 0.2, max: 1.5, step: 0.1, unit: " 秒" },
-  { key: "bombDamage", label: "泡泡爆開扣多少敵人的血", min: 20, max: 300, step: 10, unit: "" },
-  { key: "bombRadius", label: "泡泡能打到多遠", min: 50, max: 180, step: 10, unit: "" },
-  { key: "bombKnockback", label: "泡泡把敵人推多遠", min: 10, max: 100, step: 5, unit: "" },
+  { key: "bombCooldown", label: "水桶用完休息幾秒", min: 2, max: 15, step: 1, unit: " 秒" },
+  { key: "bombDelay", label: "水桶放下後幾秒翻倒", min: 0.2, max: 1.5, step: 0.1, unit: " 秒" },
+  { key: "bombDamage", label: "水桶翻倒扣多少敵人的血", min: 20, max: 300, step: 10, unit: "" },
+  { key: "bombRadius", label: "水桶能潑到多遠", min: 50, max: 180, step: 10, unit: "" },
+  { key: "bombKnockback", label: "水桶把敵人沖多遠", min: 10, max: 100, step: 5, unit: "" },
   { key: "actionButtonSize", label: "動作按鈕有多大", min: 72, max: 104, step: 4, unit: " px" },
 
-  { key: "playerSpeed", label: "水星人速度", min: 100, max: 320, step: 10, unit: "" },
-  { key: "playerHealth", label: "水星人血量", min: 40, max: 200, step: 10, unit: "" },
-  { key: "enemySpeed", label: "甲本速度", min: 30, max: 130, step: 5, unit: "" },
-  { key: "enemyHealth", label: "甲本血量", min: 40, max: 240, step: 10, unit: "" },
-  { key: "secondEnemySpeed", label: "乙本速度", min: 45, max: 170, step: 5, unit: "" },
-  { key: "secondEnemyHealth", label: "乙本血量", min: 30, max: 180, step: 10, unit: "" },
+  { key: "playerSpeed", label: "值日生速度", min: 100, max: 320, step: 10, unit: "" },
+  { key: "playerHealth", label: "值日生血量", min: 40, max: 200, step: 10, unit: "" },
+  { key: "enemySpeed", label: "作業簿速度", min: 30, max: 130, step: 5, unit: "" },
+  { key: "enemyHealth", label: "作業簿血量", min: 40, max: 240, step: 10, unit: "" },
+  { key: "secondEnemySpeed", label: "聯絡簿速度", min: 45, max: 170, step: 5, unit: "" },
+  { key: "secondEnemyHealth", label: "聯絡簿血量", min: 30, max: 180, step: 10, unit: "" },
   { key: "waveSeconds", label: "老師出場時間", min: 60, max: 300, step: 10, unit: " 秒" },
   { key: "teacherHealth", label: "老師血量", min: 500, max: 3000, step: 100, unit: "" },
   { key: "shotInterval", label: "水球發射間隔", min: 0.25, max: 1.5, step: 0.05, unit: " 秒" },
-  { key: "enemyShootLevel", label: "甲乙本開始丟字等級", min: 2, max: 20, step: 1, unit: " 級" },
-  { key: "enemyShotInterval", label: "甲本丟字間隔", min: 1, max: 10, step: 0.5, unit: " 秒" },
-  { key: "secondEnemyShotInterval", label: "乙本丟字間隔", min: 1, max: 12, step: 0.5, unit: " 秒" },
-  { key: "enemyShotSpeed", label: "甲乙本國字速度", min: 50, max: 200, step: 10, unit: "" },
-  { key: "enemyShotDamage", label: "甲乙本國字傷害", min: 1, max: 30, step: 1, unit: "" },
+  { key: "enemyShootLevel", label: "簿子開始丟字等級", min: 2, max: 20, step: 1, unit: " 級" },
+  { key: "enemyShotInterval", label: "作業簿丟字間隔", min: 1, max: 10, step: 0.5, unit: " 秒" },
+  { key: "secondEnemyShotInterval", label: "聯絡簿丟字間隔", min: 1, max: 12, step: 0.5, unit: " 秒" },
+  { key: "enemyShotSpeed", label: "簿子丟的字速度", min: 50, max: 200, step: 10, unit: "" },
+  { key: "enemyShotDamage", label: "簿子丟的字傷害", min: 1, max: 30, step: 1, unit: "" },
   { key: "spawnScale", label: "波次出怪速度", min: 0.5, max: 2, step: 0.1, unit: " 倍", format: (value) => value.toFixed(1) }
 ];
 function loadSavedSettings() {
@@ -274,7 +274,7 @@ const actionControls = document.getElementById("actionControls");
 const dashButton = document.getElementById("dashButton");
 const skillButton = document.getElementById("skillButton");
 const enemyNotice = document.getElementById("enemyNotice");
-const BOOK_CHARACTERS = ["甲", "乙", "字", "考", "寫", "讀"];
+const BOOK_CHARACTERS = ["罰", "寫", "訂", "正", "背", "考"];
 
 const state = { bossZone: null, stageIndex: 0, stageElapsed: 0, stageTransition: 0, enemyHazards: [], makerFields: [], makerTimers: {}, bossMoves: [], bossMovePool: [], bossPhase: 1, bossPhasePause: 0, bossRest: 0, lastBossMoves: [], bossShout: 0, bossShake: 0, vfx: [], vfxPool: [], dashTimer: 0, dashCooldown: 0, dashCharges: UPGRADE_TUNING.dashCharges, dashAttack: 0, slowMotion: 0, dashGhosts: [], skillCooldown: 0, dashX: 1, dashY: 0, faceX: 1, faceY: 0, bomb: null, bombBlast: null, fields: [], fieldPool: [], trailDistance: 0, mode: "ready", player: { x: 0, y: 0, r: 18, health: PLAYER_HEALTH, invincible: 0, hitFlash: 0, walkPhase: 0, moving: false, facing: 1 }, enemies: [], projectiles: [], enemyShots: [], enemyShotPool: [], bookShotTimer: 0, bookNoticeTimer: 0, bookShootingStarted: false, gems: [], effects: [], projectilePool: [], gemPool: [], effectPool: [], keys: new Set(), pointerId: null, joy: null, elapsed: 0, spawnTimer: 0, shotTimer: 0, healTimer: 0, boss: null, bossIntro: 0, xp: 0, level: 1, upgrades: {}, pendingChoices: [], rerollsRemaining: LEVELUP_REROLLS, lastTime: 0, width: 0, height: 0 };
 

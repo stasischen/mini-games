@@ -5,9 +5,9 @@ SURVIVOR_DEFAULTS.cards[17] = {
   "slot": "attack",
   "tier": "entry",
   "icon": "thunder-attack",
-  "name": "跳電",
+  "name": "冷氣電鍋一起開",
   "description": "命中追加跳電；Lv3連鎖2隻，Lv5連鎖3隻。",
-  "descriptionMelee": "揮錘命中會跳電到附近另一隻，升級更痛。",
+  "descriptionMelee": "拖把命中會跳電到附近另一隻，升級更痛。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -18,7 +18,7 @@ SURVIVOR_DEFAULTS.cards[17] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "揮劍命中會跳電到附近另一隻，升級更痛。"
+  "descriptionSword": "掃把命中會跳電到附近另一隻，升級更痛。"
 };
 
 SURVIVOR_DEFAULTS.cards[18] = {
@@ -27,9 +27,9 @@ SURVIVOR_DEFAULTS.cards[18] = {
   "slot": "skill",
   "requires": [],
   "icon": "thunder-skill",
-  "name": "電泡泡",
-  "description": "泡泡帶電，炸中讓敵人暈眩",
-  "descriptionMelee": "泡泡帶電，炸中讓敵人暈眩",
+  "name": "鐵桶會電人",
+  "description": "水桶帶電，炸中讓敵人暈眩",
+  "descriptionMelee": "水桶帶電，炸中讓敵人暈眩",
   "maxLevel": 5,
   "effects": [
     {
@@ -39,7 +39,7 @@ SURVIVOR_DEFAULTS.cards[18] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "泡泡帶電，炸中讓敵人暈眩"
+  "descriptionSword": "水桶帶電，炸中讓敵人暈眩"
 };
 
 SURVIVOR_DEFAULTS.cards[19] = {
@@ -48,7 +48,7 @@ SURVIVOR_DEFAULTS.cards[19] = {
   "slot": "passive",
   "requires": [],
   "icon": "thunder-counter",
-  "name": "放電反擊",
+  "name": "脫毛衣會電人",
   "description": "每次受傷放電反擊附近敵人",
   "descriptionMelee": "每次受傷放電反擊附近敵人",
   "maxLevel": 5,
@@ -70,7 +70,7 @@ SURVIVOR_DEFAULTS.cards[20] = {
   "tier": "ultimate",
   "requires": [],
   "icon": "thunder-ultimate",
-  "name": "雷雲",
+  "name": "午後雷陣雨",
   "description": "雷雲定期劈敵人；Lv3每輪2隻，Lv5每輪3隻，不重複選中。",
   "descriptionMelee": "雷雲定期劈敵人；Lv3每輪2隻，Lv5每輪3隻，不重複選中。",
   "maxLevel": 5,
@@ -92,7 +92,7 @@ SURVIVOR_DEFAULTS.cards[23] = {
   "tier": "fusion",
   "requires": [],
   "icon": "fusion-dash",
-  "name": "閃電衝刺",
+  "name": "靜電拖鞋",
   "description": "衝刺留下會跳電的電痕",
   "descriptionMelee": "衝刺留下會跳電的電痕",
   "maxLevel": 5,
@@ -117,7 +117,7 @@ SURVIVOR_DEFAULTS.cards[34] = {
   "slot": "attack",
   "rarity": "rare",
   "icon": "thunder-charge",
-  "name": "蓄電",
+  "name": "墊板多磨幾下",
   "description": "每打倒 10 隻，下一發變大閃電",
   "descriptionMelee": "每打倒 10 隻，下一次揮擊蓄電。",
   "maxLevel": 1,
@@ -138,7 +138,7 @@ SURVIVOR_DEFAULTS.cards[35] = {
   "slot": "skill",
   "rarity": "rare",
   "icon": "thunder-rod",
-  "name": "避雷針",
+  "name": "頂樓的避雷針",
   "description": "插在地上的避雷針會電附近怪物",
   "descriptionMelee": "插在地上的避雷針會電附近怪物",
   "maxLevel": 1,
@@ -159,7 +159,7 @@ SURVIVOR_DEFAULTS.cards[36] = {
   "slot": "dash",
   "rarity": "common",
   "icon": "thunder-step",
-  "name": "雷步",
+  "name": "門把電到你",
   "description": "衝刺穿過的怪物短暫暈眩",
   "descriptionMelee": "衝刺穿過的怪物短暫暈眩",
   "maxLevel": 1,
@@ -180,9 +180,9 @@ SURVIVOR_DEFAULTS.cards[37] = {
   "slot": "passive",
   "rarity": "common",
   "icon": "thunder-static",
-  "name": "靜電",
-  "description": "碰到主角的怪物會被電",
-  "descriptionMelee": "碰到主角的怪物會被電",
+  "name": "冬天的靜電",
+  "description": "碰到你的怪物會被電",
+  "descriptionMelee": "碰到你的怪物會被電",
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -192,7 +192,7 @@ SURVIVOR_DEFAULTS.cards[37] = {
       "power": 1
     }
   ],
-  "descriptionSword": "碰到主角的怪物會被電"
+  "descriptionSword": "碰到你的怪物會被電"
 };
 
 SURVIVOR_DEFAULTS.cards[38] = {
@@ -201,9 +201,9 @@ SURVIVOR_DEFAULTS.cards[38] = {
   "slot": "passive",
   "rarity": "legendary",
   "icon": "thunder-super",
-  "name": "超導體",
-  "description": "每次連鎖多跳一隻，而且傷害不衰減",
-  "descriptionMelee": "每次連鎖多跳一隻，而且傷害不衰減",
+  "name": "全班手牽手",
+  "description": "每次連鎖多跳一隻，而且傷害不衰減。電的是最後一個。",
+  "descriptionMelee": "每次連鎖多跳一隻，而且傷害不衰減。電的是最後一個。",
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -213,5 +213,5 @@ SURVIVOR_DEFAULTS.cards[38] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每次連鎖多跳一隻，而且傷害不衰減"
+  "descriptionSword": "每次連鎖多跳一隻，而且傷害不衰減。電的是最後一個。"
 };

@@ -52,15 +52,15 @@ slider('特殊招冷卻秒數',4);slider('特殊招傷害倍率',2.5);
 slider('揮擊距離',100);slider('受到傷害減少比例',.2);
 // 八種怪物逐一可編輯，畫面只建立選中的造型與攻擊。
 for(const [i,e] of defaults.enemies.entries()) {choose('enemies',e.id);assert.equal(ui.nodes().filter(n=>n.tag==='canvas'&&n.attrs['aria-label']&&n.attrs['aria-label'].endsWith('角色預覽')).length,1);slider('移動速度',60+i);}
-choose('enemies',defaults.enemies[0].id);ui.nodes().find(n=>n.tag==='button'&&n.attrs['aria-label']==='蘑菇跳跳').fire('click');
+choose('enemies',defaults.enemies[0].id);ui.nodes().filter(n=>n.tag==='button'&&n.attrs['aria-label']==='電子雞').pop().fire('click');
 slider('重量',5);slider('起手預警秒數',1.5);slider('收招停頓秒數',1);slider('四周子彈缺口角度',90);ui.click('使用分階段攻擊：關');
-choose('boss','zone');ui.click('紫霧縮圈：開');slider('縮圈速度（每秒距離）',75);
+choose('boss','zone');ui.click('粉筆灰縮圈：開');slider('縮圈速度（每秒距離）',75);
 choose('boss',defaults.boss.moves[0].id);slider('預警秒數',1.2);
 choose('boss','phases');ui.field('魔王名稱','我的老師');
 choose('stages','pacing');slider('出怪密度倍率',.6);ui.click('穩定出怪');
 choose('stages',defaults.stages[0].id);slider('0 秒起出怪間隔',2.5);
 choose('stages','elites');ui.nodes().find(n=>n.attrs['aria-label']==='啟用精英怪：開').fire('click');slider('精英抽選間隔秒數',25);
-choose('stages','chocobear');ui.field('小頭目名稱','糖衣大熊');slider('糖衣盔甲血量',250);
+choose('stages','chocobear');ui.field('小頭目名稱','糖衣大熊');slider('護脊板血量',250);
 choose('rules','body');ui.click('碰撞只會推開，不會受傷：關');ui.click('身體柔性分離：開');ui.click('重量影響推拉：開');slider('老師重量',50);
 // 每個規則項目的可見標籤不可洩漏原始欄位名。
 for(const id of ['defaults','body','neutral','schoolRules','tuning','build','bossTuning']) {choose('rules',id);for(const n of ui.nodes().filter(n=>n.tag==='input'&&n.type==='range')) assert.match(n.attrs['aria-label'],/[\u3400-\u9fff]/,id+': '+n.attrs['aria-label']);}
@@ -86,7 +86,7 @@ assert.equal(data.playerDefaults.joystickRadius,50);assert.equal(data.playerDefa
 ui=setup({saved:ui.storage});ui.ids.save.fire('click');assert.deepEqual(saved(),data,'重新載入保留全部修改');
 ui.ids.play.fire('click');assert.equal(ui.location.href,'?maker=1&play=1');
 // 前置卡循環與儲存失敗仍擋住試玩。
-choose('cards',defaults.cards[0].id);ui.click('＋ 連發水球');const before=ui.storage['arcade-survivor-maker-v1'];ui.location.href='';ui.ids.play.fire('click');assert.equal(ui.location.href,'');assert.equal(ui.storage['arcade-survivor-maker-v1'],before);assert.ok(ui.ids.makerStatus.textContent.includes('圈'));
+choose('cards',defaults.cards[0].id);ui.click('＋ 手不要停');const before=ui.storage['arcade-survivor-maker-v1'];ui.location.href='';ui.ids.play.fire('click');assert.equal(ui.location.href,'');assert.equal(ui.storage['arcade-survivor-maker-v1'],before);assert.ok(ui.ids.makerStatus.textContent.includes('圈'));
 ui.ids.reset.fire('click');assert.deepEqual(saved(),JSON.parse(vm.runInContext('JSON.stringify(SurvivorData.validate(SurvivorData.defaults()).data)',ui.context)));
 ui=setup({fails:true});ui.ids.play.fire('click');assert.equal(ui.location.href,'');assert.ok(ui.ids.makerStatus.textContent.includes('無法儲存'));
 ui=setup({search:'?editor=1'});assert.equal(ui.state.mode,'maker');ui.ids.makerClose.fire('click');assert.equal(ui.state.mode,'ready');assert.equal(ui.ids.settingsPanel.hidden,false);
@@ -155,7 +155,7 @@ console.log('PASS: shared five-part enemy/teacher editors, folded state, canonic
   assert.equal(saved.schoolRules.staticDamage,21);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('thunder-static');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
-  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：靜電'));
+  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：冬天的靜電'));
 }
 console.log('PASS: ten thunder card stacks, fold/preview persistence, shared numeric edit and old-work reload');
 
@@ -181,7 +181,7 @@ console.log('PASS: ten thunder card stacks, fold/preview persistence, shared num
   assert.equal(saved.schoolRules.fountainPush,beforePush+1);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('water-fountain');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
-  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：噴泉'));
+  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：飲水機壞掉'));
 }
 console.log('PASS: ten water card stacks, fold/preview persistence, shared edit and old-work reload');
 
@@ -207,7 +207,7 @@ console.log('PASS: ten water card stacks, fold/preview persistence, shared edit 
   assert.equal(saved.schoolRules.gustPush,beforePush+1);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('wind-gust');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
-  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：吹飛'));
+  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：考卷吹走了'));
 }
 console.log('PASS: ten wind card stacks, fold/preview persistence, shared edit and old-work reload');
 
@@ -233,14 +233,14 @@ console.log('PASS: ten wind card stacks, fold/preview persistence, shared edit a
   assert.ok(Math.abs(saved.tuning.waterSizePerLevel-(beforePush+.01))<1e-12);
   const reloaded=setup({saved:m.storage});reloaded.tab('cards');reloaded.item('big-water');
   assert.ok(reloaded.nodes().find(n=>n.className==='card-block-stack'));
-  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：水球加大'));
+  assert.ok(!reloaded.ids.editor.textContent.includes('原本組合：水球灌到滿'));
 }
 console.log('PASS: nine support card stacks, fold/preview persistence, shared edit and old-work reload');
 
 // Neutral stacks expose bounded shared refs, persist old feature/power works and preview each card.
 {
  const m=setup();m.tab('cards');
- const edits={wall:'浪花互撞傷害',candy:'炸彈傷害',bird:'小鳥傷害',bank:'金庫每幾顆球成長',split:'分裂角度',magnet:'磁鐵拾取倍率',crown:'王冠減少最大血量',clover:'幸運草稀有權重倍率',cookie:'餅乾回血所需擊倒數'};
+ const edits={wall:'浪花互撞傷害',candy:'炸彈傷害',bird:'八哥傷害',bank:'撲滿每幾顆球成長',split:'分裂角度',magnet:'磁鐵拾取倍率',crown:'獎狀減少最大血量',clover:'籤王稀有權重倍率',cookie:'口糧回血所需擊倒數'};
  for(const id of ['wall','candy','bird','bank','split','magnet','crown','clover','rear','cookie']) {
   m.item('item-'+id);const stacks=m.nodes().filter(n=>n.className==='card-block-stack');
   assert.ok(stacks.length,id);assert.equal(stacks[0].open,false);
@@ -270,7 +270,7 @@ console.log('PASS: ten neutral card stacks, folding/preview, shared bounded edit
  assert.ok(ui.ids.editor.textContent.includes('生出哪種怪'));
  const number=(label,value)=>{const n=ui.nodes().find(n=>n.tag==='input'&&n.type==='range'&&n.attrs['aria-label']===label);assert.ok(n,label);n.value=value;n.fire('input');};
  number('每批怪物數',4);
- ui.click('布丁');
+ ui.click('鐵便當');
  ui.click('預覽');assert.ok(ui.ids.editor.textContent.includes('×4'));
  ui.ids.save.fire('click');
  const data=JSON.parse(ui.storage['arcade-survivor-maker-v1']);
@@ -278,7 +278,7 @@ console.log('PASS: ten neutral card stacks, folding/preview, shared bounded edit
  assert.equal(data.stages[1].waves[0].typeId,'pudding');
  ui.click('試玩');assert.equal(ui.location.href,'?maker=1&play=1&stage=playground');
  const reload=setup({saved:ui.storage});reload.tab('stages');reload.item('playground');
- assert.ok(reload.ids.editor.textContent.includes('生出哪種怪：布丁'));
+ assert.ok(reload.ids.editor.textContent.includes('生出哪種怪：鐵便當'));
  reload.item('pacing');
  const first=reload.nodes().find(n=>n.tag==='input'&&n.attrs['aria-label']==='第一個事件秒數');first.value=100;first.fire('input');
  assert.ok(reload.ids.makerStatus.textContent.includes('事件時間需遞增'));
@@ -370,20 +370,20 @@ console.log('PASS: weakpoint Maker numbers / AND / after-move / multiple parts /
 // 同名phaseCount依範圍語意分開：舊0/1開關、新1..8連斬數值；全程走渲染控件事件。
 ui=setup();ui.ids.makerLink.fire('click');choose('boss','gallery');
 const fieldNode=label=>ui.nodes().find(n=>n.tag==='input'&&n.attrs['aria-label']===label);
-const back=fieldNode('後半場連斬刀數');assert.ok(back);assert.equal(back.type,'range');assert.equal(back.value,5);assert.equal(back.min,1);assert.equal(back.max,8);assert.equal(back.step,1);
-assert.equal(ui.nodes().some(n=>n.attrs.role==='switch'&&n._text.startsWith('後半場連斬刀數')),false);
-slider('後半場連斬刀數',7);ui.nodes().find(n=>n.attrs['aria-label']==='後半場連斬刀數 增加').fire('click');assert.equal(back.value,8);
-slider('前半場連斬刀數',7);choose('boss','weakpoint');
-function assassinFields(){const box=ui.nodes().find(n=>n.tag==='fieldset'&&n.children.some(c=>c.tag==='legend'&&c._text==='雙刃刺客'));assert.ok(box);return ui.nodes(box);}
+const back=fieldNode('後半場連打次數');assert.ok(back);assert.equal(back.type,'range');assert.equal(back.value,5);assert.equal(back.min,1);assert.equal(back.max,8);assert.equal(back.step,1);
+assert.equal(ui.nodes().some(n=>n.attrs.role==='switch'&&n._text.startsWith('後半場連打次數')),false);
+slider('後半場連打次數',7);ui.nodes().find(n=>n.attrs['aria-label']==='後半場連打次數 增加').fire('click');assert.equal(back.value,8);
+slider('前半場連打次數',7);choose('boss','weakpoint');
+function assassinFields(){const box=ui.nodes().find(n=>n.tag==='fieldset'&&n.children.some(c=>c.tag==='legend'&&c._text==='風紀股長'));assert.ok(box);return ui.nodes(box);}
 for(const [label,value]of [['普通部位傷害倍率',.25],['弱點傷害倍率',4],['破架勢蓄力額外倍率',1.8]]){const n=assassinFields().find(n=>n.tag==='input'&&n.attrs['aria-label']===label);assert.ok(n);n.value=value;n.fire('input');}
 ui.ids.save.fire('click');const customWork=saved();const customBoss=customWork.gallery.bosses.find(b=>b.id==='assassin');assert.deepEqual([customBoss.moves[0].blocks.moves[0].effect.sequence.count,customBoss.moves[0].blocks.moves[0].effect.sequence.phaseCount,customBoss.weakpoint.armorMultiplier,customBoss.weakpoint.criticalMultiplier,customBoss.weakpoint.postureChargeMultiplier],[7,8,.25,4,1.8]);
 assert.deepEqual(customWork.boss.weakpoint,defaults.boss.weakpoint);assert.deepEqual(customWork.gallery.bosses[0].weakpoint,defaults.gallery.bosses[0].weakpoint);
-ui=setup({saved:ui.storage});ui.ids.makerLink.fire('click');choose('boss','gallery');assert.equal(fieldNode('前半場連斬刀數').value,7);assert.equal(fieldNode('後半場連斬刀數').value,8);choose('boss','weakpoint');
+ui=setup({saved:ui.storage});ui.ids.makerLink.fire('click');choose('boss','gallery');assert.equal(fieldNode('前半場連打次數').value,7);assert.equal(fieldNode('後半場連打次數').value,8);choose('boss','weakpoint');
 for(const [label,value]of [['普通部位傷害倍率',.25],['弱點傷害倍率',4],['破架勢蓄力額外倍率',1.8]])assert.equal(assassinFields().find(n=>n.attrs['aria-label']===label).value,value);
 choose('boss',defaults.boss.moves[0].id);
 const legacySwitch=()=>ui.nodes().find(n=>n.attrs.role==='switch'&&n._text.startsWith('每個階段是否多一個目標'));assert.ok(legacySwitch());
 const initial=defaults.boss.moves[0].phaseCount;legacySwitch().fire('click');ui.ids.save.fire('click');assert.equal(saved().boss.moves[0].phaseCount,initial?0:1);legacySwitch().fire('click');ui.ids.save.fire('click');assert.equal(saved().boss.moves[0].phaseCount,initial);
-ui.ids.reset.fire('click');ui=setup({saved:ui.storage});ui.ids.makerLink.fire('click');choose('boss','gallery');assert.equal(fieldNode('前半場連斬刀數').value,4);assert.equal(fieldNode('後半場連斬刀數').value,5);choose('boss','weakpoint');
+ui.ids.reset.fire('click');ui=setup({saved:ui.storage});ui.ids.makerLink.fire('click');choose('boss','gallery');assert.equal(fieldNode('前半場連打次數').value,4);assert.equal(fieldNode('後半場連打次數').value,5);choose('boss','weakpoint');
 for(const [label,value]of [['普通部位傷害倍率',.2],['弱點傷害倍率',3],['破架勢蓄力額外倍率',1.5]])assert.equal(assassinFields().find(n=>n.attrs['aria-label']===label).value,value);
 assert.deepEqual(saved().boss.weakpoint,defaults.boss.weakpoint);assert.deepEqual(saved().gallery.bosses[0].weakpoint,defaults.gallery.bosses[0].weakpoint);
 console.log('PASS: Maker renderer control events: numeric 5 / bounds1..8 / plus, 7-8 and five parameters save-reload-reset-reload, teacher/gatekeeper unchanged and legacy phaseCount switch0/1');

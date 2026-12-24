@@ -8,17 +8,17 @@
     const t = data.tuning, b = data.build, n = Math.min(5, level * (e.power || 1));
     if (e.feature) {
       const recipes = {
-        'wind-blade':()=>`水球多穿過一隻怪，產生最遠 ${r.windBladeRange} 格、傷害 ${Math.round(r.windBladeDamage*100)}% 的小風刃；近戰改成追斬。`,
+        'wind-blade':()=>`水球多穿過一隻怪，產生最遠 ${r.windBladeRange} 格、傷害 ${Math.round(r.windBladeDamage*100)}% 的小風刃；拖把和掃把改成多補一下。`,
         'wind-gust':()=>`每 ${r.gustSeconds} 秒，把 ${r.gustRadius} 格內的怪推開 ${r.gustPush} 格。`,
         'wind-refund':()=>`衝刺結束回充 ${r.refundCharge} 格衝刺。`,
         'wind-light':()=>`移速增加 ${Math.round(r.lightSpeed*n*100)}%，拾取範圍增加 ${Math.round(r.lightMagnet*n*100)}%。`,
         'wind-eye':()=>`站定 ${r.eyeWait} 秒，產生 ${r.eyeRadius} 格風牆，擋子彈並每秒推開 ${r.eyePush} 格。`,
         'item-wall':()=>`普攻浪花推開 ${q.wavePush} 格；撞到另一隻怪時兩隻各受 ${q.waveDamage} 傷害，互撞冷卻 ${q.waveCooldown} 秒。`,
-        'item-candy':()=>`打倒怪有 ${Math.round(q.bombChance*100)}% 機率掉糖果炸彈，${q.bombDelay} 秒後炸開 ${q.bombRadius} 格，造成 ${q.bombDamage} 傷害。`,
-        'item-bird':()=>`小鳥在 ${q.birdRadius} 格外繞行，每 ${q.birdSeconds} 秒啄 ${q.birdReach} 格內的怪，造成 ${q.birdDamage} 傷害。`,
-        'item-bank':()=>`每撿 ${q.bankEvery} 顆經驗球，傷害增加 ${q.bankStep*100}%，最多增加 ${q.bankCap*100}%。`,
+        'item-candy':()=>`打倒怪有 ${Math.round(q.bombChance*100)}% 機率掉摔炮，${q.bombDelay} 秒後炸開 ${q.bombRadius} 格，造成 ${q.bombDamage} 傷害。`,
+        'item-bird':()=>`八哥在 ${q.birdRadius} 格外繞行，每 ${q.birdSeconds} 秒啄 ${q.birdReach} 格內的怪，造成 ${q.birdDamage} 傷害。`,
+        'item-bank':()=>`每撿 ${q.bankEvery} 顆彈珠，傷害增加 ${q.bankStep*100}%，最多增加 ${q.bankCap*100}%。`,
         'item-split':()=>`飛行水球命中後分裂兩顆碎片，各造成 ${q.splitDamage*100}% 傷害；碎片只分裂一次，近戰本體不分裂。`,
-        'item-magnet':()=>`經驗球拾取範圍變成 ${q.magnetMultiplier} 倍。`,
+        'item-magnet':()=>`撿彈珠的範圍變成 ${q.magnetMultiplier} 倍。`,
         'item-crown':()=>`傷害增加 ${q.crownDamage*100}%，最大血量減少 ${q.crownHealth}（至少保留 1 點）。`,
         'item-clover':()=>`立即多 1 次重抽，稀有卡抽選權重變成 ${q.luckyRareMultiplier} 倍。`,
         'item-rear':()=>`每次普攻向後方多射一發；近戰改成後方揮擊。`,
@@ -28,16 +28,16 @@
         'multi-water': () => `一次發射 ${1+n} 顆水球。`,
         'onion-dash': () => `走路快 ${Math.round(t.moveSpeedPerLevel*n*100)}%。`,
         'bubble-shield': () => `血條變長，每級多 ${Math.ceil(t.playerHealth/b.shieldHealthDivisor)} 滴血。`,
-        'gem-magnet': () => `在 ${Math.round(t.gemPullRadius*(1+t.magnetPerLevel*n))} 格內把寶石吸過來。`,
+        'gem-magnet': () => `在 ${Math.round(t.gemPullRadius*(1+t.magnetPerLevel*n))} 格內把彈珠吸過來。`,
         'piercing-water': () => `水球可以再穿過 ${n} 隻怪。`,
         'splash-water': () => `打中會濺水花，打到旁邊 ${t.splashBaseRadius+t.splashPerLevel*n} 格內的怪。`,
         'auto-heal': () => `約每 ${(t.autoHealSeconds*Math.pow(b.healIntervalMultiplier,n-1)).toFixed(1)} 秒補 ${Math.ceil(t.playerHealth/20)} 滴血。`,
         'water-attack': () => `打中濺出 ${t.splashBaseRadius+t.splashPerLevel*n} 格大的水花。`,
-        'water-skill': () => `水球和泡泡留下水窪，怪物變慢 ${b.slowSeconds} 秒。`,
+        'water-skill': () => `水球和水桶留下水窪，怪物變慢 ${b.slowSeconds} 秒。`,
         'water-dash': () => `衝刺留下水痕，怪物只剩 ${Math.round(b.slowMultiplier*100)}% 速度。`,
         'water-drop': () => `每第 ${data.schoolRules.bigDropEvery} 下普攻放大到 ${data.schoolRules.bigDropSize} 倍，傷害 ${data.schoolRules.bigDropDamage} 倍並推開 ${data.schoolRules.bigDropPush} 格。`,
         'water-fountain': () => `每 ${data.schoolRules.fountainSeconds} 秒推開 ${data.schoolRules.fountainRadius} 格內的怪，推 ${data.schoolRules.fountainPush} 格並弄濕。`,
-        'water-bubble': () => '衝刺結束取得泡泡盾，擋下一次傷害後消失。',
+        'water-bubble': () => '衝刺結束得到洗手乳泡泡，擋下一次傷害後消失。',
         'water-wet': () => `濕潤的怪多受 ${Math.round(data.schoolRules.wetDamage*100)}% 傷害。`,
         'water-rain': () => `每 ${data.schoolRules.rainSeconds} 秒下雨 ${data.schoolRules.rainDuration} 秒，讓全場怪物變慢又濕潤。`,
         'water-ultimate': () => `每 ${b.ultimateSeconds} 秒一道巨浪掃過怪物。`,
@@ -46,7 +46,7 @@
         'wind-speed': () => `跑得越快，水球發射越快，每級加成 ${Math.round(b.movingRate*100)}%。`,
         'wind-ultimate': () => `龍捲風繞著你，每 ${b.tornadoTick} 秒打到碰到的怪。`,
         'thunder-attack': () => `打中會跳電到 ${b.chainRadius} 格內的另一隻怪。`,
-        'thunder-skill': () => `泡泡炸開會放電，怪物暈 ${b.stunSeconds} 秒。`,
+        'thunder-skill': () => `水桶炸開會放電，怪物暈 ${b.stunSeconds} 秒。`,
         'thunder-counter': () => `受傷時放電，反擊 ${b.counterRadius} 格內的怪。`,
         'thunder-ultimate': () => `每 ${b.cloudSeconds} 秒雷雲劈一隻怪。`,
         'fusion-puddle': () => `水窪讓怪變慢，也對水窪裡的怪追加雷傷。`,
@@ -54,7 +54,7 @@
         'thunder-charge': () => `每擊倒 ${data.schoolRules.chargeKills} 隻怪蓄電，下一次普攻傷害變成 ${data.schoolRules.chargeDamage} 倍並跳電。`,
         'thunder-rod': () => `每 ${data.schoolRules.rodSeconds} 秒放下避雷針，在 ${data.schoolRules.rodRadius} 格內每 ${data.schoolRules.rodTick} 秒打 ${data.schoolRules.rodDamage} 滴血。`,
         'thunder-step': () => `衝刺路線碰到怪物，讓牠暈 ${data.schoolRules.thunderStepStun} 秒。`,
-        'thunder-static': () => `每 ${data.schoolRules.staticSeconds} 秒電到碰到主角的怪物，打 ${data.schoolRules.staticDamage} 滴血。`,
+        'thunder-static': () => `每 ${data.schoolRules.staticSeconds} 秒電到碰到你的怪物，打 ${data.schoolRules.staticDamage} 滴血。`,
         'thunder-super': () => `跳電多 ${data.schoolRules.superconductorJumps} 跳，每跳保留完整傷害。`,
         'fusion-dash': () => `衝刺留下電痕，在 ${b.chainRadius} 格內跳電。`
       };
@@ -120,7 +120,7 @@
     const remembered=debugMemory[JSON.stringify(spec)]||{};
     frame._debugOptions=remembered.options || debugOptions;frame._debugBefore=remembered.before || debugBefore;
     frame._previewPayload = JSON.parse(JSON.stringify({data,spec}));
-    frame.src = new URL('preview.html?v=20261223a', SurvivorPreview.base).href;
+    frame.src = new URL('preview.html?v=20261224a', SurvivorPreview.base).href;
     host.appendChild(title); host.appendChild(frame); host.appendChild(caption);
     active = {host,data,spec,frame};
     if (typeof IntersectionObserver !== 'undefined') {

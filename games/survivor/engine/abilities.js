@@ -31,7 +31,7 @@ globalThis.SurvivorAbilities=(()=>{
     return {...row,damage:row.damage*(c.ability==='active'?gameSettings.bombDamage:PROJECTILE_DAMAGE),radius:row.radius*(c.ability==='active'?gameSettings.bombRadius/SURVIVOR_DEFAULTS.tuning.bombRadius:BUILD_TUNING.fieldRadius/SURVIVOR_DEFAULTS.build.fieldRadius),cooldown:row.cooldown*(c.ability==='active'?gameSettings.bombCooldown:BUILD_TUNING.ultimateSeconds/10)};
   }
   function cooldown(){const a=state.abilities?.active;return a?settings(a.id,a.level).cooldown:gameSettings.bombCooldown;}
-  function name(){const a=state.abilities?.active;return a?SurvivorAbilityCatalog.get(a.id).name:'泡泡炸彈';}
+  function name(){const a=state.abilities?.active;return a?SurvivorAbilityCatalog.get(a.id).name:'打翻水桶';}
   function cast(){const a=state.abilities?.active;if(!enabled()||!a)return false;if(state.mode!=='playing'||state.skillCooldown>0)return true;
     state.skillCooldown=cooldown();SurvivorAbilityActions.start(a.id,a.level);triggerMakerEffects('skill',state.player.x,state.player.y);playSound('water');updateActionControls();return true;
   }

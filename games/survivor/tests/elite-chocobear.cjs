@@ -69,7 +69,7 @@ run('GAME_DATA.elites.enabled=false;GAME_DATA.chocobear.enabled=false;state.stag
 fresh();run('state.stageElapsed=gameSettings.waveSeconds*.5-.01;updateEncounters(0)');assert.equal(run('state.miniboss'),null);
 run('state.stageElapsed+=.01;updateEncounters(0);updateEncounters(0)');assert.equal(run('state.enemies.filter(e=>e.miniboss).length'),1);
 assert.equal(run('bossHud.hidden'),false);
-assert.ok(run("document.getElementById('bossName').textContent.includes('巧克力大熊')"));
+assert.ok(run("document.getElementById('bossName').textContent.includes('超重書包')"));
 // 破甲不穿透、所有攻擊經同一傷害入口；本體死後兩張不同卡，不消耗經驗或普通等級。
 bear();run('damageEnemy(b,99999)');assert.equal(run('b.armor'),0);assert.equal(run('b.hp'),run('b.maxHp'));
 run('hitBuildTarget(b,99999);openEncounterReward()');assert.equal(run('state.mode'),'levelup');assert.equal(run('state.rewardChoices'),2);

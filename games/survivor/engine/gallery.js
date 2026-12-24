@@ -70,7 +70,7 @@ function startTrial(id,weaponId=null) {
   overlay.classList.add('hidden');document.getElementById('trialPanel').hidden=true;
   state.lastTime=performance.now();updateHud();updateCamera();updateActionControls();scheduleFrame();
 }
-function trialMenu(message='王的試煉',data=null) {
+function trialMenu(message='訓導處',data=null) {
   if(data) {const checked=SurvivorData.validate(data);if(!checked.valid)return;trialDraft=checked.data.gallery;}
   const maker=document.getElementById('makerPanel');
   if(maker&&!maker.hidden){trialReturnToMaker=true;maker.hidden=true;}
@@ -91,7 +91,7 @@ function trialMenu(message='王的試煉',data=null) {
     button.onclick=()=>startTrial(b.id);choices.appendChild(button);
   }
 }
-window.openSurvivorTrials=data=>trialMenu('王的試煉',data);
+window.openSurvivorTrials=data=>trialMenu('訓導處',data);
 function closeTrialMenu() {document.getElementById('trialPanel').hidden=true;resetGame();trialDraft=null;if(trialReturnToMaker&&window.openSurvivorMaker){trialReturnToMaker=false;window.openSurvivorMaker();}else showOverlay('ready');}
 function trialDodgeThreat() {
   if(state.trial.actors)return encounterDodgeThreat();

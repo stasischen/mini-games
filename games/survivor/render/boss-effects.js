@@ -31,33 +31,31 @@ function drawBossMovesPlaceholder() {
     for(const skin of bossArtShapes(move))SurvivorArt.draw('move/boss-'+move.id,{context:ctx,...skin,animation:move.recovery>0?'recovery':move.active?'active':'windup',time:state.elapsed,...bossArtContext(move)});
     if(move.recovery>0) {
       // 收招時移除危險區，只用像素亮點提示反擊機會。
-      ctx.save();ctx.fillStyle='#ffcf49';
+      ctx.save();
       const x=state.boss.x,y=state.boss.y-state.boss.r-20;
-      ctx.fillRect(x-2,y,4,14);ctx.fillRect(x-7,y+5,14,4);ctx.restore();continue;
+      SurvivorNeon.lettering(ctx,'★',x,y+14,24,'#ffd23a');ctx.restore();continue;
     }
-    ctx.save(); ctx.strokeStyle = "#c8354b"; ctx.fillStyle = move.active ? "rgba(220,65,83,.38)" : "rgba(220,65,83,.15)"; ctx.lineWidth = 3;
+    ctx.save(); ctx.fillStyle = move.active ? "rgba(255,52,28,.4)" : "rgba(255,52,28,.2)"; ctx.lineWidth = 3;
     if(!move.active)warningFeedback(moveFeedback(bossDefinition(move),'move'),move.warning);
     if(bossKind(move)==='leap' || bossKind(move)==='tracking') {
       const point=move.points[0],x=move.x+deltaX(point.x,move.x),y=move.y+deltaY(point.y,move.y);
       const progress=move.active?1:1-move.warning/Math.max(.001,bossDefinition(move).warning);SurvivorNeon.warning(ctx,x,y,point.r,progress,move.active);
-      if(move.recovery) {ctx.fillStyle='#ffcf49';ctx.font='bold 25px system-ui';ctx.fillText('★ ★',state.boss.x-25,state.boss.y-65);}
+      if(move.recovery) {SurvivorNeon.lettering(ctx,'★ ★',state.boss.x,state.boss.y-65,25,'#ffd23a');}
     } else if(bossKind(move)==='sniper') {
-      ctx.lineWidth=2;ctx.strokeStyle='#e3394e';ctx.beginPath();ctx.moveTo(move.x,move.y);ctx.lineTo(move.x+Math.cos(move.angle)*1400,move.y+Math.sin(move.angle)*1400);SurvivorNeon.stroke(ctx,'orange');
+      ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(move.x,move.y);ctx.lineTo(move.x+Math.cos(move.angle)*1400,move.y+Math.sin(move.angle)*1400);SurvivorNeon.stroke(ctx,'orange');
     } else if(bossKind(move)==='barriers') {
-      ctx.lineWidth=16;ctx.strokeStyle=move.active?'#31595a':'#e35c6d';
+      ctx.lineWidth=16;
       for(const sign of [-1,1]) {ctx.beginPath();ctx.moveTo(move.x+sign*move.wallWidth,move.y-move.radius);ctx.lineTo(move.x+sign*move.wallWidth,move.y+move.radius);SurvivorNeon.stroke(ctx,'orange');}
     } else if (bossKind(move) === "wall") {
       const x = wallX(move); ctx.lineWidth = 20;
-      ctx.strokeStyle = move.active ? "#fff5dd" : "rgba(235,83,101,.55)";
+      ctx.globalAlpha = move.active ? 1 : .6;
       ctx.beginPath(); ctx.moveTo(x,move.y);ctx.lineTo(x,move.y+move.wallHeight);SurvivorNeon.stroke(ctx,'orange');
-      ctx.lineWidth = 2; ctx.strokeStyle = "#d64c65";ctx.strokeRect(move.x,move.y,move.wallWidth,move.wallHeight);
+      ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.strokeStyle = "#ff4a2b";ctx.strokeRect(move.x,move.y,move.wallWidth,move.wallHeight);
     } else if (["dash","combo"].includes(bossKind(move))) {
       const endX = move.x + deltaX(move.endX, move.x), endY = move.y + deltaY(move.endY, move.y);
       const duration = Math.hypot(deltaX(move.endX, move.x), deltaY(move.endY, move.y)) / bossDefinition(move).speed;
       drawLandingShadow(endX, endY + state.boss.r * .85, state.boss.r, move.active ? 1 - move.life / Math.max(.001, duration) : 0);
-      ctx.lineWidth = state.boss.r * 2; ctx.strokeStyle = "rgba(220,65,83,.18)";
-      ctx.beginPath(); ctx.moveTo(move.x, move.y); ctx.lineTo(endX, endY); SurvivorNeon.stroke(ctx,'orange');
-      ctx.lineWidth = 4; ctx.strokeStyle = "#c8354b"; ctx.beginPath(); ctx.moveTo(move.x, move.y); ctx.lineTo(endX, endY); SurvivorNeon.stroke(ctx,'orange');
+      SurvivorNeon.lane(ctx, move.x, move.y, endX, endY, state.boss.r, move.active);
     } else if (bossKind(move) === "rain" || bossKind(move) === "call") {
       for (const rawPoint of move.points) {
         const point = { ...rawPoint, x: move.x + deltaX(rawPoint.x, move.x), y: move.y + deltaY(rawPoint.y, move.y) };
@@ -65,22 +63,25 @@ function drawBossMovesPlaceholder() {
         const progress=move.active?1:1-move.warning/Math.max(.001,bossDefinition(move).warning);SurvivorNeon.warning(ctx,point.x,point.y,point.r,progress,move.active);
         if (bossKind(move) === "rain") {
           const height = move.active ? 0 : move.warning / bossDefinition(move).warning * 70;
-          ctx.fillStyle = "#fff8dd"; ctx.fillRect(point.x - 12, point.y - height - 16, 24, 30); ctx.strokeRect(point.x - 12, point.y - height - 16, 24, 30);
-          ctx.fillStyle = "#713809"; ctx.font = "bold 16px system-ui"; ctx.textAlign = "center"; ctx.fillText("考", point.x, point.y - height + 5);
-          ctx.fillStyle = move.active ? "rgba(220,65,83,.38)" : "rgba(220,65,83,.15)";
+          // 從天而降的考卷，每一張都還沒寫名字。
+          const sheetY = point.y - height; ctx.save(); ctx.translate(point.x, sheetY); ctx.rotate(Math.sin(point.x + height * .08) * .22);
+          ctx.fillStyle = "#fff8e4"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 3; ctx.fillRect(-15, -20, 30, 38); ctx.strokeRect(-15, -20, 30, 38);
+          ctx.fillStyle = "#b9b3a0"; for (const line of [5, 9.5, 14]) ctx.fillRect(-10, line, 20, 1.6);
+          ctx.fillStyle = "#e23a2e"; ctx.font = "900 19px sans-serif"; ctx.textAlign = "center"; ctx.fillText("考", 0, 0); ctx.restore();
         }
       }
     } else if (bossKind(move) === "ring" || bossKind(move) === "cage") {
       if (bossKind(move) === "cage") {
         const radius=move.active ? move.radius*Math.max(0,move.life/bossDefinition(move).duration) : move.radius;
-        ctx.beginPath();ctx.arc(move.x,move.y,radius,0,Math.PI*2);ctx.fill();SurvivorNeon.stroke(ctx,'orange');
+        ctx.beginPath();ctx.arc(move.x,move.y,radius,0,Math.PI*2);SurvivorNeon.danger(ctx,move.active?.5:.36);SurvivorNeon.stroke(ctx,'orange');
       }
       for (const point of ringPoints(move.active ? move : { ...move, life: bossDefinition(move).duration })) {
-        ctx.font = "bold 20px system-ui"; ctx.textAlign = "center"; ctx.fillStyle = move.active ? "#b42f54" : "#78626b"; ctx.fillText("字", point.x, point.y + 7);
+        SurvivorNeon.lettering(ctx, "字", point.x, point.y + 8, 22, move.active ? "#ff5a3a" : "#fff8e4");
       }
       if (bossKind(move) === "ring") {
         const radius = move.active ? Math.hypot(deltaX(ringPoints(move)[0].x, move.x), deltaY(ringPoints(move)[0].y, move.y)) : move.radius;
-        ctx.strokeStyle = "#16804b"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(move.x, move.y, radius, move.angle - bossDefinition(move).gap / 2, move.angle + bossDefinition(move).gap / 2); SurvivorNeon.stroke(ctx,'orange');
+        // 綠色那一段是缺口，可以從這裡鑽出去。
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(move.x, move.y, radius, move.angle - bossDefinition(move).gap / 2, move.angle + bossDefinition(move).gap / 2); SurvivorNeon.stroke(ctx,'green');
       }
     } else if (bossKind(move) === "words" || bossKind(move) === "chalk") {
       const spread = bossDefinition(move).spread;
@@ -91,8 +92,7 @@ function drawBossMovesPlaceholder() {
     } else { ctx.beginPath(); ctx.arc(move.x, move.y, 50, 0, Math.PI * 2); ctx.fill(); SurvivorNeon.stroke(ctx,'orange'); }
     if(!moveFeedback(bossDefinition(move),'move').hint){ctx.restore();continue;}
     const name = BOSS_MOVES.find(row => row.id === move.id).name;
-    ctx.font = "bold 17px system-ui"; ctx.textAlign = "center"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
-    ctx.strokeText(name + (move.active ? "！" : "…"), move.x, move.y - 44); ctx.fillStyle = "#9e253c"; ctx.fillText(name + (move.active ? "！" : "…"), move.x, move.y - 44);
+    SurvivorNeon.lettering(ctx, name + (move.active ? "！" : "…"), move.x, move.y - 46, 18, move.active ? "#ffd23a" : "#fff8e4");
     ctx.restore();
   }
 }
@@ -116,23 +116,21 @@ function drawBossGuidePlaceholder() {
   const guide = bossGuide();
   if (guide) {
     ctx.save(); ctx.translate(guide.x, guide.y);ctx.scale(1/(state.zoom||1),1/(state.zoom||1));
-    ctx.fillStyle = "#fff3cc"; ctx.strokeStyle = "#713809"; ctx.lineWidth = 3;
+    ctx.fillStyle = "#fff8e4"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     SurvivorIcons.draw(ctx, "boss", -16, -16, 32);
-    ctx.rotate(guide.angle); ctx.fillStyle = "#713809";
-    ctx.beginPath(); ctx.moveTo(29, 0); ctx.lineTo(20, -7); ctx.lineTo(20, 7); ctx.closePath(); ctx.fill();
-    if(state.boss.pursuing) {ctx.rotate(-guide.angle);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('快走追上',0,40);}
+    ctx.rotate(guide.angle); ctx.fillStyle = "#ff4a2b"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(33, 0); ctx.lineTo(22, -8); ctx.lineTo(22, 8); ctx.closePath(); ctx.stroke(); ctx.fill();
+    if(state.boss.pursuing) {ctx.rotate(-guide.angle);SurvivorNeon.lettering(ctx,'快步走過來了',0,42,13,'#fff8e4');}
     ctx.restore();
   }
   if (!state.trial && state.boss && state.bossIntro > 0) {
-    ctx.save();ctx.translate(state.width/2,state.height/2-50/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); ctx.font = "bold 24px system-ui"; ctx.textAlign = "center";
-    ctx.strokeStyle = "#fff3cc"; ctx.lineWidth = 6; ctx.strokeText(GAME_DATA.boss.name + "來了！", 0, 0);
-    ctx.fillStyle = "#713809"; ctx.fillText(GAME_DATA.boss.name + "來了！", 0, 0); ctx.restore();
+    ctx.save();ctx.translate(state.width/2,state.height/2-50/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, GAME_DATA.boss.name + "來了！", 0, 0, 34, "#ffd23a"); ctx.restore();
   }
 }
 
 
-// 同一個環狀圓的可見副本：紫霧、圈線及扣血判定都以最短距離為準。
+// 同一個環狀圓的可見副本：粉筆灰、圈線及扣血判定都以最短距離為準。
 function drawBossZone() {
   return SurvivorArt.paint('layer/draw-boss-zone', null, () => drawBossZonePlaceholder.apply(this, arguments));
 }
@@ -144,11 +142,10 @@ function drawBossZonePlaceholder() {
   for (const ox of [-state.worldWidth, 0, state.worldWidth]) for (const oy of [-state.worldHeight, 0, state.worldHeight]) {
     ctx.moveTo(x + ox + z.radius, y + oy); ctx.arc(x + ox, y + oy, z.radius, 0, Math.PI * 2);
   }
-  ctx.fillStyle = "rgba(116,57,155,.28)"; ctx.fill("evenodd");
-  ctx.lineWidth = 4; ctx.strokeStyle = "#b986db";
-  ctx.beginPath(); ctx.arc(x, y, z.radius, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "rgba(250,244,226,.5)"; ctx.fill("evenodd");
+  ctx.beginPath(); ctx.arc(x, y, z.radius, 0, Math.PI * 2); ctx.lineWidth = 9; ctx.strokeStyle = SurvivorNeon.INK; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = "#fff8e4"; ctx.stroke();
   if (z.warning > 0 || z.shrinking) {
-    ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = "#ffe49a";
+    ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = "#ffd23a";
     ctx.beginPath(); ctx.arc(x, y, z.target, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
@@ -157,7 +154,7 @@ function bossZoneGuide() {
   const z = state.bossZone;
   if (!state.boss || !z || bossZoneDistance(state.player) < z.radius - 100) return null;
   const dx = deltaX(z.x, state.player.x), dy = deltaY(z.y, state.player.y), length = Math.max(1, Math.hypot(dx,dy));
-  // 指示放在靠近紫霧的那側邊緣，箭頭朝內。
+  // 指示放在靠近粉筆灰的那側邊緣，箭頭朝內。
   const ux = -dx / length, uy = -dy / length;
   const distance = Math.min((state.width/2-58/(state.zoom||1))/Math.max(.001,Math.abs(ux)), (state.height/2-58/(state.zoom||1))/Math.max(.001,Math.abs(uy)));
   return { x: state.width/2 + ux * distance, y: state.height/2 + uy * distance, angle: Math.atan2(dy,dx) };
@@ -170,17 +167,15 @@ function drawBossZoneGuidePlaceholder() {
   const z = state.bossZone, guide = bossZoneGuide();
   ctx.save();
   if (guide) {
-    ctx.translate(guide.x,guide.y);ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); ctx.fillStyle = "#fff6d6"; ctx.strokeStyle = "#77419c"; ctx.lineWidth = 3;
+    ctx.translate(guide.x,guide.y);ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); ctx.fillStyle = "#fff8e4"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.rotate(guide.angle); ctx.fillStyle = "#77419c";
+    ctx.rotate(guide.angle); ctx.fillStyle = "#2f8f4e";
     ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-8,-11); ctx.lineTo(-3,0); ctx.lineTo(-8,11); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  const text = z.warning > 0 ? `安全圈 ${Math.ceil(z.warning)} 秒後縮小！` : outsideBossZone() ? "回安全圈！紫霧會慢慢扣血" : z.shrinking ? "安全圈縮小中" : "";
+  const text = z.warning > 0 ? `粉筆灰 ${Math.ceil(z.warning)} 秒後飄過來！` : outsideBossZone() ? "快回圈圈裡！粉筆灰會嗆到扣血" : z.shrinking ? "粉筆灰飄過來了" : "";
   if (text) {
-    ctx.save();ctx.translate(state.width/2,(110-(state.viewTop||0))/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); ctx.font = "bold 18px system-ui"; ctx.textAlign = "center";
-    ctx.lineWidth = 5; ctx.strokeStyle = "#fff6e8"; ctx.strokeText(text,0,0);
-    ctx.fillStyle = "#77419c"; ctx.fillText(text,0,0); ctx.restore();
+    ctx.save();ctx.translate(state.width/2,(110-(state.viewTop||0))/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, text, 0, 0, 18, "#fff8e4"); ctx.restore();
   }
 }
 

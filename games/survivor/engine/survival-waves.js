@@ -1,18 +1,18 @@
 // Survival-only pressure. Authored single-weapon works and trials retain their original pacing.
 globalThis.SurvivorWaves=(()=>{
   const rows=[
-    {cap:18,every:1.3,batch:1,hp:1,mass:1,speed:1,name:'糖果小隊',types:['jaben','jaben','otsubon']},
-    {cap:28,every:1.1,batch:2,hp:1.12,mass:1.1,speed:1.04,name:'側翼快襲',types:['jaben','otsubon','otsubon','jelly','mushroom']},
-    {cap:40,every:.95,batch:3,hp:1.28,mass:1.3,speed:1.08,name:'重裝前排',types:['pudding','jaben','jelly','donut','fairy']},
-    {cap:52,every:.85,batch:3,hp:1.48,mass:1.5,speed:1.12,name:'支援混編',types:['jaben','otsubon','pudding','jelly','fairy','pop-candy','mushroom']},
-    {cap:64,every:.75,batch:4,hp:1.7,mass:1.75,speed:1.16,name:'森林大隊',types:['pudding','jaben','otsubon','jelly','donut','pop-candy','fairy','mushroom']}
+    {cap:18,every:1.3,batch:1,hp:1,mass:1,speed:1,name:'作業小隊',types:['jaben','jaben','otsubon']},
+    {cap:28,every:1.1,batch:2,hp:1.12,mass:1.1,speed:1.04,name:'聯絡簿包抄',types:['jaben','otsubon','otsubon','jelly','mushroom']},
+    {cap:40,every:.95,batch:3,hp:1.28,mass:1.3,speed:1.08,name:'便當擋前面',types:['pudding','jaben','jelly','donut','fairy']},
+    {cap:52,every:.85,batch:3,hp:1.48,mass:1.5,speed:1.12,name:'上課偷傳紙條',types:['jaben','otsubon','pudding','jelly','fairy','pop-candy','mushroom']},
+    {cap:64,every:.75,batch:4,hp:1.7,mass:1.75,speed:1.16,name:'整個抽屜倒出來',types:['pudding','jaben','otsubon','jelly','donut','pop-candy','fairy','mushroom']}
   ];
   const formations=[
-    {id:'push',name:'單側推進'},
-    {id:'wings',name:'雙翼包近'},
-    {id:'alternate',name:'分段交替'},
-    {id:'diagonal',name:'斜向切入'},
-    {id:'escort',name:'重裝編隊'}
+    {id:'push',name:'排隊進場'},
+    {id:'wings',name:'左右包抄'},
+    {id:'alternate',name:'一排一排來'},
+    {id:'diagonal',name:'抄近路'},
+    {id:'escort',name:'便當領頭'}
   ];
   function formation(){
     const step=Math.floor(state.stageElapsed/10),pool=state.stageElapsed<30?2:state.stageElapsed<60?4:5;

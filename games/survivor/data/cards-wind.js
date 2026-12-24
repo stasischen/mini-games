@@ -5,7 +5,7 @@ SURVIVOR_DEFAULTS.cards[13] = {
   "slot": "attack",
   "tier": "entry",
   "icon": "wind-attack",
-  "name": "疾風",
+  "name": "電風扇三段",
   "description": "水球飛得更快、更遠",
   "descriptionMelee": "揮擊距離增加。",
   "maxLevel": 5,
@@ -27,9 +27,9 @@ SURVIVOR_DEFAULTS.cards[14] = {
   "slot": "skill",
   "requires": [],
   "icon": "wind-dash",
-  "name": "旋風",
-  "description": "技能產生旋風，衝刺也會留下旋風",
-  "descriptionMelee": "技能產生旋風，衝刺也會留下旋風",
+  "name": "走廊龍捲風",
+  "description": "水桶爆開會產生旋風，衝刺也會留下旋風",
+  "descriptionMelee": "水桶爆開會產生旋風，衝刺也會留下旋風",
   "maxLevel": 5,
   "effects": [
     {
@@ -39,7 +39,7 @@ SURVIVOR_DEFAULTS.cards[14] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "技能產生旋風，衝刺也會留下旋風"
+  "descriptionSword": "水桶爆開會產生旋風，衝刺也會留下旋風"
 };
 
 SURVIVOR_DEFAULTS.cards[15] = {
@@ -48,9 +48,9 @@ SURVIVOR_DEFAULTS.cards[15] = {
   "slot": "dash",
   "requires": [],
   "icon": "wind-speed",
-  "name": "疾行",
+  "name": "下課衝福利社",
   "description": "衝刺與移動時加快水球發射",
-  "descriptionMelee": "衝刺和移動時揮錘更快。",
+  "descriptionMelee": "衝刺和移動時拖把揮得更快。",
   "maxLevel": 5,
   "effects": [
     {
@@ -60,7 +60,7 @@ SURVIVOR_DEFAULTS.cards[15] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "衝刺和移動時揮劍更快。"
+  "descriptionSword": "衝刺和移動時掃把揮得更快。"
 };
 
 SURVIVOR_DEFAULTS.cards[16] = {
@@ -70,9 +70,9 @@ SURVIVOR_DEFAULTS.cards[16] = {
   "tier": "ultimate",
   "requires": [],
   "icon": "wind-ultimate",
-  "name": "環繞龍捲風",
-  "description": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。",
-  "descriptionMelee": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。",
+  "name": "吊扇開到最強",
+  "description": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。總覺得會掉下來。",
+  "descriptionMelee": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。總覺得會掉下來。",
   "maxLevel": 5,
   "effects": [
     {
@@ -82,7 +82,7 @@ SURVIVOR_DEFAULTS.cards[16] = {
     }
   ],
   "rarity": "legendary",
-  "descriptionSword": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。"
+  "descriptionSword": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。總覺得會掉下來。"
 };
 
 SURVIVOR_DEFAULTS.cards[22] = {
@@ -92,7 +92,7 @@ SURVIVOR_DEFAULTS.cards[22] = {
   "tier": "fusion",
   "requires": [],
   "icon": "fusion-storm",
-  "name": "暴風雨",
+  "name": "颱風假前一天",
   "description": "旋風衝刺同時灑下傷敵水窪",
   "descriptionMelee": "旋風衝刺同時灑下傷敵水窪",
   "maxLevel": 5,
@@ -117,9 +117,9 @@ SURVIVOR_DEFAULTS.cards[29] = {
   "slot": "attack",
   "rarity": "rare",
   "icon": "wind-blade",
-  "name": "風刃",
-  "description": "水球多穿一隻，穿透後產生小風刃",
-  "descriptionMelee": "揮擊後追加一次近距離追斬。",
+  "name": "被紙割到",
+  "description": "水球多穿一隻，穿透後產生一道小風刃",
+  "descriptionMelee": "揮擊後追加一次近距離追打。",
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -129,7 +129,7 @@ SURVIVOR_DEFAULTS.cards[29] = {
       "power": 1
     }
   ],
-  "descriptionSword": "揮擊後追加一次近距離追斬。"
+  "descriptionSword": "揮擊後追加一次近距離追打。"
 };
 
 SURVIVOR_DEFAULTS.cards[30] = {
@@ -138,7 +138,7 @@ SURVIVOR_DEFAULTS.cards[30] = {
   "slot": "skill",
   "rarity": "common",
   "icon": "wind-gust",
-  "name": "吹飛",
+  "name": "考卷吹走了",
   "description": "每 8 秒把附近所有怪物推開",
   "descriptionMelee": "每 8 秒把附近所有怪物推開",
   "maxLevel": 1,
@@ -159,7 +159,7 @@ SURVIVOR_DEFAULTS.cards[31] = {
   "slot": "dash",
   "rarity": "rare",
   "icon": "wind-refund",
-  "name": "順風",
+  "name": "順風騎車",
   "description": "衝刺後退回半格衝刺次數",
   "descriptionMelee": "衝刺後退回半格衝刺次數",
   "maxLevel": 1,
@@ -180,9 +180,9 @@ SURVIVOR_DEFAULTS.cards[32] = {
   "slot": "passive",
   "rarity": "common",
   "icon": "wind-light",
-  "name": "輕飄飄",
-  "description": "移速 +10%，撿經驗範圍變大",
-  "descriptionMelee": "移速 +10%，撿經驗範圍變大",
+  "name": "書包沒帶書",
+  "description": "移速 +10%，撿彈珠的範圍變大",
+  "descriptionMelee": "移速 +10%，撿彈珠的範圍變大",
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -192,7 +192,7 @@ SURVIVOR_DEFAULTS.cards[32] = {
       "power": 1
     }
   ],
-  "descriptionSword": "移速 +10%，撿經驗範圍變大"
+  "descriptionSword": "移速 +10%，撿彈珠的範圍變大"
 };
 
 SURVIVOR_DEFAULTS.cards[33] = {
@@ -201,7 +201,7 @@ SURVIVOR_DEFAULTS.cards[33] = {
   "slot": "passive",
   "rarity": "legendary",
   "icon": "wind-eye",
-  "name": "風之眼",
+  "name": "心靜自然涼",
   "description": "站著不動時產生保護風牆",
   "descriptionMelee": "站著不動時產生保護風牆",
   "maxLevel": 1,

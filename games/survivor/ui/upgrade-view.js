@@ -7,7 +7,7 @@ function upgradeCardText(card,current) {
   if(!card.effects)return card.description;
   const text=[SurvivorUpgradeInfo.cardNote(card,activeWeapon()),SurvivorUpgradeInfo.upgradeSummary(GAME_DATA,card,activeWeapon(),current)].filter(Boolean).join(' ');
   if(!state.loadout)return text;
-  const maps={'multi-water':'共用：水球加彈；錘劍擴斬並於Lv3背斬/Lv5全圈；其他武器加覆蓋數量，吸管加寬。','piercing-water':'共用：水球/冰刺加穿透，錘劍及其他武器延伸距離。','splash-water':'共用：水球命中水花；錘劍重招波；其他武器每輪一次附傷。','item-rear':'適用水球、錘、劍的背向攻擊。','item-split':'適用水球；碎片不再分裂。'};
+  const maps={'multi-water':'共用：水球加彈；拖把和掃把擴大揮擊，Lv3加背向、Lv5全圈；其他武器加數量，雷射筆加寬。','piercing-water':'共用：水球和枝仔冰加穿透，拖把、掃把和其他武器延伸距離。','splash-water':'共用：水球命中濺水花；拖把和掃把重招多一波；其他武器每輪一次附傷。','item-rear':'適用水球、拖把、掃把的背向攻擊。','item-split':'適用水球；碎片不再分裂。'};
   return text+(maps[card.id]?' '+maps[card.id]:'');
 }
 function upgradeCardMarkup(card,current) {
@@ -25,7 +25,7 @@ function renderUpgradeLoadout() {
   const interval=manualMode()?Object.entries(w.timing).filter(([key])=>['windup','active','recovery','cooldown'].includes(key)).reduce((n,[,v])=>n+v,0)*effectiveShotInterval()/(w.kind==='melee'?w.interval:SHOT_INTERVAL):effectiveShotInterval();
   const stats=state.pickingWeapon?`選一把武器，移動躲避。本場使用${mode}攻擊。`:`生命 ${Math.ceil(state.player.health)}／${maxPlayerHealth()}<br>普通主擊 ${number(effectiveDamage()*(w.kind==='melee'?w.damageMultiplier:1))}<br>${mode}攻擊間隔 ${number(interval)} 秒`;
   const fusions=UPGRADES.filter(c=>c.schools?.every(id=>(state.schoolRun?.schools||GAME_DATA.schools.map(s=>s.id)).includes(id)));
-  host.innerHTML=`<h3>${state.pickingWeapon?(state.pendingTrial?'Boss試煉':'作品試玩'):'目前配裝'}</h3><b>${state.pickingWeapon?(manualMode()?'手動攻擊':'自動攻擊'):SurvivorIcons.html(w.icon)+upgradeEscape(w.name)}</b><p>${stats}</p>${survivalLoadoutMarkup()}${survivalAbilityMarkup()}<h4>共用專長</h4><div class="loadout-items">${owned.map(c=>`<span>${SurvivorIcons.html(SurvivorUpgradeInfo.cardPresentation(c,w).icon)}${upgradeEscape(SurvivorUpgradeInfo.cardPresentation(c,w).name)} <b>Lv${upgradeLevel(c.id)}</b></span>`).join('')||'<span>尚未取得升級</span>'}</div>${fusions.map(c=>`<p class="fusion-hint"><b>${upgradeEscape(c.name)}</b><br>${c.schools.map(id=>`${upgradeEscape(BUILD_TUNING[id].name)} ${counts[id]||0}/${GAME_DATA.schoolRules.fusionCards}張`).join(' · ')}<br>${upgradeEscape(c.description)}</p>`).join('')}`;
+  host.innerHTML=`<h3>${state.pickingWeapon?(state.pendingTrial?'訓導處':'作品試玩'):'目前配裝'}</h3><b>${state.pickingWeapon?(manualMode()?'手動攻擊':'自動攻擊'):SurvivorIcons.html(w.icon)+upgradeEscape(w.name)}</b><p>${stats}</p>${survivalLoadoutMarkup()}${survivalAbilityMarkup()}<h4>共用專長</h4><div class="loadout-items">${owned.map(c=>`<span>${SurvivorIcons.html(SurvivorUpgradeInfo.cardPresentation(c,w).icon)}${upgradeEscape(SurvivorUpgradeInfo.cardPresentation(c,w).name)} <b>Lv${upgradeLevel(c.id)}</b></span>`).join('')||'<span>尚未取得升級</span>'}</div>${fusions.map(c=>`<p class="fusion-hint"><b>${upgradeEscape(c.name)}</b><br>${c.schools.map(id=>`${upgradeEscape(BUILD_TUNING[id].name)} ${counts[id]||0}/${GAME_DATA.schoolRules.fusionCards}張`).join(' · ')}<br>${upgradeEscape(c.description)}</p>`).join('')}`;
 }
 
 function survivalLoadoutMarkup(){

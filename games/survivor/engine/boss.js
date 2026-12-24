@@ -100,7 +100,7 @@ function fireBossFan(move) {
     const a = move.angle + (i - (move.count - 1) / 2) * spread;
     state.enemyShots.push(takeFromPool(state.enemyShotPool, {
       dodged: false, phaseShot:false, remote:bossKind(move)==='sniper', source: "teacher", feedback:feedbackPayload(moveFeedback(bossDefinition(move),'move')), x: move.x, y: move.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
-      r: ["chalk","sniper"].includes(bossKind(move)) ? 10 : 17, text: ["chalk","sniper"].includes(bossKind(move)) ? "粉筆" : ["作業！", "認真！", "加油！"][i % 3],
+      r: ["chalk","sniper"].includes(bossKind(move)) ? 10 : 17, text: ["chalk","sniper"].includes(bossKind(move)) ? "粉筆" : ["罰寫！", "坐好！", "安靜！"][i % 3],
       damage: bossDefinition(move).damage, life: 4
     }));
   }

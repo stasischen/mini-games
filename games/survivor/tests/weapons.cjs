@@ -65,7 +65,7 @@ assert.equal(run('state.enemies[0].hp'),10000);
 fresh(['multi-water']);run("state.weaponId='candy-sword';state.upgrades['multi-water']=5;state.enemies=[book(50,29)];fireAtNearest({angle:0,dash:true});");
 assert.ok(run('state.enemies[0].hp')<10000);
 // Default labels follow equipment; Maker-authored names and icons survive unchanged.
-fresh();assert.equal(run("SurvivorWeapons.cardPresentation(UPGRADES[0],activeWeapon()).name"),'重錘強化');
+fresh();assert.equal(run("SurvivorWeapons.cardPresentation(UPGRADES[0],activeWeapon()).name"),'拖把吸飽水');
 run("globalThis.customCard={...UPGRADES[0],name:'自己的卡',icon:'health'}");
 assert.equal(run('SurvivorWeapons.cardPresentation(customCard,activeWeapon()).name'),'自己的卡');
 assert.equal(run('SurvivorWeapons.cardPresentation(customCard,activeWeapon()).icon'),'health');

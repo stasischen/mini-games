@@ -10,7 +10,7 @@ assert.equal(run('state.stageElapsed'),0);assert.equal(run('state.elapsed'),150)
 assert.equal(run('state.boss===null && state.bomb===null && !state.enemies.length && !state.enemyShots.length && !state.bossMoves.length && !state.fields.length && !state.vfx.length && !state.keys.size && state.joy===null'),true);
 run('activateSkill();activateDash();tick(1);render();');
 assert.equal(run('state.stageTransition'),1);assert.equal(run('state.bomb'),null);
-assert.ok(run('drawCalls.some(c=>c[0]==="fillText" && c[1]==="第2關：餅乾森林")'));
+assert.ok(run('drawCalls.some(c=>c[0]==="fillText" && c[1]==="第2關：曬到發燙的操場")'));
 assert.equal(run('state.elapsed'),150);
 run('tick(1);tick(.05)');assert.equal(run('state.mode'),'playing');assert.equal(run('state.boss'),null);
 assert.equal(run('state.stageElapsed'),.05);

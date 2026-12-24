@@ -1,7 +1,7 @@
 // Complete gatekeeper trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "gatekeeper",
-  "name": "巨斧守門人",
+  "name": "校門口警衛",
   "artId": "character/gatekeeper",
   "hp": 1800,
   "radius": 34,
@@ -19,7 +19,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "shield",
-      "name": "盾牌重擊",
+      "name": "訪客登記！",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -63,7 +63,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "axe",
-      "name": "巨斧兩段橫掃",
+      "name": "指揮棒左右揮",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -107,7 +107,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "leap",
-      "name": "跳躍重壓",
+      "name": "跳起來抓遲到",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -151,7 +151,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "spin",
-      "name": "旋風斬",
+      "name": "交通指揮大旋轉",
       "minPhase": 2,
       "weight": 1,
       "blocks": {
@@ -195,7 +195,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "charge",
-      "name": "持盾衝鋒",
+      "name": "外送不能進來",
       "minPhase": 1,
       "weight": 1,
       "blocks": {

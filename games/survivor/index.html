@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#142331" />
-  <title>小怪獸</title>
-  <link rel="stylesheet" href="style.css?v=20261223a" />
-  <link rel="stylesheet" href="upgrade.css?v=20261223a" />
-  <link rel="stylesheet" href="maker/style.css?v=20261223a" />
+  <meta name="theme-color" content="#221a24" />
+  <title>學期末再來拿</title>
+  <link rel="stylesheet" href="style.css?v=20261224a" />
+  <link rel="stylesheet" href="upgrade.css?v=20261224a" />
+  <link rel="stylesheet" href="maker/style.css?v=20261224a" />
   <link rel="manifest" href="../../manifest.webmanifest" />
   <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,11 +17,11 @@
   <main class="game-shell">
     <header class="topbar">
       <a class="back" aria-label="回電動間" title="回電動間" href="../../"><span aria-hidden="true"><span data-icon="home" aria-hidden="true"></span></span></a>
-      <h1><span data-icon="monster" aria-hidden="true"></span> 小怪獸</h1>
+      <h1><span data-icon="monster" aria-hidden="true"></span> 學期末再來拿</h1>
       <button id="pauseButton" class="pause-button" type="button" aria-label="暫停與設定" title="暫停與設定"><span data-icon="settings" aria-hidden="true"></span></button>
     </header>
     <section class="stage" id="stage" aria-label="遊戲畫面">
-      <canvas id="gameCanvas" aria-label="藍色水星人在甜點森林躲避小怪獸"></canvas>
+      <canvas id="gameCanvas" aria-label="值日生在學校裡躲開從老師抽屜跑出來的東西"></canvas>
       <div id="bossHud" class="boss-hud" hidden><div id="postureGauge" class="posture-gauge" role="progressbar" aria-label="老師架勢" aria-valuemin="0" aria-valuemax="100" title="老師架勢"><span data-icon="posture" aria-hidden="true"></span></div><div id="bossSummary" class="boss-summary"><strong id="bossName">老師</strong><div class="boss-track"><div id="bossHealthFill" class="boss-health-fill"></div></div></div><div id="bossHealthRows" class="boss-health-rows" hidden></div></div>
       <div class="hud" aria-live="polite">
         <div class="health-wrap"><span class="health-label"><span data-icon="health" aria-hidden="true"></span>血條</span><div class="health-track"><div id="healthFill" class="health-fill"></div></div></div>
@@ -30,7 +30,7 @@
       </div>
       <div id="enemyNotice" class="enemy-notice" role="status" hidden></div>
       <div id="actionControls" class="action-controls" hidden aria-label="動作按鈕"><button id="attackButton" class="action-button attack-button" type="button" aria-label="普攻：點按攻擊，按住聚氣，拖曳瞄準"><span></span></button><button id="specialButton" class="action-button special-button" type="button" aria-label="特殊：按住拖曳，放開出招"><span></span></button>
-        <button id="skillButton" aria-label="泡泡炸彈" class="action-button skill-button" type="button"><span aria-hidden="true"><span data-icon="skill" aria-hidden="true"></span></span></button>
+        <button id="skillButton" aria-label="打翻水桶" class="action-button skill-button" type="button"><span aria-hidden="true"><span data-icon="skill" aria-hidden="true"></span></span></button>
         <button id="dashButton" aria-label="衝刺" class="action-button dash-button" type="button"><span aria-hidden="true"><span data-icon="dash" aria-hidden="true"></span></span></button>
       </div>
       <div id="overlay" class="overlay">
@@ -41,8 +41,8 @@
             <button id="trialConfirmNo" class="settings-action" type="button" aria-label="取消，保留這一局" title="取消"><span data-icon="close" aria-hidden="true"></span></button>
           </div>
         </section>
-        <section id="trialPanel" class="trial-panel" hidden aria-label="王的試煉選單">
-          <h2 id="trialTitle">王的試煉</h2><div id="trialChoices" class="trial-choices"></div>
+        <section id="trialPanel" class="trial-panel" hidden aria-label="訓導處選單">
+          <h2 id="trialTitle">訓導處</h2><div id="trialChoices" class="trial-choices"></div>
           <button id="trialBack" class="settings-action" type="button" aria-label="回開始畫面" title="回開始畫面"><span data-icon="home" aria-hidden="true"></span></button>
         </section>
         <section id="upgradePanel" class="upgrade-panel" hidden aria-label="選擇升級">
@@ -72,25 +72,25 @@
             <button id="closeSettingsButton" class="settings-action settings-done" type="button">完成</button>
           </div>
         </section>
-        <div class="message-card">
-          <div id="messageIcon" class="message-icon" aria-hidden="true"><span data-icon="onion-dash" aria-hidden="true"></span></div>
-          <h2 id="messageTitle">小怪獸</h2>
-          <p id="messageText">用方向鍵、WASD 或手指搖桿移動，躲開甲本！</p>
-          <button id="trialEntry" class="settings-action trial-entry" type="button" aria-label="王的試煉" title="王的試煉"><span data-icon="boss" aria-hidden="true"></span></button>
+        <div class="message-card" data-mode="ready">
+          <div id="messageIcon" class="message-icon" aria-hidden="true"><span data-icon="monster" aria-hidden="true"></span></div>
+          <h2 id="messageTitle">學期末再來拿</h2>
+          <p id="messageText">老師的抽屜沒鎖，沒收的東西全跑出來了，今天剛好輪到你當值日生。</p>
+          <button id="trialEntry" class="settings-action trial-entry" type="button" aria-label="訓導處" title="訓導處"><span data-icon="boss" aria-hidden="true"></span><b>訓導處</b></button>
           <button id="settingsButton" class="settings-action menu-settings gear-button" type="button" aria-label="設定" title="設定"><span data-icon="settings" aria-hidden="true"></span></button>
           <div id="pauseBuild" class="pause-build" hidden>
           <h3>本局配裝與共用專長</h3>
           <div id="buildSlots" class="build-slots" aria-label="本局配裝與共用專長"></div>
           <details class="tree-details"><summary>能力、合體與解鎖條件</summary><p class="skill-rule-hint">卡片依作品設定等級上限；同流派 3 張變身、5 張解鎖終極；雙流派各 2 張解鎖合體。</p><div id="settingsSkillTree" class="skill-tree"></div></details>
           </div>
-          <label id="survivalRoutePicker" class="survival-route">選擇本局路線
+          <label id="survivalRoutePicker" class="survival-route">今天掃哪裡
             <select id="survivalRoute" aria-label="生存路線">
-              <option value="forest">森林旅程：糖果森林 → 餅乾森林</option>
-              <option value="coast">清涼旅程：汽水海岸 → 冰淇淋雪原</option>
-              <option value="garden">甜蜜旅程：果醬花園 → 焦糖熔岩地</option>
-            </select><small>每條兩關 · 地景皆可自由通行</small>
+              <option value="forest">教室路線：放學後的教室 → 操場</option>
+              <option value="coast">福利社路線：福利社 → 游泳池</option>
+              <option value="garden">走廊路線：穿堂走廊 → 蒸飯室</option>
+            </select><small>每條兩關。用搖桿或方向鍵跑，水桶一打翻就清場。</small>
           </label>
-          <button id="startButton" class="start-button" type="button">開始遊戲</button>
+          <button id="startButton" class="start-button" type="button">開始打掃</button>
         </div>
       </div>
       <section id="makerPanel" class="maker-room" hidden aria-label="自己設計">
@@ -100,16 +100,16 @@
         <footer class="maker-footer"><p id="makerStatus" role="status" aria-live="polite"></p><button id="play" class="start-button" type="button"><span data-icon="play" aria-hidden="true"></span> 試玩</button><button id="playSurvival" class="settings-action" type="button">試玩生存配裝</button></footer>
       </section>
     </section>
-    <footer class="help">移動：方向鍵／WASD／搖桿　空白鍵：衝刺　E：泡泡炸彈　Esc：暫停</footer>
+    <footer class="help">移動：方向鍵／WASD／搖桿　空白鍵：衝刺　E：打翻水桶　Esc：暫停</footer>
   </main>
-  <script src="icons.js?v=20261223a"></script>
-  <script src="data/manifest.js?v=20261223a"></script><script src="data/load.js?v=20261223a"></script>
-  <script src="data/schema.js?v=20261223a"></script>
-  <script src="preview.js?v=20261223a"></script>
-  <script src="manifest.js?v=20261223a"></script><script src="game.js?v=20261223a"></script>
+  <script src="icons.js?v=20261224a"></script>
+  <script src="data/manifest.js?v=20261224a"></script><script src="data/load.js?v=20261224a"></script>
+  <script src="data/schema.js?v=20261224a"></script>
+  <script src="preview.js?v=20261224a"></script>
+  <script src="manifest.js?v=20261224a"></script><script src="game.js?v=20261224a"></script>
   <script>document.querySelectorAll("[data-icon]").forEach(node => SurvivorIcons.set(node, node.dataset.icon));</script>
-  <script src="practice-host.js?v=20261223a"></script>
-  <script src="maker/manifest.js?v=20261223a"></script><script src="maker/load.js?v=20261223a"></script>
+  <script src="practice-host.js?v=20261224a"></script>
+  <script src="maker/manifest.js?v=20261224a"></script><script src="maker/load.js?v=20261224a"></script>
   <script src="../../register-sw.js" defer></script>
 </body>
 </html>

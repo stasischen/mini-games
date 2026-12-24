@@ -3,9 +3,9 @@ SURVIVOR_DEFAULTS.cards[0] = {
   "id": "big-water",
   "slot": "attack",
   "icon": "big-water",
-  "name": "水球加大",
-  "description": "水球更大、傷害更高",
-  "descriptionMelee": "揮擊範圍變大、傷害更高。",
+  "name": "水球灌到滿",
+  "description": "水球更大、傷害更高。水龍頭直接開到底。",
+  "descriptionMelee": "揮拖把的範圍變大、傷害更高。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -16,16 +16,16 @@ SURVIVOR_DEFAULTS.cards[0] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "揮擊範圍變大、傷害更高。"
+  "descriptionSword": "揮掃把的範圍變大、傷害更高。"
 };
 
 SURVIVOR_DEFAULTS.cards[1] = {
   "id": "rapid-water",
   "slot": "attack",
   "icon": "rapid-water",
-  "name": "連發水球",
+  "name": "手不要停",
   "description": "每級縮短原發射間隔 10%，五級約為原本兩倍射速",
-  "descriptionMelee": "每級縮短原揮錘間隔 10%",
+  "descriptionMelee": "每級縮短原揮拖把間隔 10%",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -36,16 +36,16 @@ SURVIVOR_DEFAULTS.cards[1] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "每級縮短原揮劍間隔 10%"
+  "descriptionSword": "每級縮短原揮掃把間隔 10%"
 };
 
 SURVIVOR_DEFAULTS.cards[2] = {
   "id": "multi-water",
   "slot": "attack",
   "icon": "multi-water",
-  "name": "多重水球",
-  "description": "每次多發一顆",
-  "descriptionMelee": "揮擊角度變大。",
+  "name": "雙手都拿",
+  "description": "每次多發一顆水球",
+  "descriptionMelee": "揮拖把的角度變大。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -56,16 +56,16 @@ SURVIVOR_DEFAULTS.cards[2] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "橫斬角度與突刺寬度增加。"
+  "descriptionSword": "橫掃角度與前刺寬度增加。"
 };
 
 SURVIVOR_DEFAULTS.cards[3] = {
   "id": "onion-dash",
   "slot": "passive",
   "icon": "onion-dash",
-  "name": "洋蔥衝刺",
-  "description": "移動速度提升",
-  "descriptionMelee": "移動速度提升",
+  "name": "廁所快來不及了",
+  "description": "移動速度提升。憋著的人跑得最快。",
+  "descriptionMelee": "移動速度提升。憋著的人跑得最快。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -76,16 +76,16 @@ SURVIVOR_DEFAULTS.cards[3] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "移動速度提升"
+  "descriptionSword": "移動速度提升。憋著的人跑得最快。"
 };
 
 SURVIVOR_DEFAULTS.cards[4] = {
   "id": "bubble-shield",
   "slot": "passive",
   "icon": "bubble-shield",
-  "name": "泡泡護盾",
-  "description": "血條變長一點，並回一點血",
-  "descriptionMelee": "血條變長一點，並回一點血",
+  "name": "阿嬤覺得你冷",
+  "description": "血條變長一點，並回一點血。多穿一件就對了。",
+  "descriptionMelee": "血條變長一點，並回一點血。多穿一件就對了。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -96,16 +96,16 @@ SURVIVOR_DEFAULTS.cards[4] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "血條變長一點，並回一點血"
+  "descriptionSword": "血條變長一點，並回一點血。多穿一件就對了。"
 };
 
 SURVIVOR_DEFAULTS.cards[5] = {
   "id": "gem-magnet",
   "slot": "passive",
   "icon": "gem-magnet",
-  "name": "寶石磁鐵",
-  "description": "撿取範圍提升",
-  "descriptionMelee": "撿取範圍提升",
+  "name": "自然課磁鐵",
+  "description": "撿彈珠的範圍提升。用完忘記還給老師。",
+  "descriptionMelee": "撿彈珠的範圍提升。用完忘記還給老師。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -116,16 +116,16 @@ SURVIVOR_DEFAULTS.cards[5] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "撿取範圍提升"
+  "descriptionSword": "撿彈珠的範圍提升。用完忘記還給老師。"
 };
 
 SURVIVOR_DEFAULTS.cards[6] = {
   "id": "piercing-water",
   "slot": "attack",
   "icon": "piercing-water",
-  "name": "穿透水球",
+  "name": "連後面那個也濕",
   "description": "水球多穿透一隻敵人",
-  "descriptionMelee": "揮擊距離每級增加 10%。",
+  "descriptionMelee": "揮拖把的距離每級增加 10%。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -136,14 +136,14 @@ SURVIVOR_DEFAULTS.cards[6] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "揮擊距離每級增加 10%。"
+  "descriptionSword": "揮掃把的距離每級增加 10%。"
 };
 
 SURVIVOR_DEFAULTS.cards[7] = {
   "id": "splash-water",
   "slot": "attack",
   "icon": "splash-water",
-  "name": "水花四濺",
+  "name": "旁邊的也遭殃",
   "description": "命中時造成小範圍傷害",
   "descriptionMelee": "命中時造成小範圍傷害",
   "maxLevel": 5,
@@ -163,9 +163,9 @@ SURVIVOR_DEFAULTS.cards[8] = {
   "id": "auto-heal",
   "slot": "passive",
   "icon": "auto-heal",
-  "name": "自動補血",
-  "description": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔",
-  "descriptionMelee": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔",
+  "name": "保健室阿姨",
+  "description": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔。擦什麼都是優碘。",
+  "descriptionMelee": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔。擦什麼都是優碘。",
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -176,14 +176,14 @@ SURVIVOR_DEFAULTS.cards[8] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔"
+  "descriptionSword": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔。擦什麼都是優碘。"
 };
 
 SURVIVOR_DEFAULTS.cards[39] = {
   "id": "item-wall",
-  "name": "浪花水球",
+  "name": "不要推擠",
   "description": "水球推開怪物，撞到別隻怪物時兩隻都受傷。",
-  "descriptionMelee": "揮錘推得更遠，撞到別隻怪物時兩隻都受傷。",
+  "descriptionMelee": "拖把推得更遠，撞到別隻怪物時兩隻都受傷。",
   "icon": "item-wall",
   "maxLevel": 1,
   "slot": "attack",
@@ -197,14 +197,14 @@ SURVIVOR_DEFAULTS.cards[39] = {
       "power": 1
     }
   ],
-  "descriptionSword": "揮劍推得更遠，撞到別隻怪物時兩隻都受傷。"
+  "descriptionSword": "掃把推得更遠，撞到別隻怪物時兩隻都受傷。"
 };
 
 SURVIVOR_DEFAULTS.cards[40] = {
   "id": "item-candy",
-  "name": "爆爆糖",
-  "description": "打倒怪物有 10% 機率掉小炸彈。",
-  "descriptionMelee": "打倒怪物有 10% 機率掉小炸彈。",
+  "name": "口袋裡的摔炮",
+  "description": "打倒怪物有 10% 機率掉一顆會爆的摔炮。",
+  "descriptionMelee": "打倒怪物有 10% 機率掉一顆會爆的摔炮。",
   "icon": "item-candy",
   "maxLevel": 1,
   "slot": "passive",
@@ -218,14 +218,14 @@ SURVIVOR_DEFAULTS.cards[40] = {
       "power": 1
     }
   ],
-  "descriptionSword": "打倒怪物有 10% 機率掉小炸彈。"
+  "descriptionSword": "打倒怪物有 10% 機率掉一顆會爆的摔炮。"
 };
 
 SURVIVOR_DEFAULTS.cards[41] = {
   "id": "item-bird",
-  "name": "小鳥跟班",
-  "description": "小鳥繞著你飛，啄附近的怪物。",
-  "descriptionMelee": "小鳥繞著你飛，啄附近的怪物。",
+  "name": "校園八哥",
+  "description": "八哥繞著你飛，啄附近的怪物。牠連便當都敢搶。",
+  "descriptionMelee": "八哥繞著你飛，啄附近的怪物。牠連便當都敢搶。",
   "icon": "item-bird",
   "maxLevel": 1,
   "slot": "passive",
@@ -239,14 +239,14 @@ SURVIVOR_DEFAULTS.cards[41] = {
       "power": 1
     }
   ],
-  "descriptionSword": "小鳥繞著你飛，啄附近的怪物。"
+  "descriptionSword": "八哥繞著你飛，啄附近的怪物。牠連便當都敢搶。"
 };
 
 SURVIVOR_DEFAULTS.cards[42] = {
   "id": "item-bank",
-  "name": "小金庫",
-  "description": "每撿 10 顆經驗球傷害 +1%，最多 +30%。",
-  "descriptionMelee": "每撿 10 顆經驗球傷害 +1%，最多 +30%。",
+  "name": "小豬撲滿",
+  "description": "每撿 10 顆彈珠傷害 +1%，最多 +30%。",
+  "descriptionMelee": "每撿 10 顆彈珠傷害 +1%，最多 +30%。",
   "icon": "item-bank",
   "maxLevel": 1,
   "slot": "passive",
@@ -260,14 +260,14 @@ SURVIVOR_DEFAULTS.cards[42] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每撿 10 顆經驗球傷害 +1%，最多 +30%。"
+  "descriptionSword": "每撿 10 顆彈珠傷害 +1%，最多 +30%。"
 };
 
 SURVIVOR_DEFAULTS.cards[43] = {
   "id": "item-split",
-  "name": "分裂水球",
+  "name": "一顆變兩顆",
   "description": "水球打倒怪物時分裂成兩發；碎片不再分裂。",
-  "descriptionMelee": "只改變飛行水球；棒棒糖錘本體不會分裂。",
+  "descriptionMelee": "只改變飛行水球；濕拖把本體不會分裂。",
   "icon": "item-split",
   "maxLevel": 1,
   "slot": "attack",
@@ -281,14 +281,14 @@ SURVIVOR_DEFAULTS.cards[43] = {
       "power": 1
     }
   ],
-  "descriptionSword": "只改變飛行水球；糖果大劍本體不會分裂。"
+  "descriptionSword": "只改變飛行水球；竹掃把本體不會分裂。"
 };
 
 SURVIVOR_DEFAULTS.cards[44] = {
   "id": "item-magnet",
-  "name": "磁鐵",
-  "description": "拾取範圍變成 2.5 倍。",
-  "descriptionMelee": "拾取範圍變成 2.5 倍。",
+  "name": "整盒磁鐵",
+  "description": "撿彈珠的範圍變成 2.5 倍。",
+  "descriptionMelee": "撿彈珠的範圍變成 2.5 倍。",
   "icon": "item-magnet",
   "maxLevel": 1,
   "slot": "passive",
@@ -302,14 +302,14 @@ SURVIVOR_DEFAULTS.cards[44] = {
       "power": 1
     }
   ],
-  "descriptionSword": "拾取範圍變成 2.5 倍。"
+  "descriptionSword": "撿彈珠的範圍變成 2.5 倍。"
 };
 
 SURVIVOR_DEFAULTS.cards[45] = {
   "id": "item-crown",
-  "name": "王冠",
-  "description": "詛咒：傷害 +30%，最大血量 -18。",
-  "descriptionMelee": "詛咒：傷害 +30%，最大血量 -18。",
+  "name": "模範生獎狀",
+  "description": "傷害 +30%，最大血量 -18。得獎的人壓力很大。",
+  "descriptionMelee": "傷害 +30%，最大血量 -18。得獎的人壓力很大。",
   "icon": "item-crown",
   "maxLevel": 1,
   "slot": "passive",
@@ -323,12 +323,12 @@ SURVIVOR_DEFAULTS.cards[45] = {
       "power": 1
     }
   ],
-  "descriptionSword": "詛咒：傷害 +30%，最大血量 -18。"
+  "descriptionSword": "傷害 +30%，最大血量 -18。得獎的人壓力很大。"
 };
 
 SURVIVOR_DEFAULTS.cards[46] = {
   "id": "item-clover",
-  "name": "幸運草",
+  "name": "抽到籤王",
   "description": "立即多一次重抽，稀有卡更容易出現。",
   "descriptionMelee": "立即多一次重抽，稀有卡更容易出現。",
   "icon": "item-clover",
@@ -349,9 +349,9 @@ SURVIVOR_DEFAULTS.cards[46] = {
 
 SURVIVOR_DEFAULTS.cards[47] = {
   "id": "item-rear",
-  "name": "後射",
-  "description": "每次普攻同時向後方多射一發。",
-  "descriptionMelee": "每次揮錘也向後揮擊。",
+  "name": "後面也長眼睛",
+  "description": "每次普攻同時向後方多射一發。跟老師學的。",
+  "descriptionMelee": "每次揮拖把也向後揮一下。跟老師學的。",
   "icon": "item-rear",
   "maxLevel": 1,
   "slot": "attack",
@@ -365,14 +365,14 @@ SURVIVOR_DEFAULTS.cards[47] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每次揮劍也向後揮擊。"
+  "descriptionSword": "每次揮掃把也向後揮一下。跟老師學的。"
 };
 
 SURVIVOR_DEFAULTS.cards[48] = {
   "id": "item-cookie",
-  "name": "回力餅乾",
-  "description": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。",
-  "descriptionMelee": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。",
+  "name": "營養口糧",
+  "description": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。很乾，配水。",
+  "descriptionMelee": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。很乾，配水。",
   "icon": "item-cookie",
   "maxLevel": 1,
   "slot": "passive",
@@ -386,5 +386,5 @@ SURVIVOR_DEFAULTS.cards[48] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。"
+  "descriptionSword": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。很乾，配水。"
 };
