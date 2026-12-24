@@ -145,6 +145,8 @@ a:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 3px; }
 /* 右手動作區；四個圓鍵各有獨立 pointer capture，左半仍留給搖桿。 */
 .action-button[hidden] { display: none; }
 .action-controls.manual-controls { --manual-size: clamp(52px, 17vh, 76px); width: calc(var(--manual-size) * 2.65); height: calc(var(--manual-size) * 3.25); }
+/* 直拿時畫面轉了 90 度，遊戲的高是手機的寬。 */
+@media (orientation: portrait) { .action-controls.manual-controls { --manual-size: clamp(52px, 17vw, 76px); } }
 .manual-controls .action-button { position: absolute; padding: 5px; }
 .manual-controls .attack-button { width: calc(var(--manual-size) * 1.15); height: calc(var(--manual-size) * 1.15); right: 0; bottom: calc(var(--manual-size) * 1.05); }
 .manual-controls .special-button { width: var(--manual-size); height: var(--manual-size); left: 0; top: calc(var(--manual-size) * .25); }
@@ -228,7 +230,8 @@ a:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 3px; }
 
 /* 街機式抬頭顯示：版位。 */
 .hud { top:0; left:0; right:0; height:86px; z-index:2; }
-.hud .health-wrap { position:absolute; top:calc(max(10px,var(--safe-top)) + 5px); left:max(10px,var(--safe-left)); display:flex; align-items:center; gap:8px; width:208px; max-width:calc(100vw - 250px); min-width:0; height:62px; padding:4px; border:1px solid rgba(120,207,255,.5); border-radius:14px; background:rgba(24,20,48,.72); }
+/* 寬度跟著遊戲畫面算，不能用 100vw：直拿時 100vw 是遊戲的高，名字會被擠掉。 */
+.hud .health-wrap { position:absolute; top:calc(max(10px,var(--safe-top)) + 5px); left:max(10px,var(--safe-left)); display:flex; align-items:center; gap:8px; width:232px; max-width:calc(50% - 70px); min-width:0; height:62px; padding:4px; border:1px solid rgba(120,207,255,.5); border-radius:14px; background:rgba(24,20,48,.72); }
 .hud-avatar { display:block; flex:0 0 54px; width:54px; height:54px; border:2px solid #78cfff; border-radius:50%; background:radial-gradient(circle at 35% 28%,#3b4b83,#211b43 72%); box-shadow:0 0 10px rgba(53,185,255,.45); image-rendering:auto; }
 .hud-player-details { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:22px 8px; align-items:center; column-gap:6px; flex:1; min-width:0; }
 .hud-player-name { overflow:hidden; color:#e8f6ff; font:800 14px/20px ui-rounded,system-ui,sans-serif; white-space:nowrap; text-overflow:ellipsis; }
