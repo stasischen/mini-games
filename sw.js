@@ -2,7 +2,7 @@
 // 網站根目錄（sw.js 所在資料夾）底下的檔案一律先問網路並更新快取，確保 ?v= 新版會立即生效；
 // 只有離線時才退回存過的檔案。存檔一律去掉 ?v=，同一個檔案只留最新一份。
 // 第一次進來只存目錄頁的外殼；每個遊戲等到打開才存（見 saveForOffline），不會一次下載全部遊戲。
-const CACHE_NAME = 'arcade-games-20261223a';
+const CACHE_NAME = 'arcade-games-20261224a';
 // 改名前留下的快取（四個字母開頭、後面接版號），換版時一起清掉。
 const OLD_CACHE = /^(?!mini)[a-z]{4}-games-(?:v\d+|\d{8}[a-z])$/;
 const ROOT = new URL('./', self.location.href).pathname;
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   'games/survivor/data/cards-thunder.js',
   'games/survivor/data/cards-wind.js',
   'games/survivor/data/cards-water.js',
+  'games/survivor/data/old-names.js',
   'games/survivor/data/stages.js',
   'games/survivor/data/gallery.js',
   'games/survivor/data/boss.js',

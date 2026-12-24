@@ -169,7 +169,7 @@ SURVIVOR_DEFAULTS.boss = {
   "moves": [
     {
       "id": "words",
-      "name": "發射國字",
+      "name": "罰寫十遍",
       "kind": "words",
       "warning": 0.9,
       "minPhase": 1,
@@ -193,7 +193,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "chalk",
-      "name": "粉筆連射",
+      "name": "粉筆連發",
       "kind": "chalk",
       "warning": 0.9,
       "minPhase": 1,
@@ -217,7 +217,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "dash",
-      "name": "黑板擦衝撞",
+      "name": "板擦突擊",
       "kind": "dash",
       "warning": 0.9,
       "minPhase": 1,
@@ -241,7 +241,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "rain",
-      "name": "考卷雨",
+      "name": "考卷發下來",
       "kind": "rain",
       "warning": 0.9,
       "minPhase": 1,
@@ -289,7 +289,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "summon",
-      "name": "叫小怪",
+      "name": "叫小老師來",
       "kind": "summon",
       "warning": 0.9,
       "minPhase": 1,
@@ -313,7 +313,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "ring",
-      "name": "寫黑板罰站",
+      "name": "去後面罰站",
       "kind": "ring",
       "warning": 0.9,
       "minPhase": 1,
@@ -337,7 +337,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "chalk-wall",
-      "name": "粉筆牆",
+      "name": "粉筆灰牆",
       "kind": "wall",
       "warning": 1.2,
       "minPhase": 1,
@@ -361,7 +361,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "shrinking-ring",
-      "name": "衝刺縮圈",
+      "name": "全班圍過來",
       "kind": "cage",
       "warning": 1.2,
       "minPhase": 2,
@@ -409,7 +409,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "chalk-snipe",
-      "name": "粉筆狙擊",
+      "name": "粉筆神射手",
       "kind": "sniper",
       "warning": 0.8,
       "minPhase": 1,
@@ -457,7 +457,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "eraser-combo",
-      "name": "黑板擦連衝",
+      "name": "板擦連環拍",
       "kind": "combo",
       "warning": 0.6,
       "minPhase": 2,
@@ -481,7 +481,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "tracking-call",
-      "name": "點名追蹤",
+      "name": "點到你為止",
       "kind": "tracking",
       "warning": 1.5,
       "minPhase": 3,

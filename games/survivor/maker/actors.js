@@ -99,12 +99,12 @@ SurvivorMakerModules['actors'] = function (ctx) {
         config.parts.push({id:'part-'+index,anchor:'weakpoint',radiusScale:1,angleDegrees:0,arcDegrees:360,mode:'any',duration:1.5,conditions:[{type:'recovery'}]});ctx.changed();ctx.render();
       });
     }
-    ctx.el('p','環境／誘餌條件由共用 triggerBossWeakpoint 事件入口觸發；此卡不新增場景機關。試老師可從招式頁進練習，守門人從王的試煉進入。',host);
+    ctx.el('p','環境／誘餌條件由共用 triggerBossWeakpoint 事件入口觸發；此卡不新增場景機關。試老師可從招式頁進練習，校門口警衛從訓導處進入。',host);
   }
   function drawBoss() {
     if(ctx.selected.boss==='weakpoint'){drawWeakpointEditor();return;}
     if(ctx.selected.boss==='gallery') {
-      const p=ctx.panel('王的試煉 · 圓形競技場'),g=ctx.draft.gallery;
+      const p=ctx.panel('訓導處 · 圓形競技場'),g=ctx.draft.gallery;
       ctx.range(p,g,'arenaRadius',[200,300,10],'競技場半徑');ctx.range(p,g,'entrySeconds',[1,5,.1],'入口預警秒數');ctx.range(p,g,'wallStun',[1,5,.1],'撞牆暈眩秒數');
       ctx.range(p,g,'hazardLimit',[1,32,1],'危險區上限');ctx.range(p,g,'summonLimit',[1,16,1],'召喚物上限');
       const hazard=ctx.el('fieldset',undefined,p);ctx.el('legend','共用地面危險區積木（供後續 Boss 使用）',hazard);
@@ -120,9 +120,9 @@ SurvivorMakerModules['actors'] = function (ctx) {
           ctx.range(field,s.shape,'radius',[30,200,5],'形狀半徑');if(['sector','ring'].includes(s.shape.type))ctx.range(field,s.shape,'angle',[0,360,5],s.shape.type==='ring'?'安全缺口角度':'扇形角度');
           for(const [key,bounds,label] of [['windup',[.6,3,.05],'預警'],['active',[.1,4,.05],'出手'],['recovery',[.2,3,.05],'收招'],['cooldown',[.1,8,.1],'冷卻']])ctx.range(field,s.timing,key,bounds,label+'秒數');
           ctx.range(field,s.effect,'damage',[0,40,1],'傷害');ctx.range(field,s.effect,'speed',[0,600,10],'招式移速');
-          if(s.effect.sequence){ctx.range(field,s.effect.sequence,'count',[1,8,1],'前半場連斬刀數');ctx.range(field,s.effect.sequence,'phaseCount',[1,8,1],'後半場連斬刀數');ctx.el('p','每刀固定使用預警＋出手秒數；只有整組最後才收招。連段開始鎖定刀數，中途半血仍完成原節拍。',field);}
+          if(s.effect.sequence){ctx.range(field,s.effect.sequence,'count',[1,8,1],'前半場連打次數');ctx.range(field,s.effect.sequence,'phaseCount',[1,8,1],'後半場連打次數');ctx.el('p','每刀固定使用預警＋出手秒數；只有整組最後才收招。連段開始鎖定刀數，中途半血仍完成原節拍。',field);}
           if(s.effect.relocate)for(const [key,bounds,label]of [['distance',[40,160,2],'背後換位距離'],['vanish',[.1,1,.05],'消失秒數'],['flash',[.2,.5,.05],'白閃預警秒數']])ctx.range(field,s.effect.relocate,key,bounds,label);
-          if(s.effect.projectiles)for(const [key,bounds,label]of [['count',[1,15,1],'每扇苦無數量'],['speed',[60,400,10],'苦無速度'],['life',[.5,5,.1],'苦無壽命秒數'],['radius',[3,12,1],'苦無半徑']])ctx.range(field,s.effect.projectiles,key,bounds,label);
+          if(s.effect.projectiles)for(const [key,bounds,label]of [['count',[1,15,1],'每扇登記紙數量'],['speed',[60,400,10],'登記紙速度'],['life',[.5,5,.1],'登記紙壽命秒數'],['radius',[3,12,1],'登記紙半徑']])ctx.range(field,s.effect.projectiles,key,bounds,label);
           if(s.effect.slide)ctx.range(field,s.effect.slide,'speed',[0,300,10],'橫向滑步速度');
           if(s.effect.duration!==undefined){
             if(['nova','cross'].includes(m.id))ctx.range(field,s.shape,'thickness',[2,40,1],'環／光束半寬');
@@ -156,11 +156,11 @@ SurvivorMakerModules['actors'] = function (ctx) {
     ctx.el('p','血量＝（基本血量＋已升級次數×加血量）×關卡倍率；目標 45～60 秒，請試玩調整。距離、速度、範圍皆為世界單位。',p);
     } else if(ctx.selected.boss==='zone') {
     const zone = ctx.panel('老師戰安全圈'), zf = ctx.grid(zone), z = ctx.draft.bossZone;
-    const toggle = ctx.button(zf, '紫霧縮圈：' + (z.enabled ? '開' : '關'), () => { z.enabled = !z.enabled; ctx.changed(); ctx.render(); });
+    const toggle = ctx.button(zf, '粉筆灰縮圈：' + (z.enabled ? '開' : '關'), () => { z.enabled = !z.enabled; ctx.changed(); ctx.render(); });
     toggle.setAttribute('role', 'switch'); toggle.setAttribute('aria-checked', String(z.enabled));
     ctx.range(zf,z,'steps',[0,3,1],'縮圈次數（每階段一次）');
     ctx.range(zf,z,'speed',[10,160,5],'縮圈速度（每秒距離）');
-    ctx.range(zf,z,'damage',[0,4,.5],'紫霧每秒扣血');
+    ctx.range(zf,z,'damage',[0,4,.5],'粉筆灰每秒扣血');
     ctx.range(zf,z,'initialRadius',[300,1200,10],'初始半徑（世界單位）');ctx.range(zf,z,'finalRadius',[100,300,10],'最終半徑（世界單位）');ctx.range(zf,z,'warning',[1,8,.5],'縮圈預告秒數');
     ctx.el('p','每階段預告再收圈；圈外速度剩 80%。預設最後半徑 180（基準短邊 400 的 0.45 倍），裝置旋轉不改圈。完整效果請按試玩。',zone);
     } else {

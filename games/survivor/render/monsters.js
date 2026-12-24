@@ -3,11 +3,11 @@
 (function (root) {
   'use strict';
   const labels = {
-    pudding:'布丁', 'pop-candy':'跳跳糖', 'marshmallow-fairy':'棉花糖仙子',
-    'marshmallow-rabbit':'棉花糖兔', 'soda-bubble':'汽水泡泡', 'jelly-slime':'果凍史萊姆',
-    'macaron-knight':'馬卡龍騎士', 'donut-spinner':'甜甜圈陀螺', 'gummy-bear':'小熊軟糖',
-    'chocolate-bear':'巧克力大熊', 'mushroom-hopper':'蘑菇跳跳', 'hedgehog-ball':'刺蝟球',
-    dandelion:'蒲公英', 'moss-rock':'青苔石頭', 'firefly-lantern':'螢火蟲燈', 'little-cloud':'小雲朵'
+    pudding:'鐵便當', 'pop-candy':'水鴛鴦', 'marshmallow-fairy':'傳紙條',
+    'marshmallow-rabbit':'兔子橡皮擦', 'soda-bubble':'彈珠汽水', 'jelly-slime':'桌底口香糖',
+    'macaron-knight':'尪仔標', 'donut-spinner':'發瘋陀螺', 'gummy-bear':'作業簿',
+    'chocolate-bear':'超重書包', 'mushroom-hopper':'電子雞', 'hedgehog-ball':'爆滿鉛筆盒',
+    dandelion:'聯絡簿', 'moss-rock':'發霉吐司', 'firefly-lantern':'元宵燈籠', 'little-cloud':'板擦灰'
   };
   const cache = {};
   function picture(id, animation='idle', seconds=0, context={}) {

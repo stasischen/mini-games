@@ -38,9 +38,9 @@ run(`state.width=800;state.height=600;resetGame();state.mode='playing';settingsP
  state.upgrades={'water-attack':2,'thunder-attack':1,'fusion-puddle':1};openSettings();`);
 assert.equal(run('state.mode'),'paused');assert.equal(run('settingsPanel.hidden'),false);
 assert.match(run('elements.buildSlots.innerHTML'),/Lv2/);
-assert.match(run('elements.buildSlots.innerHTML'),/導電水窪/);
-assert.match(run('elements.settingsSkillTree.innerHTML'),/導電水窪/);
-assert.match(run('elements.settingsSkillTree.innerHTML'),/雷雲/);
+assert.match(run('elements.buildSlots.innerHTML'),/水電不能混/);
+assert.match(run('elements.settingsSkillTree.innerHTML'),/水電不能混/);
+assert.match(run('elements.settingsSkillTree.innerHTML'),/午後雷陣雨/);
 run('closeSettings();togglePause();state.skillCooldown=gameSettings.bombCooldown/2;updateActionControls();');
 assert.match(run('skillButton.style.background'),/180deg/);
 assert.equal(run('skillButton["aria-disabled"]'),'true');

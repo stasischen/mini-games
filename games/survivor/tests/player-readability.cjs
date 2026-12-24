@@ -20,10 +20,10 @@ run('state.player.health=maxPlayerHealth()*.2;updateHud()');assert.equal(run('sh
 run('state.player.health=maxPlayerHealth()*.5;updateHud()');assert.equal(run('shellClasses.has("low-health")'),false);
 run('state.player.health=0;updateHud()');assert.equal(run('shellClasses.has("low-health")'),false);
 console.log('PASS: merged per-target damage numbers within .3s for ordinary enemies only (boss/trial/bear/elite stay separate), pooled effects drop owner, low-health border at <30% only');
-// 魔王倒數：一般局出場前顯示「魔王 N 秒後來」，魔王在場時不顯示。
+// 魔王倒數：一般局出場前顯示「老師 N 秒後來」，魔王在場時不顯示。
 run('startGame();state.mode="playing";state.stageElapsed=10;statusEl.children.length=0;delete statusEl.dataset.key;tick(.016)');
 const eta=run('statusEl.children.map(c=>c.textContent).join()');
-assert.match(eta,new RegExp('^魔王 '+Math.ceil(run('SurvivorWaves.bossTime()')-10-0.016)+' 秒後來$'));
+assert.match(eta,new RegExp('^老師 '+Math.ceil(run('SurvivorWaves.bossTime()')-10-0.016)+' 秒後來$'));
 // 暫停／選卡在同秒覆寫文字；第一個正常 tick 必須恢復秒數與倒數。
 const statusKey=run('statusEl.dataset.key');
 for(const label of ['已暫停','選一張升級卡']){

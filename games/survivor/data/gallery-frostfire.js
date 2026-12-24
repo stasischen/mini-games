@@ -1,7 +1,7 @@
 // Complete frostfire trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "frostfire",
-  "name": "雙子霜火",
+  "name": "營養午餐雙湯",
   "artId": "character/frost-twin",
   "hp": 1250,
   "radius": 30,
@@ -19,7 +19,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "frost-dash",
-      "name": "霜之衝刺",
+      "name": "冰桶滑壘",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -69,7 +69,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "nova",
-      "name": "火焰新星",
+      "name": "熱湯打翻",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -119,7 +119,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "cross",
-      "name": "十字光束",
+      "name": "湯瓢十字甩",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -169,7 +169,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "icefall",
-      "name": "天降冰錐",
+      "name": "冰塊加量",
       "minPhase": 2,
       "weight": 1,
       "blocks": {
@@ -219,7 +219,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "meteor",
-      "name": "隕石",
+      "name": "貢丸掉下來",
       "minPhase": 2,
       "weight": 1,
       "blocks": {

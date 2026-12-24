@@ -11,8 +11,17 @@
     }
   } catch (_) { /* 不能存檔時照常玩 */ }
   const copy = value => JSON.parse(JSON.stringify(value));
+  // 改台灣味以前存的作品：名稱還是舊預設的就換成新預設，自己改過的字不動；不改傳進來的物件。
+  function renameOld(value, old, now) {
+    if (typeof old === 'string') return value === old ? now : value;
+    if (!old || !value || typeof value !== 'object') return value;
+    if (Array.isArray(value)) return value.map(row => { const base = row && Array.isArray(now) && now.find(b => b.id === row.id); return base ? renameOld(row, old[row.id], base) : row; });
+    const result = { ...value };
+    for (const key of Object.keys(old)) if (now && key in result) result[key] = renameOld(result[key], old[key], now[key]);
+    return result;
+  }
   const TYPES = { projectile: '發射水球', aoe: '範圍傷害', chain: '連鎖閃電', 'dash-trail': '留下痕跡', slow: '緩速', stun: '暈眩', knockback: '擊退', summon: '召喚小幫手', 'ring-with-gap': '留缺口的圈' };
-  const KINDS = { words: '國字扇形', chalk: '粉筆連發', dash: '直線衝撞', rain: '多點範圍', call: '單點範圍', summon: '召喚', ring: '留缺口的圈', wall: '粉筆牆', cage: '衝刺縮圈', leap:'跳上講台',sniper:'粉筆狙擊',barriers:'黑板封路',combo:'黑板擦連衝',tracking:'點名追蹤' };
+  const KINDS = { words: '罰寫扇形', chalk: '粉筆連發', dash: '直線衝撞', rain: '多點範圍', call: '單點範圍', summon: '召喚', ring: '留缺口的圈', wall: '粉筆牆', cage: '衝刺縮圈', leap:'跳上講台',sniper:'粉筆狙擊',barriers:'黑板封路',combo:'黑板擦連衝',tracking:'點名追蹤' };
   const BOUNDS = { damage: [0, 300, 1], radius: [10, 180, 1], speed: [30, 450, 5], count: [1, 8, 1], spread: [0, 1, .05], duration: [.1, 5, .1], interval: [.4, 15, .1], multiplier: [.2, 1, .05], distance: [0, 300, 5], gap: [1.2, 3, .1], power: [1, 3, 1], warning: [.6, 3, .1], pulse: [.2, 2, .05], hp: [10, 500, 10], maxLevel: [1, 5, 1] };
   const TUNING_BOUNDS = {
     dashCharges:[1,4,1], dashInvincible:[.05,.5,.01], perfectWindow:[.05,.4,.01], perfectHeal:[0,10,1], perfectShield:[0,2,.05], perfectSlowSeconds:[0,1,.05], perfectSlowScale:[.2,1,.05], dashAttackSeconds:[.2,2,.1], dashAttackDamage:[1,3,.1], dashAttackSize:[1,2,.1], levelupRerolls:[0,9,1], playerSpeed:[80,320,5], playerHealth:[40,270,10], actionButtonSize:[72,104,4], waveSeconds:[60,300,10],
@@ -50,7 +59,7 @@
     elites: {interval:[5,60,1],chance:[0,1,.05],limit:[1,3,1],sizeScale:[1.1,1.5,.05],healthScale:[2,8,.5],rewardXp:[1,15,1],shieldHits:[1,6,1],auraRadius:[50,240,5],auraSpeed:[1,1.8,.05],syrupInterval:[.4,3,.1],syrupSeconds:[1,6,.5],syrupRadius:[12,50,1],syrupSlow:[.4,1,.05],teleportInterval:[4,15,.5],teleportWarning:[.8,3,.1],teleportDistance:[100,240,5]},
     chocobear: {stageFraction:[.25,.75,.05],hp:[100,1500,10],armor:[20,600,10],radius:[26,44,1],speed:[20,80,1],damage:[0,25,1],slamInterval:[2,10,.5],slamWarning:[.8,3,.1],slamRadius:[45,120,1],slamDamage:[0,30,1]}
   };
-  const ELITE_ABILITIES = {shield:'糖霜護盾',split:'分裂',haste:'加速光環',syrup:'黏黏糖漿',teleport:'傳送'};
+  const ELITE_ABILITIES = {shield:'保鮮膜護盾',split:'分裂',haste:'加速光環',syrup:'口香糖陷阱',teleport:'傳送'};
   const PARAMS = { damage: 35, radius: 80, speed: 190, count: 1, spread: .2, duration: 1, interval: 2, multiplier: .55, distance: 40, gap: 1.8 };
   const PLAYER_BOUNDS = {joystickRadius:[20,70,1],joystickDeadZone:[0,10,1],feedbackIntensity:[0,2,.1],soundVolume:[0,1,.05],musicVolume:[0,1,.05]};
   const PLAYER_LABELS = {joystickRadius:'搖桿大小',joystickDeadZone:'搖桿死區',feedbackIntensity:'打擊回饋強度',soundVolume:'音效音量',musicVolume:'音樂音量'};
@@ -76,14 +85,14 @@
     return result;
   }
   // 武器招式 v1：五種積木的白名單。編輯積木，載入時編譯成既有戰鬥接合欄位。
-  // 連段重招就是原有特殊招；衝刺斬沿用重招倍率，不另創數值。
+  // 連段重招就是原有特殊招；衝刺攻擊沿用重招倍率，不另創數值。
   const SPECIAL_BOUNDS={specialCooldown:[.5,15,.1],specialCount:[1,8,1],specialSpread:[0,1,.01],specialRange:[40,600,5],specialDamage:[.5,5,.1],specialLeapDistance:[0,150,5],specialLeapSeconds:[.1,1,.05]};
   const WEAPON_STACKS = [
     {id:'primary',label:'普通攻擊',trigger:['direction'],shape:['baseShape','arcDegrees','radius','thrustWidth'],timing:['interval'],effect:['damageMultiplier','push','damageReduction']},
     {id:'combo',label:'連段重招',trigger:['comboEnabled','comboEvery','comboReset'],shape:['comboShape','comboSize'],timing:['finisherRecovery'],effect:['comboMultiplier','comboPush','stepDistance','splashSize','splashDamage']},
     {id:'charge',label:'蓄力攻擊',trigger:['chargeEnabled','chargeSeconds','moveRetention'],shape:['chargeShape','chargeSize'],timing:[],effect:['chargeMultiplier','chargeStun']},
     {id:'special',label:'特殊招',trigger:[],shape:['specialKind','specialCount','specialSpread','specialRange'],timing:['specialCooldown','specialLeapSeconds'],effect:['specialDamage','specialLeapDistance']},
-    {id:'dash',label:'衝刺斬',trigger:['dashThrust'],shape:[],timing:[],effect:[]}
+    {id:'dash',label:'衝刺攻擊',trigger:['dashThrust'],shape:[],timing:[],effect:[]}
   ];
   const WEAPON_TRIGGERS={primary:'attackReleaseOrTimer',combo:'attackNumber',charge:'chargeReady',special:'specialRelease',dash:'dashAttack'};
   // 回饋 v1：倍率套在既有表現上；缺省欄位讓舊作品保持原手感。
@@ -218,9 +227,9 @@
       event:'stageTime',trigger:['start'],shape:['position'],timing:['every'],effect:['typeId','count'],feedback:['sound','hint'],wave,i,stage}));
     defs.push({id:'pacing',label:'出怪節奏',section:'pacing',event:'stageClock',trigger:['pattern','cycleSeconds'],shape:[],timing:[],effect:['density','strongScale','weakScale'],feedback:[]});
     defs.push({id:'events',label:'事件時間',section:'pacing',event:'stageTime',trigger:['first','second'],shape:[],timing:['eventSeconds','warning'],effect:['eventCount'],feedback:[]});
-    for(const id of data.pacing.eventPool) defs.push({id:'event-'+id,label:({ring:'包圍',tide:'湧潮','elite-squad':'精英小隊','candy-rain':'跳跳糖'})[id],section:'pacing',event:'eventSelected',trigger:[],shape:['position'],timing:[],effect:['typeId','elite'],feedback:[]});
+    for(const id of data.pacing.eventPool) defs.push({id:'event-'+id,label:({ring:'包圍',tide:'湧潮','elite-squad':'精英小隊','candy-rain':'水鴛鴦'})[id],section:'pacing',event:'eventSelected',trigger:[],shape:['position'],timing:[],effect:['typeId','elite'],feedback:[]});
     defs.push({id:'elites',label:'精英怪',section:'elites',event:'interval',trigger:['enabled','chance'],shape:['position'],timing:['interval'],effect:['typeId','count'],feedback:['sound','hint']});
-    defs.push({id:'chocobear',label:'巧克力大熊',section:'chocobear',event:'stageFraction',trigger:['enabled','stageFraction'],shape:['position'],timing:[],effect:['typeId','count'],feedback:['sound','hint']});
+    defs.push({id:'chocobear',label:'超重書包',section:'chocobear',event:'stageFraction',trigger:['enabled','stageFraction'],shape:['position'],timing:[],effect:['typeId','count'],feedback:['sound','hint']});
     return defs;
   }
   const WAVE_POSITIONS={zone:'畫面外（跟隨安全圈）',random:'畫面外隨機',sides:'四邊輪流',top:'上方',right:'右方',bottom:'下方',left:'左方'};
@@ -321,20 +330,20 @@
         if(!base[key]){if(effect[key]!==undefined)fail('此招式沒有 '+key+' 積木');continue;}
         const value=effect[key];if(!value||typeof value!=='object')fail('缺少 '+key+' 積木');
         if(key==='sequence'){
-          blockObject(value,['count','phaseCount'],'連斬');result[key]={count:num(value.count,1,8,'連斬刀數',true),phaseCount:num(value.phaseCount,1,8,'後半場刀數',true)};
-          if(result[key].phaseCount<result[key].count)fail('後半場刀數不可少於前半場');
+          blockObject(value,['count','phaseCount'],'連打');result[key]={count:num(value.count,1,8,'連打次數',true),phaseCount:num(value.phaseCount,1,8,'後半場次數',true)};
+          if(result[key].phaseCount<result[key].count)fail('後半場次數不可少於前半場');
         }else if(key==='relocate'){
           blockObject(value,['mode','distance','vanish','flash'],'換位');result[key]={mode:choice(value.mode,['behind'],'換位方式'),distance:num(value.distance,40,160,'背後距離'),vanish:num(value.vanish,.1,1,'消失秒數'),flash:num(value.flash,.2,.5,'白閃預警秒數')};
           if(result[key].vanish+result[key].flash>timing.windup+1e-8)fail('換位後需留足完整白閃預警');
         }else if(key==='projectiles'){
-          blockObject(value,['count','speed','life','radius','artId'],'苦無彈幕');result[key]={count:num(value.count,1,15,'苦無數量',true),speed:num(value.speed,60,400,'苦無速度'),life:num(value.life,.5,5,'苦無壽命'),radius:num(value.radius,3,12,'苦無半徑'),artId:choice(value.artId,['move/kunai'],'苦無美術')};
+          blockObject(value,['count','speed','life','radius','artId'],'登記紙彈幕');result[key]={count:num(value.count,1,15,'登記紙數量',true),speed:num(value.speed,60,400,'登記紙速度'),life:num(value.life,.5,5,'登記紙壽命'),radius:num(value.radius,3,12,'登記紙半徑'),artId:choice(value.artId,['move/kunai'],'登記紙美術')};
         }else {blockObject(value,['speed'],'側滑');result[key]={speed:num(value.speed,0,300,'側滑速度')};}
       }
       return result;
     };
     try {
       if (!input || input.schemaVersion !== 1) fail('作品版本不支援');
-      input=compileWaves(input);
+      input=compileWaves(renameOld(input, root.SURVIVOR_OLD_NAMES, root.SURVIVOR_DEFAULTS));
       if (input.attackMode !== undefined) data.attackMode = choice(input.attackMode,['auto','manual'],'攻擊模式');
       data.attackModeChosen = input.attackModeChosen === true;
       if (input.playerDefaults !== undefined) {
@@ -392,7 +401,7 @@
       if (input.bossZone !== undefined) {
         const z = input.bossZone;
         if (!z || typeof z.enabled !== 'boolean') fail('縮圈需要開或關');
-        data.bossZone = { enabled: z.enabled, steps: num(z.steps, 0, 3, '縮圈次數', true), speed: num(z.speed, 10, 160, '縮圈速度'), damage: num(z.damage, 0, 4, '紫霧每秒傷害'),initialRadius:num(z.initialRadius===undefined?600:z.initialRadius,300,1200,'安全圈初始半徑'),finalRadius:num(z.finalRadius===undefined?180:z.finalRadius,100,300,'安全圈最終半徑'),warning:num(z.warning===undefined?4:z.warning,1,8,'縮圈預告秒數') };
+        data.bossZone = { enabled: z.enabled, steps: num(z.steps, 0, 3, '縮圈次數', true), speed: num(z.speed, 10, 160, '縮圈速度'), damage: num(z.damage, 0, 4, '粉筆灰每秒傷害'),initialRadius:num(z.initialRadius===undefined?600:z.initialRadius,300,1200,'安全圈初始半徑'),finalRadius:num(z.finalRadius===undefined?180:z.finalRadius,100,300,'安全圈最終半徑'),warning:num(z.warning===undefined?4:z.warning,1,8,'縮圈預告秒數') };
       }
       if(data.bossZone.finalRadius>=data.bossZone.initialRadius) fail('最終安全圈需小於初始半徑');
       for (const key of ['elites','chocobear']) {
@@ -451,7 +460,7 @@
         const c = input.cards[i];
         if (!c || c.id !== base.id) fail('卡片識別碼不正確');
         const result = { ...base, name: name(c.name, '卡片名稱', 24), description: name(c.description, '卡片說明', 120), icon: root.SurvivorIcons.normalize(c.icon, base.icon), maxLevel: num(c.maxLevel, 1, 5, '最高等級', true), slot: choice(c.slot, ['attack','skill','dash','passive'], '欄位') };
-        if (c.descriptionSword !== undefined) result.descriptionSword = name(c.descriptionSword, '大劍說明', 120);
+        if (c.descriptionSword !== undefined) result.descriptionSword = name(c.descriptionSword, '竹掃把說明', 120);
         else result.descriptionSword = c.descriptionMelee || c.description;
         if (c.descriptionMelee !== undefined) result.descriptionMelee = name(c.descriptionMelee, '近戰說明', 120);
         if (base.id === 'item-wall' && c.name === '彈牆水球') { result.name=base.name; result.description=base.description; result.descriptionMelee=base.descriptionMelee; }
@@ -611,7 +620,7 @@
           if(JSON.stringify(metadata)!==JSON.stringify(expected)) fail('關卡背景與倍率請沿用原設定');
           const result={...base,decorationDensity:stage.decorationDensity===undefined?base.decorationDensity:num(stage.decorationDensity,0,1,'裝飾密度')};
           result.waves=stage.waves.map((w,j)=>{
-            const row={...base.waves[j],start:num(w.start,0,300,'波次開始'),every:num(w.every,.3,5,'出怪間隔秒數'),jaben:num(w.jaben,0,1,'甲本比例'),otsubon:num(w.otsubon,0,1,'乙本比例')};
+            const row={...base.waves[j],start:num(w.start,0,300,'波次開始'),every:num(w.every,.3,5,'出怪間隔秒數'),jaben:num(w.jaben,0,1,'作業簿比例'),otsubon:num(w.otsubon,0,1,'聯絡簿比例')};
             if(input.waveBlocks) for(const key of ['typeId','count','position','sound','hint']) row[key]=w[key];
             return row;
           });

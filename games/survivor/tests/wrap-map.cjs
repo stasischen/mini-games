@@ -87,7 +87,7 @@ assert.ok(run('state.bossMoves[0].points.length>0 && state.bossMoves[0].points.e
 // Old stored Maker stages migrate without accepting arbitrary stage edits.
 run(`globalThis.legacy=SurvivorData.defaults();legacy.stages[0].name='教室';legacy.stages[0].background='classroom';legacy.stages[1].name='操場';legacy.stages[1].background='playground';`);
 assert.equal(run('SurvivorData.validate(legacy).valid'),true);
-assert.equal(run('SurvivorData.validate(legacy).data.stages[0].name'),'糖果森林');
+assert.equal(run('SurvivorData.validate(legacy).data.stages[0].name'),'放學後的教室');
 run('legacy.stages[0].enemySpeedScale=99');assert.equal(run('SurvivorData.validate(legacy).valid'),false);
 // Ground tile edges are plain matching pixels; world periods contain whole tiles.
 for (const kind of ['candy-forest','cookie-forest']) {

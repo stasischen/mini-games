@@ -35,13 +35,13 @@ for(const id of data.enemies.map(e=>e.id)) {
 }
 console.log('PASS: melee damage/one-render white flash, local hit stop/live world/pause/reset, heavy/off/zero/caps, schema migration/bounds, every trial enemy pursues without teleport');
 
-// 同一預警剩餘 1s：windup 2s → 半徑 50；改成 4s → 半徑 75；出招 → 100。
+// 同一預警剩餘 1s：windup 2s → 半徑 50（填色和收緊的白圈各一次）；改成 4s → 半徑 75；出招 → 100。
 run(`resetGame();state.mode='playing';globalThis.warningEnemy=spawnEnemy({typeId:'pudding'});
 warningEnemy.phaseAttack={phase:'windup',left:1,x:warningEnemy.x,y:warningEnemy.y,angle:0,config:{shape:'circle',radius:100,windup:2}};
 drawCalls.length=0;drawPhasedAttacks()`);
-assert.deepEqual(Array.from(run('drawCalls.filter(c=>c[0]==="arc").map(c=>c[3])')),[100,50]);
+assert.deepEqual(Array.from(run('drawCalls.filter(c=>c[0]==="arc").map(c=>c[3])')),[100,50,50]);
 run('warningEnemy.phaseAttack.config.windup=4;drawCalls.length=0;drawPhasedAttacks()');
-assert.deepEqual(Array.from(run('drawCalls.filter(c=>c[0]==="arc").map(c=>c[3])')),[100,75]);
+assert.deepEqual(Array.from(run('drawCalls.filter(c=>c[0]==="arc").map(c=>c[3])')),[100,75,75]);
 run('warningEnemy.phaseAttack.phase="active";drawCalls.length=0;drawPhasedAttacks()');
 assert.deepEqual(Array.from(run('drawCalls.filter(c=>c[0]==="arc").map(c=>c[3])')),[100,100]);
 console.log('PASS: ground fill uses live windup seconds and reaches full radius on active phase');

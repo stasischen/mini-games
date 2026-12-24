@@ -8,7 +8,7 @@ function setupArcadeHud() {
   if(!track)return;
   const avatar=document.createElement('canvas');avatar.className='hud-avatar';avatar.width=108;avatar.height=108;avatar.setAttribute('aria-hidden','true');
   const details=document.createElement('div');details.className='hud-player-details';
-  const name=document.createElement('strong');name.className='hud-player-name';name.textContent='水星人';
+  const name=document.createElement('strong');name.className='hud-player-name';name.textContent='值日生';
   hudPlayerLevel=document.createElement('span');hudPlayerLevel.className='hud-player-level';hudPlayerLevel.textContent='Lv.1';
   details.append(name,hudPlayerLevel,track);health.replaceChildren(avatar,details);
   const context=avatar.getContext('2d');
@@ -24,14 +24,14 @@ function bossHudEntries() {
   if (!['playing', 'paused', 'settings', 'levelup'].includes(state.mode)) return [];
   if (state.trial) return trialBodies().filter(body => body.hp > 0).map((body, index) => ({
     id: String(body.actorId || state.trial.definition.id || index),
-    name: state.trial.definition.name + (body.role === 'frost' ? ' · 冰' : body.role === 'fire' ? ' · 火' : ''),
+    name: state.trial.definition.name + (body.role === 'frost' ? ' · 綠豆湯' : body.role === 'fire' ? ' · 貢丸湯' : ''),
     ratio: Math.max(0, Math.min(1, body.hp / body.maxHp))
   }));
   const body = state.miniboss || state.boss;
   if (!body) return [];
   return [{
     id: state.miniboss ? 'miniboss' : 'boss',
-    name: state.miniboss ? GAME_DATA.chocobear.name + (body.armor > 0 ? ' · 糖衣盔甲' : '') : GAME_DATA.boss.name,
+    name: state.miniboss ? GAME_DATA.chocobear.name + (body.armor > 0 ? ' · 護脊板' : '') : GAME_DATA.boss.name,
     ratio: Math.max(0, (body.hp + (body.armor || 0)) / (body.maxHp + (body.maxArmor || 0)))
   }];
 }

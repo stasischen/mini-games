@@ -42,7 +42,7 @@ globalThis.SurvivorNeon=(()=>{
     g.beginPath();g.arc(10,10,7.6,0,Math.PI*2);g.strokeStyle=INK;g.lineWidth=2;g.stroke();g.beginPath();g.arc(7.4,6.8,1.9,0,Math.PI*2);g.fillStyle='#fff';g.fill();
     sprites[key]=c;return c;
   }
-  function gem(g,item){const x=item.x,y=item.y+Math.sin(item.wobble)*2,image=marble(Math.abs(Math.floor(item.x*.37+item.y*.11))%3);if(image)g.drawImage(image,x-9,y-9,18,18);else{g.fillStyle='#8fdcb0';g.fillRect(x-6,y-6,12,12);}}
+  function gem(g,item){const x=item.x,y=item.y+Math.sin(item.wobble)*2,image=marble(Math.abs(Math.floor(item.x*.37+item.y*.11)||0)%3);if(image)g.drawImage(image,x-9,y-9,18,18);else{g.fillStyle='#8fdcb0';g.fillRect(x-6,y-6,12,12);}}
   // 地板的危險斜紋：紅底加米白斜線，草綠色、灰色、藍色地板上都一眼看到。先走好路徑再呼叫。
   function danger(g,strength=.4){
     if(!Object.prototype.hasOwnProperty.call(sprites,'danger')){

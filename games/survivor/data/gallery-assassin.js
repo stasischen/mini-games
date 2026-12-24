@@ -1,7 +1,7 @@
 // Complete assassin trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "assassin",
-  "name": "雙刃刺客",
+  "name": "風紀股長",
   "artId": "character/assassin",
   "hp": 1600,
   "radius": 28,
@@ -44,7 +44,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "blade-combo",
-      "name": "四拍雙刃連斬",
+      "name": "尺打桌子四下",
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -92,7 +92,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "shadowstep",
-      "name": "影步背刺",
+      "name": "站在你後面很久了",
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -142,7 +142,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "kunai-slide",
-      "name": "苦無與橫向滑步",
+      "name": "登記名字",
       "minPhase": 1,
       "weight": 1,
       "ai": {

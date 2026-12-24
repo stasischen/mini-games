@@ -1,7 +1,7 @@
 // Complete winged trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "winged",
-  "name": "羽翼古神",
+  "name": "朝會校長",
   "artId": "character/winged",
   "hp": 2200,
   "radius": 35,
@@ -19,7 +19,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "dive",
-      "name": "俯衝轟炸",
+      "name": "我再補充三點",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -69,7 +69,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "feathers",
-      "name": "羽毛扇形噴射",
+      "name": "演講稿灑出來",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -119,7 +119,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "tornado",
-      "name": "追蹤龍捲風",
+      "name": "朝會口水旋風",
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -169,7 +169,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "spiral",
-      "name": "螺旋羽毛彈幕",
+      "name": "最後一點，真的最後一點",
       "minPhase": 2,
       "weight": 1,
       "blocks": {

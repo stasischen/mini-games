@@ -145,20 +145,20 @@ globalThis.SURVIVOR_DEFAULTS = {
   "schools": [
     {
       "id": "water",
-      "spirit": "水滴果凍精靈",
-      "form": "果凍水精靈",
+      "spirit": "會走路的水桶",
+      "form": "水桶附身",
       "attackCard": "water-attack"
     },
     {
       "id": "wind",
-      "spirit": "薄荷風精靈",
-      "form": "薄荷風精靈",
+      "spirit": "會走路的電風扇",
+      "form": "電風扇附身",
       "attackCard": "wind-attack"
     },
     {
       "id": "thunder",
-      "spirit": "跳跳糖雷精靈",
-      "form": "跳跳糖雷精靈",
+      "spirit": "會放電的墊板",
+      "form": "墊板附身",
       "attackCard": "thunder-attack"
     }
   ],

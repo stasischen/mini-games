@@ -36,7 +36,7 @@ globalThis.SurvivorMaterials=(()=>{
     ctx.beginPath();ctx.moveTo(0,-width*.35);ctx.lineTo(length*.36,-width);ctx.lineTo(length*.4,width*.1);ctx.lineTo(length*.68,-width*.7);ctx.lineTo(length,0);ctx.lineTo(length*.62,width*.9);ctx.lineTo(length*.58,-width*.02);ctx.lineTo(length*.28,width*.8);ctx.closePath();
     ctx.strokeStyle=INK;ctx.lineWidth=Math.min(5,width*.45+1);ctx.stroke();ctx.fillStyle=c.body;ctx.fill();
     ctx.strokeStyle=c.light;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(3,0);ctx.lineTo(length*.33,-width*.55);ctx.stroke();ctx.restore();
-    ctx.save();ctx.translate(x2,y2);spikes(width*1.5,width*.7,7);ctx.strokeStyle=INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=c.light;ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(x+dx,y+dy);spikes(width*1.5,width*.7,7);ctx.strokeStyle=INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=c.light;ctx.fill();ctx.restore();
   }
   // 雷射筆：一條紅線，線頭一個光點。寬度照判定畫成淡淡的光帶。
   function beam(x,y,x2,y2,width,phase=0){

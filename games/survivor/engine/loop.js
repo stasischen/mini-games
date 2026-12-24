@@ -118,7 +118,7 @@ function tickImpacts(dt,clockDt=dt) {
       if(SurvivorWaves.enabled())SurvivorWaves.spawnBatch();
       else for(let i=0;i<(wave.count||1);i++) spawnEnemy({typeId:wave.typeId==='pacing'?undefined:wave.typeId,side:SurvivorPacing.side(wave.position,i),offscreen:wave.position==='random'});
       if(wave.sound==='warning') playSound('warning');
-      if(wave.hint) {enemyNotice.textContent='新一批怪物進場了！';enemyNotice.hidden=false;state.bookNoticeTimer=2;}
+      if(wave.hint) {enemyNotice.textContent='抽屜又打開了！';enemyNotice.hidden=false;state.bookNoticeTimer=2;}
       state.spawnTimer += spawnEvery;
     }
   }
@@ -273,7 +273,7 @@ function tickImpacts(dt,clockDt=dt) {
   const statusKey=Math.floor(state.elapsed)+'|'+bossLeft;
   if(statusEl.dataset.key!==statusKey || !statusEl.textContent.startsWith(`${Math.floor(state.elapsed)} 秒`)){
     statusEl.dataset.key=statusKey;statusEl.textContent=`${Math.floor(state.elapsed)} 秒`;
-    if(bossLeft>0){const eta=document.createElement('small');eta.className='boss-eta';eta.textContent=`魔王 ${bossLeft} 秒後來`;statusEl.appendChild(eta);}
+    if(bossLeft>0){const eta=document.createElement('small');eta.className='boss-eta';eta.textContent=`老師 ${bossLeft} 秒後來`;statusEl.appendChild(eta);}
   }
 }
 

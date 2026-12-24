@@ -107,9 +107,10 @@ run("state.mode='levelup';Survivor.audio.sync()");
 assert.equal(run('audioCalls.oscillators.filter(n=>!n.stopped).length'),0,'pause stops scheduled notes');
 console.log('PASS: 96 seconds at scheduler cadence, bounded live nodes and complete pause cleanup');
 run("state.mode='over';Survivor.audio.sync();state.mode='playing';state.stageIndex=0;state.boss=null;Survivor.audio.sync();sharedAudio.currentTime+=.30;state.mode='levelup';Survivor.audio.sync();sharedAudio.currentTime+=17");
+// 前奏鐘聲第一下是 Mi（64），第二下是 Do（60）：回來時接的是第二下。
 const resumedNotes=run('audioCalls.oscillators.length');
 run("state.mode='playing';Survivor.audio.sync();sharedAudio.currentTime+=.08;for(const [id,fn] of Array.from(audioCalls.timers)){audioCalls.timers.delete(id);fn();}");
-assert.ok(Math.abs(run(`audioCalls.oscillators[${resumedNotes}].frequency.value`)-440*Math.pow(2,(67-69)/12))<.001,'upgrade resumes at musical position, not intro');
+assert.ok(Math.abs(run(`audioCalls.oscillators[${resumedNotes}].frequency.value`)-440*Math.pow(2,(60-69)/12))<.001,'upgrade resumes at musical position, not intro');
 console.log('PASS: upgrade freezes playhead and resumes after 17 seconds without restarting intro');
 
 // 玩家音量套在共用輸出端；零音量與切換立即生效，保留原曲式音量。
