@@ -61,6 +61,7 @@ const PRECACHE_URLS = [
   'games/survivor/upgrade.css',
   'games/survivor/render/neon.js',
   'games/survivor/render/clay.js',
+  'games/survivor/art/title.webp',
   'games/survivor/art/characters/assassin.png',
   'games/survivor/engine/trial-blocks.js',
   'games/survivor/render/weakpoint.js',

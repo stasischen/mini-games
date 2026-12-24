@@ -72,11 +72,11 @@
             <button id="closeSettingsButton" class="settings-action settings-done" type="button">完成</button>
           </div>
         </section>
-        <div class="message-card">
+        <div class="message-card" data-mode="ready">
           <div id="messageIcon" class="message-icon" aria-hidden="true"><span data-icon="monster" aria-hidden="true"></span></div>
           <h2 id="messageTitle">學期末再來拿</h2>
-          <p id="messageText">老師的抽屜沒鎖，沒收的東西全跑出來了。用方向鍵、WASD 或搖桿跑！</p>
-          <button id="trialEntry" class="settings-action trial-entry" type="button" aria-label="訓導處" title="訓導處"><span data-icon="boss" aria-hidden="true"></span></button>
+          <p id="messageText">老師的抽屜沒鎖，沒收的東西全跑出來了，今天剛好輪到你當值日生。</p>
+          <button id="trialEntry" class="settings-action trial-entry" type="button" aria-label="訓導處" title="訓導處"><span data-icon="boss" aria-hidden="true"></span><b>訓導處</b></button>
           <button id="settingsButton" class="settings-action menu-settings gear-button" type="button" aria-label="設定" title="設定"><span data-icon="settings" aria-hidden="true"></span></button>
           <div id="pauseBuild" class="pause-build" hidden>
           <h3>本局配裝與共用專長</h3>
@@ -88,7 +88,7 @@
               <option value="forest">教室路線：放學後的教室 → 操場</option>
               <option value="coast">福利社路線：福利社 → 游泳池</option>
               <option value="garden">走廊路線：穿堂走廊 → 蒸飯室</option>
-            </select><small>每條兩關 · 桌椅不會擋路，直接跑過去</small>
+            </select><small>每條兩關。用搖桿或方向鍵跑，水桶一打翻就清場。</small>
           </label>
           <button id="startButton" class="start-button" type="button">開始打掃</button>
         </div>

@@ -345,3 +345,20 @@ button { transition:background-color .15s, border-color .15s; }
 :where(.game-shell[data-short~="compact"]) .message-card h2 { font-size:30px; margin:0 0 6px; }
 :where(.game-shell[data-short~="compact"]) .message-card p { margin:4px 0 12px; }
 @media (prefers-reduced-motion:reduce) { button { transition:none; } }
+.trial-entry { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; min-height:48px; height:auto; padding:6px 14px 6px 10px; border-radius:12px; font-size:16px; }
+.trial-entry .pixel-icon { width:32px; height:32px; }
+.survival-route small { font-size:13px; line-height:1.45; }
+/* 開始畫面：左邊一張尪仔標大圖，右邊選路線。遊戲固定橫向，一種排法就夠。 */
+.message-card[data-mode="ready"] { display:grid; grid-template:auto auto auto auto / minmax(0,46%) minmax(0,1fr) auto; align-content:center; column-gap:12px; width:min(800px,100%); padding:0 22px 0 0; overflow:hidden; text-align:left; }
+.message-card[data-mode="ready"][hidden] { display:none; }
+.message-card[data-mode="ready"] > .message-icon { display:block; grid-area:1 / 1 / -1 / 2; min-height:min(400px,100%); margin-right:10px; border-right:3px solid var(--ink); background:url("art/title.webp") center / cover; }
+.message-card[data-mode="ready"] > .message-icon > * { display:none; }
+.message-card[data-mode="ready"] > h2 { grid-area:1 / 2 / 2 / 4; margin:22px 48px 6px 0; font-size:36px; line-height:1.2; }
+.message-card[data-mode="ready"] > p { grid-area:2 / 2 / 3 / 4; margin:0 0 10px; }
+.message-card[data-mode="ready"] > .survival-route { grid-area:3 / 2 / 4 / 4; margin:0 0 14px; }
+.message-card[data-mode="ready"] > .start-button { grid-area:4 / 2 / 5 / 3; width:100%; margin:0 0 26px; }
+.message-card[data-mode="ready"] > .trial-entry { grid-area:4 / 3 / 5 / 4; margin:0 0 26px; }
+:where(.game-shell[data-short~="compact"]) .message-card[data-mode="ready"] > h2 { margin-top:14px; font-size:28px; }
+:where(.game-shell[data-short~="compact"]) .message-card[data-mode="ready"] > p { font-size:15px; }
+:where(.game-shell[data-short~="compact"]) .message-card[data-mode="ready"] > .start-button, :where(.game-shell[data-short~="compact"]) .message-card[data-mode="ready"] > .trial-entry { min-height:46px; margin-bottom:16px; }
+:where(.game-shell[data-short~="small"]) .message-card[data-mode="ready"] { grid-template-columns:minmax(0,36%) minmax(0,1fr) auto; }
