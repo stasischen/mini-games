@@ -80,7 +80,7 @@ function updateHud() {
   const maxHealth = maxPlayerHealth();
   const ratio = Math.max(0, state.player.health / maxHealth);
   healthFill.style.width = `${ratio * 100}%`;
-  healthFill.style.background = ratio < 0.3 ? "linear-gradient(#ffb4c8 0 48%, #c2607f 49%)" : "linear-gradient(#ffd3df 0 48%, #f5a1bc 49%)";
+  healthFill.style.background = ratio < 0.3 ? "#ff4a2b" : "#e23a2e";
   // 血量低於 30% 時畫面四周閃紅框提醒（試煉與一般生存都適用）。
   const shell=document.querySelector('.game-shell');
   if(shell)shell.classList[ratio>0&&ratio<0.3?'add':'remove']('low-health');
@@ -109,8 +109,8 @@ function updateHud() {
     gauge.hidden=!state.boss;
     const posture=state.boss&&state.boss.posture, config=GAME_DATA.boss.posture;
     const stunned=posture&&posture.stun>0, progress=posture?(stunned?posture.stun/config.stunSeconds:posture.value/config.maximum):0;
-    const color=stunned?'#fff0a5':progress>=.75?'#ffb95c':'#9df6ff';
-    const stops=[];for(let i=0;i<20;i++)stops.push(`${i/20<progress?color:'#375776'} ${i*18}deg ${i*18+14}deg`,`#162c43 ${i*18+14}deg ${(i+1)*18}deg`);
+    const color=stunned?'#ffd23a':progress>=.75?'#ff4a2b':'#45aef0';
+    const stops=[];for(let i=0;i<20;i++)stops.push(`${i/20<progress?color:'#cfc6aa'} ${i*18}deg ${i*18+14}deg`,`#221a24 ${i*18+14}deg ${(i+1)*18}deg`);
     gauge.style.background=`conic-gradient(${stops.join(',')})`;
     gauge.setAttribute('aria-valuenow',String(Math.round(progress*100)));
     gauge.setAttribute('aria-label',stunned?'老師暈眩，蓄力重擊':'老師架勢');
@@ -134,14 +134,14 @@ function updateActionControls() {
     [skillButton, state.skillCooldown, SurvivorAbilities.cooldown(), SurvivorAbilities.name()]
   ]) {
     const ready = button === dashButton ? state.dashCharges > 0 && state.dashTimer <= 0 : remaining <= 0;
-    const chargeColor=button===skillButton?'#ffa94d':'#78cfff';
-    button.style.background = `conic-gradient(${chargeColor} ${Math.max(0, 1 - remaining / total) * 360}deg, #375776 0deg)`;
+    const chargeColor=button===skillButton?'#ffd23a':'#45aef0';
+    button.style.background = `conic-gradient(${chargeColor} ${Math.max(0, 1 - remaining / total) * 360}deg, #8d8574 0deg)`;
     if (button === dashButton) {
       const segments = [], count = maxDashCharges();
       for (let i=0;i<count;i++) {
         const start=i*360/count, end=(i+1)*360/count-6;
         const fraction=i<state.dashCharges ? 1 : i===state.dashCharges ? Math.max(0,1-remaining/total) : 0;
-        segments.push(`#9df6ff ${start}deg ${start+(end-start)*fraction}deg`, `#375776 ${start+(end-start)*fraction}deg ${end}deg`, `#162c43 ${end}deg ${(i+1)*360/count}deg`);
+        segments.push(`#45aef0 ${start}deg ${start+(end-start)*fraction}deg`, `#8d8574 ${start+(end-start)*fraction}deg ${end}deg`, `#221a24 ${end}deg ${(i+1)*360/count}deg`);
       }
       button.style.background = `conic-gradient(${segments.join(',')})`;
     }

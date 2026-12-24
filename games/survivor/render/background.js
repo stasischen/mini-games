@@ -6,7 +6,7 @@ function backgroundGlow() {
   const g=canvas.getContext('2d');if(!g||!g.createRadialGradient){BACKGROUND_GLOW=null;return null;}
   const glow=g.createRadialGradient(336,336,0,336,336,336);
   if(!glow||typeof glow.addColorStop!=='function'){BACKGROUND_GLOW=null;return null;}
-  glow.addColorStop(0,'rgba(56,141,230,0.22)');glow.addColorStop(.55,'rgba(56,141,230,0.08)');glow.addColorStop(1,'rgba(56,141,230,0)');
+  glow.addColorStop(0,'rgba(255,248,228,0.22)');glow.addColorStop(.55,'rgba(255,248,228,0.08)');glow.addColorStop(1,'rgba(255,248,228,0)');
   g.fillStyle=glow;g.fillRect(0,0,672,672);BACKGROUND_GLOW=canvas;return canvas;
 }
 // Broad matte tiles only: fine parallel lines shimmer under a moving scaled camera.
@@ -18,17 +18,17 @@ function backgroundTile(kind, density) {
   if (BACKGROUND_TILES[key]) return BACKGROUND_TILES[key];
   const tile = document.createElement("canvas"); tile.width = 336; tile.height = 252;
   const g = tile.getContext("2d"); g.imageSmoothingEnabled = false;
-  const colors = ["#1b1633", "#201c3b", "#3b3655"];
+  const colors = ["#8a8371", "#a39c88", "#8f8a79"];
   g.fillStyle = colors[0]; g.fillRect(0, 0, 336, 252);
   // 84 整除四邊；圖案遠離邊緣，拼接線兩側都是同一底色。
   for (let y = 0; y < 252; y += 84) for (let x = 0; x < 336; x += 84) {
-    g.fillStyle = (x / 84 + y / 84) % 2 ? '#1d1937' : colors[1];
+    g.fillStyle = (x / 84 + y / 84) % 2 ? '#9d9682' : colors[1];
     g.fillRect(x + 2, y + 2, 80, 80);
   }
   const marks = [[42,42], [210,126], [294,210], [126,42]];
   g.fillStyle = colors[2];
   marks.slice(0, Math.round(density * marks.length)).forEach(([x,y]) => {
-    // 只有 12×6 的落葉／餅乾碎屑，遠小於怪物，也不使用寶石的圓形輪廓。
+    // 只有 12×6 的粉筆屑，遠小於怪物，也不使用寶石的圓形輪廓。
     g.fillRect(x - 6, y - 2, 8, 2); g.fillRect(x - 2, y, 8, 2);
   });
   BACKGROUND_TILES[key] = tile; return tile;

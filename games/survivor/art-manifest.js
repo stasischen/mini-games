@@ -322,29 +322,25 @@ SurvivorArtManifest.clayIcons=(()=>{
 })();
 
 // Rounded, opaque element material; danger warnings retain their separate palette.
+// 水藍、葉綠、土黃三個印刷色，邊線另外由繪圖檔壓黑。
 SurvivorArtManifest.elements={
-  blue:{body:'#8ecbdf',edge:'#527d97',light:'#d9eff5'},
-  green:{body:'#a2d5ba',edge:'#628f83',light:'#e3f4e5'},
-  thunder:{body:'#ead486',edge:'#9c895d',light:'#fff2c3'},
-  width:4,alpha:.82
+  blue:{body:'#45aef0',edge:'#1f5f9c',light:'#eaf8ff'},
+  green:{body:'#5cc26a',edge:'#1f6b3a',light:'#eeffd9'},
+  thunder:{body:'#ffcf33',edge:'#a8660a',light:'#fffbe0'},
+  width:4,alpha:.95
 };
-
 SurvivorArtManifest.survivalMaterials={
-  dough:['#f3d6a9','#d6a579','#a57959'], icing:['#ffe3ee','#e6b5cf','#bc8aa9'],
-  honey:['#fff0b7','#e3c77d','#b49154'], bean:['#ead9f2','#bea0d2','#9276aa'],
-  ice:['#e6f7fa','#a6d6e5','#70a5ba'], wings:'#e3f2e9',chips:'#856650',hole:'#293443',
-  highlight:'#fff7e4',shadow:'rgba(32,38,49,.16)',beamAlpha:.65
+  dough:['#f6d08a','#e0a44e','#7a4a1e'],icing:['#fff8e4','#f2efe2','#b9b3a0'],honey:['#ffffff','#fff8e4','#b9b3a0'],
+  bean:['#ffe066','#e23a2e','#7a1d18'],ice:['#d9f6ff','#f4a6b8','#9c4a5c'],
+  wings:'#fff8e4',chips:'#3b8fd0',hole:'#221a24',highlight:'#ffffff',shadow:'rgba(20,16,24,.28)',beamAlpha:1
 };
-
-// Matte environment and effect materials: all new scene colors live here.
+// 六個場景的顏色都壓在中間調：米色紙邊的怪物和紅色預警要永遠比地板亮眼。
 SurvivorArtManifest.environment={
-  'candy-forest':{base:'#172c35',patch:'#213d43',path:'#30484b',edge:'#34585b',leaf:'#47746a',landmark:'#537c79',light:'#79a093',late:'#3d3562'},
-  'cookie-forest':{base:'#332923',patch:'#44392b',path:'#584a37',edge:'#6b5940',leaf:'#766b46',landmark:'#8d7651',light:'#b29b6a',late:'#553a36'}
+  'candy-forest':{base:'#a39c88',patch:'#8f8a79',path:'#b3ac97',edge:'#7d7767',leaf:'#77806f',landmark:'#a5584c',light:'#d8d0b8',wood:'#a98258',woodEdge:'#74573a',chalk:'#8fa9b0',late:'#3a3152'},
+  'cookie-forest':{base:'#6f8b58',patch:'#64804f',path:'#a07a62',edge:'#56703f',leaf:'#547040',landmark:'#8a6a4a',light:'#c9cfa8',wood:'#a88a62',woodEdge:'#6d5438',chalk:'#c9cfa8',late:'#2f2f55'},
+  'soda-coast':{base:'#a9b3a2',patch:'#8fa29a',path:'#7f938c',edge:'#6b7f79',leaf:'#5f8a78',landmark:'#4f7d8a',light:'#dcdcc4',wood:'#b08d5a',woodEdge:'#6a5234',chalk:'#8fa9b0',late:'#2d3358'},
+  'icecream-snow':{base:'#7fb0b8',patch:'#74a5ae',path:'#92bfc5',edge:'#4b7f90',leaf:'#6a9ca6',landmark:'#b0766a',light:'#c6dfde',wood:'#c2b27c',woodEdge:'#5b7a84',chalk:'#c6dfde',late:'#28305e'},
+  'jam-garden':{base:'#7f9580',patch:'#728873',path:'#93a68f',edge:'#5c705f',leaf:'#a3a27c',landmark:'#c2a552',light:'#d3d6bb',wood:'#5f7f6a',woodEdge:'#42594b',chalk:'#c9cfa8',late:'#33305a'},
+  'caramel-lava':{base:'#8b8f90',patch:'#a4a8a7',path:'#74797b',edge:'#5f6466',leaf:'#7d7f78',landmark:'#6b5f52',light:'#cfd2cc',wood:'#c0a458',woodEdge:'#5b4a2a',chalk:'#cfd2cc',late:'#4a2c3a'}
 };
-Object.assign(SurvivorArtManifest.environment,{
-  'soda-coast':{base:'#193d49',patch:'#245969',path:'#3a6d74',edge:'#416b75',leaf:'#5b9395',landmark:'#6fa6a4',light:'#a3c8ba',late:'#233b65'},
-  'icecream-snow':{base:'#354657',patch:'#536775',path:'#647885',edge:'#79909a',leaf:'#8ca4ae',landmark:'#a8bdc5',light:'#c9d8d9',late:'#4b456d'},
-  'jam-garden':{base:'#33263d',patch:'#4c3553',path:'#614958',edge:'#6d5265',leaf:'#617c61',landmark:'#947182',light:'#bc9ca0',late:'#593c64'},
-  'caramel-lava':{base:'#302923',patch:'#46392a',path:'#74563a',edge:'#806344',leaf:'#927b52',landmark:'#a08357',light:'#b99d6c',late:'#503429'}
-});
 SurvivorArtManifest.effectMaterials={shadow:'rgba(12,24,36,.18)',shine:'rgba(255,255,255,.6)',surfaceAlpha:.24,ribbonAlpha:.65};

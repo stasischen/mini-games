@@ -1,15 +1,15 @@
 function drawProjectileArt(shot) {
   return SurvivorArt.paint('projectile/water', {context:ctx,...{x:shot.x-shot.r,y:shot.y-shot.r,width:shot.r*2,height:shot.r*2,time:state.elapsed,animation:'active',aim:{x:shot.vx,y:shot.vy}}}, () => {
       SurvivorNeon.projectile(ctx,shot,state.projectiles.length<=60);
-      if (shot.schools && shot.schools.includes("wind")) {const speed=Math.max(1,Math.hypot(shot.vx,shot.vy));ctx.strokeStyle='#70e7ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shot.x,shot.y);ctx.lineTo(shot.x-shot.vx/speed*20,shot.y-shot.vy/speed*20);ctx.stroke();}
+      if (shot.schools && shot.schools.includes("wind")) {const speed=Math.max(1,Math.hypot(shot.vx,shot.vy));const ux=shot.vx/speed,uy=shot.vy/speed;ctx.lineWidth=2;ctx.beginPath();for(const side of [-6,6]){ctx.moveTo(shot.x-ux*14-uy*side,shot.y-uy*14+ux*side);ctx.lineTo(shot.x-ux*28-uy*side,shot.y-uy*28+ux*side);}SurvivorNeon.stroke(ctx,'green');}
       if ((shot.colors || shot.schools || []).includes("thunder") || shot.charged) drawBolt(shot.x - 5, shot.y - 12, shot.x + 5, shot.y + 12);
-      if (shot.transformed) { ctx.strokeStyle='#e7ffef';ctx.lineWidth=2;ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r+7,0,Math.PI*2);ctx.stroke(); }
+      if (shot.transformed) { ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r+7,0,Math.PI*2);SurvivorNeon.stroke(ctx,'green'); }
       if (shot.piercing) {
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(shot.x, shot.y, shot.r + 4, 0, Math.PI * 2); ctx.stroke();
-        const speed = Math.max(1, Math.hypot(shot.vx, shot.vy));
-        ctx.beginPath(); ctx.moveTo(shot.x - shot.vx / speed * (shot.r + 5), shot.y - shot.vy / speed * (shot.r + 5));
-        ctx.lineTo(shot.x - shot.vx / speed * (shot.r + 15), shot.y - shot.vy / speed * (shot.r + 15)); ctx.stroke();
+        // 會貫穿的水球後面拖兩條速度線。
+        const speed = Math.max(1, Math.hypot(shot.vx, shot.vy)), ux = shot.vx / speed, uy = shot.vy / speed;
+        ctx.lineWidth = 2; ctx.beginPath();
+        for (const side of [-5, 5]) { ctx.moveTo(shot.x - ux * (shot.r + 7) - uy * side, shot.y - uy * (shot.r + 7) + ux * side); ctx.lineTo(shot.x - ux * (shot.r + 18) - uy * side, shot.y - uy * (shot.r + 18) + ux * side); }
+        SurvivorNeon.stroke(ctx, 'blue');
       }
   });
 }
@@ -23,21 +23,25 @@ function drawGemArt(gem,glowEnabled=true) {
 function drawEnemyShotArt(shot) {
   return SurvivorArt.paint('projectile/enemy', {context:ctx,...{x:shot.x-shot.r,y:shot.y-shot.r,width:shot.r*2,height:shot.r*2,time:state.elapsed,animation:'active',aim:{x:shot.vx,y:shot.vy}}}, () => {
       ctx.save(); ctx.textAlign = "center";
+      const font='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif', INK=SurvivorNeon.INK;
+      ctx.lineJoin="round";
       if(shot.phaseShot) {
-        ctx.fillStyle=shot.candy?'#ffb8da':'#ed8d79';ctx.strokeStyle='#913d62';ctx.lineWidth=2;
-        ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.fillStyle='#fff3d9';ctx.fillRect(shot.x-shot.r*.45,shot.y-shot.r*.45,shot.r*.4,shot.r*.4);
+        // 敵人丟過來的東西一律紅底黑邊，跟我方的水藍色分開。
+        ctx.beginPath();ctx.arc(shot.x,shot.y,shot.r+1.5,0,Math.PI*2);ctx.fillStyle='#fff8e4';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke();
+        ctx.beginPath();ctx.arc(shot.x,shot.y,Math.max(2,shot.r-1.5),0,Math.PI*2);ctx.fillStyle=shot.candy?'#f0679c':'#ff4a2b';ctx.fill();
+        ctx.beginPath();ctx.arc(shot.x-shot.r*.3,shot.y-shot.r*.3,shot.r*.22,0,Math.PI*2);ctx.fillStyle='#fff8e4';ctx.fill();
       } else if (shot.source === "book") {
-        // 小兵是橘色方紙上的單字；老師仍是粉紅色詞句。
-        ctx.fillStyle = "#fff3cc"; ctx.strokeStyle = "#a85c13"; ctx.lineWidth = 2;
-        ctx.fillRect(shot.x - 12, shot.y - 12, 24, 24); ctx.strokeRect(shot.x - 12, shot.y - 12, 24, 24);
-        ctx.font = "bold 20px system-ui"; ctx.textBaseline = "middle"; ctx.fillStyle = "#713809"; ctx.fillText(shot.text, shot.x, shot.y);
+        // 小兵丟的是生字卡：米色紙、紅格線、黑字。
+        ctx.translate(shot.x, shot.y); ctx.rotate(Math.sin((shot.x + shot.y) * .02) * .25);
+        ctx.fillStyle = "#fff8e4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.fillRect(-13, -13, 26, 26); ctx.strokeRect(-13, -13, 26, 26);
+        ctx.strokeStyle = "#e23a2e"; ctx.lineWidth = 1.4; ctx.strokeRect(-10, -10, 20, 20);
+        ctx.font = "900 18px " + font; ctx.textBaseline = "middle"; ctx.fillStyle = INK; ctx.fillText(shot.text, 0, 1);
       } else if (shot.text === "粉筆") {
         ctx.translate(shot.x, shot.y); ctx.rotate(Math.atan2(shot.vy, shot.vx));
-        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#b42f54"; ctx.lineWidth = 2;
-        ctx.fillRect(-10, -4, 20, 8); ctx.strokeRect(-10, -4, 20, 8);
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+        ctx.fillRect(-12, -4.5, 24, 9); ctx.strokeRect(-12, -4.5, 24, 9); ctx.fillStyle = "#ff4a2b"; ctx.fillRect(4, -3.2, 6, 6.4);
       } else {
-        ctx.font = "bold 16px system-ui"; ctx.fillStyle = "#b42f54"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.strokeText(shot.text, shot.x, shot.y); ctx.fillText(shot.text, shot.x, shot.y);
+        ctx.font = "900 18px " + font; ctx.textBaseline = "middle"; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeText(shot.text, shot.x, shot.y); ctx.strokeStyle = "#fff8e4"; ctx.lineWidth = 4.5; ctx.strokeText(shot.text, shot.x, shot.y); ctx.fillStyle = "#e23a2e"; ctx.fillText(shot.text, shot.x, shot.y);
       }
       ctx.restore();
   });
@@ -47,11 +51,11 @@ function drawParticleArt(effect) {
   return SurvivorArt.paint(SurvivorArt.lookup('effect/'+effect.kind)?'effect/'+effect.kind:'effect/particle', {context:ctx,...{x:effect.x-16,y:effect.y-16,width:32,height:32,time:effect.maxLife-effect.life,animation:'active',phaseElapsed:effect.maxLife-effect.life,phaseDuration:effect.maxLife}}, () => {
       const alpha = Math.max(0, effect.life / effect.maxLife); ctx.globalAlpha = alpha; ctx.fillStyle = effect.color;
       if (effect.kind === "water-hit") {
-        SurvivorNeon.hit(ctx,effect,Math.min(alpha,effect.life/.12));ctx.font='800 16px "M PLUS Rounded 1c",system-ui';ctx.textAlign='center';ctx.strokeStyle='#35b9ff';ctx.lineWidth=3;ctx.strokeText(effect.text,effect.x,effect.y-14);ctx.fillStyle='#fff';ctx.fillText(effect.text,effect.x,effect.y-14);
+        SurvivorNeon.hit(ctx,effect,Math.min(alpha,effect.life/.12));SurvivorNeon.lettering(ctx,effect.text,effect.x,effect.y-14,17,'#bfeaff');
       }
       else if (effect.kind === "number") SurvivorNeon.damageNumber(ctx,effect,alpha);
       else if (effect.kind === "spark") {SurvivorNeon.hit(ctx,effect,Math.min(alpha,effect.life/.12));}
-      else if (effect.kind === "heal") { ctx.font = "bold 13px system-ui"; ctx.textAlign = "center"; ctx.fillText(effect.text, effect.x, effect.y); }
+      else if (effect.kind === "heal") { SurvivorNeon.lettering(ctx,effect.text,effect.x,effect.y,15,'#b9f28f'); }
       else if (effect.kind === "evaporate") { ctx.beginPath(); ctx.ellipse(effect.x, effect.y, 13 * (1.5 - alpha), 18 * alpha, 0, 0, Math.PI * 2); ctx.fill(); }
       else { ctx.fillRect(effect.x - 2, effect.y - 2, 4, 4); }
       ctx.globalAlpha = 1;

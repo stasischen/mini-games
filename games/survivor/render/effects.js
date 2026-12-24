@@ -23,8 +23,8 @@ function drawWaterLobe(x,y,radius) {
   SurvivorMaterials.burst(x,y,radius,'water',.4);
 }
 function drawWaterDrop(x,y,size,angle) {
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=SurvivorArtManifest.elements.blue.body;
-  ctx.beginPath();ctx.moveTo(0,-size*1.4);ctx.quadraticCurveTo(size*1.3,size,0,size);ctx.quadraticCurveTo(-size*1.3,size,0,-size*1.4);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=SurvivorArtManifest.elements.blue.body;ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=Math.min(3.4,size*.6+.6);ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(0,-size*1.4);ctx.quadraticCurveTo(size*1.3,size,0,size);ctx.quadraticCurveTo(-size*1.3,size,0,-size*1.4);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
 }
 function drawFields() {
   return SurvivorArt.paint('layer/draw-fields', null, () => drawFieldsPlaceholder.apply(this, arguments));
@@ -52,7 +52,7 @@ function drawTargetStatus(target) {
 function drawTargetStatusPlaceholder(target) {
   ctx.save();
   if (target.slowTimer > 0) {
-    ctx.fillStyle = "rgba(45,166,255,.32)"; ctx.beginPath(); ctx.arc(target.x, target.y, target.r + 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(69,174,240,.38)"; ctx.beginPath(); ctx.arc(target.x, target.y, target.r + 3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#126fc0";
     for (let i = -1; i <= 1; i++) {
       const y = target.y + target.r + 4 + ((state.elapsed * 18 + i * 4) % 9);
@@ -60,7 +60,7 @@ function drawTargetStatusPlaceholder(target) {
     }
   }
   if (target.stunTimer > 0) {
-    ctx.font = "bold 19px system-ui"; ctx.textAlign = "center"; ctx.strokeStyle = "#765013"; ctx.lineWidth = 3; ctx.fillStyle = "#ffe84a";
+    ctx.font = "900 19px system-ui"; ctx.textAlign = "center"; ctx.lineJoin="round"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 5; ctx.fillStyle = "#ffd23a";
     for (let i = 0; i < 3; i++) { const a = state.elapsed * 4 + i * Math.PI * 2 / 3, x = target.x + Math.cos(a) * 19, y = target.y - target.r - 17 + Math.sin(a) * 5; ctx.strokeText("★", x, y); ctx.fillText("★", x, y); }
   }
   ctx.restore();
@@ -143,20 +143,16 @@ function drawOneUltimatePlaceholder(v) {
   if (v.school === "water") {
     // 浪的位置依整張世界地圖前進；移動鏡頭不會把浪黏在螢幕上。
     const x = v.worldWidth * (1 - v.life / 1.2);
-    ctx.fillStyle = "rgba(35,123,194,.38)"; ctx.fillRect(x - 130, 0, 150, v.worldHeight);
+    ctx.fillStyle = "rgba(69,174,240,.5)"; ctx.fillRect(x - 130, 0, 150, v.worldHeight);
     ctx.strokeStyle = "#ecfdff"; ctx.lineWidth = 8; ctx.beginPath();
     for (let y = 0; y <= v.worldHeight; y += 14) { const edge = x + Math.sin(y / 24) * 17; if (!y) ctx.moveTo(edge, y); else ctx.lineTo(edge, y); } SurvivorNeon.stroke(ctx,'blue');
   } else if (v.school === "wind") {
     for(const p of v.orbits||[v]) {
-      ctx.fillStyle=SurvivorArtManifest.elements.green.body;ctx.globalAlpha*=.65;
-      ctx.beginPath();ctx.ellipse(p.x,p.y-18,20,30,-.15,0,Math.PI*2);ctx.fill();ctx.globalAlpha/=.65;
       for(let i=0;i<3;i++)drawSwirl(p.x,p.y-i*16,14+i*9,state.elapsed*4+i);
     }
   } else {
     for(const p of v.targets||[v]) {
-      ctx.fillStyle=SurvivorArtManifest.elements.thunder.body;
-      for(let i=-1;i<=1;i++){ctx.beginPath();ctx.ellipse(p.x+i*14,p.y-65+(i===0?-6:0),17,13,0,0,Math.PI*2);ctx.fill();}
-      drawBolt(p.x,p.y-52,p.x,p.y);
+      drawBolt(p.x,p.y-52,p.x,p.y);SurvivorMaterials.cloud(p.x,p.y-64,18);
     }
   }
   ctx.restore();

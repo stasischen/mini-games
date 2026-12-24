@@ -68,6 +68,9 @@ function teacherPicture(flash) {
   if(flash)context.tint='#ffffff';
   const replacement = SurvivorArt.picture('character/teacher', animation, state.elapsed,context);
   if (replacement) return replacement;
+  // 尪仔標老師自己就有黑邊和米白紙邊；畫不出來的環境才退回下面的方塊版。
+  const card = SurvivorClay.teacher(animation, flash);
+  if (card) return card;
   const key = flash ? "flash" : "normal";
   if (TEACHER_PICTURES[key]) return TEACHER_PICTURES[key];
   const picture = document.createElement("canvas"); picture.width = 52; picture.height = 68;
