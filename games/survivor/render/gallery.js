@@ -93,6 +93,7 @@ function drawTrialEncounter(){
    if(!['windup','active'].includes(m.ai.phase))continue;
    const s=t.definition.moves.find(d=>d.id===m.id).blocks.moves[0],active=m.ai.phase==='active';
    if(s.effect.relocate&&m.teleported&&m.ai.phase==='windup'&&m.ai.left<=s.effect.relocate.flash)SurvivorArt.paint('move/white-flash',{context:ctx,x:b.x-30,y:b.y-60,width:60,height:60,time:state.elapsed},()=>{const palette=SurvivorArt.lookup('move/white-flash').palette;ctx.save();ctx.fillStyle=palette[0];ctx.fillRect(b.x-24,b.y-34,48,6);ctx.fillRect(b.x-3,b.y-55,6,48);ctx.restore();});
+   if(s.effect.slam||s.effect.roll||s.effect.laser||s.effect.rush){drawTrialBlockWarning(b,m,s,active);continue;}
    const origin=['dive','icefall','meteor'].includes(m.id)?m.target:b,shape=trialUsesBlocks(t.definition)?{...s.shape}:encounterShape(m,s.shape);
    if(m.id==='frost-dash')shape.length=SurvivorTrialRules.rayLength(b,m.angle,t.arena);
    const angle=['ring','cross'].includes(shape.type)?shape.angle:m.angle;
@@ -117,13 +118,63 @@ function drawTrialEncounter(){
    });
  }
 }
+// 砸地陰影、亮格、預告線與箭頭；範圍直接取自命中判定用的同一塊積木。
+function drawTrialBlockWarning(b,m,s,active){
+ const e=s.effect,area=trialBlockRegion(b,m,s),{shape,origin,angle}=area,p=active?1:1-m.ai.left/s.timing.windup;
+ SurvivorArt.paint('move/'+m.id,{context:ctx,...SurvivorArt.shapeOptions(shape,origin,angle),animation:m.ai.phase,time:state.elapsed,...SurvivorArt.phaseContext(m.ai,s.timing)},()=>{
+  ctx.save();
+  if(e.slam){
+   drawTrialShape(shape,origin,angle,active);
+   ctx.fillStyle='rgba(42,38,56,.42)';ctx.beginPath();ctx.ellipse(origin.x,origin.y,shape.radius*(.25+.7*p),shape.radius*(.2+.56*p),0,0,Math.PI*2);ctx.fill();
+  }else if(e.roll){
+   const r=e.roll.cell/2,step=1-Math.pow(1-p,2);ctx.translate(origin.x,origin.y);
+   ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);SurvivorNeon.danger(ctx,active?.62:.4);ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');
+   ctx.beginPath();ctx.rect(-r*step,-r*step,r*2*step,r*2*step);ctx.fillStyle='rgba(255,210,58,.35)';ctx.fill();
+  }else if(e.laser){
+   if(active)drawTrialShape(shape,origin,angle,true);
+   ctx.translate(origin.x,origin.y);ctx.rotate(angle);
+   if(active){ctx.fillStyle='#ff5a3c';ctx.fillRect(0,-shape.radius*.7,shape.length,shape.radius*1.4);ctx.fillStyle='#fff8e4';ctx.fillRect(0,-shape.radius*.3,shape.length,shape.radius*.6);}
+   else {ctx.fillStyle='rgba(255,52,28,.14)';ctx.fillRect(0,-shape.radius,shape.length,shape.radius*2);ctx.fillStyle='#ff3a1f';ctx.fillRect(0,-e.laser.preview,shape.length,e.laser.preview*2);}
+  }else {
+   if(!active)drawTrialShape(shape,origin,angle,false);
+   ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.lineWidth=7;
+   if(!active)for(let x=b.r+18+(state.elapsed*90%34);x<shape.length-8;x+=34){ctx.beginPath();ctx.moveTo(x-9,-14);ctx.lineTo(x+7,0);ctx.lineTo(x-9,14);SurvivorNeon.stroke(ctx,'orange');}
+  }
+  ctx.restore();
+ });
+}
+// 石膏手、滾動的電視、露出拉鍊的背面：依招式積木決定姿勢，不看魔王名字。
+function drawTrialBlockBody(body,m,x,y){
+ const moves=state.trial.definition.moves,effects=moves.map(d=>d.blocks.moves[0].effect),s=m&&moves.find(d=>d.id===m.id).blocks.moves[0],e=s&&s.effect;
+ if(!effects.some(f=>f.slam||f.roll||f.rush))return false;
+ const fit=Math.min(1/(state.zoom||1),Math.max(.1,(state.height/2-14)/(116*2.5)))*2.5,live=m&&['windup','active'].includes(m.ai.phase);
+ const paint=(id,px,py,scale,animation,rotate=0,flip=1)=>{ctx.save();ctx.translate(px,py);if(rotate){ctx.translate(0,-54*scale);ctx.rotate(rotate);ctx.translate(0,54*scale);}ctx.scale(scale*flip,scale);SurvivorArt.drawCharacter(id,{context:ctx,animation,elapsed:state.elapsed,flash:!!body.impactFlash});ctx.restore();};
+ const stunned=body.posture.stun>0,open=body.artId+'-open',showOpen=SurvivorArtManifest.assets[open]&&(e&&e.laser&&live||effects.some(f=>f.rush)&&stunned);
+ const rolling=e&&e.roll&&m.ai.phase==='active'?1-m.ai.left/s.timing.active:0;
+ const turn=rolling?(Math.cos(m.angle)<-.5||Math.sin(m.angle)<-.5?-1:1)*(rolling-1)*Math.PI/2:0;
+ // 弱點（胸口、眼睛、拉鍊）畫在碰撞中心，雷射才會從眼睛射出來。
+ const size=fit*(effects.some(f=>f.roll)?.62:.8),feet=y+(115-(effects.some(f=>f.slam)?80:66))*size*.9;
+ paint(showOpen?open:body.artId,x,feet-Math.sin(rolling*Math.PI)*12,size,body.impactFlash?'hurt':stunned&&!showOpen?'stun':effects.some(f=>f.slam)||showOpen||e&&e.roll?'idle':m&&m.ai.phase||'idle',turn);
+ if(effects.some(f=>f.slam)){
+  const hand=fit*.42,progress=live&&m.ai.phase==='windup'?1-m.ai.left/s.timing.windup:1;
+  for(const side of [-1,1]){
+   const rest={x:x+side*15,y:y+24},busy=live&&e.slam&&(e.slam.hands===2||m.hand===side);
+   if(!busy){paint('character/plaster-hand',stunned?x+side*62:rest.x+(live?side*48:0),stunned?y+34:rest.y+(live?8:0),hand,'idle',side*(live||stunned?.2:-.5),side);continue;}
+   // 前四分之三舉高到落點上空，最後四分之一砸下；落地那一刻正好是命中。
+   const to={x:m.target.x+(e.slam.hands===2?side*28:0),y:m.target.y+24},lift=Math.min(1,progress/.6),drop=m.ai.phase==='active'?1:Math.max(0,(progress-.8)/.2),height=95*(1-drop*drop);
+   paint('character/plaster-hand',rest.x+(to.x-rest.x)*lift,rest.y+(to.y-rest.y)*lift-height*lift,hand*1.15,'idle',e.slam.hands===2?side*-.35:0,side);
+  }
+ }
+ return true;
+}
 function drawTrialBodies(){
  for(const body of trialBodies())withTrialBody(body,()=>{
    if(body.vanished)return;
    const m=body.moves[0],air=m&&m.id==='dive'&&['windup','active'].includes(m.ai.phase)?m.ai.phase==='windup'?60:60*m.ai.left/m.duration:0,art=SurvivorArt.lookup(body.artId);
    const x=body.x,y=body.y,scale=body.r/32*(m&&m.ai.phase==='windup'?1+Math.sin(state.elapsed*12)*.05:1);
-   drawGroundShadow(x,y,body.r,air);
-   if(art&&art.renderId){const fit=Math.min(1/(state.zoom||1),Math.max(.1,(state.height/2-14)/(116*2.5)))*(state.trial.definition.id==='frostfire'?.5:1);ctx.save();ctx.translate(x,y-air);ctx.scale(fit*2.5,fit*2.5);SurvivorArt.drawCharacter(body.artId,{context:ctx,animation:body.impactFlash?'hurt':m&&m.ai.phase||'idle',elapsed:state.elapsed,flash:!!body.impactFlash});ctx.restore();}
+   drawGroundShadow(x,y+(state.trial.definition.moves.some(d=>{const f=d.blocks.moves[0].effect;return f.slam||f.roll||f.rush;})?body.r*.5:0),body.r,air);
+   if(art&&art.renderId&&drawTrialBlockBody(body,m,x,y)){}
+   else if(art&&art.renderId){const fit=Math.min(1/(state.zoom||1),Math.max(.1,(state.height/2-14)/(116*2.5)))*(state.trial.definition.id==='frostfire'?.5:1);ctx.save();ctx.translate(x,y-air);ctx.scale(fit*2.5,fit*2.5);SurvivorArt.drawCharacter(body.artId,{context:ctx,animation:body.impactFlash?'hurt':m&&m.ai.phase||'idle',elapsed:state.elapsed,flash:!!body.impactFlash});ctx.restore();}
    else drawOutlinedSprite(ctx,trialPicture(),...SurvivorArt.bounds(body.artId,x-32*scale,y-air-36*scale,64*scale,64*scale,{displayScale:scale}),undefined,art.outline);
    drawBossWeakpoints(body,air);
    const weak=body.posture.stun>0;

@@ -5,16 +5,16 @@
   "repo": "mini-games",
   "risk": "low",
   "title": "王的試煉：石像雙手、眼方塊與面具石像",
-  "state": "todo",
-  "branch": null,
+  "state": "peer_review",
+  "branch": "claude/survivor-boss4-1225",
   "pr": null,
   "brief": "coord/tasks/specs/survivor-boss-gallery-4.md",
-  "next": "等家長指示。舊 repo 的草稿（封存 PR #105）與主線衝突，從新 repo 的 main 重做；依正式規格實作，Mac Studio 全套含 --layout 通過後開 PR 交獨立 session。",
+  "next": "等獨立審查：在 Mac 跑全套含 --layout，並由 Dot 以 1024×461、740×360、1180×820 試玩三隻新魔王。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-23T03:30:00Z",
+  "updated": "2026-12-24T18:40:00Z",
   "updatedBy": "claude",
   "dependsOn": [
     "survivor-boss-gallery-3"

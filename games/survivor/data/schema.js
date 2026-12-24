@@ -326,7 +326,7 @@
     };
     const trialEffects=(effect,base,timing)=>{
       const result={};
-      for(const key of ['sequence','relocate','projectiles','slide']) {
+      for(const key of ['sequence','relocate','projectiles','slide','slam','roll','laser','rush','expose']) {
         if(!base[key]){if(effect[key]!==undefined)fail('此招式沒有 '+key+' 積木');continue;}
         const value=effect[key];if(!value||typeof value!=='object')fail('缺少 '+key+' 積木');
         if(key==='sequence'){
@@ -337,6 +337,13 @@
           if(result[key].vanish+result[key].flash>timing.windup+1e-8)fail('換位後需留足完整白閃預警');
         }else if(key==='projectiles'){
           blockObject(value,['count','speed','life','radius','artId'],'登記紙彈幕');result[key]={count:num(value.count,1,15,'登記紙數量',true),speed:num(value.speed,60,400,'登記紙速度'),life:num(value.life,.5,5,'登記紙壽命'),radius:num(value.radius,3,12,'登記紙半徑'),artId:choice(value.artId,['move/kunai'],'登記紙美術')};
+        }else if(key==='slam'){blockObject(value,['reach','hands'],'砸地');result[key]={reach:num(value.reach,60,400,'手臂長度'),hands:num(value.hands,1,2,'一次用幾隻手',true)};
+        }else if(key==='roll'){blockObject(value,['cell'],'翻滾');result[key]={cell:num(value.cell,40,100,'一格大小')};
+        }else if(key==='laser'){blockObject(value,['preview'],'雷射');result[key]={preview:num(value.preview,1,8,'預告線半寬')};
+        }else if(key==='rush'){blockObject(value,['speed'],'衝撞');result[key]={speed:num(value.speed,150,600,'衝撞速度')};
+        }else if(key==='expose'){
+          blockObject(value,['seconds'],'露出弱點');result[key]={seconds:num(value.seconds,.2,3,'露出弱點秒數')};
+          if(result[key].seconds>=timing.windup+timing.active-1e-8)fail('露出弱點秒數要短於預警加出手，下一次才會重新亮起');
         }else {blockObject(value,['speed'],'側滑');result[key]={speed:num(value.speed,0,300,'側滑速度')};}
       }
       return result;
@@ -550,7 +557,7 @@
       if(input.gallery !== undefined) {
         const base=data.gallery, g={...input.gallery},legacy=g.schemaVersion===1;
         if(legacy)g.arenaRadius=Math.max(200,Math.min(300,num(g.arenaRadius,420,1200,'舊競技場半徑')*200/620));
-        if(Array.isArray(g.bosses)&&[1,3].includes(g.bosses.length)&&g.bosses.length<base.bosses.length&&g.bosses.every((b,i)=>b.id===base.bosses[i].id))g.bosses=[...g.bosses,...JSON.parse(JSON.stringify(base.bosses.slice(g.bosses.length)))];
+        if(Array.isArray(g.bosses)&&[1,3,4].includes(g.bosses.length)&&g.bosses.length<base.bosses.length&&g.bosses.every((b,i)=>b.id===base.bosses[i].id))g.bosses=[...g.bosses,...JSON.parse(JSON.stringify(base.bosses.slice(g.bosses.length)))];
         if(!g || ![1,2].includes(g.schemaVersion) || !Array.isArray(g.bosses) || g.bosses.length!==base.bosses.length) fail('王的試煉資料格式錯誤');
         const result={schemaVersion:2};
         for(const [k,lo,hi] of [['arenaRadius',200,300],['entrySeconds',1,5],['wallStun',1,5],['hazardLimit',1,32],['summonLimit',1,16]]) result[k]=num(g[k],lo,hi,k,k.endsWith('Limit'));
@@ -569,7 +576,7 @@
             if(!a)fail('試煉 AI 規則缺少');
             const ai={minDistance:num(a.minDistance,0,10000,'AI 最近距離'),maxDistance:num(a.maxDistance,0,10000,'AI 最遠距離'),angleWeight:num(a.angleWeight,0,10,'AI 朝向加權'),phaseWeight:num(a.phaseWeight,0,10,'AI 階段加權'),offscreen:typeof a.offscreen==='boolean'?a.offscreen:fail('AI 畫面外規則需為開關')};
             if(ai.minDistance>ai.maxDistance)fail('AI 最近距離不可大於最遠距離');
-            return {id:m.id,ai,name:name(m.name,'試煉招式',24),minPhase:legacy&&b.id==='gatekeeper'&&m.id==='charge'?1:num(m.minPhase,1,2,'開始階段',true),weight:num(m.weight,0,100,'選招權重'),blocks:{version:1,moves:[{id:'move',trigger:{event:'onSelect'},shape:{type:s.shape.type,radius:num(s.shape.radius,30,200,'招式範圍'),angle:num(s.shape.angle,0,360,'扇形角度'),...(originalMove.blocks.moves[0].shape.thickness!==undefined?{thickness:num(s.shape.thickness,2,40,'環或光束半寬')}:{})},timing,effect:{damage:num(s.effect.damage,0,40,'傷害'),speed:num(s.effect.speed,0,600,'速度'),...trialEffects(s.effect,originalMove.blocks.moves[0].effect,timing),...(originalMove.blocks.moves[0].effect.duration!==undefined?{duration:num(s.effect.duration,.1,10,'危險區／彈幕壽命'),interval:num(s.effect.interval,.1,3,'生成間隔'),count:num(s.effect.count,1,32,'羽毛數量',true),slow:num(s.effect.slow,.2,1,'冰面剩餘速度'),rotation:num(s.effect.rotation,0,6,'旋轉速度')}:{})},feedback:{...originalMove.blocks.moves[0].feedback}}]}};
+            return {id:m.id,ai,name:name(m.name,'試煉招式',24),minPhase:legacy&&b.id==='gatekeeper'&&m.id==='charge'?1:num(m.minPhase,1,2,'開始階段',true),weight:num(m.weight,0,100,'選招權重'),blocks:{version:1,moves:[{id:'move',trigger:{event:'onSelect'},shape:{type:s.shape.type,radius:num(s.shape.radius,originalMove.blocks.moves[0].effect.laser?6:30,200,'招式範圍'),angle:num(s.shape.angle,0,360,'扇形角度'),...(originalMove.blocks.moves[0].shape.thickness!==undefined?{thickness:num(s.shape.thickness,2,40,'環或光束半寬')}:{})},timing,effect:{damage:num(s.effect.damage,0,40,'傷害'),speed:num(s.effect.speed,0,600,'速度'),...trialEffects(s.effect,originalMove.blocks.moves[0].effect,timing),...(originalMove.blocks.moves[0].effect.duration!==undefined?{duration:num(s.effect.duration,.1,10,'危險區／彈幕壽命'),interval:num(s.effect.interval,.1,3,'生成間隔'),count:num(s.effect.count,1,32,'羽毛數量',true),slow:num(s.effect.slow,.2,1,'冰面剩餘速度'),rotation:num(s.effect.rotation,0,6,'旋轉速度')}:{})},feedback:{...originalMove.blocks.moves[0].feedback}}]}};
           });
           const config=weakpoint(b.weakpoint,original.weakpoint,boss.moves.map(m=>m.id));
           if(config!==undefined)boss.weakpoint=config;

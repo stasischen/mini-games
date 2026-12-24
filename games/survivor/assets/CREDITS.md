@@ -31,3 +31,7 @@
 ## 2026-12-24 尪仔標畫風
 
 角色、怪物、王、場景、武器、特效、圖示與首頁封面都是本專案用 Canvas／SVG 程式畫的原創圖，沒有外部素材、照片、品牌商標或別家角色。繪圖在 `render/clay.js`、`render/neon.js`、`render/materials.js`、`render/background.js`、`render/environment.js`、`icons.js`；舊的 PNG 只在畫不出來時當備用。
+
+## 美術室石膏像、視聽室老電視、校慶吉祥物
+
+三隻魔王與石膏手都是本專案原創，用 `render/clay.js` 的程式畫，沒有圖檔或外部素材。

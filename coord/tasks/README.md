@@ -8,7 +8,7 @@
 
 | 正式卡 | 指定分支 | 目前狀態 |
 |---|---|---|
-| [survivor-boss-gallery-4](survivor-boss-gallery-4.json) | `codex/survivor-boss4` | 未上線。舊 repo 做過一版草稿（封存的 PR #105），與主線衝突；要做時從新 repo 的 main 重做。等家長指示 |
+| [survivor-boss-gallery-4](survivor-boss-gallery-4.json) | `claude/survivor-boss4-1225` | 已從新 repo 的 main 重做，等獨立審查。說明見 [實作與驗收](../../docs/survivor-boss-gallery-4.md) |
 | [survivor-boss-gallery-5](survivor-boss-gallery-5.json) | `codex/survivor-boss5` | 未開工，排在 boss4 後面 |
 | [art-polish](art-polish.json) | `art/polish` | 卡片仍寫等家長看畫面，是否結案由家長決定 |
 

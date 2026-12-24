@@ -6,7 +6,7 @@
 
 - 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 21 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
-- `games/survivor/version.json` 目前是 `20261223a`。
+- `games/survivor/version.json` 目前是 `20261225a`。
 
 ## 2026-12-22 到 12-23 做了什麼
 
@@ -33,7 +33,7 @@
 - 《鴿子佔領騎樓》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《超商大夜班》地獄模式的難度等家長試玩。
 - 15 個重做的遊戲只用手機大小的畫面測過，沒有真手機的測試紀錄，聲音也還沒確認。
-- 《小怪獸》的 boss4、boss5 還沒上線，等家長指示，見 [任務索引](../tasks/README.md)。
+- 《學期末再來拿》的 boss4 三隻新魔王已做好，等獨立審查，見 [說明](../../docs/survivor-boss-gallery-4.md)。boss5 還沒開工。
 - 封存 repo 裡有 4 個沒合併的 PR（#105、#114、#116、#117），都與主線衝突；要做就從新 repo 的 main 重做。
 
 ## 接手注意
