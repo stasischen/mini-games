@@ -70,20 +70,44 @@ globalThis.SurvivorTrialBlocks=(()=>{
    return {x:arena.x+Math.cos(angle)*config.distance,y:arena.y+Math.sin(angle)*config.distance,r:config.radius,phase,progress:phase==='warning'?(at-config.rest)/config.warning:0};
   });
  }
- // 預警、命中、閃避判定與繪圖共用同一塊範圍。
- function region(effect,shape,move,body,arena,active=1){
-  if(effect.slam||effect.lob||effect.leap)return {shape,origin:move.target,angle:move.angle};
-  if(effect.roll)return {shape,origin:move.to,angle:move.angle};
-  if(effect.laser)return {shape:{...shape,length:SurvivorTrialRules.rayLength(body,move.angle,arena)},origin:body,angle:move.angle};
+ // 身體沿直線走到貼牆還有多遠；用身體半徑算，和招式半徑無關。
+ function wallDistance(body,angle,arena){
+  const x=body.x-arena.x,y=body.y-arena.y,limit=Math.max(0,arena.radius-body.r),along=x*Math.cos(angle)+y*Math.sin(angle);
+  return Math.max(0,-along+Math.sqrt(Math.max(0,along*along-(x*x+y*y-limit*limit))));
+ }
+ // 會移動的招式剩下的路：起點、方向、長度、速度。left 是出手剩餘秒數，total 是整段出手秒數。
+ function motion(effect,move,body,arena,left,total){
+  if(effect.roll){
+   const dx=move.to.x-move.from.x,dy=move.to.y-move.from.y,full=Math.hypot(dx,dy),p=Math.max(0,Math.min(1,1-left/total));
+   return {origin:{x:move.from.x+dx*p,y:move.from.y+dy*p},angle:move.angle,length:full*(1-p),speed:full/total};
+  }
   const dash=effect.rush||effect.slip;
-  if(dash)return {shape:{...shape,length:Math.min(SurvivorTrialRules.rayLength(body,move.angle,arena),dash.speed*active+body.r)},origin:body,angle:move.angle};
+  if(dash)return {origin:{x:body.x,y:body.y},angle:move.angle,length:Math.min(dash.speed*left,wallDistance(body,move.angle,arena)),speed:dash.speed};
+  return null;
+ }
+ // 反彈是好幾段直線，其他移動招式只有一段，不會移動的是空陣列。
+ function motions(effect,move,body,arena,left,total){
+  if(effect.bounce)return travel(move.path,move.travelled||0,effect.bounce.speed*left).segments.map(q=>({origin:q.from,angle:q.angle,length:q.length,speed:effect.bounce.speed}));
+  const path=motion(effect,move,body,arena,left,total);return path?[path]:[];
+ }
+ function sweep(shape,path,length=path.length){return {shape:{...shape,type:'capsule',length},origin:path.origin,angle:path.angle};}
+ // 移動的圓多久後碰到目標；這段路碰不到就是 Infinity。
+ function reach(path,radius,target){
+  const seconds=SurvivorPosture.contact(path.origin.x-target.x,path.origin.y-target.y,Math.cos(path.angle)*path.speed,Math.sin(path.angle)*path.speed,radius+(target.r||0));
+  return seconds*path.speed<=path.length+1e-6||seconds===0?seconds:Infinity;
+ }
+ // 預警、命中、閃避判定與繪圖共用同一塊範圍；移動的招式是從現在位置掃到終點。
+ function region(effect,shape,move,body,arena,left=1,total=left){
+  const path=motion(effect,move,body,arena,left,total);if(path)return sweep(shape,path);
+  if(effect.slam||effect.lob||effect.leap)return {shape,origin:move.target,angle:move.angle};
+  if(effect.laser)return {shape:{...shape,length:SurvivorTrialRules.rayLength(body,move.angle,arena)},origin:body,angle:move.angle};
   return {shape,origin:body,angle:move.angle};
  }
  function record(previous,id,seconds,won){
   const result={...previous};if(won&&Number.isFinite(seconds)&&seconds>0&&(!Number.isFinite(result[id])||seconds<result[id]))result[id]=seconds;
   return result;
  }
- return {count,start,advance,behind,slide,slam,rollStep,bouncePath,travel,vents,region,record};
+ return {count,start,advance,behind,slide,slam,rollStep,bouncePath,travel,vents,wallDistance,motion,motions,sweep,reach,region,record};
 })();
 SurvivorEffectBlocks.trialMoves=SurvivorTrialBlocks;
 Survivor.engine['trial-blocks']={rules:SurvivorTrialBlocks};
@@ -112,13 +136,28 @@ function updateTrialVents(dt){
   for(const body of trialBodies())if(Math.hypot(body.x-vent.x,body.y-vent.y)<vent.r+body.r*.6&&!trialMelted(body)&&!(body.posture.stun>0))withTrialBody(body,()=>{
    triggerBossWeakpoint(body,'environment',.5);body.flash=.3;clearBossMoves();state.bossRest=1.6;t.events.push({type:'melted',id:body.actorId});burst(body.x,body.y,'#bfe9ff',22);
   });
-  if(Math.hypot(state.player.x-vent.x,state.player.y-vent.y)<vent.r+state.player.r*.4)withTrialBody(trialBodies()[0],()=>bossHurtPlayer(config.damage));
+  if(SurvivorTrialRules.contains({type:'circle',radius:vent.r},vent,0,state.player))withTrialBody(trialBodies()[0],()=>bossHurtPlayer(config.damage));
   if(state.trial!==t)return;
  }
 }
 function trialMelted(body){return !!(body.weakpointSignals&&body.weakpointSignals.environment>0)||Object.values(body.weakpoints||{}).some(w=>w.phase!=='closed');}
-function trialBlockRegion(b,m,s){return SurvivorTrialBlocks.region(s.effect,s.shape,m,b,state.trial.arena,s.timing.active);}
-function dashing(e){return !!(e.rush||e.slip||e.bounce);}
+function trialBlockLeft(m,s){return m.ai.phase==='active'?m.ai.left:s.timing.active;}
+function trialBlockRegion(b,m,s){return SurvivorTrialBlocks.region(s.effect,s.shape,m,b,state.trial.arena,trialBlockLeft(m,s),s.timing.active);}
+// 這一招接下來會打到的全部範圍；反彈有好幾段，其他招式一塊。
+function trialBlockAreas(b,m,s){
+ const paths=SurvivorTrialBlocks.motions(s.effect,m,b,state.trial.arena,trialBlockLeft(m,s),s.timing.active);
+ return paths.length?paths.map(path=>SurvivorTrialBlocks.sweep(s.shape,path)):s.effect.bounce?[]:[trialBlockRegion(b,m,s)];
+}
+function trialAreaHits(areas){return areas.some(area=>SurvivorTrialRules.contains(area.shape,area.origin,area.angle,state.player));}
+// 距離這一招打到主角還有幾秒；打不到是 Infinity。只在一瞬間判定的招式，出手後就不算威脅。
+function trialBlockContact(b,m,s){
+ const e=s.effect,active=m.ai.phase==='active',paths=SurvivorTrialBlocks.motions(e,m,b,state.trial.arena,trialBlockLeft(m,s),s.timing.active);
+ let wait=active?0:m.ai.left;
+ for(const path of paths){const seconds=SurvivorTrialBlocks.reach(path,s.shape.radius,state.player);if(Number.isFinite(seconds))return wait+seconds;wait+=path.length/path.speed;}
+ if(paths.length||e.bounce||active&&!e.laser&&!e.leap)return Infinity;
+ // 跳砸是落地那一刻才打。
+ return trialAreaHits([trialBlockRegion(b,m,s)])?wait+(e.leap?trialBlockLeft(m,s):0):Infinity;
+}
 function updateTrialBlockActor(dt){
  const t=state.trial,b=state.boss,def=t.definition;
  if(!state.bossMoves.length){
@@ -144,22 +183,22 @@ function updateTrialBlockActor(dt){
    }
    if(event.phase==='active'&&e.slide)Object.assign(b,SurvivorTrialBlocks.slide(b,m.angle+m.slideSide*Math.PI/2,e.slide.speed,event.dt,t.arena));
    if(event.phase==='active'&&e.roll){
-    const p=1-Math.max(0,event.left-event.dt)/s.timing.active;b.x=m.from.x+(m.to.x-m.from.x)*p;b.y=m.from.y+(m.to.y-m.from.y)*p;
-    if(SurvivorTrialRules.contains(s.shape,b,m.angle,state.player))bossHurtPlayer(e.damage,s.feedback);
+    const path=SurvivorTrialBlocks.motion(e,m,b,t.arena,event.left,s.timing.active),end=SurvivorTrialBlocks.motion(e,m,b,t.arena,event.left-event.dt,s.timing.active).origin;
+    const area=SurvivorTrialBlocks.sweep(s.shape,path,Math.hypot(end.x-path.origin.x,end.y-path.origin.y));
+    Object.assign(b,end);if(SurvivorTrialRules.contains(area.shape,area.origin,area.angle,state.player))bossHurtPlayer(e.damage,s.feedback);
    }
    if(event.phase==='active'&&e.laser){const beam=trialBlockRegion(b,m,s);if(SurvivorTrialRules.contains(beam.shape,beam.origin,beam.angle,state.player))bossHurtPlayer(e.damage,s.feedback);}
-   const dash=e.rush||e.slip;
-   if(event.phase==='active'&&dash){
-    const from={x:b.x,y:b.y},length=dash.speed*event.dt,wall=SurvivorTrialRules.boundary({...b,x:b.x+Math.cos(m.angle)*length,y:b.y+Math.sin(m.angle)*length},t.arena);
-    Object.assign(b,wall.position);
+   if(event.phase==='active'&&(e.rush||e.slip)){
     // 慢幀一步可能跨過主角，整段掃過的路徑都算撞到。
-    if(SurvivorTrialRules.contains({type:'line',radius:b.r,length:Math.hypot(b.x-from.x,b.y-from.y)+b.r},from,m.angle,state.player))bossHurtPlayer(e.damage,s.feedback);
+    const path=SurvivorTrialBlocks.motion(e,m,b,t.arena,event.dt,event.dt),area=SurvivorTrialBlocks.sweep(s.shape,path),blocked=path.length<path.speed*event.dt-1e-6;
+    b.x+=Math.cos(m.angle)*path.length;b.y+=Math.sin(m.angle)*path.length;
+    if(SurvivorTrialRules.contains(area.shape,area.origin,area.angle,state.player))bossHurtPlayer(e.damage,s.feedback);
     if(state.trial!==t)return;
-    if(wall.hit&&e.rush){trialWallStun(b,m.angle);return;}
+    if(blocked&&e.rush){trialWallStun(b,m.angle);return;}
    }
    if(event.phase==='active'&&e.bounce){
-    const step=SurvivorTrialBlocks.travel(m.path,m.travelled,e.bounce.speed*event.dt);m.travelled+=e.bounce.speed*event.dt;Object.assign(b,step.position);m.angle=step.angle;
-    if(step.segments.some(q=>SurvivorTrialRules.contains({type:'line',radius:b.r,length:q.length},q.from,q.angle,state.player)))bossHurtPlayer(e.damage,s.feedback);
+    const paths=SurvivorTrialBlocks.motions(e,m,b,t.arena,event.dt,event.dt),step=SurvivorTrialBlocks.travel(m.path,m.travelled,e.bounce.speed*event.dt);m.travelled+=e.bounce.speed*event.dt;Object.assign(b,step.position);m.angle=step.angle;
+    if(trialAreaHits(paths.map(path=>SurvivorTrialBlocks.sweep(s.shape,path))))bossHurtPlayer(e.damage,s.feedback);
     if(state.trial!==t)return;
     if(step.wall>(m.wall||0)){m.wall=step.wall;burst(b.x,b.y,'#dff6ff',12);t.events.push({type:'bounced',id:b.actorId,wall:step.wall});}
     if(step.finished){trialWallStun(b,m.angle);return;}
@@ -176,7 +215,7 @@ function updateTrialBlockActor(dt){
   if(event.phase==='windup'){m.dodged=false;m.ai={...m.ai,index:event.index};aimTrialBlock(b,m,e,t.arena);playSound('warning');}
   if(event.type==='strike'){
    if(e.projectiles){for(const shot of trialVolley(b,m,s))trialField(b,shot,{...shot,kind:'kunai',projectile:true,artId:e.projectiles.artId,radius:e.projectiles.radius,life:e.projectiles.life,damage:e.damage});}
-   else if(!e.roll&&!dashing(e)&&!e.laser&&!e.leap){
+   else if(!e.roll&&!e.rush&&!e.slip&&!e.bounce&&!e.laser&&!e.leap){
     const area=trialBlockRegion(b,m,s);
     if(SurvivorTrialRules.contains(area.shape,area.origin,area.angle,state.player))bossHurtPlayer(e.damage,s.feedback);
     if((e.slam||e.lob)&&state.trial===t)burst(area.origin.x,area.origin.y,e.lob?'#dff6ff':'#efe9dc',14);

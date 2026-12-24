@@ -23,6 +23,7 @@ function drawTrialHud() {
 function drawTrialShape(shape,origin,angle,active) {
   ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.beginPath();
   if(shape.type==='line')ctx.rect(0,-shape.radius,shape.length,shape.radius*2);
+  else if(shape.type==='capsule'){ctx.arc(0,0,shape.radius,Math.PI/2,Math.PI*1.5);ctx.arc(shape.length,0,shape.radius,-Math.PI/2,Math.PI/2);ctx.closePath();}
   else if(shape.type==='sector'){ctx.moveTo(0,0);ctx.arc(0,0,shape.radius,-shape.angle*Math.PI/360,shape.angle*Math.PI/360);ctx.closePath();}
   else ctx.arc(0,0,shape.radius,0,Math.PI*2);
   ctx.lineWidth=3;SurvivorNeon.danger(ctx,active?.62:.4);SurvivorNeon.stroke(ctx,'orange');ctx.restore();
@@ -136,11 +137,14 @@ function drawTrialBlockWarning(b,m,s,active){
  SurvivorArt.paint('move/'+m.id,{context:ctx,...SurvivorArt.shapeOptions(shape,origin,angle),animation:m.ai.phase,time:state.elapsed,...SurvivorArt.phaseContext(m.ai,s.timing)},()=>{
   ctx.save();
   if(e.bounce){
-   const points=m.path||[],from=active?m.wall||0:0;ctx.lineJoin='round';
-   ctx.beginPath();ctx.moveTo(active?b.x:points[0].x,active?b.y:points[0].y);for(const q of points.slice(from+1))ctx.lineTo(q.x,q.y);
-   ctx.lineWidth=b.r*2;ctx.strokeStyle=active?'rgba(255,52,28,.16)':'rgba(255,52,28,.24)';ctx.stroke();
-   if(!active||Math.floor(state.elapsed*10)%2){ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');}
-   points.slice(from+1).forEach((q,i)=>{ctx.beginPath();ctx.arc(q.x,q.y,13,0,Math.PI*2);ctx.fillStyle='#ffd23a';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=SurvivorNeon.INK;ctx.font='900 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(from+i+1,q.x,q.y+1);});
+   // 照實際會走到的路畫；快撞到的牆依序編號，第三下就會暈。
+   const areas=trialBlockAreas(b,m,s),ends=areas.map(q=>({x:q.origin.x+Math.cos(q.angle)*q.shape.length,y:q.origin.y+Math.sin(q.angle)*q.shape.length}));
+   if(areas.length){
+    ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();ctx.moveTo(areas[0].origin.x,areas[0].origin.y);for(const q of ends)ctx.lineTo(q.x,q.y);
+    ctx.lineWidth=s.shape.radius*2;ctx.strokeStyle=active?'rgba(255,52,28,.18)':'rgba(255,52,28,.24)';ctx.stroke();
+    if(!active||Math.floor(state.elapsed*10)%2){ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');}
+   }
+   ends.forEach((q,i)=>{const at=(m.wall||0)+i+1,wall=m.path[at];if(!wall||Math.hypot(q.x-wall.x,q.y-wall.y)>1)return;ctx.beginPath();ctx.arc(q.x,q.y,13,0,Math.PI*2);ctx.fillStyle='#ffd23a';ctx.fill();ctx.strokeStyle=SurvivorNeon.INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=SurvivorNeon.INK;ctx.font='900 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(at,q.x,q.y+1);});
   }else if(e.projectiles){
    // 一圈危險範圍留一個缺口，跟真的會飛出去的方向同一個角度。
    const half=e.projectiles.gap*Math.PI/360,reach=70+50*p;
@@ -149,7 +153,7 @@ function drawTrialBlockWarning(b,m,s,active){
    drawTrialShape(shape,origin,angle,active);
    ctx.fillStyle='rgba(42,38,56,.42)';ctx.beginPath();ctx.ellipse(origin.x,origin.y,shape.radius*(.25+.7*p),shape.radius*(.2+.56*p),0,0,Math.PI*2);ctx.fill();
   }else if(e.roll){
-   const r=e.roll.cell/2,step=1-Math.pow(1-p,2);ctx.translate(origin.x,origin.y);
+   const r=e.roll.cell/2,step=1-Math.pow(1-p,2);drawTrialShape(shape,origin,angle,active);ctx.translate(m.to.x,m.to.y);
    ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);SurvivorNeon.danger(ctx,active?.62:.4);ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');
    ctx.beginPath();ctx.rect(-r*step,-r*step,r*2*step,r*2*step);ctx.fillStyle='rgba(255,210,58,.35)';ctx.fill();
   }else if(e.laser){
@@ -158,9 +162,9 @@ function drawTrialBlockWarning(b,m,s,active){
    if(active){ctx.fillStyle='#ff5a3c';ctx.fillRect(0,-shape.radius*.7,shape.length,shape.radius*1.4);ctx.fillStyle='#fff8e4';ctx.fillRect(0,-shape.radius*.3,shape.length,shape.radius*.6);}
    else {ctx.fillStyle='rgba(255,52,28,.14)';ctx.fillRect(0,-shape.radius,shape.length,shape.radius*2);ctx.fillStyle='#ff3a1f';ctx.fillRect(0,-e.laser.preview,shape.length,e.laser.preview*2);}
   }else {
-   if(!active)drawTrialShape(shape,origin,angle,false);
+   drawTrialShape(shape,origin,angle,active);
    ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.lineWidth=7;
-   if(!active)for(let x=b.r+18+(state.elapsed*90%34);x<shape.length-8;x+=34){ctx.beginPath();ctx.moveTo(x-9,-14);ctx.lineTo(x+7,0);ctx.lineTo(x-9,14);SurvivorNeon.stroke(ctx,'orange');}
+   if(!active)for(let x=b.r+18+(state.elapsed*90%34);x<shape.length+shape.radius-10;x+=34){ctx.beginPath();ctx.moveTo(x-9,-14);ctx.lineTo(x+7,0);ctx.lineTo(x-9,14);SurvivorNeon.stroke(ctx,'orange');}
   }
   ctx.restore();
  });

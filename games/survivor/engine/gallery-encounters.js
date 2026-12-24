@@ -72,19 +72,17 @@ function encounterDodgeThreat(){
    if(SurvivorPosture.perfect(time,window)&&time<=f.life+(f.warning||0))return f;
  }
  for(const b of trialBodies().filter(b=>b.posture.stun<=0&&!(b.stunTimer>0)))for(const m of b.moves){
-   if(m.dodged||!['windup','active'].includes(m.ai.phase)||trialUsesBlocks(t.definition)&&m.ai.phase!=='windup'&&!(e=>dashing(e)||e.leap)(t.definition.moves.find(d=>d.id===m.id).blocks.moves[0].effect))continue;
+   if(m.dodged||!['windup','active'].includes(m.ai.phase))continue;
    const s=t.definition.moves.find(d=>d.id===m.id).blocks.moves[0];let time=m.ai.phase==='windup'?m.ai.left:0;
    const origin=['dive','icefall','meteor'].includes(m.id)?m.target:b;
    let shape=encounterShape(m,s.shape),near=SurvivorGalleryRules.contains(shape,origin,p);
    if(trialUsesBlocks(t.definition)){
     if(s.effect.projectiles){
+     if(m.ai.phase!=='windup')continue;
      const q=s.effect.projectiles;
      const contact=Math.min(...trialVolley(b,m,s).map(shot=>SurvivorPosture.contact(shot.x-p.x,shot.y-p.y,shot.vx,shot.vy,q.radius+p.r)));
      time+=contact;near=contact<=q.life;
-    }else if(dashing(s.effect)){
-     const speed=(s.effect.rush||s.effect.slip||s.effect.bounce).speed,hit=SurvivorPosture.contact(b.x-p.x,b.y-p.y,Math.cos(m.angle)*speed,Math.sin(m.angle)*speed,b.r+p.r);
-     time+=hit;near=hit<=(m.ai.phase==='active'?m.ai.left:s.timing.active);
-    }else {const area=trialBlockRegion(b,m,s);near=SurvivorTrialRules.contains(area.shape,area.origin,area.angle,p);if(s.effect.leap&&m.ai.phase==='windup')time+=s.timing.active;else if(s.effect.leap)time=m.ai.left;}
+    }else {time=trialBlockContact(b,m,s);near=Number.isFinite(time);}
    }
    if(['dive','icefall','meteor'].includes(m.id))time+=m.ai.phase==='windup'?s.timing.active:m.ai.left;
    if(m.id==='frost-dash'){const hit=SurvivorPosture.contact(b.x-p.x,b.y-p.y,Math.cos(m.angle)*s.effect.speed,Math.sin(m.angle)*s.effect.speed,b.r+p.r);time+=hit;near=hit<=(m.ai.phase==='active'?m.ai.left:s.timing.active);}

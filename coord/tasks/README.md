@@ -9,7 +9,7 @@
 | 正式卡 | 指定分支 | 目前狀態 |
 |---|---|---|
 | [survivor-boss-gallery-4](survivor-boss-gallery-4.json) | `claude/survivor-boss4-1225` | 已從新 repo 的 main 重做，等獨立審查。說明見 [實作與驗收](../../docs/survivor-boss-gallery-4.md) |
-| [survivor-boss-gallery-5](survivor-boss-gallery-5.json) | `codex/survivor-boss5` | 未開工，排在 boss4 後面 |
+| [survivor-boss-gallery-5](survivor-boss-gallery-5.json) | `claude/survivor-boss5-1225` | 已做好，接在 boss4 後面，等獨立審查。說明見 [實作與驗收](../../docs/survivor-boss-gallery-5.md) |
 | [art-polish](art-polish.json) | `art/polish` | 卡片仍寫等家長看畫面，是否結案由家長決定 |
 
 家長指定的六張卡 hotfix、artv2、weakpoint、boss3 已完成並上線，剩 boss4、boss5。

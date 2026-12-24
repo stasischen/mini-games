@@ -63,7 +63,21 @@ fresh('snow-cone','snow-throw');run('updateTrial(.01)');assert.equal(run('state.
 // 完美閃避：接觸前才算。
 for(const [boss,id]of [['snow-cone','snow-throw'],['frozen-lunch','ice-drop']]){fresh(boss,id);assert.equal(run('teacherDodgeThreat()'),null,id);run('m.ai.left=.08');assert.equal(run('teacherDodgeThreat()===m'),true,id);}
 fresh('mimic-box','box-leap');run('m.ai.left=.08');assert.equal(run('teacherDodgeThreat()'),null);run("m.ai.phase='active';m.ai.left=.08");assert.equal(run('teacherDodgeThreat()===m'),true);
-for(const [boss,id]of [['snow-cone','snow-bounce'],['frozen-lunch','ice-slide']]){fresh(boss,id,1,170);run("m.ai.phase='active';m.ai.left=.7");assert.equal(run('teacherDodgeThreat()'),null,id);run('b.x=state.player.x-72');assert.equal(run('teacherDodgeThreat()===m'),true,id);}
+for(const [boss,id]of [['snow-cone','snow-bounce'],['frozen-lunch','ice-slide']]){fresh(boss,id,1,170);run("m.ai.phase='active';m.ai.left=.7");assert.equal(run('teacherDodgeThreat()'),null,id);run('state.player.x=b.x+72;state.player.y=b.y');assert.equal(run('teacherDodgeThreat()===m'),true,id);}
+// 警示、碰撞、完美閃避是同一塊範圍：逐點站位比對，包含改過的半徑。
+const swept=(boss,id,radius,px0=120)=>{
+ fresh(boss,id);const original=run('s.shape.radius');let covered=0;
+ for(let px=-240;px<=300;px+=45)for(let py=-150;py<=150;py+=50){
+  fresh(boss,id,1,px0,40);run(`s.shape.radius=${radius};state.trial.definition.vents&&(state.trial.ventSeconds=-60);state.player.x=b.x+${px};state.player.y=b.y+${py};globalThis.warned=trialAreaHits(trialBlockAreas(b,m,s));globalThis.contact=trialBlockContact(b,m,s)`);
+  const warned=run('warned'),at=`${id} r${radius} ${px},${py}`;covered+=warned;assert.equal(run('Number.isFinite(contact)'),warned,at);
+  run('globalThis.hurtAt=null;globalThis.seen=false;globalThis.clock=0;for(let i=0;i<600&&b.moves.length&&["windup","active"].includes(m.ai.phase)&&m.ai.index===0&&hurtAt===null;i++){if(teacherDodgeThreat()===m)seen=true;updateTrial(.01);clock+=.01;if(state.player.health<hp)hurtAt=clock}');
+  assert.equal(run('hurtAt!==null'),warned,'碰撞 '+at);assert.equal(run('seen'),warned,'威脅 '+at);
+  if(warned)assert.ok(Math.abs(run('hurtAt-contact'))<=.021,at);
+ }
+ assert.ok(covered>0,id);run(`s.shape.radius=${original}`);
+};
+for(const r of [30,60]){swept('snow-cone','snow-bounce',r);swept('frozen-lunch','ice-slide',r);}
+swept('snow-cone','snow-throw',50);swept('mimic-box','box-leap',62);swept('frozen-lunch','ice-drop',50);
 // 資料：可調的值存得回來，超出範圍或放錯招式都拒絕。
 const edit=code=>{run(`globalThis.work=SurvivorData.defaults();globalThis.mv=id=>work.gallery.bosses.flatMap(b=>b.moves).find(m=>m.id===id).blocks.moves[0];globalThis.boss=id=>work.gallery.bosses.find(b=>b.id===id);${code};globalThis.checked=SurvivorData.validate(work)`);return run('checked.valid');};
 assert.equal(edit("mv('snow-bounce').effect.bounce.walls=2;mv('coin-burst').effect.projectiles.gap=90;mv('coin-burst').effect.projectiles.count=30;mv('box-leap').effect.leap.reach=200;mv('ice-slide').effect.slip.speed=300;mv('snow-throw').effect.lob.reach=200;boss('frozen-lunch').vents.count=4"),true);assert.deepEqual(json('checked.data.gallery'),json('work.gallery'));
