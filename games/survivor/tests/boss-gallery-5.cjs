@@ -100,6 +100,21 @@ for(const speed of [150,380,600])for(const dt of [.01,.05,.2])for(const [side,me
  fresh('frozen-lunch','ice-slide');run(`globalThis.keep=s.effect.slip.speed;s.effect.slip.speed=${speed};state.player.damageDisabled=true;state.trial.ventSeconds=0;updateTrial(.001);globalThis.v=state.trial.vents[0];b.x=v.x-60;b.y=v.y+${side};m.angle=0;m.ai.phase='active';m.ai.left=.9;state.trial.ventSeconds=3.2;globalThis.melted=false;for(let t=0;t<120/${speed};t+=${dt}){updateTrial(${dt});if(state.trial.events.some(e=>e.type==='melted'))melted=true}s.effect.slip.speed=keep`);
  assert.equal(run('melted'),melts,`${speed} ${dt} ${side}`);
 }
+// 合法設定可能一發零錢都沒有：沒有彈就沒有警示、也不算威脅。有彈時，每一發都在警示範圍裡。
+for(const count of [1,2,3,5,22,32])for(const arc of [0,60,180,360])for(const gap of [30,70,140]){
+ fresh('mimic-box','coin-burst');run(`globalThis.kept=JSON.stringify([s.effect.projectiles,s.shape]);Object.assign(s.effect.projectiles,{count:${count},gap:${gap}});s.shape.angle=${arc};aimTrialBlock(b,m,s.effect,state.trial.arena);globalThis.shots=trialVolley(b,m,s)`);
+ const at=[count,arc,gap].join(),n=run('shots.length');
+ for(let deg=-180;deg<180;deg+=20){stand(deg,90);const warned=run('trialAreaHits(trialBlockAreas(b,m,s))');assert.equal(run('Number.isFinite(trialBlockContact(b,m,s))'),warned,at);if(!n)assert.equal(warned,false,at);}
+ for(let i=0;i<n;i++){run(`state.player.x=b.x+shots[${i}].vx*.4;state.player.y=b.y+shots[${i}].vy*.4`);assert.equal(run('trialAreaHits(trialBlockAreas(b,m,s))'),true,at);}
+ run('render();[s.effect.projectiles,s.shape]=JSON.parse(kept)');
+}
+// 蒸氣口的時間表：噴的時段和畫面上的階段一致。
+for(let i=0;i<3;i++)for(let t=0.005;t<20;t+=.05)assert.equal(json(`blocks.ventBursts(vc,${i},${t}-.0001,${t}+.0001)`).length>0,json(`blocks.vents(vc,arena,${t})[${i}]`).phase==='active',`${i} ${t}`);
+// Dot 的反例：還沒噴就滑走不能融；噴到一半才停的那一段要融。大步和小步結果一樣。
+for(const [start,melts]of [[3.06,false],[5.46,true],[5.51,false],[3.2,true]])for(const parts of [1,2,5,50]){
+ fresh('frozen-lunch','ice-slide');run(`state.player.damageDisabled=true;globalThis.keep=s.effect.slip.speed;s.effect.slip.speed=600;state.trial.ventSeconds=0;updateTrial(.001);globalThis.v=state.trial.vents[0];b.x=v.x;b.y=v.y+45;m.angle=Math.PI/2;m.ai.phase='active';m.ai.left=.5;state.trial.ventSeconds=${start};globalThis.melted=false;for(let i=0;i<${parts};i++){updateTrial(.05/${parts});if(state.trial.events.some(e=>e.type==='melted'))melted=true}s.effect.slip.speed=keep`);
+ assert.equal(run('melted'),melts,`${start} ${parts}`);
+}
 // 資料：可調的值存得回來，超出範圍或放錯招式都拒絕。
 const edit=code=>{run(`globalThis.work=SurvivorData.defaults();globalThis.mv=id=>work.gallery.bosses.flatMap(b=>b.moves).find(m=>m.id===id).blocks.moves[0];globalThis.boss=id=>work.gallery.bosses.find(b=>b.id===id);${code};globalThis.checked=SurvivorData.validate(work)`);return run('checked.valid');};
 assert.equal(edit("mv('snow-bounce').effect.bounce.walls=2;mv('coin-burst').effect.projectiles.gap=90;mv('coin-burst').effect.projectiles.count=30;mv('box-leap').effect.leap.reach=200;mv('ice-slide').effect.slip.speed=300;mv('snow-throw').effect.lob.reach=200;boss('frozen-lunch').vents.count=4"),true);assert.deepEqual(json('checked.data.gallery'),json('work.gallery'));

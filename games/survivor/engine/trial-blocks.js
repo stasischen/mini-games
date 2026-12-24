@@ -71,6 +71,14 @@ globalThis.SurvivorTrialBlocks=(()=>{
    return {x:arena.x+Math.cos(angle)*config.distance,y:arena.y+Math.sin(angle)*config.distance,r:config.radius,phase,progress:phase==='warning'?(at-config.rest)/config.warning:0};
   });
  }
+ // 這段時間內，第 index 個蒸氣口真的在噴的時段；和 vents 用同一套時間表。
+ function ventBursts(config,index,start,end){
+  const cycle=config.rest+config.warning+config.active,offset=index/config.count*cycle,bursts=[];
+  for(let k=Math.max(offset>config.rest?1:0,Math.floor((start+offset)/cycle));k*cycle-offset<end;k++){
+   const from=Math.max(start,k*cycle+config.rest+config.warning-offset),to=Math.min(end,(k+1)*cycle-offset);if(to>from)bursts.push({from,to});
+  }
+  return bursts;
+ }
  // 身體沿直線走到貼牆還有多遠；用身體半徑算，和招式半徑無關。
  function wallDistance(body,angle,arena){
   const x=body.x-arena.x,y=body.y-arena.y,limit=Math.max(0,arena.radius-body.r),along=x*Math.cos(angle)+y*Math.sin(angle);
@@ -97,11 +105,16 @@ globalThis.SurvivorTrialBlocks=(()=>{
   const seconds=SurvivorPosture.contact(path.origin.x-target.x,path.origin.y-target.y,Math.cos(path.angle)*path.speed,Math.sin(path.angle)*path.speed,radius+(target.r||0));
   return seconds*path.speed<=path.length+1e-6||seconds===0?seconds:Infinity;
  }
+ // 真的會飛出去的零錢離缺口中央的最小和最大角度；一發都沒有時 outer 小於 half，代表沒有危險。
+ function coinSpan(shots,shape){
+  const offs=SurvivorGalleryRules.volley({x:0,y:0},0,shots.count,shape.angle*Math.PI/180,1,shots.gap*Math.PI/180).map(q=>Math.abs(Math.atan2(q.vy,q.vx)));
+  return offs.length?{half:Math.min(...offs),outer:Math.max(...offs)}:{half:Math.PI,outer:0};
+ }
  // 預警、命中、閃避判定與繪圖共用同一塊範圍；移動的招式是從現在位置掃到終點。
  function region(effect,shape,move,body,arena,left=1,total=left){
   const path=motion(effect,move,body,arena,left,total);if(path)return sweep(shape,path);
   const shots=effect.projectiles;
-  if(shots&&shots.gap)return {shape:{type:'gap',radius:shots.speed*shots.life+shots.radius,half:shots.gap*Math.PI/360,outer:shape.angle*Math.PI/360,inset:shots.radius},origin:body,angle:move.gapAngle};
+  if(shots&&shots.gap)return {shape:{type:'gap',radius:shots.speed*shots.life+shots.radius,...coinSpan(shots,shape),inset:shots.radius},origin:body,angle:move.gapAngle};
   if(effect.slam||effect.lob||effect.leap)return {shape,origin:move.target,angle:move.angle};
   if(effect.laser)return {shape:{...shape,length:SurvivorTrialRules.rayLength(body,move.angle,arena)},origin:body,angle:move.angle};
   return {shape,origin:body,angle:move.angle};
@@ -110,7 +123,7 @@ globalThis.SurvivorTrialBlocks=(()=>{
   const result={...previous};if(won&&Number.isFinite(seconds)&&seconds>0&&(!Number.isFinite(result[id])||seconds<result[id]))result[id]=seconds;
   return result;
  }
- return {count,start,advance,behind,slide,slam,rollStep,bouncePath,pathLength,travel,vents,wallDistance,motion,motions,sweep,reach,region,record};
+ return {count,start,advance,behind,slide,slam,rollStep,bouncePath,pathLength,travel,vents,ventBursts,wallDistance,motion,motions,sweep,reach,region,record};
 })();
 SurvivorEffectBlocks.trialMoves=SurvivorTrialBlocks;
 Survivor.engine['trial-blocks']={rules:SurvivorTrialBlocks};
@@ -135,18 +148,24 @@ function trialWallStun(b,angle){
 function updateTrialVents(dt){
  const t=state.trial,config=t.definition.vents;if(!config)return;
  t.ventSeconds=(t.ventSeconds||0)+dt;t.vents=SurvivorTrialBlocks.vents(config,t.arena,t.ventSeconds);
- for(const vent of t.vents.filter(v=>v.phase==='active')){
+ for(const vent of t.vents.filter((v,i)=>SurvivorTrialBlocks.ventBursts(config,i,t.ventSeconds-dt,t.ventSeconds).length)){
   if(SurvivorTrialRules.contains({type:'circle',radius:vent.r},vent,0,state.player))withTrialBody(trialBodies()[0],()=>bossHurtPlayer(config.damage));
   if(state.trial!==t)return;
  }
 }
-// 在魔王移動之後檢查；用這一步掃過的整段路，滑再快、畫面再慢都不會穿過去。
-function meltTrialBodies(before){
- const t=state.trial;if(!t.definition.vents)return;
+// 在魔王移動之後檢查。trail 是這一步每段路的起訖位置與秒數，只拿蒸氣真的在噴的那幾段來比，畫面再慢也不會提早融或漏掉。
+function meltTrialBodies(dt){
+ const t=state.trial,config=t.definition.vents;if(!config)return;
+ const start=t.ventSeconds-dt;
+ const touches=(body,vent,index,leg)=>SurvivorTrialBlocks.ventBursts(config,index,start+leg.start,start+leg.end).some(burst=>{
+  const span=leg.end-leg.start,at=seconds=>{const p=(seconds-start-leg.start)/span;return {x:leg.from.x+(leg.to.x-leg.from.x)*p,y:leg.from.y+(leg.to.y-leg.from.y)*p};};
+  const from=at(burst.from),to=at(burst.to);
+  return SurvivorTrialRules.contains({type:'capsule',radius:body.r*.6,length:Math.hypot(to.x-from.x,to.y-from.y)},from,Math.atan2(to.y-from.y,to.x-from.x),vent);
+ });
  for(const body of trialBodies()){
-  const from=before.get(body)||body,dx=body.x-from.x,dy=body.y-from.y,length=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
   if(trialMelted(body)||body.posture.stun>0)continue;
-  if(t.vents.some(vent=>vent.phase==='active'&&SurvivorTrialRules.contains({type:'capsule',radius:body.r*.6,length},from,angle,vent)))withTrialBody(body,()=>{
+  const legs=body.trail&&body.trail.length?body.trail:[{from:body,to:body,start:0,end:dt}];
+  if(t.vents.some((vent,i)=>legs.some(leg=>touches(body,vent,i,leg))))withTrialBody(body,()=>{
    triggerBossWeakpoint(body,'environment',.5);body.flash=.3;clearBossMoves();state.bossRest=1.6;t.events.push({type:'melted',id:body.actorId});burst(body.x,body.y,'#bfe9ff',22);
   });
  }
@@ -179,9 +198,10 @@ function trialBlockContact(b,m,s){
 }
 function updateTrialBlockActor(dt){
  const t=state.trial,b=state.boss,def=t.definition;
+ let clock=0;const trail=(from,seconds)=>{if(seconds>0)b.trail.push({from,to:{x:b.x,y:b.y},start:clock,end:clock+seconds});clock+=seconds;};
  if(!state.bossMoves.length){
-  b.recoveryLeft=0;state.bossRest=countdown(state.bossRest,dt);
-  Object.assign(b,SurvivorTrialRules.pursue(b,state.player,def.speed*def.phases[state.bossPhase-1].speed*(b.slowTimer>0?BUILD_TUNING.slowMultiplier:1),dt,140));clampToMap(b);
+  const from={x:b.x,y:b.y};b.recoveryLeft=0;state.bossRest=countdown(state.bossRest,dt);
+  Object.assign(b,SurvivorTrialRules.pursue(b,state.player,def.speed*def.phases[state.bossPhase-1].speed*(b.slowTimer>0?BUILD_TUNING.slowMultiplier:1),dt,140));clampToMap(b);trail(from,dt);
   if(state.bossRest>0)return;
   const distance=Math.hypot(state.player.x-b.x,state.player.y-b.y),id=SurvivorGalleryRules.choose(def,b.role,state.bossPhase,b.previous||[],Math.random(),distance);
   if(!id){state.bossRest=.3;return;}
@@ -195,6 +215,7 @@ function updateTrialBlockActor(dt){
  const result=SurvivorTrialBlocks.advance(m.ai,trialBlockTiming(m,s),dt);
  for(const event of result.timeline){
   if(event.type==='segment'){
+   const from={x:b.x,y:b.y};
    if(event.phase==='windup'&&e.relocate&&!m.teleported&&s.timing.windup-event.left+event.dt>=e.relocate.vanish-1e-8){
     Object.assign(b,SurvivorTrialBlocks.behind(state.player,{x:state.faceX,y:state.faceY},e.relocate.distance,b.r,t.arena));
     m.angle=Math.atan2(state.player.y-b.y,state.player.x-b.x);m.teleported=true;b.vanished=false;
@@ -228,6 +249,7 @@ function updateTrialBlockActor(dt){
    }
    if(state.trial!==t||!state.bossMoves.includes(m))return;
    if(event.phase==='cooldown')Object.assign(b,SurvivorTrialRules.pursue(b,state.player,def.speed*def.phases[state.bossPhase-1].speed,event.dt,140));
+   trail(from,event.dt);
    continue;
   }
   t.events.push({...event,id:b.actorId,moveId:m.id});

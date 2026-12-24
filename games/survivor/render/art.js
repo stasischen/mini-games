@@ -131,9 +131,9 @@
     const R=s.radius,h=s.half,o=s.outer,k=s.inset,whole=o>=Math.PI-1e-6;
     for(const side of whole?[1]:[1,-1]) {
       const at=(d,a,shift)=>[d*Math.cos(a)+shift*Math.sin(a),side*(d*Math.sin(a)-shift*Math.cos(a))];
-      const near=k/Math.tan(h),inner=at(R,h,k);
+      const near=h<Math.PI/2?k/Math.tan(h):0,inner=at(R,h,k);
       g.moveTo(...at(near,h,k));g.lineTo(...inner);
-      if(whole){g.arc(0,0,R,h,Math.PI*2-h);g.lineTo(inner[0],-inner[1]);}
+      if(whole){g.arc(0,0,R,h,Math.PI*2-h);g.lineTo(inner[0],-inner[1]);const back=at(near,h,k);g.lineTo(back[0],-back[1]);}
       else{g.arc(0,0,R,side*h,side*o,side<0);g.lineTo(...at(R,o,-k));g.lineTo(...at(0,o,-k));}
       g.closePath();
     }

@@ -102,12 +102,12 @@ function updateTrialEncounter(dt){
  });
  if(state.trial!==t)return;
  updateTrialVents(dt);if(state.trial!==t)return;
- const before=new Map(trialBodies().map(b=>[b,{x:b.x,y:b.y}]));
+ for(const b of trialBodies())b.trail=[];
  for(const b of trialBodies()){
    if(b.feedbackFrozen)continue;
    withTrialBody(b,()=>updateTrialActor(dt));if(state.trial!==t)return;
  }
- meltTrialBodies(before);
+ meltTrialBodies(dt);
  updateHud();
 }
 function updateTrialActor(dt){
