@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>frames</title><style>body{margin:0;background:#888}iframe{border:0;position:absolute}</style><script>
-const h=location.hash.slice(1).split(',');// w,h,mode ; several separated by ;
-location.hash.slice(1).split(';').reduce((x,spec)=>{const [w,hh,mode]=spec.split(',');const f=document.createElement('iframe');f.style.cssText=`left:${x}px;top:0;width:${w}px;height:${hh}px`;f.src='../index.html';
-f.onload=()=>setTimeout(()=>{const W=f.contentWindow,D=f.contentDocument;const run=c=>{const s=D.createElement('script');s.textContent=c;D.body.append(s);};
- if(mode[0]==='t'){D.getElementById('trialEntry').click();D.querySelectorAll('#trialChoices button')[+mode[1]].click();setTimeout(()=>D.getElementById('confirmUpgrade').click(),300);}
- else{D.getElementById('startButton').click();run(`state.level=99;state.player.health=1e6;const __c=SurvivorWaves.current;const __u=updateHud;updateHud=function(){__u();document.querySelector('.hud-player-level').textContent='第12波 · Lv.99';document.querySelector('.hud-counter-kills').lastChild.textContent='1594';document.querySelector('.hud-counter-gems').lastChild.textContent='128';};`+(mode==='m'?`setTimeout(()=>{try{state.wave&&0;}catch(e){}},0);`:''));}
-},600);document.addEventListener('DOMContentLoaded',()=>document.body.append(f));return x+ +w+8;},0);
-</script><body></body>
