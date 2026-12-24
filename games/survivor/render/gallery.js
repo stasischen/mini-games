@@ -154,8 +154,9 @@ function drawTrialBlockWarning(b,m,s,active){
    ctx.fillStyle='rgba(42,38,56,.42)';ctx.beginPath();ctx.ellipse(origin.x,origin.y,shape.radius*(.25+.7*p),shape.radius*(.2+.56*p),0,0,Math.PI*2);ctx.fill();
   }else if(e.roll){
    const r=e.roll.cell/2,step=1-Math.pow(1-p,2);drawTrialShape(shape,origin,angle,active);ctx.translate(m.to.x,m.to.y);
-   ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);SurvivorNeon.danger(ctx,active?.62:.4);ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');
-   ctx.beginPath();ctx.rect(-r*step,-r*step,r*2*step,r*2*step);ctx.fillStyle='rgba(255,210,58,.35)';ctx.fill();
+   // 方格只表示會停在哪一格，用淺藍虛線，和會受傷的紅色範圍分開。
+   ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);ctx.setLineDash([10,7]);ctx.lineWidth=3;ctx.strokeStyle='#dff6ff';ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.rect(-r*step,-r*step,r*2*step,r*2*step);ctx.fillStyle='rgba(223,246,255,.22)';ctx.fill();
   }else if(e.laser){
    if(active)drawTrialShape(shape,origin,angle,true);
    ctx.translate(origin.x,origin.y);ctx.rotate(angle);
