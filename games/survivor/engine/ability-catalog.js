@@ -1,7 +1,7 @@
 // Survival ability data. The only level table; UI and combat read the same rows.
 globalThis.SurvivorAbilityCatalog=(()=>{
-  const secret=(id,name,school,kind,shape,base={})=>({id,name,school,kind,shape,ability:'secret',icon:school+'-ultimate',base:{damage:1.5,radius:95,cooldown:10,duration:3,pulse:.7,...base}});
-  const active=(id,name,school,kind,shape,base={})=>({id:'active-'+id,name,school,kind,shape,ability:'active',icon:school+'-skill',base:{damage:2.5,radius:140,cooldown:1,duration:3,pulse:.6,...base}});
+  const secret=(id,name,school,kind,shape,base={})=>({id,name,school,kind,shape,ability:'secret',icon:id,base:{damage:1.5,radius:95,cooldown:10,duration:3,pulse:.7,...base}});
+  const active=(id,name,school,kind,shape,base={})=>({id:'active-'+id,name,school,kind,shape,ability:'active',icon:'active-'+id,base:{damage:2.5,radius:140,cooldown:1,duration:3,pulse:.6,...base}});
   const all=[
     secret('water-ultimate','洗教室','water','wave',['一大桶水往前沖','前後兩邊一起沖','水退回來再沖一次'],{radius:100,duration:1.3}),
     secret('wind-ultimate','吊扇開到最強','wind','orbit',['一股旋風近身護衛','雙旋風環繞','三旋風定期向外展開'],{radius:40,duration:5,pulse:.6}),

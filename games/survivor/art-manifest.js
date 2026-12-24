@@ -301,6 +301,11 @@ fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H2
   paper:p('M10 12 L46 6 L56 46 L20 54Z',CREAM)+d('M19 21 L43 17 M22 31 L46 27 M24 41 L40 38',2.4,'#7a94a8'),
   // 空空的紅書包，蓋子翻開，裡面一本都沒有。
   bag:d('M22 14 Q22 5 32 5 Q42 5 42 14',4)+r(4,30,9,20,'#b5231f',3)+r(51,30,9,20,'#b5231f',3)+r(11,13,42,45,RED,8)+r(17,18,30,13,'#3a2430',4)+r(18,37,28,15,'#b5231f',4)+r(28,34,8,8,YEL,1),
+  hand:r(22,44,24,17,WHT,3)+p('M16 21 Q16 16 20 16 Q23 16 23 20 V12 Q23 7 27 7 Q31 7 31 12 V10 Q31 5 35 5 Q39 5 39 10 V13 Q39 9 43 9 Q47 9 47 14 V30 L50 26 Q54 22 57 26 L47 42 Q44 48 34 48 Q16 48 16 34Z','#ffd7ad')+d('M23 20 V29 M31 12 V28 M39 13 V28',2.400),
+  nap:r(4,45,56,12,'#d9a760',2)+o(27,32,16,'#ffd7ad')+p('M10 33 Q9 13 28 13 Q45 14 43 33 Q27 22 10 33Z',YEL)+d('M18 35 q3 3 6 0 M29 35 q3 3 6 0')+r(9,40,38,10,WHT,5)+d('M46 6 H58 L46 18 H58',3.400),
+  door:r(4,6,20,52,'#5cc26a',2)+r(40,6,20,52,'#5cc26a',2)+p('M32 8 L44 24 H37 V56 H27 V24 H20Z',YEL),
+  statue:o(32,18,13,'#ffd7ad')+eyes(32,17)+o(32,25,2.500,RED)+p('M4 33 H60 V42 H43 V60 H34 V48 H30 V60 H21 V42 H4Z','#8fd3f5'),
+  locker:r(11,4,42,56,'#8fa3ad',3)+d('M32 5 V59')+r(16,14,12,8,'#221a24',2)+r(36,14,12,8,'#221a24',2)+eyes(32,19)+d('M28 36 V44 M36 36 V44',3.400),
   bolt:p('M38 4 L13 35 H28 L22 60 L51 25 H35 L43 4Z',YEL),
   cloud:p('M16 45 A13 13 0 0 1 15 19 A16 16 0 0 1 43 14 A15.500 15.500 0 0 1 50 45Z','#6f7690'),
   socket:r(9,9,46,46,CREAM,8)+f('M20 20 H26 V34 H20Z M38 20 H44 V34 H38Z')+f('M27 44 a5 5 0 1 1 10 0Z'),
@@ -359,6 +364,8 @@ fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H2
   'water-drop':mark('drop','plus',45,45,.46),'water-fountain':s.fountain,'water-bubble':mark('shield','drop',32,34,.6),'water-wet':small(s.drop,20,26,.6)+small(s.drop,43,24,.6)+small(s.drop,32,44,.6),'water-rain':s.rain,
   'wind-blade':mark('paper','wind',44,46,.46),'wind-gust':mark('wind','arrow',47,45,.42),'wind-refund':mark('shoe','reroll',48,18,.44),'wind-light':s.bag,'wind-eye':s.eye,
   posture:s.shield,weakpoint:s.target,'thunder-charge':s.battery,'thunder-rod':mark('rod','bolt',30,18,.5),'thunder-step':mark('shoe','bolt',49,17,.46),'thunder-static':s.hair,'thunder-super':s.socket,
+  'secret-jelly':s.bag,'secret-magnet':s.magnet,'secret-garden':s.nap,'secret-clone':s.hand,
+  'active-tide':mark('bucket','drop',47,14,.46),'active-thunder':mark('hair','bolt',50,14,.44),'active-wind':s.door,'active-ice':s.statue,'active-jelly':s.locker,'active-candy':s.bell,
   'secret-ice':s.popsicle,'secret-meteor':s.cracker
  };
  return {shapes,ink:INK,paper:CREAM};
