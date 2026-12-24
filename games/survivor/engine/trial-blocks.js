@@ -148,24 +148,24 @@ function trialWallStun(b,angle){
 function updateTrialVents(dt){
  const t=state.trial,config=t.definition.vents;if(!config)return;
  t.ventSeconds=(t.ventSeconds||0)+dt;t.vents=SurvivorTrialBlocks.vents(config,t.arena,t.ventSeconds);
- for(const vent of t.vents.filter((v,i)=>SurvivorTrialBlocks.ventBursts(config,i,t.ventSeconds-dt,t.ventSeconds).length)){
-  if(SurvivorTrialRules.contains({type:'circle',radius:vent.r},vent,0,state.player))withTrialBody(trialBodies()[0],()=>bossHurtPlayer(config.damage));
-  if(state.trial!==t)return;
- }
+ const p=state.player,at={x:p.x,y:p.y},leg={from:t.ventPlayer||at,to:at,start:0,end:dt};t.ventPlayer=at;
+ if(t.vents.some((vent,i)=>ventTouches(i,vent,leg,p.r,dt)))withTrialBody(trialBodies()[0],()=>bossHurtPlayer(config.damage));
+}
+// 這一步走過的一段路，在蒸氣真的在噴的時段裡有沒有碰到；魔王融冰和主角燙傷共用。leg 的秒數從這一步開頭算起。
+function ventTouches(index,vent,leg,radius,dt){
+ const t=state.trial,start=t.ventSeconds-dt,span=leg.end-leg.start;
+ return SurvivorTrialBlocks.ventBursts(t.definition.vents,index,start+leg.start,start+leg.end).some(burst=>{
+  const at=seconds=>{const p=(seconds-start-leg.start)/span;return {x:leg.from.x+(leg.to.x-leg.from.x)*p,y:leg.from.y+(leg.to.y-leg.from.y)*p};},from=at(burst.from),to=at(burst.to);
+  return SurvivorTrialRules.contains({type:'capsule',radius,length:Math.hypot(to.x-from.x,to.y-from.y)},from,Math.atan2(to.y-from.y,to.x-from.x),{x:vent.x,y:vent.y,r:vent.r});
+ });
 }
 // 在魔王移動之後檢查。trail 是這一步每段路的起訖位置與秒數，只拿蒸氣真的在噴的那幾段來比，畫面再慢也不會提早融或漏掉。
 function meltTrialBodies(dt){
  const t=state.trial,config=t.definition.vents;if(!config)return;
- const start=t.ventSeconds-dt;
- const touches=(body,vent,index,leg)=>SurvivorTrialBlocks.ventBursts(config,index,start+leg.start,start+leg.end).some(burst=>{
-  const span=leg.end-leg.start,at=seconds=>{const p=(seconds-start-leg.start)/span;return {x:leg.from.x+(leg.to.x-leg.from.x)*p,y:leg.from.y+(leg.to.y-leg.from.y)*p};};
-  const from=at(burst.from),to=at(burst.to);
-  return SurvivorTrialRules.contains({type:'capsule',radius:body.r*.6,length:Math.hypot(to.x-from.x,to.y-from.y)},from,Math.atan2(to.y-from.y,to.x-from.x),vent);
- });
  for(const body of trialBodies()){
   if(trialMelted(body)||body.posture.stun>0)continue;
   const legs=body.trail&&body.trail.length?body.trail:[{from:body,to:body,start:0,end:dt}];
-  if(t.vents.some((vent,i)=>legs.some(leg=>touches(body,vent,i,leg))))withTrialBody(body,()=>{
+  if(t.vents.some((vent,i)=>legs.some(leg=>ventTouches(i,vent,leg,body.r*.6,dt))))withTrialBody(body,()=>{
    triggerBossWeakpoint(body,'environment',.5);body.flash=.3;clearBossMoves();state.bossRest=1.6;t.events.push({type:'melted',id:body.actorId});burst(body.x,body.y,'#bfe9ff',22);
   });
  }

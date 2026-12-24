@@ -115,6 +115,11 @@ for(const [start,melts]of [[3.06,false],[5.46,true],[5.51,false],[3.2,true]])for
  fresh('frozen-lunch','ice-slide');run(`state.player.damageDisabled=true;globalThis.keep=s.effect.slip.speed;s.effect.slip.speed=600;state.trial.ventSeconds=0;updateTrial(.001);globalThis.v=state.trial.vents[0];b.x=v.x;b.y=v.y+45;m.angle=Math.PI/2;m.ai.phase='active';m.ai.left=.5;state.trial.ventSeconds=${start};globalThis.melted=false;for(let i=0;i<${parts};i++){updateTrial(.05/${parts});if(state.trial.events.some(e=>e.type==='melted'))melted=true}s.effect.slip.speed=keep`);
  assert.equal(run('melted'),melts,`${start} ${parts}`);
 }
+// 主角燙傷也一樣：蒸氣停了才走進去不燙，噴的時候走過去就算這一步已經離開也燙；大步小步結果相同。
+for(const [start,y0,y1,burnt]of [[5.49,51,46,false],[5.44,51,46,true],[3.06,46,60,false],[3.2,60,-60,true],[5.44,46,60,true]])for(const parts of [1,2,5,50]){
+ fresh('frozen-lunch','ice-slide');run(`globalThis.v=blocks.vents(vc,state.trial.arena,0)[0];b.x=state.trial.arena.x;b.y=state.trial.arena.y+100;m.ai.left=2;state.player.r=15;state.player.x=v.x;state.player.y=v.y+${y0};state.trial.ventSeconds=0;updateTrial(1e-6);state.trial.ventSeconds=${start};for(let i=1;i<=${parts};i++){state.player.y=v.y+${y0}+(${y1}-${y0})*i/${parts};updateTrial(.05/${parts})}globalThis.burnt=state.player.health<hp;state.player.r=18`);
+ assert.equal(run('burnt'),burnt,`${start} ${y0} ${parts}`);
+}
 // 資料：可調的值存得回來，超出範圍或放錯招式都拒絕。
 const edit=code=>{run(`globalThis.work=SurvivorData.defaults();globalThis.mv=id=>work.gallery.bosses.flatMap(b=>b.moves).find(m=>m.id===id).blocks.moves[0];globalThis.boss=id=>work.gallery.bosses.find(b=>b.id===id);${code};globalThis.checked=SurvivorData.validate(work)`);return run('checked.valid');};
 assert.equal(edit("mv('snow-bounce').effect.bounce.walls=2;mv('coin-burst').effect.projectiles.gap=90;mv('coin-burst').effect.projectiles.count=30;mv('box-leap').effect.leap.reach=200;mv('ice-slide').effect.slip.speed=300;mv('snow-throw').effect.lob.reach=200;boss('frozen-lunch').vents.count=4"),true);assert.deepEqual(json('checked.data.gallery'),json('work.gallery'));

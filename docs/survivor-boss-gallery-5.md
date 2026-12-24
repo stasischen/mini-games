@@ -1,6 +1,6 @@
 # 剉冰、沒收箱、忘記蒸的便當：實作與驗收
 
-正式卡：[survivor-boss-gallery-5](../coord/tasks/specs/survivor-boss-gallery-5.md)。版本 `20261225e`，接在 [boss4](survivor-boss-gallery-4.md) 後面。規格裡的三隻王換成學校主題，機制不變：
+正式卡：[survivor-boss-gallery-5](../coord/tasks/specs/survivor-boss-gallery-5.md)。版本 `20261225f`，接在 [boss4](survivor-boss-gallery-4.md) 後面。規格裡的三隻王換成學校主題，機制不變：
 
 | 規格 | 遊戲裡 | id |
 |---|---|---|
