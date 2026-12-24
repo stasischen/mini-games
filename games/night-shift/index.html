@@ -497,15 +497,21 @@ function drawCounter(c, t, taken) {
 const A = {
   x: null, on: true, mode: '', step: 0, next: 0,
   init() {
-    if (A.x) { if (A.x.state === 'suspended') A.x.resume().catch(() => 0); return; }
+    if (A.x) { A.sync(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { A.setup(new C()); } catch (e) { A.x = null; }
   },
   setup(x) {
     A.x = x; const cp = x.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; cp.connect(x.destination);
-    A.out = x.createGain(); A.out.gain.value = A.on ? .8 : 0; A.out.connect(cp); A.mus = x.createGain(); A.mus.gain.value = .5; A.mus.connect(A.out);
+    A.cp = cp; A.wire();
     const n = x.sampleRate, b = x.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; A.nb = b;
-    x.resume && x.resume().catch(() => 0);
+    A.sync();
+  },
+  wire() { // 換一組新的輸出，之前排好的聲音跟著舊的一起斷掉
+    if (A.out) A.out.disconnect(); A.out = A.x.createGain(); A.out.gain.value = A.on ? .8 : 0; A.out.connect(A.cp); A.mus = A.x.createGain(); A.mus.gain.value = .5; A.mus.connect(A.out); A.next = 0;
+  },
+  sync() { // 聲音只跟著「有沒有暫停、畫面在不在前面」走，跟聲音開關無關
+    if (!A.x || !A.x.resume) return; (paused || document.hidden ? A.x.suspend() : A.x.resume()).catch(() => 0);
   },
   mute() { A.on = !A.on; if (A.x) A.out.gain.value = A.on ? .8 : 0; },
   tone(f, d, v = .3, type = 'sine', f2 = 0, at = 0, to = null) {
@@ -517,7 +523,7 @@ const A = {
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(g); g.connect(to || A.out); s.start(t, Math.random() * .4, d + .02);
   },
   sfx(n, p = 1) {
-    if (!A.x || !A.on) return; const { tone, hiss } = A;
+    if (!A.x || !A.on || paused) return; const { tone, hiss } = A;
     switch (n) {
       case 'clang': [1, 2.76, 5.4, 8.93].forEach((m, i) => tone(430 * p * m, .5 - i * .1, .26 / (i + 1), 'sine')); hiss(.05, .5, 3500); tone(190, .16, .7, 'sine', 48); break;
       case 'big': [1, 2.1, 2.9, 5.1].forEach((m, i) => tone(230 * p * m, .9 - i * .15, .3 / (i + 1))); hiss(.3, .6, 900, 'lowpass', 90); tone(150, .4, .95, 'sine', 30); break;
@@ -636,7 +642,7 @@ function drawEv(hell) { // 三波各抽什麼狀況
 }
 function reset(keep) {
   const [q7, rest7] = draw7(), hell = keep && keep.hell || 0, bk = SV.runs < 2 ? ['bot', 'hq'][SV.runs] : pick(['bot', 'hq']);
-  S = { mode: 'title', t: 0, q: q7, extra: rest7, met: [], qi: 0, anger: 0, angerV: 0, comp: 0, clk: 23 * 60, talk: null, combo: 0, comboT: 0, wave: 0, spawn: 0, spawnT: 0, sinceSplat: 3, banner: null, revive: hell ? 1 : 0, up: 1, lost: 0, boss: null, bosses: [], reason: '', hell, bk, ev: drawEv(hell), evs: [], did: [], soups: {}, sp: null, tr: null, ins: null, it: [], itT: 0, lastW: '',
+  S = { mode: 'title', t: 0, q: q7, extra: rest7, met: [], qi: 0, anger: 0, angerV: 0, comp: 0, clk: 23 * 60, talk: null, combo: 0, comboT: 0, wave: 0, spawn: 0, spawnT: 0, sinceSplat: 3, banner: null, revive: hell ? 1 : 0, up: 1, lost: 0, boss: null, bosses: [], reason: '', hell, bk, ev: drawEv(hell), evs: [], did: [], soups: {}, night: { run: 0, rank: {} }, sp: null, tr: null, ins: null, it: [], itT: 0, lastW: '',
     st: { served: 0, bear: 0, snap: 0, wild: 0, whack: 0, ko: 0, by: {}, wk: {}, door: 0, splat: 0, chain: 0, max: 0, broke: 0, items: 0, hurt: 0, reflect: 0, line: null, hits: 0, fine: 0, looks: 0 }, ...keep };
   P = { x: 176, y: 724, z: 0, vx: 0, vy: 0, face: 1, st: 'desk', t: 0, hp: 100, max: 100, wp: null, svx: 0, svy: 0, inv: 0, chg: 0, hold: 0, sw: 0, side: 1, ph: 0, walk: 0, mood: 'tired', buf: null, a: 0, fl: 0 };
   E = []; PR = []; HZ = []; PT = []; POP = [];
@@ -816,7 +822,8 @@ function updEv(dt) {
 function toFinish() { setMode('finish'); A.music(''); HZ = []; PR = []; P.st = 'idle'; P.chg = 0; P.hold = 0; slowmo(.25, .7); flash = 1; A.sfx('big', .7); E.forEach(q => { if (!q.boss && q.st !== 'splat') { q.hp = 0; launch(q, Math.sign(q.x - S.boss.x) || 1, -.2, 1.1, true); } }); }
 function result() {
   setMode('result'); A.music(''); A.hell = 0; A.sfx('print'); S.rank = rank(); S.pay = payslip(); S.news = pick(NEWS.slice(0, -1).filter(n => n[0](S.st)).slice(0, 5).concat(S.lost ? [] : NEWS.slice(-1)))[1](S.st); if (S.lost) S.news = NEWS.find(n => n[0](S.st))[1](S.st);
-  SV.runs++; if (!S.lost) { S.first = !SV.clear; SV.clear++; if (S.hell) SV.hell = Math.max(SV.hell, S.hell); } const q = S.st; S.rec = SV.runs > 1 ? [q.ko > SV.ko, q.max > SV.max] : []; SV.ko = Math.max(SV.ko, q.ko); SV.max = Math.max(SV.max, q.max); save();
+  if (!S.night.run) { S.night.run = 1; SV.runs++; } // 重打還是同一晚，班數只算一次
+  if (!S.lost) { S.first = !SV.clear; SV.clear++; if (S.hell) SV.hell = Math.max(SV.hell, S.hell); } const q = S.st; S.rec = SV.runs > 1 ? [q.ko > SV.ko, q.max > SV.max] : []; SV.ko = Math.max(SV.ko, q.ko); SV.max = Math.max(SV.max, q.max); save();
 }
 function payslip() {
   const q = S.st, r = [['夜班薪水' + (S.hell ? '（地獄加給）' : ''), S.hell ? 1568 + 444 * S.hell : 1568], ['打破商品 ' + q.items + ' 件', -q.broke], ['客訴 ' + S.comp + ' 件', -S.comp * 50]]; if (q.fine) r.push(['稽查罰單 ' + q.fine + ' 張', -q.fine * 600]);
@@ -824,7 +831,7 @@ function payslip() {
 }
 function rank() { // 先給還沒拿過的稱號
   const q = S.st, ok = RANKS.filter(r => r[4](q)); let r = ok[0]; if (!S.lost) { const nw = ok.filter(k => !SV.r[k[0]] && k[0] !== 'ok'); r = nw[0] || (ok.length > 1 ? pick(ok.slice(0, -1)) : ok[0]); }
-  S.newR = !SV.r[r[0]]; SV.r[r[0]] = (SV.r[r[0]] || 0) + 1; return [r[1], r[2]];
+  S.newR = !SV.r[r[0]]; if (!S.night.rank[r[0]]) { S.night.rank[r[0]] = 1; SV.r[r[0]] = (SV.r[r[0]] || 0) + 1; } return [r[1], r[2]];
 }
 
 // ----- 更新 -----
@@ -1072,11 +1079,11 @@ function hudPill(x, y, w, h, c) { rr(g, x, y, w, h, h / 2); ink(g, c, 3); }
 // ----- 暫停：打到一半切出去也會自動停 -----
 let paused = false;
 const canPause = () => ['talk', 'spree', 'back', 'soup', 'fight', 'boss', 'finish'].includes(S.mode);
-function pause(on) { if (on === paused || on && !canPause()) return; paused = on; down = null; keys.sp = 0; if (P) P.chg = P.hold = 0; if (!A.on || on) return; A.sfx('tick'); }
+function pause(on) { if (on === paused || on && !canPause()) return; paused = on; down = null; keys.sp = 0; if (P) P.chg = P.hold = 0; if (on && A.x) A.wire(); A.sync(); A.sfx('tick'); }
 function pauseBtn() { const y = btn('pause', VW - 48, 10, 38, 38, () => pause(true), { r: 19, c: '#fff' }); for (const k of [-1, 1]) line(g, [[VW - 29 + k * 5, y + 12], [VW - 29 + k * 5, y + 26]], INK, 5); }
 function pauseUI() {
   UI = []; g.fillStyle = 'rgba(13,49,64,.8)'; g.fillRect(0, 0, VW, VH); const y = VH / 2 - 130; txt(g, '先停一下', VW / 2, y, 46, '#fff', { a: 'center', k: 11 });
-  [['resume', '回去上班', CORAL, () => pause(false)], ['pmute', A.on ? '聲音：開' : '聲音：關', '#fff', () => { A.init(); A.mute(); }], ['quit', '不打了，回標題', '#fff', () => { paused = false; A.music(''); A.hell = 0; reset(); titleT = 0; }]].forEach((q, i) => { const yy = btn(q[0], 55, y + 40 + i * 74, VW - 110, 58, q[3], { c: q[2], r: 18 }); txt(g, q[1], VW / 2, yy + 39, 25, i ? INK : '#fff', { a: 'center', k: i ? 0 : 7 }); });
+  [['resume', '回去上班', CORAL, () => pause(false)], ['pmute', A.on ? '聲音：開' : '聲音：關', '#fff', () => { A.init(); A.mute(); }], ['quit', '不打了，回標題', '#fff', () => { paused = false; A.sync(); A.music(''); A.hell = 0; reset(); titleT = 0; }]].forEach((q, i) => { const yy = btn(q[0], 55, y + 40 + i * 74, VW - 110, 58, q[3], { c: q[2], r: 18 }); txt(g, q[1], VW / 2, yy + 39, 25, i ? INK : '#fff', { a: 'center', k: i ? 0 : 7 }); });
 }
 function muteBtn() { const x = VW - 48, y = 10; btn('mute', x, y, 38, 38, () => { A.init(); A.mute(); }, { r: 19, c: '#fff' }); const oy = down && down.ui === 'mute' ? 4 : 0; g.save(); g.translate(x + 17, y + 19 + oy); g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-8, -4); g.lineTo(-3, -4); g.lineTo(3, -9); g.lineTo(3, 9); g.lineTo(-3, 4); g.lineTo(-8, 4); g.closePath(); g.fillStyle = INK; g.fill(); if (A.on) { g.beginPath(); g.arc(4, 0, 6, -.9, .9); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); } else { line(g, [[7, -4], [13, 4]], CORAL, 3); line(g, [[13, -4], [7, 4]], CORAL, 3); } g.restore(); }
 const hhmm = m => { m = Math.floor(m) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
@@ -1271,9 +1278,9 @@ function copyResult() {
   const q = S.st, s = `【超商大夜班${S.hell ? '・地獄第 ' + S.hell + ' 層' : ''}】${S.rank[0]}\n${q.ko} 位奧客飛出去，最高 ${q.max} 連擊，${q.splat} 個黏在螢幕上\n${S.pay.sum < 0 ? '倒貼公司' : '實領'} ${Math.abs(S.pay.sum).toLocaleString('en-US')} 元`;
   try { navigator.clipboard.writeText(s).then(() => { S.copied = '複製好了'; }, () => { S.copied = '不能複製，請截圖'; }); } catch (e) { S.copied = '不能複製，請截圖'; }
 }
-function retryBoss() { A.init(); const { st, comp, hell, soups, bk } = S; reset({ st, comp, hell, soups, bk }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; S.st.hurt = 1; S.wave = 2; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; startBoss(); P.hp = P.max; }
+function retryBoss() { A.init(); const { st, comp, hell, soups, bk, night, clk } = S; reset({ st, comp, hell, soups, bk, night, clk }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; S.st.hurt = 1; S.wave = 2; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; startBoss(); P.hp = P.max; }
 function retryWave() { // 輸給奧客：從倒下的那一波重來，湯料和戰績留著
-  A.init(); const { st, comp, hell, soups, bk, ev, did, met, wave } = S; delete did.sl; reset({ st, comp, hell, soups, bk, ev, did, met }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; P.hp = P.max; S.st.hurt = 1; S.wave = wave; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; setMode('fight'); A.music('fight'); startWave();
+  A.init(); const { st, comp, hell, soups, bk, ev, did, met, wave, night, clk } = S; delete did.sl; reset({ st, comp, hell, soups, bk, ev, did, met, night, clk }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; P.hp = P.max; S.st.hurt = 1; S.wave = wave; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; setMode('fight'); A.music('fight'); startWave();
 }
 function openAlbum(tab) { S.tab = tab; S.back = S.back || (S.mode === 'album' ? 'title' : S.mode); S.pickG = null; setMode('album'); }
 
@@ -1296,7 +1303,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = 0; if (k === ' ' && keys.sp) { keys.sp = 0; release(); } });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); if (!A.x) return; if (document.hidden) A.x.suspend().catch(() => 0); else A.x.resume().catch(() => 0); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); A.sync(); });
 addEventListener('resize', resize);
 
 // ----- 主迴圈 -----
