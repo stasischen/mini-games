@@ -23,6 +23,7 @@ function drawTrialHud() {
 function drawTrialShape(shape,origin,angle,active) {
   ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.beginPath();
   if(shape.type==='line')ctx.rect(0,-shape.radius,shape.length,shape.radius*2);
+  else if(shape.type==='capsule'){ctx.arc(0,0,shape.radius,Math.PI/2,Math.PI*1.5);ctx.arc(shape.length,0,shape.radius,-Math.PI/2,Math.PI/2);ctx.closePath();}
   else if(shape.type==='sector'){ctx.moveTo(0,0);ctx.arc(0,0,shape.radius,-shape.angle*Math.PI/360,shape.angle*Math.PI/360);ctx.closePath();}
   else ctx.arc(0,0,shape.radius,0,Math.PI*2);
   ctx.lineWidth=3;SurvivorNeon.danger(ctx,active?.62:.4);SurvivorNeon.stroke(ctx,'orange');ctx.restore();
@@ -127,7 +128,7 @@ function drawTrialBlockWarning(b,m,s,active){
    drawTrialShape(shape,origin,angle,active);
    ctx.fillStyle='rgba(42,38,56,.42)';ctx.beginPath();ctx.ellipse(origin.x,origin.y,shape.radius*(.25+.7*p),shape.radius*(.2+.56*p),0,0,Math.PI*2);ctx.fill();
   }else if(e.roll){
-   const r=e.roll.cell/2,step=1-Math.pow(1-p,2);ctx.translate(origin.x,origin.y);
+   const r=e.roll.cell/2,step=1-Math.pow(1-p,2);drawTrialShape(shape,origin,angle,active);ctx.translate(m.to.x,m.to.y);
    ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);SurvivorNeon.danger(ctx,active?.62:.4);ctx.lineWidth=4;SurvivorNeon.stroke(ctx,'orange');
    ctx.beginPath();ctx.rect(-r*step,-r*step,r*2*step,r*2*step);ctx.fillStyle='rgba(255,210,58,.35)';ctx.fill();
   }else if(e.laser){
@@ -136,9 +137,9 @@ function drawTrialBlockWarning(b,m,s,active){
    if(active){ctx.fillStyle='#ff5a3c';ctx.fillRect(0,-shape.radius*.7,shape.length,shape.radius*1.4);ctx.fillStyle='#fff8e4';ctx.fillRect(0,-shape.radius*.3,shape.length,shape.radius*.6);}
    else {ctx.fillStyle='rgba(255,52,28,.14)';ctx.fillRect(0,-shape.radius,shape.length,shape.radius*2);ctx.fillStyle='#ff3a1f';ctx.fillRect(0,-e.laser.preview,shape.length,e.laser.preview*2);}
   }else {
-   if(!active)drawTrialShape(shape,origin,angle,false);
+   drawTrialShape(shape,origin,angle,active);
    ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.lineWidth=7;
-   if(!active)for(let x=b.r+18+(state.elapsed*90%34);x<shape.length-8;x+=34){ctx.beginPath();ctx.moveTo(x-9,-14);ctx.lineTo(x+7,0);ctx.lineTo(x-9,14);SurvivorNeon.stroke(ctx,'orange');}
+   if(!active)for(let x=b.r+18+(state.elapsed*90%34);x<shape.length+shape.radius-10;x+=34){ctx.beginPath();ctx.moveTo(x-9,-14);ctx.lineTo(x+7,0);ctx.lineTo(x-9,14);SurvivorNeon.stroke(ctx,'orange');}
   }
   ctx.restore();
  });

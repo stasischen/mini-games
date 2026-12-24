@@ -60,6 +60,32 @@ for(const [boss,id,px]of [['stone-hands','hand-slam',90],['stone-hands','hand-cl
  fresh(boss,id,1,px);assert.equal(run('teacherDodgeThreat()'),null,id);run('m.ai.left=.08');assert.equal(run('teacherDodgeThreat()===m'),true,id);
 }
 fresh('mask-statue','mask-rush',1,150);run('m.ai.phase="windup";m.ai.left=.05');assert.equal(run('teacherDodgeThreat()'),null);run('m.ai.phase="active";m.ai.left=.5;b.x=state.player.x-75');assert.equal(run('teacherDodgeThreat()===m'),true);
+// 警示、碰撞、完美閃避是同一塊掃過的範圍：起點、途中、終點和改過的半徑都要一致。
+const swept=(boss,id,radius)=>{
+ fresh(boss,id);const original=run('s.shape.radius');
+ // 用一格一格的站位逐點比對：預警有蓋到 <=> 站著不動真的受傷 <=> 出手前一刻算完美閃避的威脅。
+ for(let px=-240;px<=300;px+=36)for(let py=-150;py<=150;py+=37){
+  fresh(boss,id,1,120);run(`s.shape.radius=${radius};state.player.x=b.x+${px};state.player.y=b.y+${py};globalThis.area=trialBlockRegion(b,m,s);globalThis.warned=SurvivorTrialRules.contains(area.shape,area.origin,area.angle,state.player);globalThis.contact=trialBlockContact(b,m,s)`);
+  const warned=run('warned');assert.equal(run('Number.isFinite(contact)'),warned,`${id} r${radius} 閃避 ${px},${py}`);
+  // 走到接觸前一刻，威脅一定抓得到；受傷也一定發生在預估的那一刻附近。
+  run('globalThis.hurtAt=null;globalThis.seen=false;globalThis.clock=0;for(let i=0;i<400&&b.moves.length&&["windup","active"].includes(m.ai.phase)&&m.ai.index===0;i++){if(teacherDodgeThreat()===m)seen=true;updateTrial(.01);clock+=.01;if(hurtAt===null&&state.player.health<hp)hurtAt=clock}');
+  assert.equal(run('hurtAt!==null'),warned,`${id} r${radius} 碰撞 ${px},${py}`);assert.equal(run('seen'),warned,`${id} r${radius} 威脅 ${px},${py}`);
+  if(warned)assert.ok(Math.abs(run('hurtAt-contact'))<=.021,`${id} ${px},${py}: ${run('hurtAt')} ${run('contact')}`);
+ }
+ run(`s.shape.radius=${original}`);
+};
+for(const r of [30,34,60])swept('eye-cube','cube-roll',r);
+for(const r of [30,100])swept('mask-statue','mask-rush',r);
+swept('eye-cube','eye-laser',14);
+// Dot 的兩個反例。
+assert.equal(run(`(()=>{const mv={from:{x:0,y:0},to:{x:64,y:0},angle:0},a=blocks.region({roll:{cell:64}},{type:'circle',radius:34},mv,{x:0,y:0,r:28},arena,.24,.24);return SurvivorTrialRules.contains(a.shape,a.origin,a.angle,{x:10,y:0,r:12})&&blocks.reach(blocks.motion({roll:{cell:64}},mv,{},arena,.24,.24),34,{x:10,y:0,r:12})===0})()`),true);
+fresh('mask-statue','mask-rush',1,100);run('globalThis.kept=s.shape.radius;s.shape.radius=100;m.angle=0;state.player.r=12;state.player.x=b.x+90;state.player.y=b.y+80;updateTrial(s.timing.windup);updateTrial(.3);s.shape.radius=kept;state.player.r=18');assert.equal(run('state.player.health<hp'),true);
+// 滾到一半：走過的地方不再是威脅，前面還是；大小 dt 掃過的範圍一樣。
+fresh('eye-cube','cube-roll',1,140);run('updateTrial(s.timing.windup+s.timing.active*.75);state.player.invincible=0;state.player.x=b.x-70;state.player.y=b.y');assert.equal(run('m.ai.phase'),'active');assert.equal(run('teacherDodgeThreat()'),null);run('state.player.x=b.x+56');assert.equal(run('teacherDodgeThreat()===m'),true);
+fresh('eye-cube','cube-roll',1,140);run('state.player.x=b.x+5;state.player.y=b.y+44;updateTrial(s.timing.windup+s.timing.active)');assert.equal(run('state.player.health<hp'),true,'一大步也要算到途中');
+// 雷射出手中站進光束仍是威脅；砸地只在落下那一刻，之後不算。
+fresh('eye-cube','eye-laser');run('state.player.y+=60;updateTrial(s.timing.windup+.02)');assert.equal(run('teacherDodgeThreat()'),null);run('state.player.y-=60');assert.equal(run('teacherDodgeThreat()===m'),true);run('m.dodged=true');assert.equal(run('teacherDodgeThreat()'),null);
+fresh('stone-hands','hand-slam');run('state.player.damageDisabled=true;updateTrial(s.timing.windup+.02);state.player.damageDisabled=false');assert.equal(run('m.ai.phase'),'active');assert.equal(run('teacherDodgeThreat()'),null);
 // 舊作品只有一、三、四隻魔王時補上新的，自訂值保留；數量不對仍拒絕。
 for(const n of [1,3,4]){run(`globalThis.work=SurvivorData.defaults();work.gallery.bosses=work.gallery.bosses.slice(0,${n});work.gallery.bosses[0].hp=1900;globalThis.checked=SurvivorData.validate(work)`);assert.equal(run('checked.valid'),true);assert.equal(run('checked.data.gallery.bosses.length'),7);assert.equal(run('checked.data.gallery.bosses[0].hp'),1900);}
 run('work=SurvivorData.defaults();work.gallery.bosses.pop()');assert.equal(run('SurvivorData.validate(work).valid'),false);
