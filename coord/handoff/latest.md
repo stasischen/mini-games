@@ -4,7 +4,7 @@
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 18 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 19 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261223a`。
 
@@ -20,9 +20,11 @@
 ## 2026-12-24
 
 - 新增 3D 遊戲《鴿子佔領騎樓》（`games/pigeon-street/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔，內含 three.js 與 fflate（MIT，聲明在檔案開頭）。
+- 新增 3D 遊戲《台風夜送貨》（`games/typhoon-delivery/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 10 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。
 
 ## 還沒做或沒確認
 
+- 《台風夜送貨》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《鴿子佔領騎樓》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《超商大夜班》地獄模式的難度等家長試玩。
 - 15 個重做的遊戲只用手機大小的畫面測過，沒有真手機的測試紀錄，聲音也還沒確認。
