@@ -29,6 +29,12 @@ globalThis.SurvivorTrialRules=(()=>{
   function contains(shape,origin,angle,target) {
     const dx=target.x-origin.x,dy=target.y-origin.y,d=Math.hypot(dx,dy),r=target.r||0;
     if(shape.type==='line') {const forward=dx*Math.cos(angle)+dy*Math.sin(angle),side=-dx*Math.sin(angle)+dy*Math.cos(angle);return forward>=-r&&forward<=shape.length+r&&Math.abs(side)<=shape.radius+r;}
+    // 缺口彈幕：half 到 outer 是會有子彈的方向（左右對稱），子彈本身的半徑 inset 往外多算一圈。
+    if(shape.type==='gap'){
+      if(shape.outer<shape.half||d-r>shape.radius)return false;
+      const off=Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle))),miss=Math.max(shape.half-off,off-shape.outer,0);
+      return (miss<Math.PI/2?d*Math.sin(miss):d)<=shape.inset+r;
+    }
     // 膠囊：一個圓沿直線掃過的範圍，前後都是半圓。
     if(shape.type==='capsule'){const forward=Math.max(0,Math.min(shape.length,dx*Math.cos(angle)+dy*Math.sin(angle)));return Math.hypot(dx-Math.cos(angle)*forward,dy-Math.sin(angle)*forward)<=shape.radius+r;}
     if(d>shape.radius+r)return false;

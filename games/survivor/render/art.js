@@ -125,10 +125,24 @@
       ...(shape.type==='capsule'?{width:shape.length+radius*2}:{}),
       origin:{x:origin.x,y:origin.y},target:{x:origin.x+Math.cos(angle)*(shape.length||radius),y:origin.y+Math.sin(angle)*(shape.length||radius)},shape:copy(shape)};
   }
+  // 缺口彈幕會打到的範圍：安全的缺口已經扣掉子彈半徑，整個人站在裡面就不會中。
+  function gapPath(g,s) {
+    if(s.outer<s.half)return;
+    const R=s.radius,h=s.half,o=s.outer,k=s.inset,whole=o>=Math.PI-1e-6;
+    for(const side of whole?[1]:[1,-1]) {
+      const at=(d,a,shift)=>[d*Math.cos(a)+shift*Math.sin(a),side*(d*Math.sin(a)-shift*Math.cos(a))];
+      const near=h<Math.PI/2?k/Math.tan(h):0,inner=at(R,h,k);
+      g.moveTo(...at(near,h,k));g.lineTo(...inner);
+      if(whole){g.arc(0,0,R,h,Math.PI*2-h);g.lineTo(inner[0],-inner[1]);const back=at(near,h,k);g.lineTo(back[0],-back[1]);}
+      else{g.arc(0,0,R,side*h,side*o,side<0);g.lineTo(...at(R,o,-k));g.lineTo(...at(0,o,-k));}
+      g.closePath();
+    }
+  }
   function clipShape(g,options) {
     const s=options.shape,o=options.origin;if(!s||!o)return;
     g.save();g.translate(o.x,o.y);g.rotate(options.angle||0);g.beginPath();
     if(s.type==='line')g.rect(0,-s.radius,s.length,s.radius*2);
+    else if(s.type==='gap')gapPath(g,s);
     else if(s.type==='capsule'){g.arc(0,0,s.radius,Math.PI/2,Math.PI*1.5);g.arc(s.length,0,s.radius,-Math.PI/2,Math.PI/2);g.closePath();}
     else if(s.type==='sector'){g.moveTo(0,0);g.arc(0,0,s.radius,-s.angle*Math.PI/360,s.angle*Math.PI/360);g.closePath();}
     else if(s.type==='ring'){
@@ -215,7 +229,7 @@
     const frame=picture(id);if(!frame)return null;
     return '<img class="pixel-icon" data-survivor-art="'+id+'" src="'+frame.toDataURL()+'" alt="" aria-hidden="true" draggable="false">';
   }
-  root.SurvivorArt={lookup,validate,bounds,picture,draw,paint,drawCharacter,portrait,iconHtml,direction,resolveDirection,frameRect,sheetPaths,vfxPlan,phaseContext,shapeOptions};
+  root.SurvivorArt={lookup,validate,bounds,picture,draw,paint,drawCharacter,portrait,iconHtml,direction,resolveDirection,frameRect,sheetPaths,vfxPlan,phaseContext,shapeOptions,gapPath};
   root.Survivor=root.Survivor||{};if(typeof window!=='undefined')window.Survivor=root.Survivor;
   root.Survivor.render=root.Survivor.render||{};root.Survivor.render.art=root.SurvivorArt;root.Survivor['art-manifest']={data:root.SurvivorArtManifest};
 })(globalThis);

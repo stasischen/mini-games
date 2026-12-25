@@ -5,16 +5,16 @@
   "repo": "mini-games",
   "risk": "low",
   "title": "王的試煉：雪球雪人、寶箱怪與冰封大腦",
-  "state": "todo",
-  "branch": null,
+  "state": "peer_review",
+  "branch": "claude/survivor-boss5-1225",
   "pr": null,
   "brief": "coord/tasks/specs/survivor-boss-gallery-5.md",
-  "next": "等待前卡合併與家長指示；依正式規格實作，Mac Studio 全套含 --layout 通過後開 PR 交獨立 session。",
+  "next": "等 boss4 先合併，再獨立審查：在 Mac 跑全套含 --layout，並由 Dot 以 1024×461、740×360、1180×820 試玩三隻新魔王。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-23T03:30:00Z",
+  "updated": "2026-12-24T19:30:00Z",
   "updatedBy": "claude",
   "dependsOn": [
     "survivor-boss-gallery-4"

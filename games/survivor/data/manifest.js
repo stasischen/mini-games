@@ -15,6 +15,9 @@ globalThis.SurvivorDataManifest = Object.freeze([
   "data/gallery-stone-hands.js",
   "data/gallery-eye-cube.js",
   "data/gallery-mask-statue.js",
+  "data/gallery-snow-cone.js",
+  "data/gallery-mimic-box.js",
+  "data/gallery-frozen-lunch.js",
   "data/stages.js",
   "data/old-names.js"
 ]);

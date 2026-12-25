@@ -77,10 +77,10 @@ function encounterDodgeThreat(){
    const origin=['dive','icefall','meteor'].includes(m.id)?m.target:b;
    let shape=encounterShape(m,s.shape),near=SurvivorGalleryRules.contains(shape,origin,p);
    if(trialUsesBlocks(t.definition)){
-    if(s.effect.projectiles){
+    if(s.effect.projectiles&&!s.effect.projectiles.gap){
      if(m.ai.phase!=='windup')continue;
      const q=s.effect.projectiles;
-     const contact=Math.min(...SurvivorGalleryRules.volley(b,m.angle,q.count,s.shape.angle*Math.PI/180,q.speed).map(shot=>SurvivorPosture.contact(shot.x-p.x,shot.y-p.y,shot.vx,shot.vy,q.radius+p.r)));
+     const contact=Math.min(...trialVolley(b,m,s).map(shot=>SurvivorPosture.contact(shot.x-p.x,shot.y-p.y,shot.vx,shot.vy,q.radius+p.r)));
      time+=contact;near=contact<=q.life;
     }else {time=trialBlockContact(b,m,s);near=Number.isFinite(time);}
    }
@@ -101,10 +101,13 @@ function updateTrialEncounter(dt){
    return result.state.life>0&&!SurvivorTrialRules.boundary({...result.state,r:0},t.arena).hit?[result.state]:[];
  });
  if(state.trial!==t)return;
+ updateTrialVents(dt);if(state.trial!==t)return;
+ for(const b of trialBodies())b.trail=[];
  for(const b of trialBodies()){
    if(b.feedbackFrozen)continue;
    withTrialBody(b,()=>updateTrialActor(dt));if(state.trial!==t)return;
  }
+ meltTrialBodies(dt);
  updateHud();
 }
 function updateTrialActor(dt){

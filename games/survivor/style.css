@@ -382,3 +382,9 @@ button { transition:background-color .15s, border-color .15s; }
 @media (orientation:landscape) {
   body.boss-trial .game-shell[data-short~="compact"] .boss-hud { top:max(10px,var(--safe-top)); left:max(10px,var(--safe-left)); right:auto; transform:none; }
 }
+/* 十隻魔王排成兩排時，回家鈕移到標題旁邊，矮螢幕不必捲動。 */
+.game-shell[data-short~="compact"] .trial-panel { position:relative; }
+.game-shell[data-short~="compact"] .trial-panel > button:last-of-type { position:absolute; top:8px; right:10px; margin:0; min-height:44px; height:44px; padding:6px 12px; }
+.game-shell[data-short~="compact"] .trial-panel { max-height:94%; padding-bottom:6px; }
+.game-shell[data-short~="compact"] .trial-choices { gap:8px 6px; margin:8px 0 4px; }
+.game-shell[data-short~="compact"] .trial-choice img { width:62px; height:62px; }

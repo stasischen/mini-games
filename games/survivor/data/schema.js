@@ -326,7 +326,7 @@
     };
     const trialEffects=(effect,base,timing)=>{
       const result={};
-      for(const key of ['sequence','relocate','projectiles','slide','slam','roll','laser','rush','expose']) {
+      for(const key of ['sequence','relocate','projectiles','slide','slam','roll','laser','rush','lob','leap','bounce','slip','expose']) {
         if(!base[key]){if(effect[key]!==undefined)fail('此招式沒有 '+key+' 積木');continue;}
         const value=effect[key];if(!value||typeof value!=='object')fail('缺少 '+key+' 積木');
         if(key==='sequence'){
@@ -336,11 +336,15 @@
           blockObject(value,['mode','distance','vanish','flash'],'換位');result[key]={mode:choice(value.mode,['behind'],'換位方式'),distance:num(value.distance,40,160,'背後距離'),vanish:num(value.vanish,.1,1,'消失秒數'),flash:num(value.flash,.2,.5,'白閃預警秒數')};
           if(result[key].vanish+result[key].flash>timing.windup+1e-8)fail('換位後需留足完整白閃預警');
         }else if(key==='projectiles'){
-          blockObject(value,['count','speed','life','radius','artId'],'登記紙彈幕');result[key]={count:num(value.count,1,15,'登記紙數量',true),speed:num(value.speed,60,400,'登記紙速度'),life:num(value.life,.5,5,'登記紙壽命'),radius:num(value.radius,3,12,'登記紙半徑'),artId:choice(value.artId,['move/kunai'],'登記紙美術')};
+          blockObject(value,['count','speed','life','radius','artId',...(base[key].gap!==undefined?['gap']:[])],'登記紙彈幕');result[key]={count:num(value.count,1,base[key].gap!==undefined?32:15,'登記紙數量',true),speed:num(value.speed,60,400,'登記紙速度'),life:num(value.life,.5,5,'登記紙壽命'),radius:num(value.radius,3,12,'登記紙半徑'),artId:choice(value.artId,['move/kunai','move/coin'],'登記紙美術'),...(base[key].gap!==undefined?{gap:num(value.gap,40,160,'安全缺口角度')}:{})};
         }else if(key==='slam'){blockObject(value,['reach','hands'],'砸地');result[key]={reach:num(value.reach,60,400,'手臂長度'),hands:num(value.hands,1,2,'一次用幾隻手',true)};
         }else if(key==='roll'){blockObject(value,['cell'],'翻滾');result[key]={cell:num(value.cell,40,100,'一格大小')};
         }else if(key==='laser'){blockObject(value,['preview'],'雷射');result[key]={preview:num(value.preview,1,8,'預告線半寬')};
         }else if(key==='rush'){blockObject(value,['speed'],'衝撞');result[key]={speed:num(value.speed,150,600,'衝撞速度')};
+        }else if(key==='lob'){blockObject(value,['reach','artId'],'丟東西');result[key]={reach:num(value.reach,60,400,'丟多遠'),artId:choice(value.artId,['move/snowball','move/ice-cube'],'丟的東西')};
+        }else if(key==='leap'){blockObject(value,['reach'],'跳砸');result[key]={reach:num(value.reach,60,400,'跳多遠')};
+        }else if(key==='bounce'){blockObject(value,['speed','walls'],'反彈');result[key]={speed:num(value.speed,250,600,'反彈速度'),walls:num(value.walls,1,4,'撞幾次牆才暈',true)};
+        }else if(key==='slip'){blockObject(value,['speed'],'滑行');result[key]={speed:num(value.speed,150,600,'滑行速度')};
         }else if(key==='expose'){
           blockObject(value,['seconds'],'露出弱點');result[key]={seconds:num(value.seconds,.2,3,'露出弱點秒數')};
           if(result[key].seconds>=timing.windup+timing.active-1e-8)fail('露出弱點秒數要短於預警加出手，下一次才會重新亮起');
@@ -557,7 +561,7 @@
       if(input.gallery !== undefined) {
         const base=data.gallery, g={...input.gallery},legacy=g.schemaVersion===1;
         if(legacy)g.arenaRadius=Math.max(200,Math.min(300,num(g.arenaRadius,420,1200,'舊競技場半徑')*200/620));
-        if(Array.isArray(g.bosses)&&[1,3,4].includes(g.bosses.length)&&g.bosses.length<base.bosses.length&&g.bosses.every((b,i)=>b.id===base.bosses[i].id))g.bosses=[...g.bosses,...JSON.parse(JSON.stringify(base.bosses.slice(g.bosses.length)))];
+        if(Array.isArray(g.bosses)&&[1,3,4,7].includes(g.bosses.length)&&g.bosses.length<base.bosses.length&&g.bosses.every((b,i)=>b.id===base.bosses[i].id))g.bosses=[...g.bosses,...JSON.parse(JSON.stringify(base.bosses.slice(g.bosses.length)))];
         if(!g || ![1,2].includes(g.schemaVersion) || !Array.isArray(g.bosses) || g.bosses.length!==base.bosses.length) fail('王的試煉資料格式錯誤');
         const result={schemaVersion:2};
         for(const [k,lo,hi] of [['arenaRadius',200,300],['entrySeconds',1,5],['wallStun',1,5],['hazardLimit',1,32],['summonLimit',1,16]]) result[k]=num(g[k],lo,hi,k,k.endsWith('Limit'));
@@ -568,6 +572,10 @@
           const original=base.bosses[i];if(!b || b.id!==original.id || b.artId!==original.artId || !Array.isArray(b.moves) || b.moves.length!==original.moves.length || !Array.isArray(b.phases) || b.phases.length!==2)fail('試煉魔王識別錯誤');
           const boss={id:b.id,artId:b.artId,name:name(b.name,'試煉魔王',24),hp:num(b.hp,500,5000,'試煉血量'),radius:num(b.radius,20,50,'試煉大小'),speed:num(b.speed,0,200,'試煉移速')};
           boss.phases=b.phases.map((p,i)=>({threshold:num(p.threshold,i===0?1:.05,i===0?1:.95,'階段門檻'),speed:num(p.speed,.5,2,'階段加速')}));
+          if(original.vents){
+            const v=b.vents;blockObject(v,Object.keys(original.vents),'蒸氣口');
+            boss.vents={count:num(v.count,1,6,'蒸氣口數量',true),distance:num(v.distance,40,170,'離場中央距離'),radius:num(v.radius,20,60,'蒸氣口大小'),rest:num(v.rest,.5,8,'停噴秒數'),warning:num(v.warning,.6,3,'冒煙預告秒數'),active:num(v.active,.5,6,'噴氣秒數'),damage:num(v.damage,0,40,'燙到傷害')};
+          }else if(b.vents!==undefined)fail('這隻魔王沒有蒸氣口');
           boss.moves=b.moves.map((m,j)=>{
             const originalMove=original.moves[j],s=m.blocks && m.blocks.moves && m.blocks.moves[0];
             if(m.id!==originalMove.id || !s || m.blocks.version!==1 || m.blocks.moves.length!==1 || s.id!=='move' || !s.trigger || s.trigger.event!=='onSelect' || s.shape.type!==originalMove.blocks.moves[0].shape.type || !s.feedback || s.feedback.pose!==m.id || s.feedback.warning!=='ground' || s.feedback.level!=='medium' || !s.effect)fail('試煉招式積木錯誤');

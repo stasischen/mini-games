@@ -113,20 +113,27 @@ SurvivorMakerModules['actors'] = function (ctx) {
       for(const b of g.bosses) {
         const box=ctx.el('fieldset',undefined,p);ctx.el('legend',b.name,box);ctx.text(box,'名稱',b,'name');ctx.range(box,b,'hp',[500,5000,100],'血量');ctx.range(box,b,'radius',[20,50,1],'大小');ctx.range(box,b,'speed',[0,200,5],'追擊速度');
         ctx.range(box,b.phases[1],'threshold',[.05,.95,.01],'第二階段血量低於比例');ctx.range(box,b.phases[1],'speed',[.5,2,.05],'第二階段速度倍率');
+        if(b.vents)for(const [key,bounds,label] of [['count',[1,6,1],'蒸氣口數量'],['distance',[40,170,5],'蒸氣口離場中央'],['radius',[20,60,1],'蒸氣口大小'],['rest',[.5,8,.1],'停噴秒數'],['warning',[.6,3,.05],'冒煙預告秒數'],['active',[.5,6,.1],'噴氣秒數'],['damage',[0,40,1],'燙到傷害']])ctx.range(box,b.vents,key,bounds,label);
         for(const m of b.moves) {
           const field=ctx.el('fieldset',undefined,box);ctx.el('legend',m.name,field);const s=m.blocks.moves[0];
           ctx.range(field,m,'minPhase',[1,2,1],'開始階段');ctx.range(field,m,'weight',[0,100,1],'AI 選招權重');
           ctx.range(field,m.ai,'minDistance',[0,10000,10],'AI 最近距離');ctx.range(field,m.ai,'maxDistance',[0,10000,10],'AI 最遠距離');ctx.range(field,m.ai,'phaseWeight',[0,10,.1],'AI 第二階段加權');
           ctx.range(field,s.shape,'radius',s.effect.laser?[6,60,1]:[30,200,5],s.effect.laser?'光束半寬':'形狀半徑');if(['sector','ring'].includes(s.shape.type))ctx.range(field,s.shape,'angle',[0,360,5],s.shape.type==='ring'?'安全缺口角度':'扇形角度');
-          for(const [key,bounds,label] of [['windup',[.6,3,.05],'預警'],['active',[.1,4,.05],'出手'],['recovery',[.2,3,.05],'收招'],['cooldown',[.1,8,.1],'冷卻']])ctx.range(field,s.timing,key,bounds,label+'秒數');
+          for(const [key,bounds,label] of [['windup',[.6,3,.05],'預警'],['active',[.1,4,.05],'出手'],['recovery',[.2,3,.05],'收招'],['cooldown',[.1,8,.1],'冷卻']])if(key!=='active'||!s.effect.bounce)ctx.range(field,s.timing,key,bounds,label+'秒數');
+          // 反彈會一直滾到撞完牆，出手秒數由路線和速度算，不給調。
           ctx.range(field,s.effect,'damage',[0,40,1],'傷害');ctx.range(field,s.effect,'speed',[0,600,10],'招式移速');
           if(s.effect.sequence){ctx.range(field,s.effect.sequence,'count',[1,8,1],'前半場連打次數');ctx.range(field,s.effect.sequence,'phaseCount',[1,8,1],'後半場連打次數');ctx.el('p','每刀固定使用預警＋出手秒數；只有整組最後才收招。連段開始鎖定刀數，中途半血仍完成原節拍。',field);}
           if(s.effect.relocate)for(const [key,bounds,label]of [['distance',[40,160,2],'背後換位距離'],['vanish',[.1,1,.05],'消失秒數'],['flash',[.2,.5,.05],'白閃預警秒數']])ctx.range(field,s.effect.relocate,key,bounds,label);
-          if(s.effect.projectiles)for(const [key,bounds,label]of [['count',[1,15,1],'每扇登記紙數量'],['speed',[60,400,10],'登記紙速度'],['life',[.5,5,.1],'登記紙壽命秒數'],['radius',[3,12,1],'登記紙半徑']])ctx.range(field,s.effect.projectiles,key,bounds,label);
+          if(s.effect.projectiles)for(const [key,bounds,label]of [['count',[1,s.effect.projectiles.gap!==undefined?32:15,1],'每扇登記紙數量'],['speed',[60,400,10],'登記紙速度'],['life',[.5,5,.1],'登記紙壽命秒數'],['radius',[3,12,1],'登記紙半徑']])ctx.range(field,s.effect.projectiles,key,bounds,label);
           if(s.effect.slam){ctx.range(field,s.effect.slam,'reach',[60,400,10],'手臂長度');ctx.range(field,s.effect.slam,'hands',[1,2,1],'一次用幾隻手');}
           if(s.effect.roll)ctx.range(field,s.effect.roll,'cell',[40,100,2],'一格大小');
           if(s.effect.laser)ctx.range(field,s.effect.laser,'preview',[1,8,1],'預告線半寬');
           if(s.effect.rush)ctx.range(field,s.effect.rush,'speed',[150,600,10],'衝撞速度');
+          if(s.effect.lob)ctx.range(field,s.effect.lob,'reach',[60,400,10],'丟多遠');
+          if(s.effect.leap)ctx.range(field,s.effect.leap,'reach',[60,400,10],'跳多遠');
+          if(s.effect.bounce){ctx.range(field,s.effect.bounce,'speed',[250,600,10],'反彈速度');ctx.range(field,s.effect.bounce,'walls',[1,4,1],'撞幾次牆才暈');}
+          if(s.effect.slip)ctx.range(field,s.effect.slip,'speed',[150,600,10],'滑行速度');
+          if(s.effect.projectiles&&s.effect.projectiles.gap!==undefined)ctx.range(field,s.effect.projectiles,'gap',[40,160,5],'安全缺口角度');
           if(s.effect.expose)ctx.range(field,s.effect.expose,'seconds',[.2,3,.05],'露出弱點秒數');
           if(s.effect.slide)ctx.range(field,s.effect.slide,'speed',[0,300,10],'橫向滑步速度');
           if(s.effect.duration!==undefined){
