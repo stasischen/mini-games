@@ -1,12 +1,12 @@
 # 目前交接
 
-更新：2026-12-24。以前的交接見 [history-until-20261222.md](history-until-20261222.md)。
+更新：2026-12-25。以前的交接見 [history-until-20261222.md](history-until-20261222.md)。
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 21 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 22 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
-- `games/survivor/version.json` 目前是 `20261225f`。
+- `games/survivor/version.json` 目前是 `20261225g`。
 
 ## 2026-12-22 到 12-23 做了什麼
 
@@ -25,7 +25,14 @@
 - 新增 3D 遊戲《垃圾車等等我》（`games/garbage-truck/`），依家長要求由雲端 Claude 製作並上線。單一網頁檔約 5 MB，內含 three.js、fflate（MIT）和兩套中文字型（SIL OFL），聲明在檔案開頭。人物、店家和招牌都是虛構的，配樂是公版的〈給愛麗絲〉。
 - 《垃圾車等等我》繞圈路的地面字改掉：兩個迴圈只留「挖」「補」兩種大字輪流出現，迴圈前加橫幅「挖了又補　補了又挖」，拿掉路邊看不清的「機車慢慢等」。
 
+## 2026-12-25
+
+- 新增 3D 跑酷《汪汪衝馬桶》（`games/dog-run/`），依家長要求由雲端 Claude 製作。柴犬追背著馬桶的小貨車，女孩跟在旁邊跑；途中有珍奶淹大水和馬桶水管兩段特別場景，終點跳上馬桶狂點。不會有角色死掉，撞到只會翻滾、掉幾個食物。
+- 這款不是單一網頁檔：`index.html` 加 `lib/`（three.js r180，MIT）、`assets/`（沿用《垃圾車等等我》的街景）、`models/`（用 `tools/` 的 Blender 腳本做的模型）。來源寫在 `games/dog-run/assets/CREDITS.md`。離線清單 `sw.js` 加了這款執行要用的檔案（模型在頁面載入後才下載，不列就存不到），所以版號升到 `20261225g`；《學期末再來拿》本身沒有改。任務卡 `coord/tasks/dog-run.json`。
+
 ## 還沒做或沒確認
+
+- 《汪汪衝馬桶》只用程式自動試玩（390×780、900×420 各跑完一整局）和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 
 - 《垃圾車等等我》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 - 《恐龍法官》只用程式自動試玩和看截圖，沒有真手機、順暢度和聲音的測試紀錄。

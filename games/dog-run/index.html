@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<!--
+汪汪衝馬桶
+用到 three.js（lib/ 裡的檔案），授權如下。素材來源見 assets/CREDITS.md。
+
+three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>汪汪衝馬桶</title>
+<meta name="description" content="汪汪肚子痛，追著背馬桶的小貨車跑，一路吃到終點。">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  .portal { pointer-events: auto; color: #fff; background: rgba(42,20,16,.78); border-radius: 999px; padding: 6px 16px; font-size: 15px; text-decoration: none; }
+  #title .portal { position: absolute; right: 12px; top: 12px; }
+  #result .portal { display: inline-block; margin-top: 12px; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1410; overscroll-behavior: none; }
+  body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; font-weight: 900; color: #2a1410;
+         -webkit-user-select: none; user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  [hidden] { display: none !important; }
+  .ol { color: #fff; text-shadow: 0 2px 0 #2a1410, 2px 0 0 #2a1410, -2px 0 0 #2a1410, 0 -2px 0 #2a1410, 2px 2px 0 #2a1410, -2px 2px 0 #2a1410, 2px -2px 0 #2a1410, -2px -2px 0 #2a1410, 0 4px 0 #2a1410; }
+  #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(90deg, #e8352c 0 11vmin, #fff6e2 11vmin 22vmin); z-index: 9; }
+  #load div { background: #fff6e2; border: 4px solid #2a1410; border-radius: 22px; padding: 20px 28px; box-shadow: 0 6px 0 #2a1410; text-align: center; font-size: 17px; }
+  #load b { display: block; font-size: clamp(34px, 10vmin, 64px); color: #e8352c; line-height: 1.2; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #top { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; align-items: flex-start; gap: 10px; }
+  #prog { flex: 1; }
+  #bar { position: relative; height: 10px; background: rgba(42,20,16,.55); border-radius: 6px; margin: 8px 16px 0 12px; }
+  #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ffd21e; border-radius: 6px; }
+  #mark { position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); font-size: 24px; }
+  #goal { position: absolute; top: 50%; right: -16px; transform: translate(0, -55%); font-size: 24px; }
+  #dist small { display: block; font-size: 12px; margin-top: 6px; }
+  #dist b { font-size: 24px; line-height: 1.05; }
+  #time { font-size: 15px; margin-top: 34px; position: absolute; right: 2px; }
+  #mute { pointer-events: auto; width: 42px; height: 42px; border-radius: 10px; border: 0; background: rgba(42,20,16,.7); color: #fff; font-size: 19px; padding: 0; }
+  #banner { position: absolute; left: 0; top: 118px; background: #e8352c; color: #fff; padding: 8px 34px 9px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); transform: translateX(-110%); transition: transform .35s; }
+  #banner.on { transform: none; }
+  #banner b { display: block; font-size: 24px; line-height: 1.15; } #banner span { font-size: 13px; }
+  #pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, 0) scale(0); background: #fff; border: 3px solid #2a1410; border-radius: 14px; padding: 4px 14px; font-size: 17px; white-space: nowrap; }
+  #pop.on { animation: pop .9s both; }
+  #gsay { position: absolute; left: 72%; bottom: 150px; transform: translate(-50%, 0) scale(0); background: #fff; border: 3px solid #2a1410; border-radius: 16px 16px 16px 4px; padding: 5px 13px; font-size: 16px; white-space: nowrap; color: #c8102e; }
+  #gsay.on { animation: pop 1.9s both; }
+  @keyframes pop { 0% { transform: translate(-50%, 10px) scale(.3); } 15% { transform: translate(-50%, 0) scale(1.1); } 25%, 75% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -14px) scale(1); opacity: 0; } }
+  #hint.big { font-size: 19px; padding: 9px 22px 9px 16px; bottom: 128px; background: rgba(42,20,16,.86); } #hint i { display: inline-block; font-style: normal; margin-right: 8px; animation: fup .8s infinite; } @keyframes fup { 0% { transform: translateY(7px); } 60%, 100% { transform: translateY(-7px); } }
+  #hint { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); background: rgba(42,20,16,.72); color: #ffd21e; border-radius: 999px; padding: 6px 18px; font-size: 15px; white-space: nowrap; transition: opacity .3s; }
+  #bl { position: absolute; left: 14px; bottom: 14px; }
+  #spd { font-size: 40px; font-style: italic; line-height: 1; } #spd small { font-size: 12px; font-style: italic; }
+  #spd.fast { color: #ffd21e; }
+  #cnt { font-size: 18px; margin-top: 2px; } #cnt.bump { animation: bump .2s; }
+  @keyframes bump { 50% { transform: scale(1.3); } }
+  #dash { pointer-events: auto; position: absolute; right: 14px; bottom: 14px; width: 88px; height: 88px; border-radius: 50%; border: 4px solid #2a1410; padding: 0;
+          background: conic-gradient(#ff9a1f var(--g, 0%), #7a2a22 0); box-shadow: 0 5px 0 #2a1410; font: inherit; }
+  #dash i { position: absolute; inset: 7px; border-radius: 50%; background: #e8352c; border: 3px solid #2a1410; display: flex; flex-direction: column; align-items: center; justify-content: center; font-style: normal; }
+  #dash b { font-size: 34px; line-height: 1; } #dash span { font-size: 11px; color: #ffd21e; text-shadow: none; }
+  #dash.ready { animation: throb .5s infinite; } #dash:not(.ready) i { filter: saturate(.55) brightness(.8); }
+  @keyframes throb { 50% { transform: scale(1.07); } }
+
+  #title { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+  #title h1 { margin: 5vh 0 0; font-size: clamp(54px, 19vmin, 132px); line-height: 1.04; text-align: center; transform: rotate(-4deg); letter-spacing: .02em;
+              text-shadow: 0 3px 0 #2a1410, 3px 0 0 #2a1410, -3px 0 0 #2a1410, 0 -3px 0 #2a1410, 3px 3px 0 #2a1410, -3px 3px 0 #2a1410, 3px -3px 0 #2a1410, -3px -3px 0 #2a1410, 0 9px 0 #2a1410, 3px 9px 0 #2a1410, -3px 9px 0 #2a1410, 5px 14px 0 #c8102e; }
+  #title h1 span { display: block; color: #ffd21e; } #title h1 em { display: block; font-style: normal; color: #fff; }
+  #title p { margin: 3.2vh 0 0; background: rgba(42,20,16,.78); color: #fff; border-radius: 6px; padding: 5px 14px; font-size: clamp(14px, 3.8vmin, 19px); }
+  #go { pointer-events: auto; margin-top: auto; margin-bottom: 9vh; width: min(300px, 70vw); font: inherit; font-size: 34px; color: #fff; background: linear-gradient(#ff5b4d, #d9261c); border: 4px solid #2a1410; border-radius: 16px; padding: 8px 0 10px; box-shadow: 0 6px 0 #2a1410; }
+  #go:active, #again:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a1410; }
+  @media (orientation: landscape) { #title { align-items: flex-start; padding-left: 5vw; } #title h1 { margin-top: 4vh; font-size: clamp(44px, 17vh, 110px); } #go { margin-bottom: 7vh; } }
+
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; } #flash.on { animation: flash .55s; } @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #push { position: fixed; left: 0; right: 0; top: 15%; text-align: center; font-size: clamp(34px, 9vmin, 64px); color: #ffd21e; pointer-events: none; animation: throb .3s infinite; }
+  #result { position: fixed; left: 0; right: 0; bottom: 5%; text-align: center; pointer-events: none; }
+  #result .card { display: inline-block; background: #fff6e2; border: 4px solid #2a1410; border-radius: 22px; padding: 12px 26px 16px; box-shadow: 0 6px 0 #2a1410; pointer-events: auto; max-width: 86vw; }
+  #grade { font-size: clamp(28px, 7.5vmin, 46px); color: #e8352c; }
+  #stats { font-size: clamp(14px, 3.8vmin, 18px); margin: 2px 0 10px; }
+  #again { font: inherit; font-size: 22px; color: #fff; background: linear-gradient(#ff5b4d, #d9261c); border: 3px solid #2a1410; border-radius: 14px; padding: 6px 30px 8px; box-shadow: 0 5px 0 #2a1410; }
+  @media (orientation: landscape) { #result { bottom: auto; top: 20%; right: auto; left: 3%; max-width: 40vw; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="top">
+    <div id="prog">
+      <div id="bar"><div id="fill"></div><div id="mark">🐶</div><div id="goal">🚽</div></div>
+      <div id="dist" class="ol"><small>離馬桶車</small><b id="distv">0 公尺</b></div>
+    </div>
+    <div style="position:relative"><button id="mute" aria-label="聲音">🔊</button><div id="time" class="ol">0.0</div></div>
+  </div>
+  <div id="banner"><b id="bn1"></b><span id="bn2"></span></div>
+  <div id="pop"></div>
+  <div id="gsay"></div>
+  <div id="hint">手指左右滑：閃來閃去</div>
+  <div id="bl"><div id="spd" class="ol">0 <small>km/h</small></div><div id="cnt" class="ol">🍖 0 個</div></div>
+  <button id="dash"><i><b class="ol">衝</b><span id="gas">屁氣 0</span></i></button>
+</div>
+<div id="title" hidden>
+  <h1><span>汪汪</span><em>衝馬桶</em></h1>
+  <p>汪汪肚子痛，前面那台車載著馬桶，追！</p>
+  <a class="portal" href="../../">回電動間</a>
+  <button id="go" class="ol">衝！</button>
+</div>
+<div id="flash"></div>
+<div id="push" class="ol" hidden>狂點！用力！</div>
+<div id="result" hidden><div class="card"><div id="grade"></div><div id="stats"></div><button id="again" class="ol">再衝一次</button><br><a class="portal" href="../../">回電動間</a></div></div>
+<div id="load"><div><b>汪汪衝馬桶</b>汪汪在聞味道…</div></div>
+
+<script type="module">
+import * as THREE from './lib/three.module.min.js';
+import { GLTFLoader } from './lib/addons/GLTFLoader.js';
+import { RoomEnvironment } from './lib/addons/RoomEnvironment.js';
+import { addFur } from './fur.js';
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+
+/* ---------- 讀模型（跟《垃圾車等等我》同一批街景） ---------- */
+async function pack(url) {
+  const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true);
+  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), base = 4 + n, T = { u2: Uint16Array, i1: Int8Array, u1: Uint8Array }, geo = {};
+  for (const [k, m] of Object.entries(h.m)) {
+    const get = a => new T[a[2]](b.slice(base + a[0], base + a[0] + a[1] * T[a[2]].BYTES_PER_ELEMENT));
+    const g = new THREE.BufferGeometry(), p = get(m.p), pos = new Float32Array(p.length), nn = get(m.n), nr = new Float32Array(nn.length), u = get(m.uv), uv = new Float32Array(u.length);
+    for (let i = 0; i < p.length; i++) pos[i] = m.lo[i % 3] + p[i] * m.sc;
+    for (let i = 0; i < nn.length; i++) nr[i] = nn[i] / 127;
+    for (let i = 0; i < u.length; i++) uv[i] = u[i] / 65535;
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(new THREE.BufferAttribute(get(m.i), 1)); geo[k] = g;
+  }
+  return { geo, info: h.info };
+}
+const tl = new THREE.TextureLoader();
+const tex = n => new Promise(res => tl.load('./assets/' + n + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; res(t); }, undefined, () => res(null)));
+function ctex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } return t; }
+
+/* ---------- 路會彎、會起伏：所有材質一起彎 ---------- */
+const uBend = { value: new THREE.Vector2() };
+function bendSh(sh) { sh.uniforms.uBend = uBend; sh.vertexShader = 'uniform vec2 uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n float bz = mvPosition.z; mvPosition.xy += uBend * bz * bz; gl_Position = projectionMatrix * mvPosition;'); }
+function bend(m) { m.onBeforeCompile = bendSh; return m; }
+const std = o => bend(new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o)));
+const bas = o => bend(new THREE.MeshBasicMaterial(o));
+
+/* ---------- 基本場景 ---------- */
+const L = 1600, RW = 7, SW = 4, LANES = [-4.6, -1.55, 1.55, 4.6];
+const BOBA0 = 520, BOBA1 = 860, PIPE0 = 1080, PIPE1 = 1420, PR = 7;
+const inPipe = s => s > PIPE0 && s < PIPE1, inBoba = s => s > BOBA0 && s < BOBA1;
+function mapP(o, x, y, z) { const a = x / 4.6, r = PR - y; o.position.set(r * Math.sin(a), PR - r * Math.cos(a), z); o.rotation.z = a; }
+const uT = { value: 0 };
+const canvas = $('gl');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const S = new THREE.Scene(), FOG = new THREE.Color('#ecd3b2');
+S.fog = new THREE.Fog(FOG, 70, 270);
+S.background = ctex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6f9fd0'); g.addColorStop(0.5, '#b9cfe0'); g.addColorStop(0.72, '#ecd3b2'); g.addColorStop(1, '#ecd3b2'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+const hemi = new THREE.HemisphereLight(0xdfeaff, 0x8a6a55, 1.0); S.add(hemi); const bgTex = S.background, pipeBg = new THREE.Color('#06262f');
+const sun = new THREE.DirectionalLight(0xffd9a0, 4.2); S.add(sun, sun.target);
+sun.castShadow = true; { const sc = sun.shadow.camera, big = Math.min(innerWidth, innerHeight) > 700; sc.left = -16; sc.right = 16; sc.top = 34; sc.bottom = -14; sc.near = 1; sc.far = 90; sun.shadow.mapSize.set(big ? 2048 : 1024, big ? 2048 : 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sc.updateProjectionMatrix(); }
+{ const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.35; }
+const SUNOFF = new THREE.Vector3(-14, 26, 9);
+const cam = new THREE.PerspectiveCamera(62, 1, 0.2, 400);
+function resize() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w > h ? 56 : 68; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const town = await pack('./assets/town.bin'), things = await pack('./assets/things.bin');
+const T = {}; await Promise.all(['t0_d', 't1_d', 't0_e', 't1_e', 'th_cone_a', 'th_scooter_a', 'th_car_a', 'th_table_a', 'th_chair_a', 'th_gas_a', 'th_potp_a', 'th_pickup_a'].map(async n => { T[n] = await tex(n); }));
+
+/* 馬路、人行道 */
+const roadTex = ctex(512, 512, (c, w, h) => {
+  c.fillStyle = '#3d3b40'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5000; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.07})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  for (let i = 0; i < 7; i++) { c.fillStyle = `rgba(20,18,22,${0.12 + Math.random() * 0.15})`; c.fillRect(Math.random() * w, Math.random() * h, 40 + Math.random() * 90, 30 + Math.random() * 120); }
+  c.fillStyle = '#f2c21b'; c.fillRect(w / 2 - 9, 0, 6, h); c.fillRect(w / 2 + 3, 0, 6, h);
+  c.fillStyle = '#e9e6dc'; c.fillRect(14, 0, 7, h); c.fillRect(w - 21, 0, 7, h);
+  c.fillRect(w * 0.25 - 3, 0, 6, h * 0.42); c.fillRect(w * 0.75 - 3, 0, 6, h * 0.42);
+}, true);
+roadTex.repeat.set(1, 30);
+const flat = (w, len, seg, m, y) => { const g = new THREE.PlaneGeometry(w, len, seg, 70); g.rotateX(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.position.y = y || 0; o.frustumCulled = false; S.add(o); return o; };
+const road = flat(RW * 2, 420, 2, std({ map: roadTex, roughness: 0.92 })); road.receiveShadow = true;
+const walkTex = ctex(256, 256, (c, w, h) => { c.fillStyle = '#b9694f'; c.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.fillStyle = ['#c47a5e', '#b0624a', '#bd7257', '#a85b45'][(x * 3 + y * 5 + ((x * y) % 3)) % 4]; c.fillRect(x * 32 + 1, y * 32 + 1, 30, 30); } c.fillStyle = '#d9d4c8'; c.fillRect(0, 0, 10, h); }, true);
+walkTex.repeat.set(1, 105);
+const walkM = std({ map: walkTex });
+const walkL = flat(SW, 420, 1, walkM, 0.12), walkR = flat(SW, 420, 1, walkM, 0.12); walkL.position.x = -(RW + SW / 2); walkR.position.x = RW + SW / 2; walkR.scale.x = -1; walkM.side = THREE.DoubleSide; walkL.receiveShadow = walkR.receiveShadow = true;
+const ground = flat(160, 420, 1, std({ color: '#6b6258' }), -0.05);
+
+/* 會跟著進出畫面的東西 */
+const items = [];   // {o, z}
+const put = (o, z) => { o.visible = false; o.frustumCulled = false; o.traverse(c => { c.frustumCulled = false; }); S.add(o); items.push({ o, z }); return o; };
+
+/* 兩邊的房子和招牌 */
+const townM = [0, 1].map(a => std({ map: T['t' + a + '_d'], emissiveMap: T['t' + a + '_e'], emissive: 0xffffff, emissiveIntensity: 0.9 }));
+const kinds = ['last', 'lotto', 'doc', 'hair', 'pawn', 'school', 'bfast', 'moto', 'pearl', 'noodle', 'betel', 'iron', 'tower'];
+const signWords = [['鹹酥雞', '#e8352c'], ['滷肉飯', '#f2a51b'], ['珍珠奶茶', '#8d4fd6'], ['烤香腸', '#d9261c'], ['臭豆腐', '#2f9e55'], ['吃飽沒', '#1f6fd0'], ['寵物美容', '#e85a9b'], ['通馬桶', '#1b8a8a'], ['雞排', '#f26a1b'], ['宵夜', '#2a1410']];
+const signM = signWords.map(([t, col]) => { const n = t.length; return { n, m: bas({ side: THREE.DoubleSide, map: ctex(128, 128 * n, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff6e2'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#fff6e2'; c.font = '900 92px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; [...t].forEach((ch, i) => c.fillText(ch, w / 2, 64 + i * 128 + 4)); }) }) }; });
+const signG = new THREE.PlaneGeometry(1, 1);
+for (const side of [-1, 1]) {
+  let z = 40, i = 0;
+  while (z > -(L + 26)) {
+    const k = kinds[(Math.random() * (Math.random() < 0.12 ? kinds.length : kinds.length - 1)) | 0], inf = town.info[k];
+    if (-z > PIPE0 + 6 && -z < PIPE1 - 6) { z -= inf.w + 0.3; continue; }
+    const m = new THREE.Mesh(town.geo['b_' + k], townM[inf.a]); m.rotation.y = -side * Math.PI / 2; m.position.set(side * (RW + SW), 0, z - inf.w / 2); put(m, z - inf.w / 2);
+    if (i++ % 2 === 0) { const sg = signM[(Math.random() * signM.length) | 0], s = new THREE.Mesh(signG, sg.m); s.scale.set(1.5, 1.5 * sg.n, 1); s.position.set(side * (RW + SW - 1.3), 5.2 + sg.n * 0.75 + Math.random() * 2, z - inf.w / 2); put(s, s.position.z); }
+    z -= inf.w + 0.3;
+  }
+}
+// 終點：廟口廣場
+{ const inf = town.info.temple, m = new THREE.Mesh(town.geo.b_temple, townM[inf.a]); m.scale.setScalar(1.5); m.position.set(0, 0, -(L + 30)); put(m, -(L + 30));
+  for (const sx of [-1, 1]) { const t = new THREE.Mesh(town.geo.b_tower, townM[0]); t.position.set(sx * 19, 0, -(L + 32)); put(t, -(L + 32)); } }
+
+/* 橫幅 */
+const banners = [[60, '汪汪加油　吃飽再上路'], [300, '夜市　營業到老闆想睡'], [BOBA0 - 16, '珍奶買一送一　整條街都是'], [BOBA1 + 12, '阿土伯娶媳婦　借過一下'], [PIPE1 + 40, '前方有馬桶　再忍一下'], [L - 40, '公共廁所　歡迎光臨']];
+for (const [s, t] of banners) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.9), bas({ side: THREE.DoubleSide, map: ctex(1024, 128, (c, w, h) => { c.fillStyle = '#d9261c'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd21e'; c.fillRect(0, 0, w, 8); c.fillRect(0, h - 8, w, 8); c.fillStyle = '#fff'; c.font = '900 78px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, h / 2 + 4); }) }));
+  m.position.set(0, 8.2, -s); put(m, -s);
+  for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 9.2, 6), std({ color: '#7d7f86' })); p.position.set(sx * (RW + 0.6), 4.6, -s); put(p, -s); }
+}
+/* 辦桌棚子 */
+{ const g = new THREE.PlaneGeometry(RW * 2 + 6, 200, 6, 40); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (RW + 3); p.setY(i, -x * x * 1.6 + Math.sin(p.getZ(i) * 0.35) * 0.18); }
+  const t = ctex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff6ee' : '#e8352c'; c.fillRect(i * 32, 0, 32, h); } }, true); t.repeat.set(3, 1);
+  const m = new THREE.Mesh(g, bas({ map: t, side: THREE.DoubleSide })); m.position.set(0, 8.4, -(BOBA1 + 112)); put(m, -(BOBA1 + 112)); m.userData.len = 100; }
+/* 夜市燈籠 */
+const lanternG = new THREE.SphereGeometry(0.34, 10, 8), lanternM = bas({ color: '#ff5136' });
+for (let s = 310; s < BOBA0 - 20; s += 16) for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(lanternG, lanternM); const x = (i - 3) * 2.2; m.scale.y = 1.2; m.position.set(x, 6.6 + (x / 7) * (x / 7) * 1.6, -s); put(m, -s); }
+
+/* 珍奶淹大水 */
+const riverTex = ctex(256, 256, (c, w, h) => { c.fillStyle = '#b07a48'; c.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(120,70,35,${0.15 + Math.random() * 0.2})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 26, 20 + Math.random() * 50, 0, 0, 7); c.fill(); } for (let i = 0; i < 46; i++) { c.strokeStyle = `rgba(255,236,205,${0.25 + Math.random() * 0.45})`; c.lineWidth = 1.5 + Math.random() * 6; c.lineCap = 'round'; c.beginPath(); const x = Math.random() * w, y = Math.random() * h; c.moveTo(x, y); c.bezierCurveTo(x + 20, y + 30, x - 20, y + 60, x + 10, y + 90); c.stroke(); } }, true); riverTex.repeat.set(2, 22);
+{ const g = new THREE.PlaneGeometry(RW * 2 + SW * 2 + 2, BOBA1 - BOBA0 + 16, 20, 110); g.rotateX(-Math.PI / 2);
+  const m = new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.06, metalness: 0 });
+  m.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float fr = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 4.0); outgoingLight += vec3(1.0, 0.93, 0.8) * fr * 0.55;\n#include <opaque_fragment>'); sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv.y += uT * 0.12; vMapUv.x += sin(uT * 0.7 + position.z * 0.05) * 0.03;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y += sin(position.x * 0.7 + uT * 2.0) * 0.1 + sin(position.z * 0.45 + uT * 3.0) * 0.12;'); bendSh(sh); };
+  const r = new THREE.Mesh(g, m); r.position.set(0, 0.34, -(BOBA0 + BOBA1) / 2); r.receiveShadow = true; put(r, r.position.z); r.userData.len = (BOBA1 - BOBA0) / 2 + 10; }
+const strawM = std({ color: '#ff5f8a', roughness: 0.3 });
+for (let s = BOBA0 + 20, i = 0; s < BOBA1 - 10; s += 46, i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 20, 12), strawM); const sd = i % 2 ? 1 : -1; m.position.set(sd * 9.5, 6, -s); m.rotation.set(0.3, 0, sd * -0.45); put(m, -s); }
+/* 馬桶水管 */
+const tubeTex = ctex(256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0d5f74'); g.addColorStop(0.5, '#2fa3b5'); g.addColorStop(1, '#0d5f74'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(190,250,255,.5)'; c.lineWidth = 7; for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 128, h); c.stroke(); } c.strokeStyle = 'rgba(0,70,90,.35)'; c.lineWidth = 4; c.strokeRect(0, 0, w, h); }, true); tubeTex.repeat.set(6, 26);
+const tube = (() => { const g = new THREE.CylinderGeometry(PR, PR, 420, 28, 70, true); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, std({ map: tubeTex, side: THREE.BackSide, roughness: 0.22, emissive: 0x06303c, emissiveIntensity: 0.5 })); m.frustumCulled = false; m.visible = false; S.add(m); return m; })();
+const ringM = bas({ color: '#9ffcff', fog: false });
+for (let s = PIPE0 + 20; s < PIPE1; s += 26) { const m = new THREE.Mesh(new THREE.TorusGeometry(PR - 0.2, 0.2, 6, 36), ringM); m.position.set(0, PR, -s); put(m, -s); }
+const vortexTex = ctex(256, 256, (c, w) => { c.fillStyle = '#0a6b86'; c.fillRect(0, 0, w, w); c.translate(128, 128); for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.strokeStyle = k % 2 ? '#e9ffff' : '#56d6e8'; c.lineWidth = 12; c.beginPath(); for (let a = 0; a < 7; a += 0.1) { const r = a * 18; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke(); } const g = c.createRadialGradient(0, 0, 2, 0, 0, 40); g.addColorStop(0, '#02222c'); g.addColorStop(1, 'rgba(2,34,44,0)'); c.fillStyle = g; c.fillRect(-128, -128, 256, 256); });
+const vortex = new THREE.Mesh(new THREE.CircleGeometry(9.6, 40), bas({ map: vortexTex, fog: false })); vortex.position.set(0, 7, -PIPE0); put(vortex, -PIPE0);
+{ const seat = new THREE.Mesh(new THREE.TorusGeometry(10.2, 1.3, 14, 48), std({ color: '#ffffff', roughness: 0.12 })); seat.position.set(0, 7, -PIPE0 + 0.5); put(seat, -PIPE0);
+  const out = new THREE.Mesh(new THREE.CircleGeometry(PR + 0.5, 32), bas({ color: '#ffffff', fog: false })); out.position.set(0, PR, -PIPE1); put(out, -PIPE1); }
+/* 路邊機車 */
+const scM = std({ map: T.th_scooter_a });
+for (const side of [-1, 1]) for (let s = -20; s < L; s += 34 + Math.random() * 30) for (let i = 0; i < 5; i++) { if ((s > BOBA0 - 10 && s < BOBA1 + 10) || (s > PIPE0 - 10 && s < PIPE1 + 10)) continue; const m = new THREE.Mesh(things.geo.scooter, scM); m.rotation.y = side * (Math.PI / 2 + 0.25); m.position.set(side * (RW + 1.1), 0.12, -s - i * 1.05); put(m, m.position.z); }
+
+/* ---------- 角色：汪汪、女生 ---------- */
+const gl = new GLTFLoader();
+const [dogG, girlG, propsG] = await Promise.all(['dog', 'girl', 'props'].map(n => gl.loadAsync('./models/' + n + '.glb')));
+function prep(root, cast) { root.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = cast; o.material.onBeforeCompile = bendSh; o.material.envMapIntensity = 1; } }); }
+function rigOf(root) {
+  const B = {}; root.traverse(o => { if (o.isBone) B[o.name] = o; }); root.updateMatrixWorld(true);
+  const inv = new THREE.Quaternion(); root.getWorldQuaternion(inv).invert();
+  for (const b of Object.values(B)) { const wq = new THREE.Quaternion(); b.getWorldQuaternion(wq); b.userData.r0 = b.quaternion.clone(); b.userData.w0 = inv.clone().multiply(wq); b.userData.p0 = b.position.clone(); }
+  return B;
+}
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _w = new THREE.Quaternion();
+// 用模型自己的前後左右上下去轉骨頭：x 正＝往前低頭／腳往後踢，z＝左右歪
+function rot(b, rx, ry, rz) { _q.setFromEuler(_e.set(rx, ry || 0, rz || 0, 'YXZ')); const w = b.userData.w0; _w.copy(w).invert().multiply(_q).multiply(w); b.quaternion.copy(b.userData.r0).multiply(_w); }
+const dog = new THREE.Group(), dogIn = new THREE.Group(); dogIn.add(dogG.scene); dogG.scene.rotation.y = Math.PI; dog.add(dogIn); dog.scale.setScalar(1.3); S.add(dog);
+prep(dogG.scene, true); const DB = rigOf(dogG.scene);
+let dogFace = null; dogG.scene.traverse(o => { if (o.isSkinnedMesh && o.material.name === 'fur') { o.material.roughness = 0.9; addFur(o, { len: 0.04, shells: 10, patch: bendSh }); } });
+dogG.scene.traverse(o => { if (o.isSkinnedMesh && o.material.name !== 'fur' && !dogFace) dogFace = o; });
+const girl = new THREE.Group(), girlIn = new THREE.Group(); girlIn.add(girlG.scene); girlG.scene.rotation.y = Math.PI; girl.add(girlIn); girl.scale.setScalar(1.35); S.add(girl);
+prep(girlG.scene, true); const GB = rigOf(girlG.scene);
+const blobTex = ctex(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+const blobM = bas({ map: blobTex, transparent: true, depthWrite: false }), blobG = new THREE.PlaneGeometry(2.2, 2.2); blobG.rotateX(-Math.PI / 2);
+const dogBlob = new THREE.Mesh(blobG, blobM), girlBlob = new THREE.Mesh(blobG, blobM); dogBlob.frustumCulled = girlBlob.frustumCulled = false; dogBlob.renderOrder = girlBlob.renderOrder = 1; S.add(dogBlob, girlBlob);
+
+/* ---------- 食物、障礙 ---------- */
+const FOODS = ['🍗', '🌭', '🥟', '🍡', '🍙', '🍩', '🧋', '🍢', '🍖', '🥐'];
+const foodTex = e => ctex(128, 128, (c, w) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = '#ffd21e'; c.stroke(); c.font = '78px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, 64, 70); });
+prep(propsG.scene, true);
+const PROP = {}; for (const o of [...propsG.scene.children]) PROP[o.name] = o;
+const FOODM = ['f_drum', 'f_sausage', 'f_boba', 'f_bun', 'f_donut', 'f_onigiri', 'f_tanghulu'];
+const glowTex = ctex(128, 128, c => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,236,150,.5)'); g.addColorStop(0.35, 'rgba(255,214,90,.2)'); g.addColorStop(1, 'rgba(255,200,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const glowM = bas({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), glowG = new THREE.PlaneGeometry(1.9, 1.9);
+function foodObj(big) { const g = new THREE.Group(), m = PROP[big ? 'f_bento' : FOODM[(Math.random() * FOODM.length) | 0]].clone(); m.position.set(0, 0, 0); m.scale.setScalar(big ? 2.1 : 1.75); const h = new THREE.Mesh(glowG, glowM); h.frustumCulled = false; h.position.z = -0.25; if (big) h.scale.setScalar(1.5); g.add(h, m); g.userData.m = m; return g; }
+const OB = { cone: [0.5, 0.5, 1.0, 1.4, 'th_cone_a'], gas: [0.42, 0.42, 1.05, 1.3, 'th_gas_a'], potp: [0.7, 0.7, 1.0, 1.1, 'th_potp_a'], chair: [0.45, 0.45, 1.1, 1.3, 'th_chair_a'], scooter: [0.6, 1.1, 1.3, 1.15, 'th_scooter_a'], car: [1.25, 2.4, 1.6, 1.05, 'th_car_a'], pickup: [1.4, 2.3, 1.9, 1, 'th_pickup_a'], table: [1.5, 1.5, 1.05, 1, 'th_table_a'] };
+const obM = {}; for (const k in OB) obM[k] = std({ map: T[OB[k][4]] });
+const pearlG = new THREE.SphereGeometry(1.15, 24, 16); pearlG.translate(0, 0.85, 0); const pearlM = std({ color: '#1c0f0a', roughness: 0.12 });
+const iceG = new THREE.BoxGeometry(1.8, 1.9, 1.8); iceG.translate(0, 0.75, 0); const iceM = std({ color: '#dff6ff', roughness: 0.05, transparent: true, opacity: 0.6 });
+const duckM = std({ color: '#ffd21e', roughness: 0.35 }), beakM = std({ color: '#ff7a1a', roughness: 0.4 }), eyeM = std({ color: '#111', roughness: 0.2 }), rollM = std({ color: '#fbfbf7', roughness: 0.9 });
+const duckG = [new THREE.SphereGeometry(0.85, 18, 12), new THREE.SphereGeometry(0.52, 16, 12), new THREE.ConeGeometry(0.2, 0.42, 10), new THREE.SphereGeometry(0.07, 8, 6)];
+const rollG = new THREE.CylinderGeometry(0.75, 0.75, 1.5, 20); rollG.rotateZ(Math.PI / 2); rollG.translate(0, 0.75, 0);
+const OBX = {
+  pearl: { d: [1.0, 1.0, 1.6], bounce: 1, make: () => new THREE.Mesh(pearlG, pearlM) },
+  ice: { d: [0.95, 0.95, 1.9], make: () => { const m = new THREE.Mesh(iceG, iceM); m.rotation.y = Math.random(); return m; } },
+  duck: { d: [0.85, 0.85, 1.5], bounce: 1, make: () => { const g = new THREE.Group(), b = new THREE.Mesh(duckG[0], duckM), h = new THREE.Mesh(duckG[1], duckM), k = new THREE.Mesh(duckG[2], beakM); b.position.y = 0.7; b.scale.set(1, 0.8, 1.15); h.position.set(0, 1.45, 0.5); k.position.set(0, 1.4, 1.05); k.rotation.x = Math.PI / 2; g.add(b, h, k); for (const sx of [-1, 1]) { const e = new THREE.Mesh(duckG[3], eyeM); e.position.set(sx * 0.22, 1.6, 0.92); g.add(e); } return g; } },
+  roll: { d: [0.9, 0.75, 1.5], make: () => new THREE.Mesh(rollG, rollM) },
+};
+let foods = [], obs = [], levelObjs = [], total = 0;
+function buildLevel() {
+  for (const o of levelObjs) { S.remove(o); const i = items.findIndex(it => it.o === o); if (i >= 0) items.splice(i, 1); }
+  levelObjs = []; foods = []; obs = [];
+  const food = (s, x, y, big) => { const o = foodObj(big); if (inPipe(s)) mapP(o, x, y, -s); else o.position.set(x, y, -s); put(o, -s); levelObjs.push(o); foods.push({ o, s, x, y, v: big ? 3 : 1, on: true, ph: Math.random() * 6 }); };
+  const ob = (s, x, k, vz) => { const X = OBX[k], d = X ? X.d : OB[k], o = X ? X.make() : new THREE.Mesh(things.geo[k], obM[k]); o.traverse(c => { c.castShadow = true; }); if (!X) o.scale.setScalar(d[3]); if (inPipe(s)) mapP(o, x, 0, -s); else o.position.set(x, 0, -s); if (k === 'car' || k === 'pickup') o.rotation.y = Math.random() < 0.5 ? 0 : Math.PI; put(o, -s); levelObjs.push(o); obs.push({ o, s, x, k, hx: d[0], hz: d[1], h: d[2], on: true, bounce: !!(X && X.bounce), vz: vz || 0, it: items[items.length - 1], sq: 0 }); };
+  const ln = () => (Math.random() * 4) | 0, low = ['cone', 'gas', 'potp', 'chair'];
+  for (let i = 0; i < 6; i++) food(36 + i * 3.2, LANES[1], 0.9);
+  for (let i = 0; i < 6; i++) food(70 + i * 3.2, LANES[2], 0.9);
+  ob(112, LANES[1], 'cone'); [1.2, 2.1, 2.5, 2.1, 1.2].forEach((y, i) => food(106 + i * 3, LANES[1], y));
+  const street = (s0, s1, sec) => {
+    for (let s = s0; s < s1 - 24; s += 24 + Math.random() * 8) {
+      const r = Math.random(), l = ln(), big = ['car', 'scooter', 'table', 'pickup'][sec];
+      if (r < 0.2) { for (let i = 0; i < 5; i++) food(s + i * 3.2, LANES[l], 0.9); }
+      else if (r < 0.4) { let c = l, d = l < 2 ? 1 : -1; for (let i = 0; i < 7; i++) { food(s + i * 3, lerp(LANES[c], LANES[clamp(c + d, 0, 3)], (i % 3) / 3), 0.9); if (i % 3 === 2) c = clamp(c + d, 0, 3); } }
+      else if (r < 0.62) { ob(s + 8, LANES[l], sec === 2 && Math.random() < 0.5 ? 'chair' : low[(Math.random() * 4) | 0]); [1.2, 2.1, 2.5, 2.1, 1.2].forEach((y, i) => food(s + 2 + i * 3, LANES[l], y)); const l2 = (l + 2) % 4; for (let i = 0; i < 3; i++) food(s + 4 + i * 3.2, LANES[l2], 0.9); }
+      else if (r < 0.88) { const free = l, cnt = sec === 0 ? 2 : 3; let placed = 0; for (let j = 0; j < 4 && placed < cnt; j++) { const c = (free + 1 + j) % 4; if (c === free) continue; ob(s + 9 + (Math.random() - 0.5) * 3, LANES[c], Math.random() < 0.3 ? low[(Math.random() * 4) | 0] : big); placed++; } for (let i = 0; i < 4; i++) food(s + 3 + i * 3.2, LANES[free], 0.9); food(s + 3 + 4 * 3.2, LANES[free], 1.1, true); }
+      else { for (let i = 0; i < 3; i++) food(s + 6 + i * 3, LANES[l], 3.3); food(s + 15, LANES[l], 3.4, true); for (let i = 0; i < 2; i++) food(s + i * 3, LANES[l], 0.9); }
+    }
+  };
+  street(140, 300, 0); street(300, BOBA0 - 10, 1); street(BOBA1 + 20, PIPE0 - 30, 2); street(PIPE1 + 30, L - 70, 3);
+  // 珍奶河：一顆接一顆的珍珠，踩上去會彈，食物在空中
+  { let c = 1; for (let i = 0; i < 4; i++) food(BOBA0 + 6 + i * 3.2, LANES[c], 0.9);
+    for (let s = BOBA0 + 26, n = 0; s < BOBA1 - 30; s += 23, n++) {
+      const nx = clamp(c + (Math.random() < 0.5 ? -1 : 1), 0, 3); ob(s, LANES[c], 'pearl');
+      [3.0, 4.0, 4.3, 4.0, 3.0].forEach((y, i) => food(s + 4 + i * 3.6, lerp(LANES[c], LANES[nx], (i + 1) / 6), y, i === 2 && n % 3 === 2));
+      const o2 = (c + 2) % 4; if (n % 2 === 0) ob(s + 9, LANES[o2], 'ice'); else { ob(s + 60, LANES[o2], 'pearl', 7); for (let i = 0; i < 3; i++) food(s + 6 + i * 3.2, LANES[(c + 3) % 4], 0.9); }
+      c = nx; } }
+  // 水管：食物沿著牆繞，鴨子和衛生紙擋路
+  for (let s = PIPE0 + 22, n = 0; s < PIPE1 - 24; s += 16, n++) {
+    const cx = 5.2 * Math.sin((s - PIPE0) / 34);
+    if (n % 5 === 4) { for (let i = -3; i <= 3; i++) food(s + 4, i * 1.75, 0.9, i === 0); }
+    else for (let i = 0; i < 4; i++) food(s + i * 3.6, 5.2 * Math.sin((s + i * 3.6 - PIPE0) / 34), 0.9);
+    if (n % 3 === 1) ob(s + 8, clamp(cx + (n % 2 ? 3.2 : -3.2), -5.6, 5.6), n % 2 ? 'duck' : 'roll');
+    if (n % 6 === 2) { ob(s + 2, clamp(cx, -5, 5), 'duck'); [3.0, 4.0, 3.0].forEach((y, i) => food(s + 7 + i * 4, cx, y)); }
+  }
+  for (let i = 0; i < 5; i++) for (const x of [-2, 2]) food(L - 62 + i * 3.4, x, 0.9);
+  total = foods.reduce((a, f) => a + f.v, 0);
+}
+
+/* ---------- 背著馬桶的小發財、便便 ---------- */
+const TZ = -(L + 10), TRS = 1.55;
+const truck = new THREE.Group(), truckIn = new THREE.Group(); truck.add(truckIn); S.add(truck);
+{ const m = new THREE.Mesh(things.geo.pickup, std({ map: T.th_pickup_a, roughness: 0.5 })); m.scale.setScalar(TRS); m.rotation.y = Math.PI; m.castShadow = true; m.frustumCulled = false; truckIn.add(m); }
+const toilet = PROP.toilet; toilet.scale.setScalar(2.1); toilet.position.set(0, 0.62 * TRS, 1.1 * TRS); truckIn.add(toilet);
+const TOY = 0.62 * TRS, TOZ = 1.1 * TRS + 0.06 * 2.1, SEAT = TOY + 0.6 * 2.1;   // 座墊在車上的位置
+{ const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), bas({ map: ctex(512, 128, (c, w, h) => { c.fillStyle = '#ffd21e'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2a1410'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = '#2a1410'; c.font = '900 78px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('流動廁所 出租', w / 2, h / 2 + 4); }) })); sign.position.set(0, 0.55 * TRS, 2.12 * TRS); sign.frustumCulled = false; truckIn.add(sign); }
+const poopM = std({ color: '#8a5a33', roughness: 0.35 }), goldM = std({ color: '#ffcf3f', roughness: 0.18, metalness: 0.85 });
+const poop = new THREE.Mesh(new THREE.BufferGeometry(), poopM); poop.frustumCulled = false; poop.castShadow = true; poop.visible = false; S.add(poop);
+let poopH = -1;
+function poopGeo(H) {   // 霜淇淋螺旋：越上面越細，最上面一個尖
+  const turns = 2.2 + H * 1.5, N = Math.ceil(turns * 26), M = 10, R0 = 0.5 + Math.min(H, 6) * 0.06, r0 = 0.36 + Math.min(H, 6) * 0.03, pos = [], idx = [];
+  const P = t => { const a = t * turns * Math.PI * 2, k = Math.pow(1 - t, 0.55), R = R0 * k; return new THREE.Vector3(Math.cos(a) * R, r0 * 0.7 + t * H, Math.sin(a) * R); };
+  for (let i = 0; i <= N; i++) { const t = i / N, c = P(t), tn = P(Math.min(1, t + 0.002)).sub(P(Math.max(0, t - 0.002))).normalize(), up = new THREE.Vector3(0, 1, 0), sx = new THREE.Vector3().crossVectors(up, tn).normalize(), sy = new THREE.Vector3().crossVectors(tn, sx), r = r0 * (i === N ? 0.02 : Math.pow(1 - t, 0.5) * 0.9 + 0.1) * (i === 0 ? 0.3 : 1);
+    for (let j = 0; j < M; j++) { const b = j / M * Math.PI * 2; pos.push(c.x + (sx.x * Math.cos(b) + sy.x * Math.sin(b)) * r, c.y + (sx.y * Math.cos(b) + sy.y * Math.sin(b)) * r, c.z + (sx.z * Math.cos(b) + sy.z * Math.sin(b)) * r); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = a + M, d = b + M; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+/* 小粒子：屁、灰塵、彩帶 */
+const parts = []; { const g = new THREE.SphereGeometry(0.3, 8, 6); for (let i = 0; i < 180; i++) { const m = new THREE.Mesh(g, bas({ color: '#fff', transparent: true, depthWrite: false })); m.visible = false; S.add(m); parts.push({ m, life: 0, v: new THREE.Vector3(), g: 0 }); } }
+let pi = 0; function puff(x, y, z, col, vx, vy, vz, life, size, grav) { const p = parts[pi = (pi + 1) % parts.length]; p.m.visible = true; p.m.position.set(x, y, z); p.m.material.color.set(col); p.v.set(vx, vy, vz); p.life = p.max = life; p.size = size; p.g = grav || 0; }
+
+/* ---------- 聲音 ---------- */
+let ac = null, muted = false, sfxBus = null;
+// 音效都先接到同一條；靜音或切到背景時整條切斷，已經排好還沒播的聲音就不會再響，之後的新聲音走新的一條
+function outNode() { if (!sfxBus) { sfxBus = ac.createGain(); sfxBus.connect(ac.destination); } return sfxBus; }
+function killSfx() { if (sfxBus) { try { sfxBus.disconnect(); } catch (e) {} sfxBus = null; } }
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); }
+function tone(f, d, type, vol, to, delay) { if (!ac || muted) return; const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(outNode()); o.start(t); o.stop(t + d + 0.02); }
+function noise(d, f0, f1, vol, delay) { if (!ac || muted) return; const t = ac.currentTime + (delay || 0), n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); src.connect(fl).connect(g).connect(outNode()); src.start(t); }
+const sfx = { jump: () => tone(420, 0.14, 'square', 0.05, 760), jump2: () => tone(620, 0.16, 'square', 0.05, 1100), eat: n => tone(520 + Math.min(n, 12) * 45, 0.07, 'triangle', 0.12, 900 + Math.min(n, 12) * 45), hit: () => { tone(180, 0.22, 'sawtooth', 0.09, 60); noise(0.15, 900, 200, 0.14); }, boing: () => tone(240, 0.2, 'sine', 0.13, 700), smash: () => { noise(0.2, 1800, 300, 0.16); tone(240, 0.12, 'square', 0.06, 90); }, fart: () => { tone(110, 0.6, 'sawtooth', 0.13, 50); tone(150, 0.45, 'square', 0.05, 70); noise(0.5, 500, 150, 0.1); }, grunt: () => tone(140 + Math.random() * 40, 0.09, 'sawtooth', 0.07, 100), plop: () => tone(300, 0.12, 'sine', 0.14, 90), flush: () => noise(1.4, 2400, 300, 0.2, 0.2), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.11, 0, 0.12 * i)), go: () => { tone(330, 0.1, 'square', 0.06, 660); tone(660, 0.2, 'square', 0.06, 990, 0.1); } };
+
+/* ---------- 狀態 ---------- */
+let st = 'load', s = 0, x = 0, tx = 0, y = 0, vy = 0, jumps = 0, v = 0, eaten = 0, combo = 0, comboT = 0, gasv = 0, dash = 0, inv = 0, tumble = 0, spin = 0, time = 0, runT = 0, ph = 0, pushed = 0, target = 1, hopT = 0, tEnd = 0, camK = 0, sec = -1, hintStep = 0, hintT = 0, best = 0;
+const _o = new THREE.Object3D(); let wasPipe = false, camUp = 0; let hop0 = null, gapPen = 0, girlLag = 3.4, girlX = 2.6, chomp = 0, sayT = 3, sayI = 0; const SFIN = L + 10 - TOZ; const camP = new THREE.Vector3(0, 3, 8), camL = new THREE.Vector3();
+try { best = +localStorage.getItem('wangwang3d-best') || 0; } catch (e) {}
+const SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], [PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '最後衝刺', '馬桶車就在前面']];
+
+function reset(run) {
+  buildLevel();
+  s = 0; x = tx = 0; y = vy = 0; jumps = 0; v = 0; eaten = 0; combo = 0; gasv = 25; dash = 0; inv = 0; tumble = 0; spin = 0; runT = 0; pushed = 0; target = 1; sec = -1; hintStep = 0;
+  dogIn.rotation.set(0, 0, 0); dog.rotation.set(0, 0, 0); poop.visible = false; poopH = -1; gapPen = 0; girlLag = 3.4;
+  st = run ? 'run' : 'title'; camK = run ? 1 : 0;
+  $('title').hidden = !!run; $('hud').hidden = !run; $('push').hidden = true; $('result').hidden = true; $('hint').style.opacity = 1; $('hint').classList.remove('big'); $('hint').textContent = '手指左右滑：閃來閃去';
+  hud(true);
+}
+function start() { audio(); if (st !== 'title') return; st = 'run'; $('title').hidden = true; $('hud').hidden = false; sfx.go(); }
+let popT = 0; function pop(t) { const p = $('pop'); p.textContent = t; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
+function bump() { const c = $('cnt'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+function hud(force) {
+  const p = clamp(s / L, 0, 1); $('fill').style.width = p * 100 + '%'; $('mark').style.left = p * 100 + '%';
+  $('distv').textContent = Math.max(0, Math.round(-truck.position.z - s - 4)) + ' 公尺'; $('time').textContent = runT.toFixed(1);
+  $('spd').firstChild.nodeValue = Math.round(v * 3.6) + ' '; $('spd').classList.toggle('fast', dash > 0);
+  $('cnt').textContent = '🍖 ' + eaten + ' 個'; $('gas').textContent = '屁氣 ' + Math.round(gasv);
+  $('dash').style.setProperty('--g', gasv + '%'); $('dash').classList.toggle('ready', gasv >= 30 && dash <= 0);
+}
+function jump() {
+  if (st !== 'run') return;
+  if (y <= 0) { vy = 10; y = 0.001; jumps = 1; sfx.jump(); }
+  else if (jumps < 2) { vy = 8.6; jumps = 2; spin = 1; sfx.jump2(); for (let i = 0; i < 5; i++) puff(x + rnd(-0.5, 0.5), y + 0.3, -s + 0.6, '#ffffff', rnd(-1, 1), rnd(-1, 0), 2, 0.4, 0.8); }
+}
+function doDash() {
+  audio(); if (st !== 'run' || dash > 0 || gasv < 30) return;
+  dash = 1.2 + gasv / 100 * 2.2; gasv = 0; inv = Math.max(inv, dash + 0.3); sfx.fart(); pop('噗——！');
+}
+function tapPush() {
+  if (st !== 'push') return;
+  pushed = Math.min(target, pushed + Math.max(1, target / 16)); sfx.grunt(); if (Math.random() < 0.5) sfx.plop(); squash = 1; shake = 1;
+  for (let i = 0; i < 3; i++) puff(rnd(-0.6, 0.6), y + 0.9, -SFIN + 0.6, '#9fe3ff', rnd(-3, 3), rnd(2, 5), rnd(0, 2), 0.5, 0.22, 14);
+  puff(rnd(-0.8, 0.8), y - 0.3, -SFIN, '#b98d5c', rnd(-2, 2), rnd(0, 1.5), rnd(-1, 1), 0.7, 0.6);
+}
+let squash = 0, shake = 0, fwT = 0;
+const towerH = () => pushed <= 0 ? 0 : 0.6 + pushed * 0.02;
+
+/* ---------- 操作 ---------- */
+let pd = null;   // 第一根手指管左右；往上滑、點一下、或另一根手指點，都是跳
+canvas.addEventListener('pointerdown', e => { audio(); if (st === 'push') { tapPush(); return; } if (pd) { pd.sw = 1; jump(); return; } pd = { x: e.clientX, x0: e.clientX, y0: e.clientY, yr: e.clientY, xr: e.clientX, top: e.clientY, lt: 0, armed: 1, t: performance.now(), moved: 0, sw: 0, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+canvas.addEventListener('pointermove', e => { if (!pd || e.pointerId !== pd.id) return; const dx = e.clientX - pd.x; pd.x = e.clientX; pd.moved = Math.max(pd.moved, Math.abs(e.clientX - pd.x0), Math.abs(e.clientY - pd.y0)); if (st === 'run') tx = clamp(tx + dx * (RW * 2 + 3) / Math.min(innerWidth, 620), -RW + 0.9, RW - 0.9);
+  // 一次往上滑只跳一次：手指停一下或往下回一點才能再跳；往上的距離要明顯大於同一段的橫向距離，左右滑才不會誤跳
+  const now = performance.now(), cx = e.clientX, cy = e.clientY;
+  if (!pd.armed) { if (cy - pd.top > 10 || now - pd.lt > 140) { pd.armed = 1; pd.yr = cy; pd.xr = cx; } else if (cy < pd.top) { pd.top = cy; pd.lt = now; } return; }
+  if (cy > pd.yr) { pd.yr = cy; pd.xr = cx; }
+  const upd = pd.yr - cy, hz = Math.abs(cx - pd.xr);
+  if (upd > 24 && upd > hz * 1.3) { pd.sw = 1; pd.armed = 0; pd.top = cy; pd.lt = now; jump(); }
+  else if (hz > 50 && upd < hz * 0.6) { pd.yr = cy; pd.xr = cx; } });
+const up = e => { if (!pd || e.pointerId !== pd.id) return; if (!pd.sw && pd.moved < 14 && performance.now() - pd.t < 400) jump(); pd = null; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', e => { if (pd && e.pointerId === pd.id) pd = null; });
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = 1; if (e.repeat) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (st === 'title') start(); else if (st === 'push') tapPush(); else if (st === 'done') { if (time - tEnd > 1.3) reset(true); } else jump(); } if (e.code.startsWith('Shift')) doDash(); });
+addEventListener('keyup', e => { keys[e.code] = 0; });
+$('go').addEventListener('click', start);
+$('dash').addEventListener('pointerdown', e => { e.stopPropagation(); doDash(); });
+$('again').addEventListener('click', () => { audio(); reset(true); });
+$('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) killSfx(); audio(); });
+
+/* ---------- 更新 ---------- */
+function update(dt) {
+  time += dt; ph += dt * (4 + v * 0.75);
+  for (const p of parts) { if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) { p.m.visible = false; continue; } p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt); const k = p.life / p.max; p.m.material.opacity = Math.min(1, k * 1.6); p.m.scale.setScalar(p.size * (1.4 - k * 0.6)); }
+  if (squash > 0) squash = Math.max(0, squash - dt * 6);
+  if (chomp > 0) chomp -= dt;
+  if (shake > 0) shake = Math.max(0, shake - dt * 5);
+  if (st === 'done') { fwT -= dt; if (fwT <= 0 && time - tEnd < 9) { fwT = rnd(0.25, 0.55); const cx = rnd(-9, 9), cy = y + rnd(2, 8), cz = -SFIN - rnd(2, 10), col = ['#ff5a7a', '#ffd21e', '#6fe3ff', '#9dff8a', '#d59bff', '#ffffff'][(Math.random() * 6) | 0]; for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, b = Math.acos(rnd(-1, 1)), sp = rnd(5, 8); puff(cx, cy, cz, col, Math.cos(a) * Math.sin(b) * sp, Math.cos(b) * sp, Math.sin(a) * Math.sin(b) * sp, rnd(0.9, 1.5), 0.6, 5); } tone(rnd(500, 900), 0.25, 'triangle', 0.05, 120); noise(0.3, 1500, 200, 0.06, 0.05); } }
+
+  if (st === 'title') { v = 0; }
+  if (st === 'run') {
+    runT += dt;
+    const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0); if (kx) tx = clamp(tx + kx * 15 * dt, -RW + 0.9, RW - 0.9);
+    let vt = 22 + 9 * clamp(s / L, 0, 1) + Math.min(runT, 2) * 0;
+    if (dash > 0) { dash -= dt; vt *= 1.65; for (let i = 0; i < 2; i++) puff(x + rnd(-0.3, 0.3), y + 0.8, -s + 1, Math.random() < 0.5 ? '#cfe58a' : '#f3f0b0', rnd(-1.5, 1.5), rnd(0, 1.5), 2, 0.34, 0.6); }
+    if (tumble > 0) { tumble -= dt; vt *= 0.4; }
+    if (inPipe(s)) vt *= 1.22;
+    if (inBoba(s) && y <= 0 && dash <= 0) { vt *= 0.8; if (Math.random() < 0.5) puff(x + rnd(-0.5, 0.5), 0.5, -s + 0.4, '#f1dcbb', rnd(-2, 2), rnd(2, 4.5), 3, 0.4, 0.45, 12); }
+    if (inv > 0) inv -= dt;
+    v += (vt - v) * Math.min(1, dt * (vt > v ? 2.2 : 7));
+    s += v * dt;
+    const px = x; x += (tx - x) * Math.min(1, dt * 14);
+    if (y > 0) { vy -= 27 * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; jumps = 0; for (let i = 0; i < 3; i++) puff(x + rnd(-0.5, 0.5), 0.2, -s + 0.3, '#d8ccb8', rnd(-1.5, 1.5), 1, 3, 0.35, 0.7); } }
+    if (spin > 0) spin = Math.max(0, spin - dt * 2.2);
+    if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
+    // 吃
+    for (const f of foods) {
+      if (!f.on) continue; const dz = f.s - s; if (dz > 60) break; if (dz < -3) { continue; }
+      if (dash > 0 && dz < 12 && Math.abs(f.x - x) < 3.4) { f.x += (x - f.x) * Math.min(1, dt * 7); f.y += (y + 0.9 - f.y) * Math.min(1, dt * 7); f.o.position.x = f.x; }
+      if (Math.abs(dz) < 1.5 && Math.abs(f.x - x) < 1.25 && Math.abs(f.y - (y + 0.9)) < 1.5) {
+        f.on = false; f.o.visible = false; chomp = 0.22; eaten += f.v; combo++; comboT = 1; gasv = Math.min(100, gasv + (f.v > 1 ? 5 : 1.7)); sfx.eat(combo); bump();
+        if (f.v > 1) pop('便當！＋3'); else if (combo % 8 === 0) pop(combo + ' 連吃！');
+        for (let i = 0; i < 3; i++) puff(f.x, f.y, -s - 0.5, '#ffe9a8', rnd(-2, 2), rnd(1, 3), 4, 0.3, 0.45);
+      }
+    }
+    // 撞
+    for (const o of obs) {
+      if (o.fly) { o.o.position.x += o.fly[0] * dt; o.o.position.y += o.fly[1] * dt; o.fly[1] -= 20 * dt; o.o.position.z -= (v + 16) * dt; o.o.rotation.x += dt * 9; o.o.rotation.z += dt * 6; if (o.o.position.y < -6) { o.fly = null; o.o.visible = false; o.gone = true; } continue; }
+      if (!o.on) continue;
+      if (o.vz && o.s - s < 150) { o.s -= o.vz * dt; o.o.position.z = -o.s; o.it.z = -o.s; o.o.rotation.x += dt * o.vz * 0.8; }
+      if (o.sq > 0) { o.sq = Math.max(0, o.sq - dt * 4); o.o.scale.y = 1 - Math.sin(o.sq * Math.PI) * 0.35; }
+      const dz = o.s - s; if (dz > 30 || dz < -4) continue;
+      if (o.bounce && Math.abs(dz) < o.hz + 0.9 && Math.abs(o.x - x) < o.hx + 0.75 && y < o.h + 0.6 && vy <= 0.5 && !o.nb) { const top = y >= o.h * 0.4; vy = top ? 12 : 9; y = Math.max(y, 0.3); jumps = 1; v += top ? 5 : 0; gasv = Math.min(100, gasv + (top ? 5 : 1)); o.sq = 1; o.nb = 1; setTimeout(() => { o.nb = 0; }, 500); sfx.boing(); if (top) pop(['彈！', '咚！', 'Q 彈！'][(Math.random() * 3) | 0]); continue; }
+      if (o.bounce) continue;
+      if (Math.abs(dz) < o.hz + 0.55 && Math.abs(o.x - x) < o.hx + 0.45 && y < o.h * 0.82) {
+        if (dash > 0) { o.on = false; o.fly = [(o.x >= x ? 1 : -1) * rnd(5, 10), rnd(9, 13)]; sfx.smash(); pop(['擋路！', '借過！', '讓開讓開！'][(Math.random() * 3) | 0]); gasv = Math.min(100, gasv + 2); continue; }
+        if (inv > 0) continue;
+        inv = 1.7; tumble = 0.6; combo = 0; gapPen += 9; sfx.hit(); const lost = Math.min(3, eaten); eaten -= lost; bump(); pop(lost ? '哎唷！掉了 ' + lost + ' 個' : '哎唷！');
+        for (let i = 0; i < 6; i++) puff(x, y + 1, -s, '#ffffff', rnd(-4, 4), rnd(2, 6), rnd(-2, 4), 0.5, 0.6, 9);
+      }
+    }
+    // 段落牌子和提示
+    let ns = 0; for (let i = 0; i < SECS.length; i++) if (s >= SECS[i][0]) ns = i;
+    if (ns !== sec) { sec = ns; $('bn1').textContent = SECS[ns][1]; $('bn2').textContent = SECS[ns][2]; $('banner').classList.add('on'); clearTimeout(popT); popT = setTimeout(() => $('banner').classList.remove('on'), 3200); }
+    const h = $('hint');
+    if (hintStep === 0 && runT > 1.6) { hintStep = 1; h.classList.add('big'); h.innerHTML = '<i>👆</i>點一下或往上滑：跳！'; }
+    else if (hintStep === 1 && y > 0.4) { hintStep = 1.5; hintT = runT; h.innerHTML = '<i>👆</i>在空中再跳一次：二段跳'; }
+    else if (hintStep === 1.5 && (jumps >= 2 || runT - hintT > 6)) { hintStep = 2; h.classList.remove('big'); h.style.opacity = 0; }
+    else if (hintStep === 2 && gasv >= 30 && runT > 9 && runT - hintT > 2) { hintStep = 3; h.textContent = '按「衝」：放屁加速，什麼都撞得開'; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 4500); }
+    if (s >= L - 9) { st = 'hop'; hopT = 0; hop0 = [x, y, s]; dash = 0; tumble = 0; inv = 0; target = Math.max(1, eaten); sfx.jump2(); $('banner').classList.remove('on'); h.style.opacity = 0; }
+    hud();
+    void px;
+  } else if (st === 'hop') {
+    hopT += dt / 1.5; const k = Math.min(1, hopT); if (Math.random() < 0.4) puff(x + rnd(-0.4, 0.4), y + 0.5, -s + 0.5, '#fff3b0', rnd(-1, 1), rnd(-1, 1), 0, 0.5, 0.35);
+    x = lerp(hop0[0], 0, k); s = lerp(hop0[2], SFIN, k); y = lerp(hop0[1], SEAT, k) + Math.sin(k * Math.PI) * 3.4; v *= 0.9;
+    if (k >= 1) { st = 'push'; hopT = 0; $('push').hidden = false; $('hud').hidden = true; }
+  } else if (st === 'push' || st === 'done') {
+    v = 0; x = 0; s = SFIN; y = SEAT + towerH() * 0.97 + (pushed > 0 ? 0.15 : 0);
+    if (st === 'push') {
+      hopT += dt; if (hopT > 0.9) pushed = Math.min(target, pushed + target / 6 * dt);
+      if (pushed >= target) {
+        st = 'done'; tEnd = time; $('push').hidden = true; sfx.flush(); sfx.win();
+        const pct = eaten / total, cols = ['#ff8fa3', '#ffd166', '#7bdff2', '#b2f7a1', '#c8a2ff'];
+        for (let i = 0; i < 50; i++) puff(rnd(-1, 1), y + 1.5, -SFIN, cols[i % 5], rnd(-6, 6), rnd(4, 12), rnd(-3, 5), rnd(1.4, 2.4), 0.5, 12);
+        const g = eaten === 0 ? '空空的…' : pct < 0.2 ? '小小一粒' : pct < 0.45 ? '健康香蕉' : pct < 0.7 ? '霜淇淋級' : pct < 0.9 ? '便便高塔' : '傳說黃金便';
+        poop.material = pct >= 0.9 ? goldM : poopM;
+        const isBest = eaten > best; if (isBest) { best = eaten; try { localStorage.setItem('wangwang3d-best', String(best)); } catch (e) {} }
+        $('grade').textContent = (pct >= 0.9 ? '✨ ' : '') + g + (pct >= 0.9 ? ' ✨' : '');
+        $('stats').textContent = '吃了 ' + eaten + ' / ' + total + ' 個，便便 ' + towerH().toFixed(1) + ' 公尺，' + runT.toFixed(1) + ' 秒' + (isBest && eaten > 0 ? '，新紀錄！' : best ? '（最多 ' + best + ' 個）' : '');
+        setTimeout(() => { if (st === 'done') $('result').hidden = false; }, 1200);
+      }
+    }
+  }
+  place(dt);
+}
+
+const SAY = ['汪汪——！', '等等我啦！', '不要亂吃！', '那不是你的馬桶！', '回來——！', '吃那麼多會拉肚子！'];
+function place(dt) {
+  const pz = -s, onTop = st === 'push' || st === 'done', title = st === 'title', run = st === 'run';
+  const pipe = inPipe(s) && (run || st === 'hop');
+  if (pipe) { const e = clamp(Math.min(s - PIPE0, PIPE1 - s) / 50, 0, 1); uBend.value.set(0.0013 * Math.sin((s - PIPE0) / 46) * e, 0.0009 * Math.sin((s - PIPE0) / 31 + 1) * e); }
+  else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : (s - PIPE1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
+  if (pipe !== wasPipe) { wasPipe = pipe; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); S.background = pipe ? pipeBg : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : FOG); S.fog.near = pipe ? 40 : 70; S.fog.far = pipe ? 200 : 270; sun.intensity = pipe ? 0 : 4.2; hemi.intensity = pipe ? 1.5 : 1.0; if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (run) pop('衝出來了！'); }
+  road.visible = walkL.visible = walkR.visible = ground.visible = !pipe; tube.visible = pipe;
+  road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
+  roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = time * 0.15; uT.value = time; vortex.rotation.z = -time * 2.5;
+  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len; }
+  for (const f of foods) { if (!f.on) f.o.visible = false; else if (f.o.visible) { f.o.userData.m.rotation.y = time * 2.6 + f.ph; const yy = f.y + Math.sin(time * 4 + f.ph) * 0.12; if (inPipe(f.s)) mapP(f.o, f.x, yy, -f.s); else f.o.position.y = yy; } }
+  for (const o of obs) if (o.gone) o.o.visible = false;
+  sun.target.position.set(0, 0, pz - 8); sun.position.copy(sun.target.position).add(SUNOFF); sun.target.updateMatrixWorld();
+
+  // 小發財
+  const pr = clamp(s / (L - 9), 0, 1); gapPen = Math.max(0, gapPen - dt * 2.5);
+  const moving = run || title;
+  if (moving) { truck.position.set(Math.sin(s / 70) * 3.2 * (1 - pr * pr * pr * pr), 0, -(s + lerp(36, 19, pr) + gapPen * (1 - pr))); if (run && Math.random() < 0.3) puff(truck.position.x - 0.9, 0.5, truck.position.z + 3.4, '#8c8c96', rnd(-0.5, 0.5), rnd(0.5, 1.5), 2, 0.5, 0.5); }
+  else { truck.position.x = lerp(truck.position.x, 0, Math.min(1, dt * 6)); truck.position.z = TZ; }
+  if (moving && inPipe(-truck.position.z)) mapP(truck, truck.position.x, 0, truck.position.z); else { truck.rotation.z = 0; truck.position.y = 0; }
+  truckIn.position.y = moving ? Math.abs(Math.sin(time * 11)) * 0.05 : 0; truckIn.rotation.z = moving ? Math.sin(time * 7) * 0.012 : 0;
+  toilet.rotation.z = moving ? Math.sin(time * 9) * 0.06 : Math.sin(time * 30) * 0.02 * (st === 'push' ? 1 : 0);
+
+  // 汪汪
+  if (pipe) mapP(dog, x, y, pz); else { dog.position.set(x, y, pz); dog.rotation.z = 0; }
+  const fat = Math.min(eaten, 240) / 240, air = y > 0 && !onTop, g = ph * 0.9;
+  DB.belly.scale.set(1 + fat * 1.3, 1 + fat * 0.9, 1 + fat * 1.3);
+  const amp = run && !air ? 1 : 0, sp = clamp(v / 30, 0, 1.6);
+  if (onTop) {
+    rot(DB.legFL, -0.5); rot(DB.legFR, -0.5); rot(DB.legHL, -1.35); rot(DB.legHR, -1.35); rot(DB.pawFL, 0.4); rot(DB.pawFR, 0.4); rot(DB.pawHL, 0.2); rot(DB.pawHR, 0.2);
+    rot(DB.chest, 0.15); rot(DB.hips, 0); rot(DB.neck, st === 'push' ? 0.35 + Math.sin(time * 40) * 0.03 : -0.25); rot(DB.head, st === 'push' ? 0.2 : -0.2, 0, st === 'done' ? Math.sin(time * 6) * 0.2 : 0);
+    rot(DB.earL, st === 'push' ? -0.7 : 0.1); rot(DB.earR, st === 'push' ? -0.7 : 0.1); rot(DB.tail1, st === 'push' ? 0.6 : 0, 0, st === 'done' ? Math.sin(time * 18) * 0.6 : 0);
+  } else {
+    const fa = air ? -0.95 : 0, ha = air ? 0.95 : 0;
+    rot(DB.legFL, Math.sin(g) * 0.95 * amp + fa); rot(DB.legFR, Math.sin(g + 0.55) * 0.95 * amp + fa);
+    rot(DB.legHL, Math.sin(g + 2.6) * 0.95 * amp + ha); rot(DB.legHR, Math.sin(g + 3.15) * 0.95 * amp + ha);
+    rot(DB.pawFL, Math.max(0, Math.cos(g)) * 0.9 * amp); rot(DB.pawFR, Math.max(0, Math.cos(g + 0.55)) * 0.9 * amp); rot(DB.pawHL, Math.max(0, Math.cos(g + 2.6)) * 0.8 * amp); rot(DB.pawHR, Math.max(0, Math.cos(g + 3.15)) * 0.8 * amp);
+    rot(DB.chest, Math.sin(g + 0.9) * 0.14 * amp); rot(DB.hips, -Math.sin(g + 0.9) * 0.1 * amp);
+    rot(DB.neck, -0.12 - Math.sin(g + 0.9) * 0.1 * amp + (chomp > 0 ? 0.45 : 0)); rot(DB.head, (chomp > 0 ? 0.35 : 0) + (title ? -0.1 : 0), title ? Math.sin(time * 1.3) * 0.25 : clamp((tx - x) * 0.25, -0.5, 0.5), title ? Math.sin(time * 2) * 0.2 : 0);
+    const ef = -0.55 * sp + Math.sin(g * 2) * 0.12 * amp + (air ? 0.4 : 0); rot(DB.earL, ef); rot(DB.earR, ef);
+    rot(DB.tail1, air ? -0.5 : 0, 0, Math.sin(time * (title ? 10 : 16)) * 0.55); rot(DB.tail2, 0, 0, Math.sin(time * 16 - 1) * 0.3);
+  }
+  dogIn.position.y = amp ? Math.abs(Math.sin(g)) * 0.09 : 0;
+  let rx = 0, ry = 0, rz = 0;
+  if (run) { rz = clamp((tx - x) * -0.12, -0.35, 0.35); ry = clamp((tx - x) * -0.18, -0.5, 0.5); rx = Math.sin(g + 0.9) * 0.06 * amp; if (dash > 0) rx -= 0.16; if (air) rx += clamp(vy * 0.035, -0.35, 0.35); if (spin > 0) rx += (1 - spin) * Math.PI * 2; if (tumble > 0) rx -= (0.6 - tumble) / 0.6 * Math.PI * 2; }
+  if (st === 'hop') { const k = Math.min(1, hopT); ry = k * Math.PI; rx = -k * Math.PI * 2 + Math.sin(k * Math.PI) * 0.3; }
+  if (onTop) { ry = Math.PI; rx = -0.85; if (st === 'push') dog.position.x += rnd(-0.03, 0.03); }
+  dogIn.rotation.set(rx, ry, rz); const sq = squash * 0.12; dogIn.scale.set(1 + sq, 1 - sq, 1 + sq);
+  dog.visible = !(inv > 0 && dash <= 0 && run && Math.floor(time * 16) % 2 === 0);
+
+  // 女生：用跑的跟在後面，邊跑邊喊
+  const gp = ph * 0.62;
+  if (run || title) {
+    const side = x > 0.5 ? -1 : x < -0.5 ? 1 : Math.sign(girlX - x) || 1;
+    girlX = lerp(girlX, clamp(x + side * 3.3, -6.4, 6.4), Math.min(1, dt * 2.2));
+    girlLag = lerp(girlLag, title ? 2.0 : dash > 0 ? 5.5 : tumble > 0 ? 0.6 : 1.9, Math.min(1, dt * 1.6));
+    girl.position.set(title ? -1.7 : girlX, 0, pz + girlLag); girl.position.y = 0; girlIn.rotation.set(0, title ? 0.35 : clamp((x - girlX) * -0.05, -0.3, 0.3), 0);
+  } else { const gx = 3.4, gz = TZ + TOZ + 2.2; girl.position.x = lerp(girl.position.x, gx, Math.min(1, dt * 3)); girl.position.z = lerp(girl.position.z, gz, Math.min(1, dt * 3)); girlIn.rotation.y = lerp(girlIn.rotation.y, 0.9, Math.min(1, dt * 3)); }
+  if (pipe && run) mapP(girl, girlX, 0, girl.position.z); else girl.rotation.z = 0;
+  const arrived = !moving && Math.abs(girl.position.z - (TZ + TOZ + 2.2)) < 0.6, ga = run || (!moving && !arrived) ? 1 : 0;
+  girlIn.position.y = ga ? Math.abs(Math.sin(gp)) * 0.1 : 0;
+  rot(GB.thighL, -Math.sin(gp) * 1.15 * ga - 0.25 * ga); rot(GB.thighR, Math.sin(gp) * 1.15 * ga - 0.25 * ga);
+  rot(GB.shinL, Math.max(0, Math.cos(gp)) * 1.5 * ga); rot(GB.shinR, Math.max(0, -Math.cos(gp)) * 1.5 * ga);
+  rot(GB.hips, 0.12 * ga, Math.sin(gp) * 0.2 * ga, 0); rot(GB.spine, 0.2 * ga); rot(GB.chest, 0.18 * ga, -Math.sin(gp) * 0.25 * ga, Math.sin(gp * 2) * 0.05 * ga);
+  if (ga) { // 一手往前抓、一手亂揮
+    rot(GB.armR, -1.5 + Math.sin(gp * 2) * 0.15, 0, -0.55); rot(GB.foreR, -0.2, 0, 0);
+    rot(GB.armL, Math.sin(gp) * 0.9, 0, 1.2 + Math.sin(gp * 2) * 0.5); rot(GB.foreL, -0.9 - Math.sin(gp * 2) * 0.4, 0, 0);
+    rot(GB.neck, -0.25); rot(GB.head, -0.25 + Math.sin(gp * 2) * 0.06, 0, Math.sin(gp) * 0.08);
+  } else if (title) { rot(GB.armR, -0.4, 0, -0.2); rot(GB.foreR, -0.9); rot(GB.armL, 0, 0, 0.1); rot(GB.foreL, 0); rot(GB.neck, 0.1); rot(GB.head, 0.15, 0, Math.sin(time * 1.5) * 0.08); }
+  else if (st === 'done') { rot(GB.armL, 0, 0, 1.9 + Math.sin(time * 9) * 0.25); rot(GB.armR, 0, 0, -1.9 + Math.sin(time * 9) * 0.25); rot(GB.foreL, 0); rot(GB.foreR, 0); rot(GB.neck, -0.3); rot(GB.head, -0.3); girlIn.position.y = Math.abs(Math.sin(time * 9)) * 0.15; }
+  else { rot(GB.armL, -1.2, 0, 1.3); rot(GB.foreL, -1.6); rot(GB.armR, -1.2, 0, -1.3); rot(GB.foreR, -1.6); rot(GB.neck, -0.35); rot(GB.head, -0.2, 0, Math.sin(time * 25) * 0.03); }   // 摀臉
+  rot(GB.pony1, Math.sin(gp * 2) * 0.35 * ga - 0.5 * ga * sp, 0, Math.sin(gp) * 0.4 * ga); rot(GB.pony2, Math.sin(gp * 2 - 1) * 0.4 * ga, 0, Math.sin(gp - 1) * 0.4 * ga);
+  if (run) { sayT -= dt; if (sayT <= 0) { sayT = rnd(4.5, 7.5); const e = $('gsay'); e.textContent = SAY[sayI++ % SAY.length]; e.style.left = girlX > x ? '72%' : '28%'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
+
+  girlBlob.visible = !pipe; dogBlob.visible = !onTop && st !== 'hop' && !pipe; dogBlob.position.set(x, 0.04, pz); dogBlob.scale.setScalar(clamp(1 - y * 0.13, 0.35, 1) * (1 + fat * 0.3)); girlBlob.position.set(girl.position.x, 0.04, girl.position.z); girlBlob.scale.setScalar(0.75);
+  // 便便
+  const H = towerH();
+  if (onTop && H > 0) { if (Math.abs(H - poopH) > 0.025) { poop.geometry.dispose(); poop.geometry = poopGeo(H); poopH = H; } poop.visible = true; poop.position.set(truck.position.x, SEAT - 0.3, TZ + TOZ); } else poop.visible = false;
+
+  // 鏡頭
+  let tp, tlk; const port = cam.aspect < 1, FZ = TZ + TOZ;
+  if (title) { tp = [1.9, 1.5, pz - 5.4]; tlk = [0.6, port ? 2.0 : 1.2, pz]; }
+  else if (st === 'hop') { tp = [port ? -11 : -7, 2.6, FZ + 6]; tlk = [x * 0.3, (y + SEAT) * 0.5 + 0.6, (pz + FZ) * 0.5]; }
+  else if (onTop) { const d = 8.5 + H * (port ? 1.5 : 1.05); tp = [-3.4 - H * 0.25, SEAT + 0.6 + H * 0.5, FZ + d]; tlk = [0.5, SEAT * 0.75 + H * 0.5 + (port ? 0.4 : 0), FZ]; }
+  else { const back = (port ? 9.4 : 7.6) + (dash > 0 ? 1.4 : 0); tp = [x * 0.72, (port ? 4.7 : 3.9) + y * 0.45, pz + back]; tlk = [x * 0.8, 1.6 + y * 0.5, pz - 12];
+    if (pipe) { mapP(_o, tp[0], tp[1] * 0.85, 0); tp[0] = _o.position.x; tp[1] = _o.position.y; const a = _o.rotation.z; mapP(_o, tlk[0], tlk[1], 0); tlk[0] = _o.position.x; tlk[1] = _o.position.y; camUp = lerp(camUp, a, Math.min(1, dt * 8)); } else camUp = lerp(camUp, 0, Math.min(1, dt * 6)); }
+  cam.up.set(-Math.sin(camUp), Math.cos(camUp), 0);
+  const k = title ? 1 : Math.min(1, dt * (run ? (camK < 1 ? 3 : 9) : st === 'hop' ? 5 : 2.6)); if (run && camK < 1) camK = Math.min(1, camK + dt);
+  camP.x = lerp(camP.x, tp[0], k); camP.y = lerp(camP.y, tp[1], k); camP.z = run && camK >= 1 ? tp[2] : lerp(camP.z, tp[2], k);
+  camL.x = lerp(camL.x, tlk[0], k); camL.y = lerp(camL.y, tlk[1], k); camL.z = run && camK >= 1 ? tlk[2] : lerp(camL.z, tlk[2], k);
+  cam.position.copy(camP); if (shake > 0) { cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; } cam.lookAt(camL);
+  if (run) cam.rotation.z += clamp((tx - x) * -0.012, -0.05, 0.05) + uBend.value.x * -40;
+  const tf = (port ? 68 : 56) + (dash > 0 ? 10 : 0); if (Math.abs(cam.fov - tf) > 0.1) { cam.fov = lerp(cam.fov, tf, Math.min(1, dt * 5)); cam.updateProjectionMatrix(); }
+}
+
+/* ---------- 開始 ---------- */
+reset(false); camP.set(1.9, 1.5, -5.4); camL.set(0.6, 1.5, 0); place(0.016);
+R.render(S, cam);
+$('load').style.display = 'none';
+let last = 0, paused = false;
+document.addEventListener('visibilitychange', () => { paused = document.hidden; last = 0; if (ac) { if (paused) { killSfx(); ac.suspend().catch(() => {}); } else ac.resume().catch(() => {}); } });
+function frame(t) { if (!window.__manual) { const dt = Math.min(0.04, last ? (t - last) / 1000 : 0.016); last = t; if (!paused) { update(dt); R.render(S, cam); } } requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+window.__dbg = { R, S, sun, cam, road, dog, THREE };
+window.__game = { get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
+</script>
+<script src="../../register-sw.js" defer></script>
+</body>
+</html>
