@@ -431,14 +431,16 @@ const STYLE = {
   push: { bpm: 180, prog: 'maj', drum: 'roll', lead: '', tr: 4 },
   done: { bpm: 120, prog: 'maj', drum: 'soft', lead: 'mallet', tr: 0, vol: 0.9 },
 };
-let mBus = null, mLP = null, mSend = null, mNoise = null, mStep = 0, mNext = 0, mCur = 'title', mTimer = 0;
+let mBus = null, mLP = null, mSend = null, mNoise = null, mStep = 0, mNext = 0, mCur = 'title', mTimer = 0, mNodes = [];
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
 function musicStyle() { if (st === 'run') return inBoba(s) ? 'boba' : inPipe(s) ? 'pipe' : inSpace(s) ? 'space' : s > SPACE1 ? 'sprint' : 'street'; return st === 'hop' || st === 'push' ? 'push' : st === 'done' ? 'done' : 'title'; }
+// 靜音時整組配樂直接拆掉（已經排好的音符、回音、音量變化都跟著失效），解除靜音再照目前場景重建
+function killMusic() { if (!mBus) return; clearInterval(mTimer); for (const n of mNodes) { try { n.disconnect(); } catch (e) {} } mNodes = []; mBus = mLP = mSend = null; }
 function musicInit() {
-  if (mBus || !ac) return;
-  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(outNode(1));
-  mBus = ac.createGain(); mBus.gain.value = muted ? 0 : 0.44; mLP = ac.createBiquadFilter(); mLP.type = 'lowpass'; mLP.frequency.value = 16000; mBus.connect(mLP).connect(comp);
-  const dl = ac.createDelay(1), fb = ac.createGain(); dl.delayTime.value = 0.27; fb.gain.value = 0.32; mSend = ac.createGain(); mSend.gain.value = 0.2; mSend.connect(dl); dl.connect(fb).connect(dl); dl.connect(mBus);
+  if (mBus || !ac || muted) return;
+  const S0 = STYLE[mCur], comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(outNode(1));
+  mBus = ac.createGain(); mBus.gain.value = 0.44 * (S0.vol || 1); mLP = ac.createBiquadFilter(); mLP.type = 'lowpass'; mLP.frequency.value = S0.lp || 16000; mBus.connect(mLP).connect(comp);
+  const dl = ac.createDelay(1), fb = ac.createGain(); dl.delayTime.value = 0.27; fb.gain.value = 0.32; mSend = ac.createGain(); mSend.gain.value = S0.echo || 0.2; mSend.connect(dl); dl.connect(fb).connect(dl); dl.connect(mBus); mNodes = [comp, mLP, mBus, dl, fb, mSend];
   const n = ac.sampleRate, b = ac.createBuffer(1, n, n), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; mNoise = b;
   mNext = ac.currentTime + 0.08; mTimer = setInterval(musicTick, 40);
 }
@@ -472,9 +474,9 @@ function musicStep(i, t, S, dur) {
 function musicTick() {
   if (!ac || !mBus) return; const now = ac.currentTime; if (mNext < now) mNext = now + 0.05;
   while (mNext < now + 0.4) {
-    const want = musicStyle(); if (want !== mCur && (mStep % 16 === 0 || want === 'push' || want === 'done' || mCur === 'title' || mCur === 'done') ) { mCur = want; if (mStep % 16) mStep += 16 - mStep % 16; const S = STYLE[mCur]; mLP.frequency.setTargetAtTime(S.lp || 16000, mNext, 0.15); mSend.gain.setTargetAtTime(S.echo || 0.2, mNext, 0.1); mBus.gain.setTargetAtTime(muted ? 0 : 0.44 * (S.vol || 1), mNext, 0.1); }
+    const want = musicStyle(); if (want !== mCur && (mStep % 16 === 0 || want === 'push' || want === 'done' || mCur === 'title' || mCur === 'done') ) { mCur = want; if (mStep % 16) mStep += 16 - mStep % 16; const S = STYLE[mCur]; mLP.frequency.setTargetAtTime(S.lp || 16000, mNext, 0.15); mSend.gain.setTargetAtTime(S.echo || 0.2, mNext, 0.1); mBus.gain.setTargetAtTime(0.44 * (S.vol || 1), mNext, 0.1); }
     const S = STYLE[mCur], dur = 60 / (S.bpm * (st === 'run' && dash > 0 ? 1.07 : 1)) / 4;
-    if (!muted) musicStep(mStep, mNext, S, dur);
+    musicStep(mStep, mNext, S, dur);
     mNext += dur; mStep++;
   }
 }
@@ -542,7 +544,7 @@ addEventListener('keyup', e => { keys[e.code] = 0; });
 $('go').addEventListener('click', start);
 $('dash').addEventListener('pointerdown', e => { e.stopPropagation(); doDash(); });
 $('again').addEventListener('click', () => { audio(); reset(true); });
-$('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) killSfx(); audio(); if (mBus) mBus.gain.setTargetAtTime(muted ? 0 : 0.44 * (STYLE[mCur].vol || 1), ac.currentTime, 0.05); });
+$('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) { killSfx(); killMusic(); } audio(); });
 
 /* ---------- 更新 ---------- */
 function update(dt) {
@@ -741,7 +743,7 @@ document.addEventListener('visibilitychange', () => { paused = document.hidden; 
 function frame(t) { if (!window.__manual) { const dt = Math.min(0.04, last ? (t - last) / 1000 : 0.016); last = t; if (!paused) { update(dt); R.render(S, cam); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__dbg = { R, S, sun, cam, road, dog, THREE };
-window.__game = { get sections() { const o = {}; for (const f of foods) { const k = inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, async renderMusic(k, sec) { const keep = [ac, mBus, mLP, mSend, mNoise, mTimer]; ac = new OfflineAudioContext(1, 44100 * sec, 44100); mBus = null; musicInit(); clearInterval(mTimer); const S = STYLE[k], dur = 60 / S.bpm / 4; mLP.frequency.value = S.lp || 16000; mSend.gain.value = S.echo || 0.2; for (let i = 0, tt = 0.05; tt < sec - 0.5; i++, tt += dur) musicStep(i, tt, S, dur); const buf = await ac.startRendering(), a = buf.getChannelData(0); let pk = 0, sq = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pk) pk = v; sq += v * v; } [ac, mBus, mLP, mSend, mNoise, mTimer] = keep; return { pk: +pk.toFixed(3), rms: +Math.sqrt(sq / a.length).toFixed(3), pcm: k === 'street' ? Array.from(a.subarray(0, 44100 * Math.min(sec, 14)), v => Math.round(v * 32767)) : 0 }; }, musicTest() { audio(); const out = {}; for (const k in STYLE) { for (let i = 0; i < 256; i++) musicStep(i, ac.currentTime + 0.5 + i * 0.001, STYLE[k], 0.1); out[k] = 1; } return out; }, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
+window.__game = { get audioState() { return { muted, music: !!mBus, ctx: ac ? ac.state : 'none', style: mCur }; }, audioPeak() { if (!ac) return 0; if (!window.__an || window.__an.context !== ac) { window.__an = ac.createAnalyser(); window.__an.fftSize = 2048; outNode(1).connect(window.__an); } const a = new Float32Array(2048); window.__an.getFloatTimeDomainData(a); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return m; }, get sections() { const o = {}; for (const f of foods) { const k = inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
 </script>
 <script src="../../register-sw.js" defer></script>
 </body>

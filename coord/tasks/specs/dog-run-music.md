@@ -1,6 +1,6 @@
 # 汪汪衝馬桶：配樂、放屁上太空、街道修飾
 
-接在 `dog-run` 之後，遊戲本體只改 `games/dog-run/index.html`，另加一支測試 `games/dog-run/tools/test-foods.cjs`。
+接在 `dog-run` 之後，遊戲本體只改 `games/dog-run/index.html`，另加測試 `games/dog-run/tools/test-foods.cjs`、`test-audio.cjs`（共用 `chrome.cjs`）。
 
 ## 要做什麼
 
@@ -14,6 +14,7 @@
 - 珍奶河、水管、太空三段的食物完全吃不到：掃食物的迴圈碰到太遠的就停，前提是食物照距離排好，但這三段的食物排在陣列最後面。現在建完關卡會先照距離排序。
 - 吃得到的變多，所以重調：每個食物加的屁氣從 1.7 降到 1（便當 5 降到 3），便便高度改成看吃到幾成（全吃約 6.5 公尺），評級門檻改成 15%／40%／60%，黃金便從 90% 改成 80%。
 - 測試 `node games/dog-run/tools/test-foods.cjs`（需要 Chrome）：用自動玩家跑一局，檢查街道、珍奶河、水管、太空每一段都吃得到。
+- 測試 `node games/dog-run/tools/test-audio.cjs`（需要 Chrome，以 `--mute-audio` 執行）：量總輸出的實際波形，檢查靜音後輸出是零（包含剛換場景就靜音、快速開關、靜音中換場景、進出背景），解除靜音和回前景後配樂會接上。靜音時整組配樂節點直接拆掉，解除再照目前場景重建。
 
 ## 沒有改的
 
