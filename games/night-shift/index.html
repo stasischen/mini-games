@@ -1225,6 +1225,12 @@ function storeFront(c, y) { // y = 店面上緣
   for (const x of [6, 268]) for (let r = 0; r < 3; r++) { const yy = y + 122 + r * 44; for (let i = 0; i < 6; i++) { box(c, x + 4 + i * 19, yy - 27 + (i * r % 3) * 3, 14, 27 - (i * r % 3) * 3, 3, PRODC[(i * 3 + r + (x > 9 ? 2 : 0)) % 7], 2); } box(c, x, yy, 118, 6, 1, '#fff', 2.2); }
 }
 let titleT = 0;
+let portalB = 0; // 「回電動間」底邊（畫面座標），剛從遊戲回來、按鈕還沒冒出來時沿用上次的
+function titleTop(fs) { // 按鈕蓋到標題時，標題往下讓；電腦上按鈕在畫面外就不用讓
+  const q = document.getElementById('portal').getBoundingClientRect(), c = cv.getBoundingClientRect();
+  if (q.width) portalB = q.right <= c.left ? 0 : (q.bottom + 8 - c.top) * VW / c.width;
+  return Math.max(14, portalB - fs * .35);
+}
 let hpick = 0; // 標題上選的地獄層數，0＝最深的那層
 function title() {
   const y = Math.round(VH * .37), t = clock; sky(g); oval(g, 318, 84, 44, 44, '#fff1c9'); oval(g, 306, 74, 9, 9, 'rgba(230,190,120,.4)'); oval(g, 330, 98, 13, 13, 'rgba(230,190,120,.4)'); town(g, y + 6, '#0e3a49', 1); storeFront(g, y);
@@ -1234,7 +1240,7 @@ function title() {
   ids.forEach((id, i) => { const l = i % 2, x = [40, 350, 92, 300, 8, 386][i], s = [1.32, 1.32, 1.12, 1.12, 1, 1][i], yy = gy + [22, 22, 2, 2, -8, -8][i]; ids[i] = [yy, () => { g.save(); g.translate(x, yy); oval(g, 0, 2, 26 * s, 7 * s, 'rgba(16,34,43,.2)'); g.scale(s, s); person(g, GUESTS[id].look, { t: t + i, mood: ['angry', 'talk', 'angry', 'talk', 'smug', 'smug'][i], look: l ? -1 : 1, armL: l ? 1.5 : .4, armR: 1.4 + Math.sin(t * 3 + i) * .15, lean: Math.sin(t * 2.2 + i) * .03 }); g.restore(); }]; }); ids.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   // 店員
   const s = clamp((VH - 90) / 310, 1.65, 2.4); g.save(); g.translate(195, gy + 44); oval(g, 0, 3, 34 * s * .8, 9 * s * .8, 'rgba(16,34,43,.28)'); g.scale(s, s); person(g, CLERK, { t, mood: 'tired', armR: 2.25, armL: .9, lean: Math.sin(t * 1.6) * .015 }); g.save(); g.translate(20, -73); g.rotate(.32 + Math.sin(t * 2.1) * .07); ladle(g, 1.15, .5); oval(g, 0, 0, 6.5, 6.5, CLERK.skin, 2.8); g.restore(); g.restore();
-  g.save(); g.translate(20, 0); g.rotate(-.045); const fs = Math.min(66, VH * .098); txt(g, '超商', 6, fs * 1.35 + 14, fs, '#fff', { k: fs * .24 }); txt(g, '大夜班', 6, fs * 2.42 + 14, fs * 1.18, BUTTER, { k: fs * .28 }); g.restore();
+  g.save(); g.translate(20, 0); g.rotate(-.045); const fs = Math.min(66, VH * .098), ty = titleTop(fs); txt(g, '超商', 6, fs * 1.35 + ty, fs, '#fff', { k: fs * .24 }); txt(g, '大夜班', 6, fs * 2.42 + ty, fs * 1.18, BUTTER, { k: fs * .28 }); g.restore();
   const by = VH - 138, yy = btn('start', 20, by, VW - 40, 60, () => start(), { c: CORAL, r: 18 }); txt(g, '打卡上班', VW / 2, yy + 41, 29, '#fff', { a: 'center', k: 7 }); muteBtn();
   const bw = (VW - 52) / 2, un = SV.clear > 0, a = btn('album', 20, VH - 66, bw, 48, () => openAlbum(0), { c: '#fff' }); txt(g, '圖鑑 ' + Object.keys(SV.g).filter(k => GUESTS[k]).length + '/' + Object.keys(GUESTS).length, 20 + bw / 2, a + 32, 20, INK, { a: 'center' });
   const top = SV.hell + 1, st = un && SV.hell > 0, hn = clamp(hpick || top, 1, top), hx = 32 + bw + (st ? 40 : 0), hw = bw - (st ? 80 : 0), b = btn('hell', hx, VH - 66, hw, 48, () => un ? start(hn) : A.sfx('bonk'), { c: un ? '#5a1520' : '#b9c4c6' }); fit(un ? st ? '地獄 ' + hn + ' 層' : '地獄第 1 層' : '通關後開地獄', hx + hw / 2, b + 32, 20, hw - 12, un ? BUTTER : INK, { a: 'center' });
