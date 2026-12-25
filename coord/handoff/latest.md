@@ -6,7 +6,7 @@
 
 - 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 22 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
-- `games/survivor/version.json` 目前是 `20261225f`。
+- `games/survivor/version.json` 目前是 `20261225g`。
 
 ## 2026-12-22 到 12-23 做了什麼
 
@@ -28,7 +28,7 @@
 ## 2026-12-25
 
 - 新增 3D 跑酷《汪汪衝馬桶》（`games/dog-run/`），依家長要求由雲端 Claude 製作。柴犬追背著馬桶的小貨車，女孩跟在旁邊跑；途中有珍奶淹大水和馬桶水管兩段特別場景，終點跳上馬桶狂點。不會有角色死掉，撞到只會翻滾、掉幾個食物。
-- 這款不是單一網頁檔：`index.html` 加 `lib/`（three.js r180，MIT）、`assets/`（沿用《垃圾車等等我》的街景）、`models/`（用 `tools/` 的 Blender 腳本做的模型）。來源寫在 `games/dog-run/assets/CREDITS.md`。沒有改 `sw.js` 和遊戲版號。
+- 這款不是單一網頁檔：`index.html` 加 `lib/`（three.js r180，MIT）、`assets/`（沿用《垃圾車等等我》的街景）、`models/`（用 `tools/` 的 Blender 腳本做的模型）。來源寫在 `games/dog-run/assets/CREDITS.md`。離線清單 `sw.js` 加了這款執行要用的檔案（模型在頁面載入後才下載，不列就存不到），所以版號升到 `20261225g`；《學期末再來拿》本身沒有改。任務卡 `coord/tasks/dog-run.json`。
 
 ## 還沒做或沒確認
 

@@ -142,13 +142,13 @@ async function pack(url) {
   const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true);
   const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), base = 4 + n, T = { u2: Uint16Array, i1: Int8Array, u1: Uint8Array }, geo = {};
   for (const [k, m] of Object.entries(h.m)) {
-    const get = (a, c) => new T[a[2]](b.slice(base + a[0], base + a[0] + a[1] * c * T[a[2]].BYTES_PER_ELEMENT));
-    const g = new THREE.BufferGeometry(), p = get(m.p, 3), pos = new Float32Array(p.length), nn = get(m.n, 3), nr = new Float32Array(nn.length), u = get(m.uv, 2), uv = new Float32Array(u.length);
+    const get = a => new T[a[2]](b.slice(base + a[0], base + a[0] + a[1] * T[a[2]].BYTES_PER_ELEMENT));
+    const g = new THREE.BufferGeometry(), p = get(m.p), pos = new Float32Array(p.length), nn = get(m.n), nr = new Float32Array(nn.length), u = get(m.uv), uv = new Float32Array(u.length);
     for (let i = 0; i < p.length; i++) pos[i] = m.lo[i % 3] + p[i] * m.sc;
     for (let i = 0; i < nn.length; i++) nr[i] = nn[i] / 127;
     for (let i = 0; i < u.length; i++) uv[i] = u[i] / 65535;
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    g.setIndex(new THREE.BufferAttribute(get(m.i, 1), 1)); geo[k] = g;
+    g.setIndex(new THREE.BufferAttribute(get(m.i), 1)); geo[k] = g;
   }
   return { geo, info: h.info };
 }
@@ -424,9 +424,15 @@ const towerH = () => pushed <= 0 ? 0 : 0.6 + pushed * 0.02;
 
 /* ---------- 操作 ---------- */
 let pd = null;   // 第一根手指管左右；往上滑、點一下、或另一根手指點，都是跳
-canvas.addEventListener('pointerdown', e => { audio(); if (st === 'push') { tapPush(); return; } if (pd) { jump(); return; } pd = { x: e.clientX, x0: e.clientX, y0: e.clientY, yr: e.clientY, t: performance.now(), moved: 0, sw: 0, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+canvas.addEventListener('pointerdown', e => { audio(); if (st === 'push') { tapPush(); return; } if (pd) { jump(); return; } pd = { x: e.clientX, x0: e.clientX, y0: e.clientY, yr: e.clientY, xr: e.clientX, top: e.clientY, lt: 0, armed: 1, t: performance.now(), moved: 0, sw: 0, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
 canvas.addEventListener('pointermove', e => { if (!pd || e.pointerId !== pd.id) return; const dx = e.clientX - pd.x; pd.x = e.clientX; pd.moved = Math.max(pd.moved, Math.abs(e.clientX - pd.x0), Math.abs(e.clientY - pd.y0)); if (st === 'run') tx = clamp(tx + dx * (RW * 2 + 3) / Math.min(innerWidth, 620), -RW + 0.9, RW - 0.9);
-  if (e.clientY > pd.yr) pd.yr = e.clientY; else if (pd.yr - e.clientY > 26) { pd.yr = e.clientY; pd.sw = 1; jump(); } });
+  // 一次往上滑只跳一次：手指停一下或往下回一點才能再跳；往上的距離要明顯大於同一段的橫向距離，左右滑才不會誤跳
+  const now = performance.now(), cx = e.clientX, cy = e.clientY;
+  if (!pd.armed) { if (cy - pd.top > 10 || now - pd.lt > 140) { pd.armed = 1; pd.yr = cy; pd.xr = cx; } else if (cy < pd.top) { pd.top = cy; pd.lt = now; } return; }
+  if (cy > pd.yr) { pd.yr = cy; pd.xr = cx; }
+  const upd = pd.yr - cy, hz = Math.abs(cx - pd.xr);
+  if (upd > 24 && upd > hz * 1.3) { pd.sw = 1; pd.armed = 0; pd.top = cy; pd.lt = now; jump(); }
+  else if (hz > 50 && upd < hz * 0.6) { pd.yr = cy; pd.xr = cx; } });
 const up = e => { if (!pd || e.pointerId !== pd.id) return; if (!pd.sw && pd.moved < 14 && performance.now() - pd.t < 400) jump(); pd = null; };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', e => { if (pd && e.pointerId === pd.id) pd = null; });
 const keys = {};
