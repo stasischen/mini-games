@@ -164,8 +164,9 @@ const std = o => bend(new THREE.MeshStandardMaterial(Object.assign({ roughness: 
 const bas = o => bend(new THREE.MeshBasicMaterial(o));
 
 /* ---------- 基本場景 ---------- */
-const L = 1600, RW = 7, SW = 4, LANES = [-4.6, -1.55, 1.55, 4.6];
+const L = 2000, RW = 7, SW = 4, LANES = [-4.6, -1.55, 1.55, 4.6];
 const BOBA0 = 520, BOBA1 = 860, PIPE0 = 1080, PIPE1 = 1420, PR = 7;
+const SPACE0 = 1450, SPACE1 = 1800, inSpace = s => s > SPACE0 && s < SPACE1;
 const inPipe = s => s > PIPE0 && s < PIPE1, inBoba = s => s > BOBA0 && s < BOBA1;
 function mapP(o, x, y, z) { const a = x / 4.6, r = PR - y; o.position.set(r * Math.sin(a), PR - r * Math.cos(a), z); o.rotation.z = a; }
 const uT = { value: 0 };
@@ -173,8 +174,8 @@ const canvas = $('gl');
 const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const S = new THREE.Scene(), FOG = new THREE.Color('#ecd3b2');
-S.fog = new THREE.Fog(FOG, 70, 270);
-S.background = ctex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6f9fd0'); g.addColorStop(0.5, '#b9cfe0'); g.addColorStop(0.72, '#ecd3b2'); g.addColorStop(1, '#ecd3b2'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+S.fog = new THREE.Fog(FOG, 46, 250);
+S.background = ctex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5b8fca'); g.addColorStop(0.38, '#a9c6de'); g.addColorStop(0.6, '#f3d7ae'); g.addColorStop(0.72, '#f6c995'); g.addColorStop(1, '#ecd3b2'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
 const hemi = new THREE.HemisphereLight(0xdfeaff, 0x8a6a55, 1.0); S.add(hemi); const bgTex = S.background, pipeBg = new THREE.Color('#06262f');
 const sun = new THREE.DirectionalLight(0xffd9a0, 4.2); S.add(sun, sun.target);
 sun.castShadow = true; { const sc = sun.shadow.camera, big = Math.min(innerWidth, innerHeight) > 700; sc.left = -16; sc.right = 16; sc.top = 34; sc.bottom = -14; sc.near = 1; sc.far = 90; sun.shadow.mapSize.set(big ? 2048 : 1024, big ? 2048 : 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sc.updateProjectionMatrix(); }
@@ -192,6 +193,8 @@ const roadTex = ctex(512, 512, (c, w, h) => {
   c.fillStyle = '#3d3b40'; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 5000; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.07})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
   for (let i = 0; i < 7; i++) { c.fillStyle = `rgba(20,18,22,${0.12 + Math.random() * 0.15})`; c.fillRect(Math.random() * w, Math.random() * h, 40 + Math.random() * 90, 30 + Math.random() * 120); }
+  for (let i = 0; i < 4; i++) { c.fillStyle = `rgba(${i % 2 ? '86,84,90' : '48,46,50'},.55)`; c.fillRect(30 + Math.random() * (w - 160), Math.random() * h, 50 + Math.random() * 70, 60 + Math.random() * 110); }
+  { const mx = w * 0.24, my = h * 0.7; c.fillStyle = '#2c2a2e'; c.beginPath(); c.arc(mx, my, 20, 0, 7); c.fill(); c.strokeStyle = '#5a585e'; c.lineWidth = 3; c.stroke(); for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(mx - 14, my + i * 6); c.lineTo(mx + 14, my + i * 6); c.stroke(); } }
   c.fillStyle = '#f2c21b'; c.fillRect(w / 2 - 9, 0, 6, h); c.fillRect(w / 2 + 3, 0, 6, h);
   c.fillStyle = '#e9e6dc'; c.fillRect(14, 0, 7, h); c.fillRect(w - 21, 0, 7, h);
   c.fillRect(w * 0.25 - 3, 0, 6, h * 0.42); c.fillRect(w * 0.75 - 3, 0, 6, h * 0.42);
@@ -205,6 +208,7 @@ const walkM = std({ map: walkTex });
 const walkL = flat(SW, 420, 1, walkM, 0.12), walkR = flat(SW, 420, 1, walkM, 0.12); walkL.position.x = -(RW + SW / 2); walkR.position.x = RW + SW / 2; walkR.scale.x = -1; walkM.side = THREE.DoubleSide; walkL.receiveShadow = walkR.receiveShadow = true;
 const ground = flat(160, 420, 1, std({ color: '#6b6258' }), -0.05);
 
+const sunGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ctex(128, 128, c => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,244,214,1)'); g.addColorStop(0.12, 'rgba(255,226,170,.75)'); g.addColorStop(0.4, 'rgba(255,200,130,.22)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sunGlow.scale.setScalar(300); sunGlow.frustumCulled = false; sunGlow.renderOrder = -1; S.add(sunGlow);
 /* 會跟著進出畫面的東西 */
 const items = [];   // {o, z}
 const put = (o, z) => { o.visible = false; o.frustumCulled = false; o.traverse(c => { c.frustumCulled = false; }); S.add(o); items.push({ o, z }); return o; };
@@ -219,7 +223,7 @@ for (const side of [-1, 1]) {
   let z = 40, i = 0;
   while (z > -(L + 26)) {
     const k = kinds[(Math.random() * (Math.random() < 0.12 ? kinds.length : kinds.length - 1)) | 0], inf = town.info[k];
-    if (-z > PIPE0 + 6 && -z < PIPE1 - 6) { z -= inf.w + 0.3; continue; }
+    if ((-z > PIPE0 + 6 && -z < PIPE1 - 6) || (-z > SPACE0 + 4 && -z < SPACE1 - 4)) { z -= inf.w + 0.3; continue; }
     const m = new THREE.Mesh(town.geo['b_' + k], townM[inf.a]); m.rotation.y = -side * Math.PI / 2; m.position.set(side * (RW + SW), 0, z - inf.w / 2); put(m, z - inf.w / 2);
     if (i++ % 2 === 0) { const sg = signM[(Math.random() * signM.length) | 0], s = new THREE.Mesh(signG, sg.m); s.scale.set(1.5, 1.5 * sg.n, 1); s.position.set(side * (RW + SW - 1.3), 5.2 + sg.n * 0.75 + Math.random() * 2, z - inf.w / 2); put(s, s.position.z); }
     z -= inf.w + 0.3;
@@ -230,7 +234,7 @@ for (const side of [-1, 1]) {
   for (const sx of [-1, 1]) { const t = new THREE.Mesh(town.geo.b_tower, townM[0]); t.position.set(sx * 19, 0, -(L + 32)); put(t, -(L + 32)); } }
 
 /* 橫幅 */
-const banners = [[60, '汪汪加油　吃飽再上路'], [300, '夜市　營業到老闆想睡'], [BOBA0 - 16, '珍奶買一送一　整條街都是'], [BOBA1 + 12, '阿土伯娶媳婦　借過一下'], [PIPE1 + 40, '前方有馬桶　再忍一下'], [L - 40, '公共廁所　歡迎光臨']];
+const banners = [[60, '汪汪加油　吃飽再上路'], [300, '夜市　營業到老闆想睡'], [BOBA0 - 16, '珍奶買一送一　整條街都是'], [BOBA1 + 12, '阿土伯娶媳婦　借過一下'], [SPACE1 + 40, '前方有馬桶　再忍一下'], [L - 40, '公共廁所　歡迎光臨']];
 for (const [s, t] of banners) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.9), bas({ side: THREE.DoubleSide, map: ctex(1024, 128, (c, w, h) => { c.fillStyle = '#d9261c'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd21e'; c.fillRect(0, 0, w, 8); c.fillRect(0, h - 8, w, 8); c.fillStyle = '#fff'; c.font = '900 78px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, h / 2 + 4); }) }));
   m.position.set(0, 8.2, -s); put(m, -s);
@@ -263,7 +267,7 @@ const vortex = new THREE.Mesh(new THREE.CircleGeometry(9.6, 40), bas({ map: vort
   const out = new THREE.Mesh(new THREE.CircleGeometry(PR + 0.5, 32), bas({ color: '#ffffff', fog: false })); out.position.set(0, PR, -PIPE1); put(out, -PIPE1); }
 /* 路邊機車 */
 const scM = std({ map: T.th_scooter_a });
-for (const side of [-1, 1]) for (let s = -20; s < L; s += 34 + Math.random() * 30) for (let i = 0; i < 5; i++) { if ((s > BOBA0 - 10 && s < BOBA1 + 10) || (s > PIPE0 - 10 && s < PIPE1 + 10)) continue; const m = new THREE.Mesh(things.geo.scooter, scM); m.rotation.y = side * (Math.PI / 2 + 0.25); m.position.set(side * (RW + 1.1), 0.12, -s - i * 1.05); put(m, m.position.z); }
+for (const side of [-1, 1]) for (let s = -20; s < L; s += 34 + Math.random() * 30) for (let i = 0; i < 5; i++) { if ((s > BOBA0 - 10 && s < BOBA1 + 10) || (s > PIPE0 - 10 && s < SPACE1 + 10)) continue; const m = new THREE.Mesh(things.geo.scooter, scM); m.rotation.y = side * (Math.PI / 2 + 0.25); m.position.set(side * (RW + 1.1), 0.12, -s - i * 1.05); put(m, m.position.z); }
 
 /* ---------- 角色：汪汪、女生 ---------- */
 const gl = new GLTFLoader();
@@ -299,16 +303,33 @@ const glowM = bas({ map: glowTex, transparent: true, depthWrite: false, blending
 function foodObj(big) { const g = new THREE.Group(), m = PROP[big ? 'f_bento' : FOODM[(Math.random() * FOODM.length) | 0]].clone(); m.position.set(0, 0, 0); m.scale.setScalar(big ? 2.1 : 1.75); const h = new THREE.Mesh(glowG, glowM); h.frustumCulled = false; h.position.z = -0.25; if (big) h.scale.setScalar(1.5); g.add(h, m); g.userData.m = m; return g; }
 const OB = { cone: [0.5, 0.5, 1.0, 1.4, 'th_cone_a'], gas: [0.42, 0.42, 1.05, 1.3, 'th_gas_a'], potp: [0.7, 0.7, 1.0, 1.1, 'th_potp_a'], chair: [0.45, 0.45, 1.1, 1.3, 'th_chair_a'], scooter: [0.6, 1.1, 1.3, 1.15, 'th_scooter_a'], car: [1.25, 2.4, 1.6, 1.05, 'th_car_a'], pickup: [1.4, 2.3, 1.9, 1, 'th_pickup_a'], table: [1.5, 1.5, 1.05, 1, 'th_table_a'] };
 const obM = {}; for (const k in OB) obM[k] = std({ map: T[OB[k][4]] });
+/* 太空：衛生紙跑道、星星、地球、滷蛋月亮、食物星球 */
+const paperTex = ctex(256, 256, (c, w, h) => { c.fillStyle = '#fbfaf5'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(170,180,200,.22)'; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.beginPath(); c.arc(x * 32 + (y % 2 ? 16 : 0) + 8, y * 32 + 16, 5, 0, 7); c.fill(); } c.fillStyle = 'rgba(120,130,150,.5)'; for (let x = 0; x < w; x += 12) c.fillRect(x, 0, 6, 3); c.fillStyle = '#ffb6cf'; c.fillRect(0, 0, 8, h); c.fillRect(w - 8, 0, 8, h); }, true); paperTex.repeat.set(1, 30);
+const ribbon = flat(RW * 2, 420, 2, std({ map: paperTex, roughness: 0.95, side: THREE.DoubleSide })); ribbon.receiveShadow = true; ribbon.visible = false;
+const spaceBg = ctex(512, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0a0524'); g.addColorStop(0.5, '#1a0b3d'); g.addColorStop(1, '#05030f'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (const [x, y, r, col] of [[120, 150, 170, '120,60,200'], [400, 330, 190, '30,110,200'], [300, 80, 120, '220,70,140']]) { const n = c.createRadialGradient(x, y, 5, x, y, r); n.addColorStop(0, `rgba(${col},.35)`); n.addColorStop(1, `rgba(${col},0)`); c.fillStyle = n; c.fillRect(0, 0, w, h); } for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,${200 + Math.random() * 55 | 0},${0.3 + Math.random() * 0.7})`; const r = Math.random() < 0.08 ? 1.6 : 0.8; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, r, 0, 7); c.fill(); } });
+const stars = (() => { const n = 500, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 6.283, v = Math.acos(rnd(-1, 1)), r = rnd(90, 190); a[i * 3] = Math.sin(v) * Math.cos(u) * r; a[i * 3 + 1] = Math.cos(v) * r; a[i * 3 + 2] = Math.sin(v) * Math.sin(u) * r; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff7d6', size: 2.2, sizeAttenuation: false, fog: false })); m.frustumCulled = false; m.visible = false; S.add(m); return m; })();
+const spinners = [];
+{ const sp = (o, z, len) => { put(o, z); items[items.length - 1].sp = true; if (len) o.userData.len = len; return o; };
+  const earthTex = ctex(256, 128, (c, w, h) => { c.fillStyle = '#2a7fd6'; c.fillRect(0, 0, w, h); c.fillStyle = '#58c26a'; for (let i = 0; i < 16; i++) { c.beginPath(); c.ellipse(Math.random() * w, 20 + Math.random() * (h - 40), 10 + Math.random() * 26, 6 + Math.random() * 16, Math.random() * 3, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 22; i++) { c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 22, 3 + Math.random() * 5, 0, 0, 7); c.fill(); } });
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(130, 40, 28), std({ map: earthTex, roughness: 0.8, emissive: 0x123a6a, emissiveIntensity: 0.5, fog: false })); earth.position.set(-95, -150, -(SPACE0 + 150)); sp(earth, earth.position.z, 400); spinners.push([earth, 0.03]);
+  const egg = new THREE.Mesh(new THREE.SphereGeometry(30, 32, 24), std({ color: '#6a3a1c', roughness: 0.18, fog: false })); egg.scale.set(1, 1.28, 1); egg.rotation.z = 0.5; egg.position.set(70, 48, -(SPACE0 + 300)); sp(egg, egg.position.z, 400);
+  const rollTP = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, RW * 2 + 1, 32), std({ color: '#fbfaf5', roughness: 0.95 })); rollTP.rotation.z = Math.PI / 2; rollTP.position.set(0, -10.02, -(SPACE0 + 2)); sp(rollTP, rollTP.position.z, 60); const core = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, RW * 2 + 1.4, 20), std({ color: '#b08a5e' })); rollTP.add(core);
+  const names = ['f_donut', 'f_onigiri', 'f_bun', 'f_tanghulu', 'f_drum', 'f_boba', 'f_sausage', 'f_bento'];
+  for (let s = SPACE0 + 40, i = 0; s < SPACE1 - 20; s += 38, i++) { const m = PROP[names[i % names.length]].clone(), sd = i % 2 ? 1 : -1; m.scale.setScalar(rnd(9, 16)); m.position.set(sd * rnd(20, 38), rnd(-6, 22), -s); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); sp(m, -s, 30); spinners.push([m, rnd(0.2, 0.5) * sd]); }
+  const ringM2 = bas({ color: '#ffe36b', fog: false }); for (let s = SPACE0 + 60; s < SPACE1 - 30; s += 70) { const m = new THREE.Mesh(new THREE.TorusGeometry(11, 0.35, 8, 40), ringM2); m.position.set(0, 4, -s); sp(m, -s); } }
 const pearlG = new THREE.SphereGeometry(1.15, 24, 16); pearlG.translate(0, 0.85, 0); const pearlM = std({ color: '#1c0f0a', roughness: 0.12 });
 const iceG = new THREE.BoxGeometry(1.8, 1.9, 1.8); iceG.translate(0, 0.75, 0); const iceM = std({ color: '#dff6ff', roughness: 0.05, transparent: true, opacity: 0.6 });
 const duckM = std({ color: '#ffd21e', roughness: 0.35 }), beakM = std({ color: '#ff7a1a', roughness: 0.4 }), eyeM = std({ color: '#111', roughness: 0.2 }), rollM = std({ color: '#fbfbf7', roughness: 0.9 });
 const duckG = [new THREE.SphereGeometry(0.85, 18, 12), new THREE.SphereGeometry(0.52, 16, 12), new THREE.ConeGeometry(0.2, 0.42, 10), new THREE.SphereGeometry(0.07, 8, 6)];
 const rollG = new THREE.CylinderGeometry(0.75, 0.75, 1.5, 20); rollG.rotateZ(Math.PI / 2); rollG.translate(0, 0.75, 0);
+const ballM = std({ color: '#f1e6d2', roughness: 0.4 }), rockG = new THREE.DodecahedronGeometry(1.15, 0), rockM = std({ color: '#7b6a8e', roughness: 0.85, flatShading: true }); rockG.translate(0, 0.9, 0);
 const OBX = {
   pearl: { d: [1.0, 1.0, 1.6], bounce: 1, make: () => new THREE.Mesh(pearlG, pearlM) },
   ice: { d: [0.95, 0.95, 1.9], make: () => { const m = new THREE.Mesh(iceG, iceM); m.rotation.y = Math.random(); return m; } },
   duck: { d: [0.85, 0.85, 1.5], bounce: 1, make: () => { const g = new THREE.Group(), b = new THREE.Mesh(duckG[0], duckM), h = new THREE.Mesh(duckG[1], duckM), k = new THREE.Mesh(duckG[2], beakM); b.position.y = 0.7; b.scale.set(1, 0.8, 1.15); h.position.set(0, 1.45, 0.5); k.position.set(0, 1.4, 1.05); k.rotation.x = Math.PI / 2; g.add(b, h, k); for (const sx of [-1, 1]) { const e = new THREE.Mesh(duckG[3], eyeM); e.position.set(sx * 0.22, 1.6, 0.92); g.add(e); } return g; } },
   roll: { d: [0.9, 0.75, 1.5], make: () => new THREE.Mesh(rollG, rollM) },
+  ball: { d: [1.0, 1.0, 1.7], bounce: 1, make: () => new THREE.Mesh(pearlG, ballM) },
+  rock: { d: [1.0, 1.0, 1.6], make: () => { const m = new THREE.Mesh(rockG, rockM); m.rotation.set(Math.random() * 3, Math.random() * 3, 0); return m; } },
 };
 let foods = [], obs = [], levelObjs = [], total = 0;
 function buildLevel() {
@@ -330,7 +351,7 @@ function buildLevel() {
       else { for (let i = 0; i < 3; i++) food(s + 6 + i * 3, LANES[l], 3.3); food(s + 15, LANES[l], 3.4, true); for (let i = 0; i < 2; i++) food(s + i * 3, LANES[l], 0.9); }
     }
   };
-  street(140, 300, 0); street(300, BOBA0 - 10, 1); street(BOBA1 + 20, PIPE0 - 30, 2); street(PIPE1 + 30, L - 70, 3);
+  street(140, 300, 0); street(300, BOBA0 - 10, 1); street(BOBA1 + 20, PIPE0 - 30, 2); street(SPACE1 + 30, L - 70, 3);
   // 珍奶河：一顆接一顆的珍珠，踩上去會彈，食物在空中
   { let c = 1; for (let i = 0; i < 4; i++) food(BOBA0 + 6 + i * 3.2, LANES[c], 0.9);
     for (let s = BOBA0 + 26, n = 0; s < BOBA1 - 30; s += 23, n++) {
@@ -346,6 +367,13 @@ function buildLevel() {
     if (n % 3 === 1) ob(s + 8, clamp(cx + (n % 2 ? 3.2 : -3.2), -5.6, 5.6), n % 2 ? 'duck' : 'roll');
     if (n % 6 === 2) { ob(s + 2, clamp(cx, -5, 5), 'duck'); [3.0, 4.0, 3.0].forEach((y, i) => food(s + 7 + i * 4, cx, y)); }
   }
+  // 太空：重力小，一跳飄很遠，食物排成大弧線
+  { let c = 2; for (let s = SPACE0 + 30, n = 0; s < SPACE1 - 46; s += 30, n++) {
+      const nx = clamp(c + (Math.random() < 0.5 ? -1 : 1), 0, 3);
+      for (let i = 0; i < 7; i++) food(s + i * 4, lerp(LANES[c], LANES[nx], i / 6), 0.9 + 4.2 * Math.sin(Math.PI * i / 6), i === 3 && n % 3 === 1);
+      if (n % 2 === 0) ob(s + 12, lerp(LANES[c], LANES[nx], 0.5), 'rock'); else ob(s + 14, LANES[(c + 2) % 4], 'ball');
+      if (n % 3 === 2) ob(s + 70, LANES[(nx + 2) % 4], 'ball', 6);
+      c = nx; } }
   for (let i = 0; i < 5; i++) for (const x of [-2, 2]) food(L - 62 + i * 3.4, x, 0.9);
   total = foods.reduce((a, f) => a + f.v, 0);
 }
@@ -361,7 +389,7 @@ const poopM = std({ color: '#8a5a33', roughness: 0.35 }), goldM = std({ color: '
 const poop = new THREE.Mesh(new THREE.BufferGeometry(), poopM); poop.frustumCulled = false; poop.castShadow = true; poop.visible = false; S.add(poop);
 let poopH = -1;
 function poopGeo(H) {   // 霜淇淋螺旋：越上面越細，最上面一個尖
-  const turns = 2.2 + H * 1.5, N = Math.ceil(turns * 26), M = 10, R0 = 0.5 + Math.min(H, 6) * 0.06, r0 = 0.36 + Math.min(H, 6) * 0.03, pos = [], idx = [];
+  const turns = 2.2 + H * 1.5, N = Math.ceil(turns * 26), M = 10, R0 = 0.5 + Math.min(H, 6) * 0.06, r0 = 0.24 + Math.min(H, 6) * 0.03, pos = [], idx = [];
   const P = t => { const a = t * turns * Math.PI * 2, k = Math.pow(1 - t, 0.55), R = R0 * k; return new THREE.Vector3(Math.cos(a) * R, r0 * 0.7 + t * H, Math.sin(a) * R); };
   for (let i = 0; i <= N; i++) { const t = i / N, c = P(t), tn = P(Math.min(1, t + 0.002)).sub(P(Math.max(0, t - 0.002))).normalize(), up = new THREE.Vector3(0, 1, 0), sx = new THREE.Vector3().crossVectors(up, tn).normalize(), sy = new THREE.Vector3().crossVectors(tn, sx), r = r0 * (i === N ? 0.02 : Math.pow(1 - t, 0.5) * 0.9 + 0.1) * (i === 0 ? 0.3 : 1);
     for (let j = 0; j < M; j++) { const b = j / M * Math.PI * 2; pos.push(c.x + (sx.x * Math.cos(b) + sy.x * Math.sin(b)) * r, c.y + (sx.y * Math.cos(b) + sy.y * Math.sin(b)) * r, c.z + (sx.z * Math.cos(b) + sy.z * Math.sin(b)) * r); } }
@@ -374,20 +402,88 @@ const parts = []; { const g = new THREE.SphereGeometry(0.3, 8, 6); for (let i = 
 let pi = 0; function puff(x, y, z, col, vx, vy, vz, life, size, grav) { const p = parts[pi = (pi + 1) % parts.length]; p.m.visible = true; p.m.position.set(x, y, z); p.m.material.color.set(col); p.v.set(vx, vy, vz); p.life = p.max = life; p.size = size; p.g = grav || 0; }
 
 /* ---------- 聲音 ---------- */
-let ac = null, muted = false, sfxBus = null;
-// 音效都先接到同一條；靜音或切到背景時整條切斷，已經排好還沒播的聲音就不會再響，之後的新聲音走新的一條
-function outNode() { if (!sfxBus) { sfxBus = ac.createGain(); sfxBus.connect(ac.destination); } return sfxBus; }
+let ac = null, muted = false, master = null, sfxBus = null, masterCtx = null;
+// 所有聲音先進總音量，再過一道限幅，調大聲也不會破音
+function outNode(music) { if (masterCtx !== ac) { masterCtx = ac; master = ac.createDynamicsCompressor(); master.threshold.value = -5; master.knee.value = 4; master.ratio.value = 14; master.attack.value = 0.002; master.release.value = 0.12; master.connect(ac.destination); sfxBus = null; } if (!sfxBus) { sfxBus = ac.createGain(); sfxBus.gain.value = 1.9; sfxBus.connect(master); } return music ? master : sfxBus; }
+// 靜音或切到背景時，把已經排好還沒播的音效整批切斷；之後的新聲音走新的一條
 function killSfx() { if (sfxBus) { try { sfxBus.disconnect(); } catch (e) {} sfxBus = null; } }
-function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); }
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); musicInit(); }
 function tone(f, d, type, vol, to, delay) { if (!ac || muted) return; const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(outNode()); o.start(t); o.stop(t + d + 0.02); }
 function noise(d, f0, f1, vol, delay) { if (!ac || muted) return; const t = ac.currentTime + (delay || 0), n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); src.connect(fl).connect(g).connect(outNode()); src.start(t); }
+/* ---------- 配樂：原創的追逐小曲，用程式即時編出來 ---------- */
+const NOTE = n => n === '-' ? 0 : 12 * (+n[1] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]];
+const MEL = [
+  'E5 G5 E5 C5 D5 E5 G5 -', 'A5 G5 E5 C5 D5 - - -', 'F5 A5 F5 C5 D5 F5 A5 -', 'G5 B5 A5 G5 D5 - G5 -',
+  'A5 C6 A5 E5 G5 A5 C6 -', 'A5 G5 F5 A5 C6 - - -', 'B5 A5 G5 D5 G5 A5 B5 D6', 'C6 - G5 - C6 - - -',
+  'C6 - C6 G5 - E5 G5 -', 'C6 - C6 G5 - E5 G5 -', 'A5 - A5 F5 - C5 F5 A5', 'G5 - B5 - D6 - B5 G5',
+  'E5 A5 C6 E6 - C6 A5 -', 'F5 A5 C6 F6 - C6 A5 -', 'D6 B5 G5 D6 B5 G5 A5 B5', 'C6 - - G5 C6 - - -',
+].map(b => b.split(' ').map(NOTE));
+const CHORD = { C: [36, [60, 64, 67]], F: [41, [60, 65, 69]], G: [43, [59, 62, 67]], Am: [45, [60, 64, 69]], Dm: [38, [62, 65, 69]], E: [40, [59, 64, 68]] };
+const PROG = { maj: ['C', 'C', 'F', 'G', 'Am', 'F', 'G', 'C'], min: ['Am', 'Am', 'F', 'G', 'F', 'Dm', 'E', 'Am'] };
+const STYLE = {
+  title: { bpm: 112, prog: 'maj', drum: 'soft', lead: 'soft', vol: 0.8 },
+  street: { bpm: 150, prog: 'maj', drum: 'ska', lead: 'brass' },
+  boba: { bpm: 146, prog: 'maj', drum: 'bounce', lead: 'mallet', tr: 5 },
+  pipe: { bpm: 158, prog: 'min', drum: 'four', lead: 'brass', lp: 2600, echo: 0.5 },
+  space: { bpm: 128, prog: 'maj', drum: 'half', lead: 'bell', tr: 2, echo: 0.6, arp: 1 },
+  sprint: { bpm: 172, prog: 'maj', drum: 'rush', lead: 'brass', tr: 2 },
+  push: { bpm: 180, prog: 'maj', drum: 'roll', lead: '', tr: 4 },
+  done: { bpm: 120, prog: 'maj', drum: 'soft', lead: 'mallet', tr: 0, vol: 0.9 },
+};
+let mBus = null, mLP = null, mSend = null, mNoise = null, mStep = 0, mNext = 0, mCur = 'title', mTimer = 0;
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicStyle() { if (st === 'run') return inBoba(s) ? 'boba' : inPipe(s) ? 'pipe' : inSpace(s) ? 'space' : s > SPACE1 ? 'sprint' : 'street'; return st === 'hop' || st === 'push' ? 'push' : st === 'done' ? 'done' : 'title'; }
+function musicInit() {
+  if (mBus || !ac) return;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(outNode(1));
+  mBus = ac.createGain(); mBus.gain.value = muted ? 0 : 0.44; mLP = ac.createBiquadFilter(); mLP.type = 'lowpass'; mLP.frequency.value = 16000; mBus.connect(mLP).connect(comp);
+  const dl = ac.createDelay(1), fb = ac.createGain(); dl.delayTime.value = 0.27; fb.gain.value = 0.32; mSend = ac.createGain(); mSend.gain.value = 0.2; mSend.connect(dl); dl.connect(fb).connect(dl); dl.connect(mBus);
+  const n = ac.sampleRate, b = ac.createBuffer(1, n, n), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; mNoise = b;
+  mNext = ac.currentTime + 0.08; mTimer = setInterval(musicTick, 40);
+}
+function mv(type, f, t, d, vol, o2) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (o2 && o2.to) o.frequency.exponentialRampToValueAtTime(o2.to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + ((o2 && o2.a) || 0.006)); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g); g.connect(mBus); if (o2 && o2.send) g.connect(mSend); o.start(t); o.stop(t + d + 0.03); }
+function mn(t, d, vol, type, freq) { const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = mNoise; fl.type = type; fl.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); src.connect(fl).connect(g).connect(mBus); src.start(t, Math.random() * 0.5, d + 0.02); }
+const kick = (t, v) => mv('sine', 155, t, 0.17, 0.95 * (v || 1), { to: 44, a: 0.002 }), snare = (t, v) => { mn(t, 0.13, 0.38 * (v || 1), 'bandpass', 1900); mv('triangle', 200, t, 0.07, 0.22 * (v || 1), { to: 150 }); }, hat = (t, v, open) => mn(t, open ? 0.11 : 0.035, 0.13 * (v || 1), 'highpass', 7500);
+function lead(kind, f, t, d) {
+  if (kind === 'brass') { mv('square', f, t, d, 0.085, { send: 1, a: 0.012 }); mv('sawtooth', f * 1.006, t, d, 0.05, { a: 0.012 }); mv('sawtooth', f * 0.5, t, d, 0.03); }
+  else if (kind === 'mallet') { mv('sine', f, t, Math.min(d, 0.3) + 0.12, 0.24, { send: 1, a: 0.002 }); mv('sine', f * 4, t, 0.05, 0.06, { a: 0.001 }); mv('triangle', f * 2, t, 0.12, 0.05); }
+  else if (kind === 'bell') { mv('sine', f, t, d + 0.5, 0.15, { send: 1, a: 0.003 }); mv('sine', f * 2.01, t, d + 0.25, 0.05, { send: 1 }); mv('sine', f * 3.0, t, 0.1, 0.03); }
+  else if (kind === 'soft') { mv('triangle', f, t, d + 0.1, 0.13, { send: 1, a: 0.02 }); }
+}
+function musicStep(i, t, S, dur) {
+  const bar = Math.floor(i / 16) % 16, pos = i % 16, tr = S.tr || 0, ch = CHORD[PROG[S.prog][bar % 8]], root = ch[0] + tr, d = S.drum, last = bar % 8 === 7;
+  if (d === 'ska') { if (pos === 0 || pos === 8 || (pos === 10 && bar % 2)) kick(t); if (pos === 4 || pos === 12) snare(t); if (pos % 4 === 2) hat(t, 1.2, true); else if (pos % 2 === 0) hat(t, 0.6); if (last && pos >= 12) snare(t, 0.5 + (pos - 12) * 0.15); }
+  else if (d === 'bounce') { if (pos === 0 || pos === 6 || pos === 8) kick(t, 0.85); if (pos === 4 || pos === 12) { snare(t, 0.6); mv('sine', 900, t, 0.05, 0.12, { to: 500 }); } if (pos % 2 === 0) hat(t, pos % 4 === 2 ? 1 : 0.5); if (pos === 14 && bar % 2) mv('sine', 300, t, 0.12, 0.2, { to: 700 }); }
+  else if (d === 'four') { if (pos % 4 === 0) kick(t); if (pos === 4 || pos === 12) snare(t, 0.9); hat(t, pos % 4 === 2 ? 1.1 : 0.45, pos % 4 === 2); }
+  else if (d === 'half') { if (pos === 0 || (pos === 10 && bar % 2)) kick(t, 0.8); if (pos === 8) snare(t, 0.7); if (pos % 4 === 0) hat(t, 0.5); }
+  else if (d === 'rush') { if (pos === 0 || pos === 6 || pos === 8 || pos === 14) kick(t); if (pos === 4 || pos === 12) snare(t); hat(t, pos % 2 ? 0.45 : 0.9, pos % 8 === 6); if (last && pos >= 8) snare(t, 0.4 + (pos - 8) * 0.08); }
+  else if (d === 'roll') { snare(t, 0.35 + (i % 32) / 32 * 0.6); if (pos % 4 === 0) kick(t); if (pos % 2 === 0) mv('sawtooth', mf(root + 12 + ((i % 32) >> 2)), t, dur * 1.8, 0.06); }
+  else if (d === 'soft') { if (pos === 0) kick(t, 0.5); if (pos === 8) hat(t, 0.8, true); if (pos % 4 === 0) hat(t, 0.35); }
+  // 貝斯
+  if (d === 'half' || d === 'soft') { if (pos === 0 || pos === 8) { const f = mf(root + (pos ? 7 : 0)); mv('triangle', f, t, dur * 7, 0.42); mv('sine', f, t, dur * 7, 0.2); } }
+  else if (pos % 2 === 0) { const f = mf(root + [0, 12, 7, 12, 0, 12, 7, 7][pos / 2]); mv('triangle', f, t, dur * 1.7, 0.46); mv('square', f, t, dur * 1.5, 0.05); }
+  // 和弦：反拍上刷，太空段改成琶音
+  if (S.arp) { if (pos % 2 === 0) { const n = ch[1][(pos / 2) % 3] + tr + (pos % 8 >= 6 ? 12 : 0); mv('sine', mf(n + 12), t, dur * 3, 0.07, { send: 1 }); } if (pos === 0) for (const n of ch[1]) mv('triangle', mf(n + tr), t, dur * 15, 0.05, { a: 0.3 }); }
+  else if (d !== 'roll' && (d === 'soft' ? pos === 4 || pos === 12 : pos % 4 === 2)) for (const n of ch[1]) mv('sawtooth', mf(n + tr), t, dur * 1.1, d === 'soft' ? 0.035 : 0.05);
+  // 主旋律
+  if (S.lead && pos % 2 === 0) { const b = MEL[bar], k = pos / 2, n = b[k]; if (n) { let len = 1; while (k + len < 8 && !b[k + len]) len++; lead(S.lead, mf(n + tr - (S.lead === 'soft' ? 12 : 0)), t, dur * 2 * len * 0.92); } }
+}
+function musicTick() {
+  if (!ac || !mBus) return; const now = ac.currentTime; if (mNext < now) mNext = now + 0.05;
+  while (mNext < now + 0.4) {
+    const want = musicStyle(); if (want !== mCur && (mStep % 16 === 0 || want === 'push' || want === 'done' || mCur === 'title' || mCur === 'done') ) { mCur = want; if (mStep % 16) mStep += 16 - mStep % 16; const S = STYLE[mCur]; mLP.frequency.setTargetAtTime(S.lp || 16000, mNext, 0.15); mSend.gain.setTargetAtTime(S.echo || 0.2, mNext, 0.1); mBus.gain.setTargetAtTime(muted ? 0 : 0.44 * (S.vol || 1), mNext, 0.1); }
+    const S = STYLE[mCur], dur = 60 / (S.bpm * (st === 'run' && dash > 0 ? 1.07 : 1)) / 4;
+    if (!muted) musicStep(mStep, mNext, S, dur);
+    mNext += dur; mStep++;
+  }
+}
 const sfx = { jump: () => tone(420, 0.14, 'square', 0.05, 760), jump2: () => tone(620, 0.16, 'square', 0.05, 1100), eat: n => tone(520 + Math.min(n, 12) * 45, 0.07, 'triangle', 0.12, 900 + Math.min(n, 12) * 45), hit: () => { tone(180, 0.22, 'sawtooth', 0.09, 60); noise(0.15, 900, 200, 0.14); }, boing: () => tone(240, 0.2, 'sine', 0.13, 700), smash: () => { noise(0.2, 1800, 300, 0.16); tone(240, 0.12, 'square', 0.06, 90); }, fart: () => { tone(110, 0.6, 'sawtooth', 0.13, 50); tone(150, 0.45, 'square', 0.05, 70); noise(0.5, 500, 150, 0.1); }, grunt: () => tone(140 + Math.random() * 40, 0.09, 'sawtooth', 0.07, 100), plop: () => tone(300, 0.12, 'sine', 0.14, 90), flush: () => noise(1.4, 2400, 300, 0.2, 0.2), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.11, 0, 0.12 * i)), go: () => { tone(330, 0.1, 'square', 0.06, 660); tone(660, 0.2, 'square', 0.06, 990, 0.1); } };
 
 /* ---------- 狀態 ---------- */
 let st = 'load', s = 0, x = 0, tx = 0, y = 0, vy = 0, jumps = 0, v = 0, eaten = 0, combo = 0, comboT = 0, gasv = 0, dash = 0, inv = 0, tumble = 0, spin = 0, time = 0, runT = 0, ph = 0, pushed = 0, target = 1, hopT = 0, tEnd = 0, camK = 0, sec = -1, hintStep = 0, hintT = 0, best = 0;
-const _o = new THREE.Object3D(); let wasPipe = false, camUp = 0; let hop0 = null, gapPen = 0, girlLag = 3.4, girlX = 2.6, chomp = 0, sayT = 3, sayI = 0; const SFIN = L + 10 - TOZ; const camP = new THREE.Vector3(0, 3, 8), camL = new THREE.Vector3();
+const _o = new THREE.Object3D(); let wasPipe = 0, camUp = 0; let hop0 = null, gapPen = 0, girlLag = 3.4, girlX = 2.6, chomp = 0, sayT = 3, sayI = 0; const SFIN = L + 10 - TOZ; const camP = new THREE.Vector3(0, 3, 8), camL = new THREE.Vector3();
 try { best = +localStorage.getItem('wangwang3d-best') || 0; } catch (e) {}
-const SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], [PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '最後衝刺', '馬桶車就在前面']];
+const SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], [PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '憋不住了', '肚子越來越脹…'], [SPACE0, '放屁上太空', '重力變小，跳起來會飄很久'], [SPACE1, '最後衝刺', '馬桶車就在前面']];
 
 function reset(run) {
   buildLevel();
@@ -444,7 +540,7 @@ addEventListener('keyup', e => { keys[e.code] = 0; });
 $('go').addEventListener('click', start);
 $('dash').addEventListener('pointerdown', e => { e.stopPropagation(); doDash(); });
 $('again').addEventListener('click', () => { audio(); reset(true); });
-$('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) killSfx(); audio(); });
+$('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) killSfx(); audio(); if (mBus) mBus.gain.setTargetAtTime(muted ? 0 : 0.44 * (STYLE[mCur].vol || 1), ac.currentTime, 0.05); });
 
 /* ---------- 更新 ---------- */
 function update(dt) {
@@ -463,12 +559,13 @@ function update(dt) {
     if (dash > 0) { dash -= dt; vt *= 1.65; for (let i = 0; i < 2; i++) puff(x + rnd(-0.3, 0.3), y + 0.8, -s + 1, Math.random() < 0.5 ? '#cfe58a' : '#f3f0b0', rnd(-1.5, 1.5), rnd(0, 1.5), 2, 0.34, 0.6); }
     if (tumble > 0) { tumble -= dt; vt *= 0.4; }
     if (inPipe(s)) vt *= 1.22;
+    if (inSpace(s)) { vt *= 1.1; if (Math.random() < 0.6) puff(x + rnd(-0.25, 0.25), y + 0.7, -s + 1.1, Math.random() < 0.5 ? '#b8f27a' : '#e9f7a8', rnd(-0.8, 0.8), rnd(-0.3, 0.8), 3, 0.5, 0.55); }
     if (inBoba(s) && y <= 0 && dash <= 0) { vt *= 0.8; if (Math.random() < 0.5) puff(x + rnd(-0.5, 0.5), 0.5, -s + 0.4, '#f1dcbb', rnd(-2, 2), rnd(2, 4.5), 3, 0.4, 0.45, 12); }
     if (inv > 0) inv -= dt;
     v += (vt - v) * Math.min(1, dt * (vt > v ? 2.2 : 7));
     s += v * dt;
     const px = x; x += (tx - x) * Math.min(1, dt * 14);
-    if (y > 0) { vy -= 27 * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; jumps = 0; for (let i = 0; i < 3; i++) puff(x + rnd(-0.5, 0.5), 0.2, -s + 0.3, '#d8ccb8', rnd(-1.5, 1.5), 1, 3, 0.35, 0.7); } }
+    if (y > 0) { vy -= (inSpace(s) ? 11 : 27) * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; jumps = 0; for (let i = 0; i < 3; i++) puff(x + rnd(-0.5, 0.5), 0.2, -s + 0.3, '#d8ccb8', rnd(-1.5, 1.5), 1, 3, 0.35, 0.7); } }
     if (spin > 0) spin = Math.max(0, spin - dt * 2.2);
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
     // 吃
@@ -535,14 +632,17 @@ function update(dt) {
 const SAY = ['汪汪——！', '等等我啦！', '不要亂吃！', '那不是你的馬桶！', '回來——！', '吃那麼多會拉肚子！'];
 function place(dt) {
   const pz = -s, onTop = st === 'push' || st === 'done', title = st === 'title', run = st === 'run';
-  const pipe = inPipe(s) && (run || st === 'hop');
-  if (pipe) { const e = clamp(Math.min(s - PIPE0, PIPE1 - s) / 50, 0, 1); uBend.value.set(0.0013 * Math.sin((s - PIPE0) / 46) * e, 0.0009 * Math.sin((s - PIPE0) / 31 + 1) * e); }
-  else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : (s - PIPE1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
-  if (pipe !== wasPipe) { wasPipe = pipe; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); S.background = pipe ? pipeBg : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : FOG); S.fog.near = pipe ? 40 : 70; S.fog.far = pipe ? 200 : 270; sun.intensity = pipe ? 0 : 4.2; hemi.intensity = pipe ? 1.5 : 1.0; if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (run) pop('衝出來了！'); }
-  road.visible = walkL.visible = walkR.visible = ground.visible = !pipe; tube.visible = pipe;
+  const pipe = inPipe(s) && (run || st === 'hop'), space = inSpace(s) && run, mode = pipe ? 1 : space ? 2 : 0;
+  if (space) { const e = clamp(Math.min(s - SPACE0, SPACE1 - s) / 60, 0, 1); uBend.value.set(0.0016 * Math.sin((s - SPACE0) / 58) * e, (-0.0011 + 0.0013 * Math.sin((s - SPACE0) / 44)) * e); }
+  else if (pipe) { const e = clamp(Math.min(s - PIPE0, PIPE1 - s) / 50, 0, 1); uBend.value.set(0.0013 * Math.sin((s - PIPE0) / 46) * e, 0.0009 * Math.sin((s - PIPE0) / 31 + 1) * e); }
+  else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : s < SPACE0 ? Math.min(s - PIPE1, SPACE0 - s) / 12 : (s - SPACE1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
+  if (mode !== wasPipe) { const from = wasPipe; wasPipe = mode; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    S.background = pipe ? pipeBg : space ? spaceBg : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : space ? '#140a30' : FOG); S.fog.near = pipe ? 40 : space ? 70 : 46; S.fog.far = pipe ? 200 : space ? 330 : 250; sun.intensity = pipe ? 0 : space ? 3.4 : 4.2; hemi.intensity = pipe ? 1.5 : space ? 1.25 : 1.0;
+    if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (run) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
+  road.visible = walkL.visible = walkR.visible = ground.visible = sunGlow.visible = mode === 0; tube.visible = pipe; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
   road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
   roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = time * 0.15; uT.value = time; vortex.rotation.z = -time * 2.5;
-  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len; }
+  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len && (space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 - 6 : !it.sp); }
   for (const f of foods) { if (!f.on) f.o.visible = false; else if (f.o.visible) { f.o.userData.m.rotation.y = time * 2.6 + f.ph; const yy = f.y + Math.sin(time * 4 + f.ph) * 0.12; if (inPipe(f.s)) mapP(f.o, f.x, yy, -f.s); else f.o.position.y = yy; } }
   for (const o of obs) if (o.gone) o.o.visible = false;
   sun.target.position.set(0, 0, pz - 8); sun.position.copy(sun.target.position).add(SUNOFF); sun.target.updateMatrixWorld();
@@ -630,6 +730,8 @@ function place(dt) {
 
 /* ---------- 開始 ---------- */
 reset(false); camP.set(1.9, 1.5, -5.4); camL.set(0.6, 1.5, 0); place(0.016);
+// 暖機：把水管、太空這些後面才出現的東西先畫一次，進場景那一刻才不會卡
+{ const vis = items.map(it => it.o.visible), bg = S.background; for (const it of items) it.o.visible = true; tube.visible = ribbon.visible = stars.visible = true; for (const b of [pipeBg, spaceBg, bg]) { S.background = b; R.render(S, cam); } items.forEach((it, i) => { it.o.visible = vis[i]; }); tube.visible = ribbon.visible = stars.visible = false; place(0.016); R.render(S, cam); }
 R.render(S, cam);
 $('load').style.display = 'none';
 let last = 0, paused = false;
@@ -637,7 +739,7 @@ document.addEventListener('visibilitychange', () => { paused = document.hidden; 
 function frame(t) { if (!window.__manual) { const dt = Math.min(0.04, last ? (t - last) / 1000 : 0.016); last = t; if (!paused) { update(dt); R.render(S, cam); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__dbg = { R, S, sun, cam, road, dog, THREE };
-window.__game = { get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
+window.__game = { audio, async renderMusic(k, sec) { const keep = [ac, mBus, mLP, mSend, mNoise, mTimer]; ac = new OfflineAudioContext(1, 44100 * sec, 44100); mBus = null; musicInit(); clearInterval(mTimer); const S = STYLE[k], dur = 60 / S.bpm / 4; mLP.frequency.value = S.lp || 16000; mSend.gain.value = S.echo || 0.2; for (let i = 0, tt = 0.05; tt < sec - 0.5; i++, tt += dur) musicStep(i, tt, S, dur); const buf = await ac.startRendering(), a = buf.getChannelData(0); let pk = 0, sq = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pk) pk = v; sq += v * v; } [ac, mBus, mLP, mSend, mNoise, mTimer] = keep; return { pk: +pk.toFixed(3), rms: +Math.sqrt(sq / a.length).toFixed(3), pcm: k === 'street' ? Array.from(a.subarray(0, 44100 * Math.min(sec, 14)), v => Math.round(v * 32767)) : 0 }; }, musicTest() { audio(); const out = {}; for (const k in STYLE) { for (let i = 0; i < 256; i++) musicStep(i, ac.currentTime + 0.5 + i * 0.001, STYLE[k], 0.1); out[k] = 1; } return out; }, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
 </script>
 <script src="../../register-sw.js" defer></script>
 </body>

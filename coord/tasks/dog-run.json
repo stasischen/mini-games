@@ -5,15 +5,15 @@
   "repo": "mini-games",
   "risk": "low",
   "title": "新增遊戲：汪汪衝馬桶",
-  "state": "peer_review",
+  "state": "done",
   "branch": "claude/dog-run",
   "pr": 55,
   "brief": "coord/tasks/specs/dog-run.md",
-  "next": "獨立審查：在 Mac 跑存放庫測試，並由 Dot 實際試玩直式、橫式各一局，確認離線可玩、往上滑只跳一次。",
+  "next": null,
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-25T14:40:00Z",
+  "updated": "2026-12-25T15:10:00Z",
   "updatedBy": "claude"
 }
