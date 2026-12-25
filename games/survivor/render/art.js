@@ -122,12 +122,14 @@
     const radius=Math.max(0,shape.radius||0),outer=radius+(shape.type==='ring'?(shape.thickness||0):0);
     return {x:origin.x-outer,y:origin.y-outer,width:outer*2,height:outer*2,radius:outer,angle,
       ...(shape.type==='line'?{x:origin.x,y:origin.y-radius,width:shape.length,height:radius*2}:{}),
+      ...(shape.type==='capsule'?{width:shape.length+radius*2}:{}),
       origin:{x:origin.x,y:origin.y},target:{x:origin.x+Math.cos(angle)*(shape.length||radius),y:origin.y+Math.sin(angle)*(shape.length||radius)},shape:copy(shape)};
   }
   function clipShape(g,options) {
     const s=options.shape,o=options.origin;if(!s||!o)return;
     g.save();g.translate(o.x,o.y);g.rotate(options.angle||0);g.beginPath();
     if(s.type==='line')g.rect(0,-s.radius,s.length,s.radius*2);
+    else if(s.type==='capsule'){g.arc(0,0,s.radius,Math.PI/2,Math.PI*1.5);g.arc(s.length,0,s.radius,-Math.PI/2,Math.PI/2);g.closePath();}
     else if(s.type==='sector'){g.moveTo(0,0);g.arc(0,0,s.radius,-s.angle*Math.PI/360,s.angle*Math.PI/360);g.closePath();}
     else if(s.type==='ring'){
       const start=(s.gap||0)/2,end=Math.PI*2-start,outer=s.radius+(s.thickness||0),inner=Math.max(0,s.radius-(s.thickness||0));

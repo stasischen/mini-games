@@ -29,6 +29,8 @@ globalThis.SurvivorTrialRules=(()=>{
   function contains(shape,origin,angle,target) {
     const dx=target.x-origin.x,dy=target.y-origin.y,d=Math.hypot(dx,dy),r=target.r||0;
     if(shape.type==='line') {const forward=dx*Math.cos(angle)+dy*Math.sin(angle),side=-dx*Math.sin(angle)+dy*Math.cos(angle);return forward>=-r&&forward<=shape.length+r&&Math.abs(side)<=shape.radius+r;}
+    // 膠囊：一個圓沿直線掃過的範圍，前後都是半圓。
+    if(shape.type==='capsule'){const forward=Math.max(0,Math.min(shape.length,dx*Math.cos(angle)+dy*Math.sin(angle)));return Math.hypot(dx-Math.cos(angle)*forward,dy-Math.sin(angle)*forward)<=shape.radius+r;}
     if(d>shape.radius+r)return false;
     if(shape.type!=='sector'||d<=r)return true;
     const diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));

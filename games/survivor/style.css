@@ -373,3 +373,12 @@ button { transition:background-color .15s, border-color .15s; }
 .trial-choice img { width:96px; height:96px; padding:0; }
 /* 暫停時清單很長，繼續鈕固定貼在底部。 */
 .message-card:not([data-mode="ready"]) > .start-button { position:sticky; bottom:0; z-index:2; }
+/* 訓導處魔王變多：矮螢幕縮小頭像，讓全部選項和回家鈕一次看得到。 */
+.game-shell[data-short~="compact"] .trial-panel { padding:12px 10px; }
+.game-shell[data-short~="compact"] .trial-choices { gap:12px 6px; margin:12px 0; }
+.game-shell[data-short~="compact"] .trial-choice { width:88px; gap:6px; font-size:12px; }
+.game-shell[data-short~="compact"] .trial-choice img { width:68px; height:68px; }
+/* 魔王試煉橫拿時血條放左上角，右邊的場地和技能鍵不被蓋住。 */
+@media (orientation:landscape) {
+  body.boss-trial .game-shell[data-short~="compact"] .boss-hud { top:max(10px,var(--safe-top)); left:max(10px,var(--safe-left)); right:auto; transform:none; }
+}

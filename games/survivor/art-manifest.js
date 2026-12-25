@@ -240,6 +240,9 @@ SurvivorArtManifest.assets['effect/weakpoint']={...JSON.parse(JSON.stringify(Sur
 SurvivorArtManifest.assets['character/assassin']={...JSON.parse(JSON.stringify(SurvivorArtManifest.assets['character/gatekeeper'])),sheet:'art/characters/assassin.png',placeholder:{body:'#776b98',outline:'#272638',eyes:'#fff5df'},anchors:{weakpoint:[.5,.5]}};
 for(const id of ['gatekeeper','frost-twin','fire-twin','winged','assassin'])SurvivorArtManifest.assets['character/'+id].renderId='character/'+id;
 for(const id of ['blade-combo','shadowstep','kunai-slide','kunai','white-flash'])SurvivorArtManifest.assets['move/'+id]={...JSON.parse(JSON.stringify(SurvivorArtManifest.assets['move/feather'])),sheet:null,palette:id==='white-flash'?['#ffffff','#fff0c5','#3f344e']:['#fff0d5','#655582','#302c41']};
+// 石膏像、老電視、吉祥物都由紙卡畫風直接畫，沒有外部圖檔；-open 是露出弱點時的樣子。
+for(const [id,body] of [['stone-hands','#e9e4d8'],['plaster-hand','#e9e4d8'],['eye-cube','#a9713f'],['eye-cube-open','#a9713f'],['mask-statue','#f8c331'],['mask-statue-open','#f8c331']])SurvivorArtManifest.assets['character/'+id]={...JSON.parse(JSON.stringify(SurvivorArtManifest.assets['character/assassin'])),sheet:null,placeholder:{body,outline:'#221a24',eyes:'#e23a2e'},renderId:'character/'+id};
+for(const id of ['hand-slam','hand-clap','cube-roll','eye-laser','mask-rush','mask-hug'])SurvivorArtManifest.assets['move/'+id]={...JSON.parse(JSON.stringify(SurvivorArtManifest.assets['move/feather'])),sheet:null};
 SurvivorArtManifest.assets['effect/weakpoint-red']={...JSON.parse(JSON.stringify(SurvivorArtManifest.assets['effect/weakpoint'])),palette:['#ff4568','#fff0a5','#ffb85b']};
 
 // Shared melee accents: school color follows the equipped build, silhouette follows weapon.
