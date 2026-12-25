@@ -375,6 +375,7 @@ function buildLevel() {
       if (n % 3 === 2) ob(s + 70, LANES[(nx + 2) % 4], 'ball', 6);
       c = nx; } }
   for (let i = 0; i < 5; i++) for (const x of [-2, 2]) food(L - 62 + i * 3.4, x, 0.9);
+  foods.sort((a, b) => a.s - b.s);   // update() 掃到太遠的就停，所以一定要照距離排好
   total = foods.reduce((a, f) => a + f.v, 0);
 }
 
@@ -519,7 +520,8 @@ function tapPush() {
   puff(rnd(-0.8, 0.8), y - 0.3, -SFIN, '#b98d5c', rnd(-2, 2), rnd(0, 1.5), rnd(-1, 1), 0.7, 0.6);
 }
 let squash = 0, shake = 0, fwT = 0;
-const towerH = () => pushed <= 0 ? 0 : 0.6 + pushed * 0.02;
+const GOLD = 0.8;
+const towerH = () => pushed <= 0 ? 0 : 0.5 + 6 * pushed / Math.max(1, total);   // 高度看吃到幾成，全吃約 6.5 公尺
 
 /* ---------- 操作 ---------- */
 let pd = null;   // 第一根手指管左右；往上滑、點一下、或另一根手指點，都是跳
@@ -573,7 +575,7 @@ function update(dt) {
       if (!f.on) continue; const dz = f.s - s; if (dz > 60) break; if (dz < -3) { continue; }
       if (dash > 0 && dz < 12 && Math.abs(f.x - x) < 3.4) { f.x += (x - f.x) * Math.min(1, dt * 7); f.y += (y + 0.9 - f.y) * Math.min(1, dt * 7); f.o.position.x = f.x; }
       if (Math.abs(dz) < 1.5 && Math.abs(f.x - x) < 1.25 && Math.abs(f.y - (y + 0.9)) < 1.5) {
-        f.on = false; f.o.visible = false; chomp = 0.22; eaten += f.v; combo++; comboT = 1; gasv = Math.min(100, gasv + (f.v > 1 ? 5 : 1.7)); sfx.eat(combo); bump();
+        f.on = false; f.o.visible = false; chomp = 0.22; eaten += f.v; combo++; comboT = 1; gasv = Math.min(100, gasv + (f.v > 1 ? 3 : 1)); sfx.eat(combo); bump();
         if (f.v > 1) pop('便當！＋3'); else if (combo % 8 === 0) pop(combo + ' 連吃！');
         for (let i = 0; i < 3; i++) puff(f.x, f.y, -s - 0.5, '#ffe9a8', rnd(-2, 2), rnd(1, 3), 4, 0.3, 0.45);
       }
@@ -585,7 +587,7 @@ function update(dt) {
       if (o.vz && o.s - s < 150) { o.s -= o.vz * dt; o.o.position.z = -o.s; o.it.z = -o.s; o.o.rotation.x += dt * o.vz * 0.8; }
       if (o.sq > 0) { o.sq = Math.max(0, o.sq - dt * 4); o.o.scale.y = 1 - Math.sin(o.sq * Math.PI) * 0.35; }
       const dz = o.s - s; if (dz > 30 || dz < -4) continue;
-      if (o.bounce && Math.abs(dz) < o.hz + 0.9 && Math.abs(o.x - x) < o.hx + 0.75 && y < o.h + 0.6 && vy <= 0.5 && !o.nb) { const top = y >= o.h * 0.4; vy = top ? 12 : 9; y = Math.max(y, 0.3); jumps = 1; v += top ? 5 : 0; gasv = Math.min(100, gasv + (top ? 5 : 1)); o.sq = 1; o.nb = 1; setTimeout(() => { o.nb = 0; }, 500); sfx.boing(); if (top) pop(['彈！', '咚！', 'Q 彈！'][(Math.random() * 3) | 0]); continue; }
+      if (o.bounce && Math.abs(dz) < o.hz + 0.9 && Math.abs(o.x - x) < o.hx + 0.75 && y < o.h + 0.6 && vy <= 0.5 && !o.nb) { const top = y >= o.h * 0.4; vy = top ? 12 : 9; y = Math.max(y, 0.3); jumps = 1; v += top ? 5 : 0; gasv = Math.min(100, gasv + (top ? 3 : 1)); o.sq = 1; o.nb = 1; setTimeout(() => { o.nb = 0; }, 500); sfx.boing(); if (top) pop(['彈！', '咚！', 'Q 彈！'][(Math.random() * 3) | 0]); continue; }
       if (o.bounce) continue;
       if (Math.abs(dz) < o.hz + 0.55 && Math.abs(o.x - x) < o.hx + 0.45 && y < o.h * 0.82) {
         if (dash > 0) { o.on = false; o.fly = [(o.x >= x ? 1 : -1) * rnd(5, 10), rnd(9, 13)]; sfx.smash(); pop(['擋路！', '借過！', '讓開讓開！'][(Math.random() * 3) | 0]); gasv = Math.min(100, gasv + 2); continue; }
@@ -617,10 +619,10 @@ function update(dt) {
         st = 'done'; tEnd = time; $('push').hidden = true; sfx.flush(); sfx.win();
         const pct = eaten / total, cols = ['#ff8fa3', '#ffd166', '#7bdff2', '#b2f7a1', '#c8a2ff'];
         for (let i = 0; i < 50; i++) puff(rnd(-1, 1), y + 1.5, -SFIN, cols[i % 5], rnd(-6, 6), rnd(4, 12), rnd(-3, 5), rnd(1.4, 2.4), 0.5, 12);
-        const g = eaten === 0 ? '空空的…' : pct < 0.2 ? '小小一粒' : pct < 0.45 ? '健康香蕉' : pct < 0.7 ? '霜淇淋級' : pct < 0.9 ? '便便高塔' : '傳說黃金便';
-        poop.material = pct >= 0.9 ? goldM : poopM;
+        const g = eaten === 0 ? '空空的…' : pct < 0.15 ? '小小一粒' : pct < 0.4 ? '健康香蕉' : pct < 0.6 ? '霜淇淋級' : pct < GOLD ? '便便高塔' : '傳說黃金便';
+        poop.material = pct >= GOLD ? goldM : poopM;
         const isBest = eaten > best; if (isBest) { best = eaten; try { localStorage.setItem('wangwang3d-best', String(best)); } catch (e) {} }
-        $('grade').textContent = (pct >= 0.9 ? '✨ ' : '') + g + (pct >= 0.9 ? ' ✨' : '');
+        $('grade').textContent = (pct >= GOLD ? '✨ ' : '') + g + (pct >= GOLD ? ' ✨' : '');
         $('stats').textContent = '吃了 ' + eaten + ' / ' + total + ' 個，便便 ' + towerH().toFixed(1) + ' 公尺，' + runT.toFixed(1) + ' 秒' + (isBest && eaten > 0 ? '，新紀錄！' : best ? '（最多 ' + best + ' 個）' : '');
         setTimeout(() => { if (st === 'done') $('result').hidden = false; }, 1200);
       }
@@ -739,7 +741,7 @@ document.addEventListener('visibilitychange', () => { paused = document.hidden; 
 function frame(t) { if (!window.__manual) { const dt = Math.min(0.04, last ? (t - last) / 1000 : 0.016); last = t; if (!paused) { update(dt); R.render(S, cam); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__dbg = { R, S, sun, cam, road, dog, THREE };
-window.__game = { audio, async renderMusic(k, sec) { const keep = [ac, mBus, mLP, mSend, mNoise, mTimer]; ac = new OfflineAudioContext(1, 44100 * sec, 44100); mBus = null; musicInit(); clearInterval(mTimer); const S = STYLE[k], dur = 60 / S.bpm / 4; mLP.frequency.value = S.lp || 16000; mSend.gain.value = S.echo || 0.2; for (let i = 0, tt = 0.05; tt < sec - 0.5; i++, tt += dur) musicStep(i, tt, S, dur); const buf = await ac.startRendering(), a = buf.getChannelData(0); let pk = 0, sq = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pk) pk = v; sq += v * v; } [ac, mBus, mLP, mSend, mNoise, mTimer] = keep; return { pk: +pk.toFixed(3), rms: +Math.sqrt(sq / a.length).toFixed(3), pcm: k === 'street' ? Array.from(a.subarray(0, 44100 * Math.min(sec, 14)), v => Math.round(v * 32767)) : 0 }; }, musicTest() { audio(); const out = {}; for (const k in STYLE) { for (let i = 0; i < 256; i++) musicStep(i, ac.currentTime + 0.5 + i * 0.001, STYLE[k], 0.1); out[k] = 1; } return out; }, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
+window.__game = { get sections() { const o = {}; for (const f of foods) { const k = inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, async renderMusic(k, sec) { const keep = [ac, mBus, mLP, mSend, mNoise, mTimer]; ac = new OfflineAudioContext(1, 44100 * sec, 44100); mBus = null; musicInit(); clearInterval(mTimer); const S = STYLE[k], dur = 60 / S.bpm / 4; mLP.frequency.value = S.lp || 16000; mSend.gain.value = S.echo || 0.2; for (let i = 0, tt = 0.05; tt < sec - 0.5; i++, tt += dur) musicStep(i, tt, S, dur); const buf = await ac.startRendering(), a = buf.getChannelData(0); let pk = 0, sq = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pk) pk = v; sq += v * v; } [ac, mBus, mLP, mSend, mNoise, mTimer] = keep; return { pk: +pk.toFixed(3), rms: +Math.sqrt(sq / a.length).toFixed(3), pcm: k === 'street' ? Array.from(a.subarray(0, 44100 * Math.min(sec, 14)), v => Math.round(v * 32767)) : 0 }; }, musicTest() { audio(); const out = {}; for (const k in STYLE) { for (let i = 0; i < 256; i++) musicStep(i, ac.currentTime + 0.5 + i * 0.001, STYLE[k], 0.1); out[k] = 1; } return out; }, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
 </script>
 <script src="../../register-sw.js" defer></script>
 </body>

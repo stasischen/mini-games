@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "id": "dog-run-music",
-  "owner": "codex",
+  "owner": "claude",
   "repo": "mini-games",
   "risk": "low",
   "title": "汪汪衝馬桶：配樂、放屁上太空、街道修飾",
   "state": "peer_review",
   "branch": "claude/dog-run-music",
-  "pr": null,
+  "pr": 56,
   "brief": "coord/tasks/specs/dog-run-music.md",
-  "next": "獨立審查：Mac 錄音檢查配樂（不斷音、不破音、靜音和進背景會停），並由 Dot 實際試玩直式、橫式各一局，確認太空場景進出正常。",
+  "next": "獨立審查：Mac 跑 node games/dog-run/tools/test-foods.cjs 和存放庫測試、錄音檢查配樂，並由 Dot 實際試玩直式、橫式各一局，確認每一段的食物都吃得到、太空場景進出正常。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-25T15:10:00Z",
+  "updated": "2026-12-25T15:30:00Z",
   "updatedBy": "claude",
   "dependsOn": [
     "dog-run"
