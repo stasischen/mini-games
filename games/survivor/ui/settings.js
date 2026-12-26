@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function startAudio() { Survivor.audio.unlock(); }
 function playSound(id) { return Survivor.audio.play(id); }
 

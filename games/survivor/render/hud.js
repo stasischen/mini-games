@@ -17,7 +17,10 @@ function setupArcadeHud() {
   const makeCounter=(icon,kind)=>{const item=document.createElement('span');item.className=`hud-counter hud-counter-${kind}`;const symbol=document.createElement('span');symbol.className='hud-counter-symbol';symbol.innerHTML=SurvivorIcons.html(icon);const value=document.createElement('b');value.textContent='0';item.append(symbol,value);counters.appendChild(item);return value;};
   hudKillCount=makeCounter('monster','kills');hudGemCount=makeCounter('gem','gems');hud.appendChild(counters);
 }
-setupArcadeHud();
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+  globalThis.resumeSurvivor = setupArcadeHud;
+  document.write('<script src="startup.js"><\/script>');
+} else setupArcadeHud();
 
 // Read presentation data only; never change encounter actors or legacy armor.
 function bossHudEntries() {

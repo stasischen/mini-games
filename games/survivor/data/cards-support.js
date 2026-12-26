@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Original card indices keep offer ordering and existing works unchanged.
 SURVIVOR_DEFAULTS.cards[0] = {
   "id": "big-water",
@@ -388,3 +394,4 @@ SURVIVOR_DEFAULTS.cards[48] = {
   ],
   "descriptionSword": SurvivorZh['cards.item-cookie'].descriptionSword
 };
+})();

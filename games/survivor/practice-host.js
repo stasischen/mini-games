@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 每個小場景各有獨立引擎；只傳已驗證的作品資料，不存檔。
 globalThis.SurvivorPractice = (()=>{
   let full=null;

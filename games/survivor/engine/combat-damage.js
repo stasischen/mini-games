@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function targetVisible(target) {
   const x = deltaX(target.x, state.cameraX + state.width / 2);
   const y = deltaY(target.y, state.cameraY + state.height / 2);

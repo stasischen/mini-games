@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 引擎無關積木：輸入世界座標、秒、固定抽樣；回傳可序列化結果。
 globalThis.SurvivorTrialRules=(()=>{
   function boundary(body,arena) {
@@ -79,7 +81,7 @@ function startTrial(id,weaponId=null) {
   state.lastTime=performance.now();updateHud();updateCamera();updateActionControls();scheduleFrame();
 }
 function trialMenu(message=MGI18N.t('index.trialTitle'),data=null) {
-  if(data) {const checked=SurvivorData.validate(data);if(!checked.valid)return;trialDraft=SurvivorData.display(checked.data).gallery;}
+  if(data) {const checked=SurvivorData.validate(data);if(!checked.valid)return;trialDraft=(SurvivorData.display?.(checked.data) ?? checked.data).gallery;}
   const maker=document.getElementById('makerPanel');
   if(maker&&!maker.hidden){trialReturnToMaker=true;maker.hidden=true;}
   if(globalThis.SurvivorPractice)SurvivorPractice.close();

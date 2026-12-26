@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Authoritative default weapons data; Maker edits copies through SurvivorData.
 SURVIVOR_DEFAULTS.weapons = [
   {
@@ -228,3 +234,4 @@ SURVIVOR_DEFAULTS.weapons = [
     }
   }
 ];
+})();

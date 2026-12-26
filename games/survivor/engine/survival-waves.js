@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Survival-only pressure. Authored single-weapon works and trials retain their original pacing.
 globalThis.SurvivorWaves=(()=>{
   const rows=[
@@ -80,3 +86,4 @@ globalThis.SurvivorWaves=(()=>{
   return {rows,formations,formation,placement,enabled,current,limit,allowed,pick,update,spawnBatch,decorate,bodyScale,bossTime};
 })();
 Survivor.engine=Survivor.engine||{};Survivor.engine['survival-waves']=SurvivorWaves;
+})();

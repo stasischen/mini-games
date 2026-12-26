@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 六個學校場景。每塊地由座標決定，鏡頭移動不會重畫；波數只多疊一層天色。
 globalThis.SurvivorEnvironment=(()=>{
   const cache=new Map(),capacity=32,RES=1.5;

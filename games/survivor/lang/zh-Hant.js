@@ -128,6 +128,7 @@ globalThis.SurvivorZh = {
 };
 
 MGI18N.add('survivor', 'zh-Hant', {
+  'loadError': "遊戲尚未載入完成，請連上網路後重新整理。",
   'defaults': SurvivorZh,
   'manual': {
     'water-ball': "手動發射水球；每第三發特別大顆，破掉會濺到旁邊；站定聚氣發射穿透水球。",

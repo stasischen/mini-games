@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Core player settings and shared rules. Load the complete data/manifest.js before schema.js.
 // schoolRules units: docs/survivor-school-redesign-validation.md.
 globalThis.SURVIVOR_DEFAULTS = {
@@ -257,3 +263,4 @@ globalThis.SURVIVOR_DEFAULTS = {
   },
   "cards": []
 };
+})();

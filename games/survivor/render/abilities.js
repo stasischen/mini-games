@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 秘技和大招。位置與半徑都讀正在生效的物件；敵人的預警另外用紅色畫。
 function drawSurvivalAbilities(){
   if(!state.abilities||!state.loadout)return;

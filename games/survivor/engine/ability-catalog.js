@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Survival ability data. The only level table; UI and combat read the same rows.
 globalThis.SurvivorAbilityCatalog=(()=>{
   const secret=(id,name,school,kind,shape,base={})=>({id,name,school,kind,shape,ability:'secret',icon:id,base:{damage:1.5,radius:95,cooldown:10,duration:3,pulse:.7,...base}});
@@ -24,3 +30,4 @@ globalThis.SurvivorAbilityCatalog=(()=>{
   return {all,get,level};
 })();
 Survivor.engine=Survivor.engine||{};Survivor.engine['ability-catalog']=SurvivorAbilityCatalog;
+})();

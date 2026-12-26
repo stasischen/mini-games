@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function bossAirHeight() {
   const leap=state.bossMoves.find(m=>bossKind(m)==='leap' && m.active && !m.recovery);
   if(leap)return Math.sin(Math.PI*Math.max(0,Math.min(1,1-leap.life/bossDefinition(leap).duration)))*100;

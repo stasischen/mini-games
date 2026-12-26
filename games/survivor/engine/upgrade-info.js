@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Pure presentation: read the same effect blocks as combat. No gameplay mutation.
 globalThis.SurvivorUpgradeInfo=(()=>{
   const originalCards = SURVIVOR_DEFAULTS.cards.map(card => ({...card, ...MGI18N.get('defaults')['cards.' + card.id]}));
@@ -43,3 +49,4 @@ globalThis.SurvivorUpgradeInfo=(()=>{
 })();
 
 Survivor.engine['upgrade-info']=SurvivorUpgradeInfo;
+})();

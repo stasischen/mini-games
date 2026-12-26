@@ -199,7 +199,7 @@ window.updatePracticeData=function(data) {
     }
     if(Array.isArray(target))target.length=source.length;
   }
-  copyInto(GAME_DATA,SurvivorData.display(result.data));Object.assign(gameSettings,SETTING_DEFAULTS,GAME_DATA.tuning);
+  copyInto(GAME_DATA,SurvivorData.display?.(result.data) ?? result.data);Object.assign(gameSettings,SETTING_DEFAULTS,GAME_DATA.tuning);
   PLAYER_SPEED=GAME_DATA.tuning.playerSpeed;PLAYER_HEALTH=GAME_DATA.tuning.playerHealth;SHOT_INTERVAL=GAME_DATA.tuning.shotInterval;
   practiceReset();practiceButtons();
 };
@@ -236,7 +236,15 @@ window.addEventListener('resize',()=>{practiceSize();practiceHome=null;practiceR
 window.addEventListener('blur',()=>{state.keys.clear();state.joy=null;state.pointerId=null;if(practiceMini)state.mode='playing';else practiceMenu(true);});
 window.addEventListener('focus',()=>practiceVisibility(true));
 document.addEventListener('visibilitychange',()=>practiceVisibility(!document.hidden));
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 practiceSize();practiceReset();SurvivorDebugTools.mount();practiceButtons();practiceVisibility(true);
+})();
+
 
 window.setPracticeActive=function(active){practiceVisibility(active);if(active&&practiceMini)practiceMenu(false);};
 

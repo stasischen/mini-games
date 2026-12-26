@@ -104,12 +104,20 @@ if (window.visualViewport && !PREVIEW_MODE) {
   window.visualViewport.addEventListener("scroll", resize);
 }
 if (!PREVIEW_MODE) { resize(); showOverlay("ready"); renderLoop(); }
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 if (MAKER_MODE && !PREVIEW_MODE) {
   const makerLink = document.getElementById("makerLink");
   makerLink.innerHTML = MGI18N.t('input.makerLink', survivorArgs({ html: SurvivorIcons.html("maker") }));
   if (MAKER_LOAD.valid && new URLSearchParams(location.search).get("play") === "1") startGame();
   else textEl.textContent = MGI18N.t('input.textEl', survivorArgs({ errors: MAKER_LOAD.errors.join("；") }));
 }
+})();
+
 
 
 // Live accessors preserve shared state and the legacy globals used by preview/VM callers.

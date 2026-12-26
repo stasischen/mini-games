@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function countdown(value, dt) { return value - dt < 0.000001 ? 0 : value - dt; }
 
 function tick(dt,clockDt=dt) {return withImpactBatch(()=>tickImpacts(dt,clockDt));}

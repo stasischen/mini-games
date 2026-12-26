@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Authoritative default boss data; Maker edits copies through SurvivorData.
 SURVIVOR_DEFAULTS.boss = {
   "ai": {
@@ -576,3 +582,4 @@ SURVIVOR_DEFAULTS.bossTuning = {
   "shakeSeconds": 0.18,
   "shakePixels": 3
 };
+})();

@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function spawnEnemy(options = {}) {
   if (state.enemies.filter(e=>e.alive).length >= SurvivorWaves.limit()) return;
   if(options.elite && state.enemies.filter(e=>e.alive&&e.elite).length>=GAME_DATA.elites.limit) return;

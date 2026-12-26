@@ -1,6 +1,14 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 export async function setup(page) {
+  // Use the same real score dependencies on both sides. With a legacy page
+  // the shared client otherwise awaits its dynamic imports even when loaded,
+  // so submitRun measures the prompt one microtask before it exists.
+  const deps = ['i18n.js', 'lang/score/zh-Hant.js'].map(file => readFileSync(file, 'utf8'));
+  await page.addInitScript({content: `if (location.search !== '?lang=qps') {
+${deps.join('\n')}
+}`});
   await page.emulateMedia({ reducedMotion: 'reduce' });
 }
 
@@ -11,7 +19,7 @@ export async function ready(page) {
   // Chromium occasionally repaints the same rounded edges on a different grid.
   await page.addStyleTag({
     content:
-      '*, *::before, *::after { transition: none !important; animation: none !important; } .health-wrap, .hud-counter { will-change: transform; }',
+      '*, *::before, *::after { transition: none !important; animation: none !important; } .health-wrap, .health-track, .health-fill, .hud-counter, .back, .pause-button { will-change: transform; }',
   });
   if (!page.url().includes('lang=qps')) return;
   await page.evaluate(() => {
@@ -160,9 +168,8 @@ export async function play(page, shot) {
   await click('#trialEntry');
   await capture('confirm');
   await click('#trialConfirmNo');
-  // The dialog returns focus to trialEntry. Move it to Resume like a player.
-  await page.focus('#startButton');
-  await click('#startButton');
+  // Use a real pointer so Chromium applies the same focus-visible policy.
+  await page.click('#startButton');
   assert.equal(
     await page.evaluate(() => {
       for (let i = 0; i < 4000 && ['levelup', 'playing'].includes(state.mode); i++) {

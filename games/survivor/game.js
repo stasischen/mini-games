@@ -2,6 +2,7 @@
 // Both pages load manifest.js immediately before this entry point.
 (function () {
   const version = new URL(document.currentScript.src).search;
+  if (globalThis.queueSurvivorFiles) return queueSurvivorFiles(SurvivorManifest, version);
   for (const file of SurvivorManifest) {
     document.write('<script src="' + file + version + '"><\/script>');
   }

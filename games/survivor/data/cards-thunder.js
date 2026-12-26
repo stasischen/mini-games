@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // thunder school and fusion cards; original indices preserve offer order.
 SURVIVOR_DEFAULTS.cards[17] = {
   "id": "thunder-attack",
@@ -215,3 +221,4 @@ SURVIVOR_DEFAULTS.cards[38] = {
   ],
   "descriptionSword": SurvivorZh['cards.thunder-super'].descriptionSword
 };
+})();

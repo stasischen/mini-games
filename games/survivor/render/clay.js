@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 尪仔標造型：舊印刷的平塗色塊、粗黑線、網點，外圈一道米色紙邊。
 // 全部姿勢只在第一次用到時預繪，遊戲逐幀只貼圖。檔名與對外名稱沿用舊版，存檔和其他模組不必改。
 (function(root) {

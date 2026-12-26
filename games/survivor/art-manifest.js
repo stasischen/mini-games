@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // 純資料；sheet: null 使用現有像素圖。欄位與 Godot 對應見 docs/godot-mapping.md。
 globalThis.SurvivorArtManifest = {
   "schemaVersion": 1,
@@ -397,3 +403,4 @@ SurvivorArtManifest.environment={
   'caramel-lava':{base:'#8b8f90',patch:'#a4a8a7',path:'#74797b',edge:'#5f6466',leaf:'#7d7f78',landmark:'#6b5f52',light:'#cfd2cc',wood:'#c0a458',woodEdge:'#5b4a2a',chalk:'#cfd2cc',late:'#4a2c3a'}
 };
 SurvivorArtManifest.effectMaterials={shadow:'rgba(12,24,36,.18)',shine:'rgba(255,255,255,.6)',surfaceAlpha:.24,ribbonAlpha:.65};
+})();

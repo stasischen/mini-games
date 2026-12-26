@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Bouncing shaved-ice trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "snow-cone",
@@ -142,3 +148,4 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     }
   ]
 });
+})();

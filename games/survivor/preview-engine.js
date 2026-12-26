@@ -193,4 +193,11 @@ window.setPreviewVisible = visible => {
   previewRequest = visible && !document.hidden ? requestAnimationFrame(previewFrame) : null;
 };
 document.addEventListener('visibilitychange',()=>{state.mode='playing';window.setPreviewVisible(previewVisible);});
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 resetPreview(); SurvivorDebugTools.mount(); paintPreview(); window.setPreviewVisible(previewVisible);
+})();

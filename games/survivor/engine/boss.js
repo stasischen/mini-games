@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 純規則：世界距離與固定抽樣 → 可用招式；血量按本局已升級次數成長。
 function teacherHealth(base,stageScale,upgrades,perUpgrade) {return (base+Math.max(0,upgrades)*perUpgrade)*stageScale;}
 function teacherChoices(moves,phase,distance,visible,policy,previous=[]) {

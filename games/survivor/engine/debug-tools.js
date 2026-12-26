@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 只供 iframe 沙盒使用，工具狀態不寫入作品或玩家設定。
 globalThis.SurvivorDebugTools = (()=>{
   let options={speed:1,frozen:false,bodies:false,arrows:false,compare:false},trail=[],before=[];

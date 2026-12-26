@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Survival-only catalog. Each row is a complete level; Maker's three authored weapons stay separate.
 globalThis.SurvivorWeaponCatalog=(()=>{
   const levels=(base,rows)=>rows.map(row=>({...base,...row}));
@@ -29,3 +35,4 @@ globalThis.SurvivorWeaponCatalog=(()=>{
 })();
 
 Survivor.engine=Survivor.engine||{};Survivor.engine['weapon-catalog']=SurvivorWeaponCatalog;
+})();

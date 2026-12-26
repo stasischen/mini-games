@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function resetGame() {
   state.trial=null; state.scoreSent=false;
   overlay.classList.remove('score-space');

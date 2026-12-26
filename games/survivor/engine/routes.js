@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Per-run travel only: two existing stages, no save migration or extra bosses.
 globalThis.SurvivorRoutes=(()=>{
   const all=[
@@ -13,3 +19,4 @@ globalThis.SurvivorRoutes=(()=>{
   return {all,selected,route,theme,name,menu};
 })();
 Survivor.engine=Survivor.engine||{};Survivor.engine.routes=SurvivorRoutes;
+})();

@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 接合層：純規則產生的事件在這裡更新狀態與特效。
 function handleSchoolEvents(events) {
   for (const event of events) {

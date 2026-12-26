@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 只繪製鏡頭可能看見的相鄰世界；包含影子、落點、粒子和招式。
 // 每邊大於可見範圍 2.5 倍，同一個身體不會同時出現在畫面兩側。
 function visibleWorldOffsets() {

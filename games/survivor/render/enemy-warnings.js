@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 只讀行為狀態，預警與規則分開；世界接縫由既有世界繪圖處理。
 function drawPacingWarnings() {
   return SurvivorArt.paint('layer/draw-pacing-warnings', null, () => drawPacingWarningsPlaceholder.apply(this, arguments));

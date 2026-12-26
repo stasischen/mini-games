@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function canOffer(card) {
   if(card.ability)return SurvivorAbilities.eligible(card.id);
   if(SurvivorAbilities.enabled()&&card.tier==='ultimate')return false;

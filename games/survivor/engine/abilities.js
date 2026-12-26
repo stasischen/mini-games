@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // Survival slots, offers and lifecycle. Legacy Maker and manual trials keep their old abilities.
 globalThis.SurvivorAbilities=(()=>{
   function enabled(){return !!state.loadout&&!!state.abilities&&!state.trial;}

@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 弱點提示經美術清單；規則與命中不依賴此 Canvas 表現。
 function drawBossWeakpoints(body, hop = 0) {
   const config = bossWeakpointConfig(body); if (!config || !body.weakpoints) return;

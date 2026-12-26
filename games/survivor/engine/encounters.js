@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 精英與小頭目共用普通怪的攻擊、碰撞、影子與環形世界。
 function resetEncounters() {
   state.eliteTimer = GAME_DATA.elites.interval;

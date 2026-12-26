@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Frozen lunchbox and steam vent trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "frozen-lunch",
@@ -150,3 +156,4 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     }
   ]
 });
+})();

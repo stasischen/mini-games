@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // wind school and fusion cards; original indices preserve offer order.
 SURVIVOR_DEFAULTS.cards[13] = {
   "id": "wind-attack",
@@ -215,3 +221,4 @@ SURVIVOR_DEFAULTS.cards[33] = {
   ],
   "descriptionSword": SurvivorZh['cards.wind-eye'].descriptionSword
 };
+})();

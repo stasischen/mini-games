@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // 可移植純函式：輸入目前作品與招式 id，回傳可序列化資料；時間皆為秒。
 globalThis.SurvivorPracticeRules = (() => {
   const phases=['windup','active','recovery','cooldown'];
@@ -51,4 +57,5 @@ globalThis.SurvivorPracticeRules = (() => {
   }
   function windup(base, round, fast) { return base*(fast?Math.max(.25,Math.pow(.92,round)):1); }
   return {moves,model,timeline,describe,score,windup};
+})();
 })();

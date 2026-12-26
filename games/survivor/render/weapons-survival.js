@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 十二種武器打出去的樣子。位置和半徑全部照攻擊物件，這裡只管畫。
 function survivalMaterial(name){return SurvivorArtManifest.survivalMaterials[name][1];}
 // 每種東西先畫在小畫布上再重複貼：平塗、粗黑邊，跟尪仔標同一套。

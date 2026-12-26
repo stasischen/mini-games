@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // Authoritative default enemies data; Maker edits copies through SurvivorData.
 SURVIVOR_DEFAULTS.enemies = [
   {
@@ -425,3 +431,4 @@ SURVIVOR_DEFAULTS.enemies = [
     }
   }
 ];
+})();
