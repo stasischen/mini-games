@@ -5,15 +5,15 @@
   "repo": "mini-games",
   "risk": "low",
   "title": "三款遊戲接入排行榜，預設關閉",
-  "state": "doing",
+  "state": "peer_review",
   "branch": "codex/score-core-20261226",
-  "pr": null,
+  "pr": 59,
   "brief": "coord/tasks/specs/score-core.md",
-  "next": "本機測試通過，待驗收後再送 PR 審查。排行榜先保持關閉。",
+  "next": "獨立審查：照 PR 59 的說明重跑 tools/score-core-test.mjs，確認總開關關閉時三款遊戲沒有對外請求；通過後合併並確認 Pages 上線。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T06:02:23Z",
+  "updated": "2026-12-26T06:07:11Z",
   "updatedBy": "codex"
 }
