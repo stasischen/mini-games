@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "score-batch-d",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "五款遊戲接入分關排行榜，預設關閉（批次 D）",
+  "state": "peer_review",
+  "branch": "codex/score-batch-d-20261226",
+  "pr": null,
+  "brief": "coord/tasks/specs/score-batch-d.md",
+  "next": "由主控整合各批榜設定和快取版本，開 PR 後交 Dot 審查。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T06:18:29Z",
+  "updatedBy": "codex"
+}
