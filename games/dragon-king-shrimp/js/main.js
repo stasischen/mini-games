@@ -10,7 +10,7 @@
   // ── 選項
   const pick = (box, list, cur, fn) => { box.innerHTML = ''; list.forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', k === cur()); b.onclick = () => { fn(k); [...box.children].forEach((x, i) => x.setAttribute('aria-pressed', list[i][0] === cur())); au && au.play('click', 0.6); }; box.appendChild(b); }); };
   pick($('lv'), Object.keys(G.LEVELS).map((k) => [k, G.LEVELS[k].name]), () => opt.level, (k) => { opt.level = k; store.set('level', k); });
-  const drawQ = () => pick($('ql'), [[-1, '自動'], [0, '最細'], [2, '順一點']], () => (opt.q > 0 ? 2 : opt.q), (k) => { opt.q = k; store.set('q', k); opt.tier = k < 0 ? 1 : k; view.quality(opt.tier); stale = true; pace = { n: 0, sum: 0, skip: 30 }; });
+  const drawQ = () => pick($('ql'), [[-1, MGI18N.t('auto')], [0, MGI18N.t('finest')], [2, MGI18N.t('smoother')]], () => (opt.q > 0 ? 2 : opt.q), (k) => { opt.q = k; store.set('q', k); opt.tier = k < 0 ? 1 : k; view.quality(opt.tier); stale = true; pace = { n: 0, sum: 0, skip: 30 }; });
   document.querySelectorAll('.calm').forEach((c) => { c.checked = opt.calm; c.onchange = () => { opt.calm = c.checked; store.set('calm', opt.calm); document.querySelectorAll('.calm').forEach((x) => (x.checked = opt.calm)); }; });
   $('snd').checked = opt.sound; $('snd').onchange = () => { opt.sound = $('snd').checked; store.set('sound', opt.sound); au.mute(opt.sound); };
 
@@ -19,7 +19,10 @@
   const V3 = () => new THREE.Vector3(); let hp;
   const mouth = () => { if (sim.stage === 1 && ['cast', 'sink', 'hook'].includes(sim.mode)) return { x: view.w * 0.5, y: view.h * 0.4 }; hp = hp || V3(); hp.copy(view.dragon.at(0, 2.1, 0.3)); let p = view.project(hp); if (p.y < view.h * 0.16 && ['lift', 'burst', 'yank', 'win'].includes(sim.mode)) { hp.copy(view.dragon.at(0, -2.9, 0.6)); p = view.project(hp); } return p.front && p.x > -60 && p.x < view.w + 60 ? p : { x: view.w / 2, y: view.h * 0.32 }; };
   const WHERE = { dragon: mouth, boss: () => ({ x: 20, y: view.h * (view.port ? 0.6 : 0.7) }), folk: () => ({ x: view.w - 20, y: view.h * (view.port ? 0.53 : 0.31) }) };
-  function say(who, k, must) { const L = G.SAY[who][k]; if (!L || (!must && quiet > 0)) return; const s = line(L, who + k); hud.say(who, s, WHERE[who]); quiet = 1.5; $('live').textContent = s; const big = who === 'dragon'; for (let i = 0; i < Math.min(big ? 3 : 4, Math.ceil(s.length / 3)); i++) au.play('blah', big ? 0.5 : 0.24, { at: au.later(i * (big ? 0.3 : 0.16)), rate: (big ? 0.5 : who === 'boss' ? 0.95 : 1.25) + rnd() * 0.12, pan: who === 'boss' ? -0.4 : who === 'folk' ? 0.4 : 0 }); }
+  function say(who, k, must) { const L = G.SAY[who][k]; if (!L || (!must && quiet > 0)) return; const s = line(L, who + k); hud.say(who, s, WHERE[who]); quiet = 1.5; $('live').textContent = s; const big = who === 'dragon';
+    // Each syllable consumes gameplay RNG. Ignore the audit delimiters.
+    const length = MGI18N.lang === 'qps' ? s.slice(1, -1).length : s.length;
+    for (let i = 0; i < Math.min(big ? 3 : 4, Math.ceil(length / 3)); i++) au.play('blah', big ? 0.5 : 0.24, { at: au.later(i * (big ? 0.3 : 0.16)), rate: (big ? 0.5 : who === 'boss' ? 0.95 : 1.25) + rnd() * 0.12, pan: who === 'boss' ? -0.4 : who === 'folk' ? 0.4 : 0 }); }
   const later = []; const after = (sec, f) => later.push([sec, f]);
 
   // ── 手指。換手也接得住：後來的手指離開，就回到還按著的那一隻
@@ -38,20 +41,20 @@
   let rankedStage = 0;
   function startRun() { begin(); if (!globalThis.G_RIG) rankedStage = 1; }
   function begin(stage = 1, retry) { rankedStage = 0; if (!retry) { run = { snap: 0, hit: 0, sweet: 0, shrimp: 0, time: 0, tries: 0, fail: 0 }; hud.seen = {}; } const help = opt.level !== 'hard' && run.fail >= 2 ? Math.min(3, run.fail - 1) : 0; put(stage, help); state = 'play'; last = 0; for (const k of ['title', 'menu', 'result']) show(k, false); show('pause', true); intro(stage); if (help) hud.tell('help', 4); }
-  function intro(n) { hud.banner(`第 ${n} 關，${G.STAGE_NAME[n]}`, G.STAGE_GOAL[n], n === 1 ? 2.2 : 2.4); if (n === 1) after(0.5, () => say('boss', 'start', true)); }
+  function intro(n) { hud.banner(MGI18N.t('stage', { n, value: G.STAGE_NAME[n] }), G.STAGE_GOAL[n], n === 1 ? 2.2 : 2.4); if (n === 1) after(0.5, () => say('boss', 'start', true)); }
   function toTitle() { put(1); state = 'title'; last = 0; for (const k of ['menu', 'result', 'pause']) show(k, false); show('title', true); }
-  function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = '先喝口茶'; $('mp').textContent = ''; $('m1').textContent = '繼續'; show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
+  function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = MGI18N.t('tea'); $('mp').textContent = ''; $('m1').textContent = MGI18N.t('resume'); show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
   function resume() { show('menu', false); au.pause(false); if (state === 'pause') { state = 'play'; last = 0; } else if (state === 'over') begin(sim.stage, true); }
   const bank = () => { for (const k of ['snap', 'hit', 'sweet', 'shrimp']) run[k] += sim.stat[k]; run.time += sim.time; };
   function lose() {
-    bank(); run.fail = run.fs === sim.stage ? run.fail + 1 : 1; run.fs = sim.stage; run.tries++; state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const w = why, T = { charge: '牠眼睛變紅衝出去的時候，\n手指要離開畫面，讓線放出去。', slack: '手指要按著，線才不會鬆掉。', wrong: '牠往左游就往右拉，\n跟牠反方向才拉得動。', one: '障礙中間都有空位，\n往空的那邊拖。', two: '障礙中間都有空位，\n往空的那邊拖。', low: '看到橫桿，往上甩一下就會跳。', bite: '牠頭歪向哪邊，\n就往另一邊拖。', wave: '牠舉起兩隻手拍水的時候，\n往上甩一下跳過去。' }[w] || '再試一次。';
-    $('mp').textContent = T; $('m1').textContent = `從第 ${sim.stage} 關再來`; show('m2', sim.stage > 1);
+    bank(); run.fail = run.fs === sim.stage ? run.fail + 1 : 1; run.fs = sim.stage; run.tries++; state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const w = why, T = { charge: MGI18N.t('tip.release'), slack: MGI18N.t('tip.hold'), wrong: MGI18N.t('tip.pull'), one: MGI18N.t('tip.dodge'), two: MGI18N.t('tip.dodge'), low: MGI18N.t('tip.jump'), bite: MGI18N.t('tip.lean'), wave: MGI18N.t('tip.splash') }[w] || MGI18N.t('retry');
+    $('mp').textContent = T; $('m1').textContent = MGI18N.t('continue', { stage: sim.stage }); show('m2', sim.stage > 1);
   }
-  const clock = (s) => `${Math.floor(s / 60)} 分 ${String(Math.floor(s % 60)).padStart(2, '0')} 秒`;
+  const clock = (s, record) => MGI18N.t(record ? 'time.record' : 'time', { minutes: Math.floor(s / 60), seconds: String(Math.floor(s % 60)).padStart(2, '0') });
   function result() {
     state = 'result'; hud.hush(); show('pause', false); show('result', true); const n = run.snap + run.hit, g = G.GRADES[run.tries === 0 ? (n <= 1 ? 0 : 1) : run.tries <= 2 ? 2 : 3], k = 'best-' + opt.level, b = store.get(k, 0), rec = !run.tries && (!b || run.time < b); if (rec) store.set(k, Math.round(run.time * 10) / 10);
-    $('rl').textContent = G.LEVELS[opt.level].name; $('rg').textContent = g.n; $('rp').textContent = g.p; const L = [['釣了多久', clock(run.time) + (rec && b ? '，新紀錄' : '')], ['斷掉的線', run.snap + ' 條'], ['被撞被咬', run.hit + ' 次'], ['放線放得剛好', run.sweet + ' 次'], ['路上撈到的蝦', run.shrimp + ' 隻']]; if (run.tries) L.push(['重來', run.tries + ' 次']);
-    $('rd').innerHTML = L.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('') + `<dt class="sum">總共 ${300 + n * 50} 元</dt><dd class="sum">龍王付</dd>`; au.play('ding', 0.7);
+    $('rl').textContent = G.LEVELS[opt.level].name; $('rg').textContent = g.n; $('rp').textContent = g.p; const L = [[MGI18N.t('elapsed'), clock(run.time, rec && b)], [MGI18N.t('breaks'), MGI18N.t('lines', { count: run.snap })], [MGI18N.t('hits'), MGI18N.t('times', { count: run.hit })], [MGI18N.t('sweet'), MGI18N.t('times', { count: run.sweet })], [MGI18N.t('caught'), MGI18N.t('shrimp', { count: run.shrimp })]]; if (run.tries) L.push([MGI18N.t('tries'), MGI18N.t('times', { count: run.tries })]);
+    $('rd').innerHTML = L.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('') + `<dt class="sum">${MGI18N.t("total", { amount: 300 + n * 50 })}</dt><dd class="sum">${MGI18N.t("payer")}</dd>`; au.play('ding', 0.7);
     const seconds = Math.floor(run.time);
     if (rankedStage === 3 && !run.tries && sim.stage === 3 && sim.mode === 'end' &&
         sim.wraps >= sim.L.wraps && sim.level === opt.level && !globalThis.G_RIG &&
@@ -76,7 +79,7 @@
     if (t === 'stage') { if (e.n > 1) { bank(); sim.stat = { snap: 0, hit: 0, sweet: 0, shrimp: 0, early: 0, steal: 0, lifts: 0 }; sim.time = 0; run.fail = 0; hud.hush(); intro(e.n); talkT = 3; } P('gong', 0.6); if (e.n === 2) { P('splash', 1, { i: 2 }); after(3, () => say('boss', 'ski', true)); } if (e.n === 3) { P('roar', 1, { i: 0, at: au.later(1.2) }); after(2.5, () => say('dragon', 'rise', true)); after(1.2, () => say('boss', 'rise', true)); } }
     else if (t === 'mode') { const m = e.mode; if (m === 'tired' || m === 'grab') { hold(0.35, 0.35); buzz([20, 30, 20]); } if (m === 'over') { P('gong', 0.7, { rate: 0.7 }); endT = 1.9; after(0.9, () => say('dragon', 'over', true)); } if (m === 'dizzy') P('yelp', 0.5, { rate: 0.7 }); if (m === 'win') endT = 0; }
     else if (t === 'cast') { P('whoosh', 0.9); P('plop', 0.8, { at: au.later(0.55) }); buzz(15); }
-    else if (t === 'bite') { P('splash', 0.9, { i: 1 }); P('growl', 0.9, { rate: 0.8 }); P('reel', 0.5); buzz([30, 40, 60]); hud.pop('中！', view.w / 2, view.h * 0.42, 100); say('boss', 'bite', true); after(1.1, () => say('dragon', 'hook', true)); }
+    else if (t === 'bite') { P('splash', 0.9, { i: 1 }); P('growl', 0.9, { rate: 0.8 }); P('reel', 0.5); buzz([30, 40, 60]); hud.pop(MGI18N.t('hook'), view.w / 2, view.h * 0.42, 100); say('boss', 'bite', true); after(1.1, () => say('dragon', 'hook', true)); }
     else if (t === 'slack') hud.tell('slack'); else if (t === 'wrong') { hud.tell('wrong'); buzz(25); } else if (t === 'early') { hud.tell('early'); P('zip', 0.5, { rate: 0.8 }); pow('early', 0.44, 44, '#ffb0a0'); buzz(20); }
     else if (t === 'turn') { P('splash', 0.55, { i: 0 }); P('growl', 0.32, { rate: 1.4, pan: e.d * 0.5 }); if (rnd() < 0.3) say('dragon', 'turn'); } else if (t === 'feint') { P('zip', 0.6, { rate: 1.3 }); }
     else if (t === 'steal') { pow('steal', 0.42, 48, '#8affc4'); P('ding', 0.6, { rate: 1.3 }); say('dragon', 'steal'); }
@@ -93,8 +96,8 @@
     else if (t === 'jump') { P('splash', 0.45, { i: 0, rate: 1.3 }); P('whoosh', 0.5, { rate: 1.2 }); } else if (t === 'land') { P('splash', 0.5, { i: 0 }); P('thud', 0.3); }
     else if (t === 'tell') { P(e.atk === 'surge' ? 'inhale' : 'growl', e.atk === 'surge' ? 1 : 0.8, { rate: e.atk === 'wave' ? 0.75 : 1.15, pan: e.side * (e.atk === 'bite' ? 0.6 : 0) }); if (rnd() < 0.55) say('dragon', e.atk, true); } else if (t === 'strike') { P(e.atk === 'wave' ? 'splash' : 'roar', 0.9, { i: e.atk === 'wave' ? 2 : 1, rate: 1.2 }); P('whoosh', 0.9, { rate: 0.7 }); }
     else if (t === 'dodge') { hold(0.12, 0.25); P('crash', 0.5); P('ding', 0.4, { rate: 1.2 }); buzz(18); pow('dodge', 0.56, 52, '#8affc4', side(-(e.atk === 'bite' ? e.side : 0))); if (rnd() < 0.4) after(0.25, () => say(rnd() < 0.5 ? 'dragon' : 'folk', 'dodge')); }
-    else if (t === 'dizzy') { P('ding', 0.9, { rate: 1.5 }); say('dragon', 'dizzy', true); after(0.9, () => say('folk', 'dizzy', true)); hud.tell('circle', 2.4); } else if (t === 'wrap') { P('zip', 0.9, { i: Math.min(2, e.n % 3), rate: 0.9 + e.n * 0.03 }); buzz(18); hud.pop(e.n + ' 圈', view.w / 2, view.h * 0.46, 54); if (e.n % 4 === 1) say('dragon', 'wrap', true); } else if (t === 'wake') { P('roar', 0.8, { i: 1 }); say('dragon', 'wake', true); }
-    else if (t === 'tied') { P('gong', 0.8); P('zip', 1, { i: 2 }); P('cheer', 0.7); pow('tied', 0.42, 72); buzz([40, 30, 40, 30, 60]); say('dragon', 'tied', true); after(0.8, () => say('boss', 'tied', true)); } else if (t === 'loaded') { P('ding', 0.9, { rate: 1.6 }); buzz(30); say('dragon', 'haul'); } else if (t === 'unload') hud.pop('再拉滿一點', view.w / 2, view.h * 0.46, 42, '#ffb0a0');
+    else if (t === 'dizzy') { P('ding', 0.9, { rate: 1.5 }); say('dragon', 'dizzy', true); after(0.9, () => say('folk', 'dizzy', true)); hud.tell('circle', 2.4); } else if (t === 'wrap') { P('zip', 0.9, { i: Math.min(2, e.n % 3), rate: 0.9 + e.n * 0.03 }); buzz(18); hud.pop(MGI18N.t('wraps', { count: e.n }), view.w / 2, view.h * 0.46, 54); if (e.n % 4 === 1) say('dragon', 'wrap', true); } else if (t === 'wake') { P('roar', 0.8, { i: 1 }); say('dragon', 'wake', true); }
+    else if (t === 'tied') { P('gong', 0.8); P('zip', 1, { i: 2 }); P('cheer', 0.7); pow('tied', 0.42, 72); buzz([40, 30, 40, 30, 60]); say('dragon', 'tied', true); after(0.8, () => say('boss', 'tied', true)); } else if (t === 'loaded') { P('ding', 0.9, { rate: 1.6 }); buzz(30); say('dragon', 'haul'); } else if (t === 'unload') hud.pop(MGI18N.t('pull'), view.w / 2, view.h * 0.46, 42, '#ffb0a0');
     else if (t === 'win') { hold(0.7, 0.2); P('snap', 0.5, { rate: 0.6 }); P('whoosh', 1, { rate: 0.5 }); P('splash', 1, { i: 2, rate: 0.7 }); P('gong', 1); P('roar', 0.8, { i: 0, rate: 1.3, at: au.later(0.3) }); P('cheer', 1, { at: au.later(1.1) }); buzz([100, 40, 100, 40, 200]); pow('win', 0.4, 80); after(1.7, () => say('dragon', 'win', true)); after(3.3, () => say('folk', 'win', true)); }
     else if (t === 'end') { bank(); P('cheer', 0.7); P('gong', 0.5); hud.hush(); after(0.9, () => say('dragon', 'end', true)); after(2.6, () => say('boss', 'end', true)); endT = 4.6; }
   }
@@ -122,15 +125,15 @@
   async function boot() {
     const bar = $('bar').firstChild, lt = $('lt'), rest = () => new Promise((r) => setTimeout(r, 0)), P = (v) => { bar.style.transform = `scaleX(${clamp(v, 0.02, 1)})`; };
     await rest(); if (globalThis.FontFace) { try { const f = new FontFace('Shrimp', 'url(font/shrimp.woff2)', { weight: '900' }); await Promise.race([f.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 3500))]); } catch (e) {} } P(0.08);
-    if (!globalThis.G_RIG) { let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {} if (!gl) { lt.textContent = '這個瀏覽器畫不出立體畫面，請換 Chrome 或 Safari 再開一次。'; $('bar').hidden = true; $('lp').hidden = false; return; } const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); }
+    if (!globalThis.G_RIG) { let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {} if (!gl) { lt.textContent = MGI18N.t('unsupported'); $('bar').hidden = true; $('lp').hidden = false; return; } const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); }
     view = G.view = new G.View(canvas, opt); hud = G.hud = new G.Hud(over2); g = G.gest = new G.Gest((k, v) => { if (state !== 'play') return; if (k === 'turn') sim.turn(v); else sim.flick(v, k === 'rise'); }); view.w = 0; au = G.au = new G.Audio(); au.on = opt.sound; fit(true);
-    for (const p of view.load()) { P(0.08 + p * 0.55); await rest(); } view.onBolt = () => { if (state !== 'pause' && state !== 'over') au.play('thunder', 0.4, { at: au.later(0.5), rate: 0.8 + rnd() * 0.3 }); }; lt.textContent = '龍王正在找座位';
+    for (const p of view.load()) { P(0.08 + p * 0.55); await rest(); } view.onBolt = () => { if (state !== 'pause' && state !== 'over') au.play('thunder', 0.4, { at: au.later(0.5), rate: 0.8 + rnd() * 0.3 }); }; lt.textContent = MGI18N.t('seating');
     for (const p of au.bake()) { P(0.63 + p * 0.25); await rest(); }
     // 三關各先畫一張，免得第一次進關卡時頓一下
     for (const n of [2, 3, 1]) { put(n); if (n === 3) sim.go('dizzy'); view.frame(0.016, sim, false); P(0.88 + 0.04 * (n === 2 ? 1 : 2)); await rest(); }
     toTitle(); P(1); await rest(); $('load').style.opacity = 0; $('load').style.pointerEvents = 'none'; setTimeout(() => show('load', false), 700); requestAnimationFrame(frame);
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const b = $('err'); b.hidden = false; b.textContent = '畫面被手機收走了，重新整理就能再玩。'; });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('contextLost'); });
   }
   G.api = { begin, get state() { return state; }, get sim() { return sim; }, get run() { return run; } };
-  boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = '遊戲沒有開起來，重新整理再試一次。（' + String((e && e.message) || e).slice(0, 140) + '）'; if (globalThis.console) console.error(e); });
+  boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('error.boot', { detail: String((e && e.message) || e).slice(0, 140) }); if (globalThis.console) console.error(e); });
 })();

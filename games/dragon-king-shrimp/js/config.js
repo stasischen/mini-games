@@ -7,9 +7,9 @@
   // tired 牠累了的空檔幾秒；drain 拉對方向每秒扣多少力氣；gap 滑水時障礙之間幾秒；tell 第三關每一招的預告幾秒；
   // reel 滑水時每秒收幾公尺；wraps 要纏幾圈；hint 0 不提示 1 提示
   G.LEVELS = {
-    easy: { name: '輕鬆', lines: 5, wind: 1.05, snap: 0.85, tired: 3.6, drain: 27, gap: 1.25, tell: 1.15, reel: 2.2, wraps: 6, hint: 1, feint: 0 },
-    normal: { name: '普通', lines: 3, wind: 0.8, snap: 0.5, tired: 2.7, drain: 22, gap: 1, tell: 0.88, reel: 1.75, wraps: 9, hint: 1, feint: 0.3 },
-    hard: { name: '硬拚', lines: 2, wind: 0.58, snap: 0.36, tired: 2.0, drain: 19, gap: 0.84, tell: 0.66, reel: 1.6, wraps: 12, hint: 0, feint: 0.45 },
+    easy: { name: MGI18N.t('easy'), lines: 5, wind: 1.05, snap: 0.85, tired: 3.6, drain: 27, gap: 1.25, tell: 1.15, reel: 2.2, wraps: 6, hint: 1, feint: 0 },
+    normal: { name: MGI18N.t('normal'), lines: 3, wind: 0.8, snap: 0.5, tired: 2.7, drain: 22, gap: 1, tell: 0.88, reel: 1.75, wraps: 9, hint: 1, feint: 0.3 },
+    hard: { name: MGI18N.t('hard'), lines: 2, wind: 0.58, snap: 0.36, tired: 2.0, drain: 19, gap: 0.84, tell: 0.66, reel: 1.6, wraps: 12, hint: 0, feint: 0.45 },
   };
   G.CFG = {
     against: 0.22, // 手指要偏多少才算「往那邊拉」
@@ -20,14 +20,14 @@
     far: 30, near: 7, // 滑水時離龍王的距離
     jumpV: 7.2, grav: 18,
   };
-  G.STAGE_NAME = ['', '水底有東西', '被拖著跑', '龍王抬頭'];
+  G.STAGE_NAME = ['', MGI18N.t('stage.pond'), MGI18N.t('stage.ride'), MGI18N.t('stage.dragon')];
 
   // 畫質。會自己往下降，玩家也能指定
   G.TIERS = [
-    { name: '最細', pr: 2, msaa: 4, mirror: 0.5, shadow: 1536, bits: 1, rays: true, wg: 1 },
-    { name: '高', pr: 1.5, msaa: 4, mirror: 0.4, shadow: 1024, bits: 1, rays: true, wg: 1 },
-    { name: '中', pr: 1.2, msaa: 0, mirror: 0.3, shadow: 1024, bits: 0.7, rays: true, wg: 0.7 },
-    { name: '低', pr: 1, msaa: 0, mirror: 0.22, shadow: 0, bits: 0.5, rays: false, wg: 0.7 },
-    { name: '最省', pr: 0.75, msaa: 0, mirror: 0, shadow: 0, bits: 0.35, rays: false, wg: 0.5 },
+    { name: MGI18N.t('finest'), pr: 2, msaa: 4, mirror: 0.5, shadow: 1536, bits: 1, rays: true, wg: 1 },
+    { name: MGI18N.t('high'), pr: 1.5, msaa: 4, mirror: 0.4, shadow: 1024, bits: 1, rays: true, wg: 1 },
+    { name: MGI18N.t('medium'), pr: 1.2, msaa: 0, mirror: 0.3, shadow: 1024, bits: 0.7, rays: true, wg: 0.7 },
+    { name: MGI18N.t('low'), pr: 1, msaa: 0, mirror: 0.22, shadow: 0, bits: 0.5, rays: false, wg: 0.7 },
+    { name: MGI18N.t('lowest'), pr: 0.75, msaa: 0, mirror: 0, shadow: 0, bits: 0.35, rays: false, wg: 0.5 },
   ];
 })();

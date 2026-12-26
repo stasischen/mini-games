@@ -1,4 +1,5 @@
 // 模擬玩家。node tools/bot.js 場數 ；看每一種人過不過得了、花多久
+require('./words.cjs')(process.env.ROOT);
 const path = require('path'), R = process.env.ROOT || path.join(__dirname, '..'); for (const f of ['config', 'gest', 'sim']) require(R + '/js/' + f + '.js'); const G = globalThis.G;
 // 都用真的手勢辨認（gest.js），手指的位置自己算
 const W = 390, H = 844;
