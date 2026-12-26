@@ -55,4 +55,17 @@ run(async ({ evaluate, check, sleep }) => {
   await hide(false); await sleep(400); s = await state(); check(s.ctx === 'running' && s.music && s.style === 'hotpot', '回前景時恢復'); check(await peak(1500) > 0.01, '回前景後配樂繼續');
   await mute(); await hide(true); await sleep(200); await hide(false); await sleep(300);
   check(await peak(2000) === 0, '靜音狀態下進出背景，輸出仍是零');
+
+  // 目前為靜音。跑遍所有排列，在每一個交界之後量實際輸出。
+  for(let i=0;i<3;i++){
+    const route=await evaluate('__game.reset(true); __game.route');
+    for(const d of [300,520,860,1080,1420,1450,1800,2136]){
+      const reached=await evaluate(`(() => {
+        const g=__game;
+        for(let n=0;n<3000 && g.s<${d}+5;n++) g.update(1/60);
+        return g.st==='run' && g.s>=${d} && g.audioState.muted && !g.audioState.music;
+      })()`);
+      check(reached && await peak(260)===0,`路線 ${route+1}，${d} 公尺轉場靜音無殘音`);
+    }
+  }
 });
