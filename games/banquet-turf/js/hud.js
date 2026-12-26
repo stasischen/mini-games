@@ -1,5 +1,13 @@
 // 蓋在 3D 上面的字、按鈕、小地圖和各種單子。全部畫在一張 2D 畫布上。
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('banquet-turf')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing banquet-turf dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, N = C.N, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, F = '900 %px Table,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   const back = (u) => { u = clamp(u, 0, 1) - 1; return 1 + 2.6 * u * u * u + 1.6 * u * u; }, ease = (u) => { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 3); };
   const RED = '#b3141d', DEEP = '#6d0b13', GOLD = '#ffd45e', CREAM = '#fff4d6', INK = '#3a0a0c';

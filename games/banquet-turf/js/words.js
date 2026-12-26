@@ -1,5 +1,13 @@
 // 所有會看到的字。改了字要重跑 tools/font.sh，不然新字會沒有字型。
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('banquet-turf')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing banquet-turf dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {});
   G.TITLE = MGI18N.get('TITLE');
   // 招牌：店名都是自己編的

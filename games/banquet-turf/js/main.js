@@ -1,5 +1,27 @@
 // 開場、手指、提示、暫停和結算。把規則、畫面、字和聲音接在一起。
-(function () {
+(function bootBanquet() {
+  // An old page may already have a score client loading its own copy.
+  if (!globalThis.MGI18N?.has('banquet-turf')) {
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', bootBanquet, { once: true });
+      return;
+    }
+    const load = src => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(Error(src));
+      document.head.append(script);
+    });
+    (async () => {
+      if (!window.MGI18N) await load('../../i18n.js');
+      if (!MGI18N.has('score')) await load('../../lang/score/zh-Hant.js');
+      await load('lang/zh-Hant.js');
+      if (!MGI18N.has('banquet-turf')) throw Error('Missing banquet-turf dictionary');
+      bootBanquet();
+    })();
+    return;
+  }
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random, STEP = 1 / 60;
   const store = { get(k, d) { try { const v = localStorage.getItem('bt-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('bt-' + k, JSON.stringify(v)); } catch (e) {} } };
   const mq = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };

@@ -1,5 +1,13 @@
 // 所有可以調的數字都在這裡。要調難度先看 LEVELS 和 FOES，要調場地看 VENUES。
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('banquet-turf')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing banquet-turf dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {});
   G.CFG = {
     cell: 0.5, N: 176,          // 地盤格子：半公尺一格

@@ -1,4 +1,5 @@
 MGI18N.add('banquet-turf', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'loss.stolen': "{lost}桌被搶走，馬上回來",
   'loss.gone': "{lost}桌跑掉，馬上回來",
   'kill.steal': "{name}飛走了，搶到{gain}桌",
