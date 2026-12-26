@@ -228,7 +228,7 @@ async function open(slug,mode) {
   await p.addInitScript(({api,slug})=>{
     if(api) window.__CABINET_TEST_API__=api;
     // 保留遊戲既有存檔鍵，確認結算沒有增加其他鍵。
-    const keys={'dog-run':['wangwang3d-best'],'garbage-truck':['gtruck_best','gtruck_rank','gtruck_plays'],
+    const keys={'dog-run':['wangwang-belly-next','wangwang3d-best'],'garbage-truck':['gtruck_best','gtruck_rank','gtruck_plays'],
       'dinosaur-judge':['dinojudge_best','dinojudge_run']}[slug];
     for(const k of keys) localStorage.setItem(k,'');
     window.before=Object.keys(localStorage).sort();
