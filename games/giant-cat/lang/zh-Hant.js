@@ -1,4 +1,5 @@
 MGI18N.add('giant-cat', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'error.page': "遊戲出了點問題，重新整理通常就好。（{detail}）",
   'error.boot': "遊戲沒有開起來，重新整理再試一次。（{detail}）",
   'times': "{count} 次",

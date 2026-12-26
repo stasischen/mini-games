@@ -1,5 +1,23 @@
 // 用程式捏的老街：房子、屋頂上的東西、機車、居民、港口、虱目魚氣球。
 (function () {
+  if (!globalThis.MGI18N?.has('giant-cat')) {
+    if (!window.gameReady) {
+      window.gameReady = import('./legacy.js');
+      // Old main consumes View.load() one step at a time. Hold its first
+      // texture step until the dictionary and all queued initializers finish.
+      document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
+        if (!window.G.api) return;
+        const view = window.G.View.prototype, load = view.load;
+        let done = false, error;
+        window.gameReady.then(() => { done = true; }, e => { error = e; });
+        view.load = function* (...args) {
+          while (!done) { if (error) throw error; yield 0; }
+          view.load = load;
+          yield* load.apply(this, args);
+        };
+      }, { once: true });
+    }
+  }
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG;
   const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E3 = new THREE.Euler(), V3 = new THREE.Vector3(), S3 = new THREE.Vector3(), C3 = new THREE.Color(), N3 = new THREE.Matrix3();
 

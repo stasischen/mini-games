@@ -26,43 +26,43 @@
   // 屋頂上的小東西：只是街景，被震到會掉下來。r 大小，h 高度，m 輕重，cost 修理費（萬元）
   // big 之後是路口裡的大東西。role：ammo 貓掌構得到、可以打出去；pin 要撞倒的；其他是地形
   G.KINDS = {
-    tower: { bill: '水塔', n: MGI18N.t('kind.tower'), r: 2.0, h: 5.2, cost: 6, m: 1, roll: 1 },
-    blue: { bill: '水塔', n: MGI18N.t('kind.tower'), r: 1.9, h: 4.6, cost: 4, m: 0.9, roll: 1 },
-    shack: { bill: '鐵皮加蓋', n: MGI18N.t('kind.shack'), r: 2.7, h: 3.4, cost: 18, m: 1.2, frag: 1 },
-    board: { bill: '大看板', n: MGI18N.t('kind.board'), r: 2.9, h: 5, cost: 12, m: 1.1, frag: 1 },
-    sign: { bill: '直招牌', n: MGI18N.t('kind.sign'), r: 1.9, h: 5.4, cost: 3, m: 0.7, frag: 1 },
-    lantern: { bill: '燈籠', n: MGI18N.t('kind.lantern'), r: 1.0, h: 1.7, cost: 0.1, m: 0.35 },
-    wash: { bill: '曬衣架', n: MGI18N.t('kind.wash'), r: 2.0, h: 2.6, cost: 0.5, m: 0.4, frag: 1 },
-    coop: { bill: '鴿舍', n: MGI18N.t('kind.coop'), r: 2.1, h: 3.4, cost: 5, m: 0.8, frag: 1 },
-    stack: { bill: '磚煙囪', n: MGI18N.t('kind.stack'), r: 2.0, h: 8.5, cost: 30, m: 1.4, frag: 1 },
-    crate: { bill: '貨櫃', n: MGI18N.t('kind.crate'), r: 2.4, h: 2.7, cost: 10, m: 1.3, roll: 1 },
+    tower: { bill: '水塔', r: 2.0, h: 5.2, cost: 6, m: 1, roll: 1 },
+    blue: { bill: '水塔', r: 1.9, h: 4.6, cost: 4, m: 0.9, roll: 1 },
+    shack: { bill: '鐵皮加蓋', r: 2.7, h: 3.4, cost: 18, m: 1.2, frag: 1 },
+    board: { bill: '大看板', r: 2.9, h: 5, cost: 12, m: 1.1, frag: 1 },
+    sign: { bill: '直招牌', r: 1.9, h: 5.4, cost: 3, m: 0.7, frag: 1 },
+    lantern: { bill: '燈籠', r: 1.0, h: 1.7, cost: 0.1, m: 0.35 },
+    wash: { bill: '曬衣架', r: 2.0, h: 2.6, cost: 0.5, m: 0.4, frag: 1 },
+    coop: { bill: '鴿舍', r: 2.1, h: 3.4, cost: 5, m: 0.8, frag: 1 },
+    stack: { bill: '磚煙囪', r: 2.0, h: 8.5, cost: 30, m: 1.4, frag: 1 },
+    crate: { bill: '貨櫃', r: 2.4, h: 2.7, cost: 10, m: 1.3, roll: 1 },
 
-    big: { bill: '大水塔', n: MGI18N.t('kind.big'), r: 3.1, h: 7.6, cost: 25, m: 1.8, roll: 1, big: 1, e: 0.35 },
-    truck: { bill: '小貨車', n: MGI18N.t('kind.truck'), r: 2.9, h: 5.8, cost: 38, m: 1.7, roll: 1, slide: 1, big: 1, e: 0.35 },
-    shed: { bill: '鐵皮屋', n: MGI18N.t('kind.shed'), r: 5, h: 4.2, cost: 12, m: 9, big: 1 },
-    tea: { bill: '手搖飲大杯', n: MGI18N.t('kind.tea'), r: 3.0, h: 9.2, cost: 40, m: 1.7, roll: 1, big: 1, e: 0.3 },
-    gas: { bill: '瓦斯桶', n: MGI18N.t('kind.gas'), r: 2.3, h: 7.4, cost: 15, m: 1.7, roll: 1, big: 1, e: 0.3 },
-    pin: { bill: '里長立牌', n: MGI18N.t('kind.pin'), r: 2.3, h: 9.4, cost: 8, m: 1, big: 1, e: 0.3 },
-    van: { bill: '宣傳車', n: MGI18N.t('kind.van'), r: 3.2, h: 9.8, cost: 90, m: 1.5, big: 1, e: 0.3 },
-    box: { bill: '大貨櫃', n: MGI18N.t('kind.box'), r: 3.7, h: 5.6, cost: 30, m: 30, big: 1, e: 0.45 },
-    cuke: { bill: '大黃瓜', n: MGI18N.t('kind.cuke'), r: 2.1, h: 9.4, cost: 0, m: 0.9, big: 1, e: 0.5 },
-    winch: { bill: '纜繩絞盤', n: MGI18N.t('kind.winch'), r: 3.0, h: 6.8, cost: 45, m: 1.8, big: 1, e: 0.3 },
-    pearl: { bill: '珍珠', n: MGI18N.t('kind.pearl'), r: 1.35, h: 2.7, cost: 0, m: 0.9, roll: 1, big: 1, e: 0.4 },
-    arm: { bill: '柵欄', n: MGI18N.t('kind.arm'), r: 1, h: 1, cost: 0, m: 1 },
+    big: { bill: '大水塔', r: 3.1, h: 7.6, cost: 25, m: 1.8, roll: 1, big: 1, e: 0.35 },
+    truck: { bill: '小貨車', r: 2.9, h: 5.8, cost: 38, m: 1.7, roll: 1, slide: 1, big: 1, e: 0.35 },
+    shed: { bill: '鐵皮屋', r: 5, h: 4.2, cost: 12, m: 9, big: 1 },
+    tea: { bill: '手搖飲大杯', r: 3.0, h: 9.2, cost: 40, m: 1.7, roll: 1, big: 1, e: 0.3 },
+    gas: { bill: '瓦斯桶', r: 2.3, h: 7.4, cost: 15, m: 1.7, roll: 1, big: 1, e: 0.3 },
+    pin: { bill: '里長立牌', r: 2.3, h: 9.4, cost: 8, m: 1, big: 1, e: 0.3 },
+    van: { bill: '宣傳車', r: 3.2, h: 9.8, cost: 90, m: 1.5, big: 1, e: 0.3 },
+    box: { bill: '大貨櫃', r: 3.7, h: 5.6, cost: 30, m: 30, big: 1, e: 0.45 },
+    cuke: { bill: '大黃瓜', r: 2.1, h: 9.4, cost: 0, m: 0.9, big: 1, e: 0.5 },
+    winch: { bill: '纜繩絞盤', r: 3.0, h: 6.8, cost: 45, m: 1.8, big: 1, e: 0.3 },
+    pearl: { bill: '珍珠', r: 1.35, h: 2.7, cost: 0, m: 0.9, roll: 1, big: 1, e: 0.4 },
+    arm: { bill: '柵欄', r: 1, h: 1, cost: 0, m: 1 },
   };
 
   // paws 每個路口多給幾掌，lives 幾條命（重來一個路口用掉一條），aim 幫忙修正多少度
   G.LEVELS = {
-    easy: { name: MGI18N.t('easy'), paws: 1, lives: 99, aim: 7 },
-    normal: { name: MGI18N.t('normal'), paws: 0, lives: 9, aim: 2.5 },
-    hard: { name: MGI18N.t('hard'), paws: 0, lives: 4, aim: 0 },
+    easy: { paws: 1, lives: 99, aim: 7 },
+    normal: { paws: 0, lives: 9, aim: 2.5 },
+    hard: { paws: 0, lives: 4, aim: 0 },
   };
 
   // 三段路。後面的權重決定屋頂上長什麼
   G.ZONES = [
-    { s: 0, e: 250, name: MGI18N.t('zone.street'), mix: { tower: 5, blue: 3, shack: 2, wash: 3, coop: 1.5, board: 1 } },
-    { s: 250, e: 465, name: MGI18N.t('zone.market'), mix: { tower: 3, blue: 2, shack: 1.5, wash: 1, coop: 1, board: 3.5 } },
-    { s: 465, e: 690, name: MGI18N.t('zone.port'), mix: { tower: 2.5, blue: 2, shack: 2, board: 1, stack: 2, crate: 4 } },
+    { s: 0, e: 250, mix: { tower: 5, blue: 3, shack: 2, wash: 3, coop: 1.5, board: 1 } },
+    { s: 250, e: 465, mix: { tower: 3, blue: 2, shack: 1.5, wash: 1, coop: 1, board: 3.5 } },
+    { s: 465, e: 690, mix: { tower: 2.5, blue: 2, shack: 2, board: 1, stack: 2, crate: 4 } },
   ];
 
   // 四種打法，一個路口學一種：揮、重踩、抓起來丟、甩尾巴
@@ -94,10 +94,71 @@
   };
 
   G.TIERS = [
-    { name: MGI18N.t('finest'), pr: 2, msaa: 4, shadow: 2048, shells: 22, rays: true, tilt: true, bits: 1 },
-    { name: MGI18N.t('high'), pr: 1.5, msaa: 4, shadow: 1536, shells: 16, rays: true, tilt: true, bits: 1 },
-    { name: MGI18N.t('medium'), pr: 1.2, msaa: 0, shadow: 1024, shells: 11, rays: true, tilt: true, bits: 0.75 },
-    { name: MGI18N.t('low'), pr: 0.95, msaa: 0, shadow: 1024, shells: 7, rays: false, tilt: true, bits: 0.5 },
-    { name: MGI18N.t('lowest'), pr: 0.75, msaa: 0, shadow: 0, shells: 4, rays: false, tilt: false, bits: 0.35 },
+    { pr: 2, msaa: 4, shadow: 2048, shells: 22, rays: true, tilt: true, bits: 1 },
+    { pr: 1.5, msaa: 4, shadow: 1536, shells: 16, rays: true, tilt: true, bits: 1 },
+    { pr: 1.2, msaa: 0, shadow: 1024, shells: 11, rays: true, tilt: true, bits: 0.75 },
+    { pr: 0.95, msaa: 0, shadow: 1024, shells: 7, rays: false, tilt: true, bits: 0.5 },
+    { pr: 0.75, msaa: 0, shadow: 0, shells: 4, rays: false, tilt: false, bits: 0.35 },
   ];
+
+  // Old sim/view capture these objects immediately. Only their labels wait.
+  function labels() {
+    G.KINDS.tower.n = MGI18N.t('kind.tower');
+    G.KINDS.blue.n = MGI18N.t('kind.tower');
+    G.KINDS.shack.n = MGI18N.t('kind.shack');
+    G.KINDS.board.n = MGI18N.t('kind.board');
+    G.KINDS.sign.n = MGI18N.t('kind.sign');
+    G.KINDS.lantern.n = MGI18N.t('kind.lantern');
+    G.KINDS.wash.n = MGI18N.t('kind.wash');
+    G.KINDS.coop.n = MGI18N.t('kind.coop');
+    G.KINDS.stack.n = MGI18N.t('kind.stack');
+    G.KINDS.crate.n = MGI18N.t('kind.crate');
+    G.KINDS.big.n = MGI18N.t('kind.big');
+    G.KINDS.truck.n = MGI18N.t('kind.truck');
+    G.KINDS.shed.n = MGI18N.t('kind.shed');
+    G.KINDS.tea.n = MGI18N.t('kind.tea');
+    G.KINDS.gas.n = MGI18N.t('kind.gas');
+    G.KINDS.pin.n = MGI18N.t('kind.pin');
+    G.KINDS.van.n = MGI18N.t('kind.van');
+    G.KINDS.box.n = MGI18N.t('kind.box');
+    G.KINDS.cuke.n = MGI18N.t('kind.cuke');
+    G.KINDS.winch.n = MGI18N.t('kind.winch');
+    G.KINDS.pearl.n = MGI18N.t('kind.pearl');
+    G.KINDS.arm.n = MGI18N.t('kind.arm');
+    G.LEVELS.easy.name = MGI18N.t('easy');
+    G.LEVELS.normal.name = MGI18N.t('normal');
+    G.LEVELS.hard.name = MGI18N.t('hard');
+    G.ZONES[0].name = MGI18N.t('zone.street');
+    G.ZONES[1].name = MGI18N.t('zone.market');
+    G.ZONES[2].name = MGI18N.t('zone.port');
+    G.TIERS[0].name = MGI18N.t('finest');
+    G.TIERS[1].name = MGI18N.t('high');
+    G.TIERS[2].name = MGI18N.t('medium');
+    G.TIERS[3].name = MGI18N.t('low');
+    G.TIERS[4].name = MGI18N.t('lowest');
+  }
+  if (!globalThis.MGI18N?.has('giant-cat')) {
+    if (!window.gameReady) {
+      window.gameReady = import('./legacy.js');
+      // Old main consumes View.load() one step at a time. Hold its first
+      // texture step until the dictionary and all queued initializers finish.
+      document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
+        if (!window.G.api) return;
+        const view = window.G.View.prototype, load = view.load;
+        let done = false, error;
+        window.gameReady.then(() => { done = true; }, e => { error = e; });
+        view.load = function* (...args) {
+          while (!done) { if (error) throw error; yield 0; }
+          view.load = load;
+          yield* load.apply(this, args);
+        };
+      }, { once: true });
+    }
+    window.gameReady = window.gameReady.then(() => {
+      labels();
+      // Old main has already created these buttons under the loading screen.
+      const levels = Object.values(G.LEVELS);
+      document.querySelectorAll('#lv button').forEach((b, i) => { b.textContent = levels[i].name; });
+    });
+  } else labels();
 })();

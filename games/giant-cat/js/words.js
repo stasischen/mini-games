@@ -1,5 +1,25 @@
 // 畫面上會出現的話：提示、里長廣播、居民的反應、修理單。
-(function () {
+(function init() {
+  if (!globalThis.MGI18N?.has('giant-cat')) {
+    if (!window.gameReady) {
+      window.gameReady = import('./legacy.js');
+      // Old main consumes View.load() one step at a time. Hold its first
+      // texture step until the dictionary and all queued initializers finish.
+      document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
+        if (!window.G.api) return;
+        const view = window.G.View.prototype, load = view.load;
+        let done = false, error;
+        window.gameReady.then(() => { done = true; }, e => { error = e; });
+        view.load = function* (...args) {
+          while (!done) { if (error) throw error; yield 0; }
+          view.load = load;
+          yield* load.apply(this, args);
+        };
+      }, { once: true });
+    }
+    window.gameReady = window.gameReady.then(init);
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {});
   // 每個路口一開始說的話，一次只教一件事
   G.TIPS = MGI18N.get('TIPS');

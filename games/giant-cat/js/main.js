@@ -1,5 +1,9 @@
 // 開場、手指、提示、暫停和修理單。把規則、畫面和聲音接在一起。
-(function () {
+(function start() {
+  if (!globalThis.MGI18N?.has('giant-cat')) {
+    window.gameReady = (window.gameReady || import('./legacy.js')).then(start);
+    return;
+  }
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
   const store = { get(k, d) { try { const v = localStorage.getItem('gc-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gc-' + k, JSON.stringify(v)); } catch (e) {} } };
   const opt = (G.opt = { calm: store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), level: store.get('level', 'normal'), sound: store.get('sound', true), q: store.get('q', -1), tier: 1 }); if (!G.LEVELS[opt.level]) opt.level = 'normal';

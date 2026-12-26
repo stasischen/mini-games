@@ -80,7 +80,7 @@ async function checkSave(page, prefix) {
   const values = await page.evaluate(prefix => Object.fromEntries(
     Object.entries(localStorage).filter(([key]) => key.startsWith(prefix))), prefix);
   assert(Object.keys(values).length);
-  if (!await page.evaluate(() => !!window.MGI18N)) { original = values; return; }
+  if (!await page.evaluate(() => window.MGI18N?.has('giant-cat'))) { original = values; return; }
   assert.deepEqual(values, original);
   if (page.url().includes('qps')) return;
   await page.addInitScript(saved => {
