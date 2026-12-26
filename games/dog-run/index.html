@@ -91,6 +91,10 @@ THE SOFTWARE.
   #go:active, #again:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a1410; }
   @media (orientation: landscape) { #title { align-items: flex-start; padding-left: 5vw; } #title h1 { margin-top: 4vh; font-size: clamp(44px, 17vh, 110px); } #go { margin-bottom: 7vh; } }
 
+  @media (orientation: landscape) {
+    #hint, #hint.big { bottom: 12px; max-width: 62vw; white-space: normal; text-align: center; }
+    #gsay { bottom: 62%; }
+  }
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; } #flash.on { animation: flash .55s; } @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
   #push { position: fixed; left: 0; right: 0; top: 15%; text-align: center; font-size: clamp(34px, 9vmin, 64px); color: #ffd21e; pointer-events: none; animation: throb .3s infinite; }
   #result { position: fixed; left: 0; right: 0; bottom: 5%; text-align: center; pointer-events: none; }
@@ -601,7 +605,7 @@ function poopGeo(H) {   // 霜淇淋螺旋：越上面越細，最上面一個�
 
 /* 小粒子：屁、灰塵、彩帶 */
 const parts = []; { const g = new THREE.SphereGeometry(0.3, 8, 6); for (let i = 0; i < 180; i++) { const m = new THREE.Mesh(g, bas({ color: '#fff', transparent: true, depthWrite: false })); m.visible = false; S.add(m); parts.push({ m, life: 0, v: new THREE.Vector3(), g: 0 }); } }
-let pi = 0; function puff(x, y, z, col, vx, vy, vz, life, size, grav) { const p = parts[pi = (pi + 1) % parts.length]; p.m.visible = true; p.m.position.set(x, y, z); p.m.material.color.set(col); p.v.set(vx, vy, vz); p.life = p.max = life; p.size = size; p.g = grav || 0; }
+let pi = 0; function puff(x, y, z, col, vx, vy, vz, life, size, grav, alpha = 1) { const p = parts[pi = (pi + 1) % parts.length]; p.m.visible = true; p.m.position.set(x, y, z); p.m.material.color.set(col); p.v.set(vx, vy, vz); p.life = p.max = life; p.alpha = p.m.material.opacity = alpha; p.size = size; p.g = grav || 0; }
 
 /* ---------- 聲音 ---------- */
 let ac = null, muted = false, master = null, sfxBus = null, masterCtx = null;
@@ -781,7 +785,7 @@ function salute(t) {
 }
 function update(dt) {
   time += dt; ph += dt * (4 + v * 0.75);
-  for (const p of parts) { if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) { p.m.visible = false; continue; } p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt); const k = p.life / p.max; p.m.material.opacity = Math.min(1, k * 1.6); p.m.scale.setScalar(p.size * (1.4 - k * 0.6)); }
+  for (const p of parts) { if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) { p.m.visible = false; continue; } p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt); const k = p.life / p.max; p.m.material.opacity = p.alpha * Math.min(1, k * 1.6); p.m.scale.setScalar(p.size * (1.4 - k * 0.6)); }
   if (squash > 0) squash = Math.max(0, squash - dt * 6);
   if (chomp > 0) chomp -= dt;
   if (shake > 0) shake = Math.max(0, shake - dt * 5);
@@ -792,10 +796,10 @@ function update(dt) {
     runT += dt;
     const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0); if (kx) tx = clamp(tx + kx * 15 * dt, -RW + 0.9, RW - 0.9);
     let vt = 22 + 9 * clamp(s / L, 0, 1) + Math.min(runT, 2) * 0;
-    if (dash > 0) { dash -= dt; vt *= 1.65; for (let i = 0; i < 2; i++) puff(x + rnd(-0.3, 0.3), y + 0.8, -s + 1, Math.random() < 0.5 ? '#cfe58a' : '#f3f0b0', rnd(-1.5, 1.5), rnd(0, 1.5), 2, 0.34, 0.6); }
+    if (dash > 0) { dash -= dt; vt *= 1.65; for (let i = 0; i < 2; i++) puff(x + rnd(-.18,.18), y + .55, -s + 1, Math.random() < .5 ? '#cfe58a' : '#f3f0b0', (i?1:-1)*rnd(2,4), rnd(0,1), 2, .155, .38, 0, .62); }
     if (tumble > 0) { tumble -= dt; vt *= 0.4; }
     if (inPipe(s)) vt *= 1.22;
-    if (inSpace(s)) { vt *= 1.1; if (Math.random() < 0.6) puff(x + rnd(-0.25, 0.25), y + 0.7, -s + 1.1, Math.random() < 0.5 ? '#b8f27a' : '#e9f7a8', rnd(-0.8, 0.8), rnd(-0.3, 0.8), 3, 0.5, 0.55); }
+    if (inSpace(s)) { vt *= 1.1; if (Math.random() < 0.6) puff(x + rnd(-0.25, 0.25), y + 0.7, -s + 1.1, Math.random() < 0.5 ? '#b8f27a' : '#e9f7a8', rnd(-0.8, 0.8), rnd(-0.3, 0.8), 3, .2, .4, 0, .56); }
     if (inBoba(s) && y <= 0 && dash <= 0) { vt *= 0.8; if (Math.random() < 0.5) puff(x + rnd(-0.5, 0.5), 0.5, -s + 0.4, '#f1dcbb', rnd(-2, 2), rnd(2, 4.5), 3, 0.4, 0.45, 12); }
     if(scald>0){ scald-=dt; if(dash<=0) vt*=.66; }
     if (inv > 0) inv -= dt;
