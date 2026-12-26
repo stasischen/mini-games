@@ -16,11 +16,515 @@
 <body>
 <canvas id="game" role="img" data-i18n="canvasLabel" data-i18n-attr="aria-label" aria-label="頂樓不能加蓋：左右移動怪手的鏟斗接住鐵球，打垮一整棟頂樓加蓋的遊戲"></canvas>
 <script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
 <script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
 <script src="lang/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('breakout')) {
+MGI18N.add('breakout', 'zh-Hant', {
+  "title": "頂樓不能加蓋｜你一邊拆，他一邊蓋",
+  "siteName": "巷口電動間",
+  "description": "公寓只有四樓，阿伯蓋到九樓。開怪手接鐵球，把頂樓加蓋一間一間拆下來，裡面的人還在打麻將。",
+  "canvasLabel": "頂樓不能加蓋：左右移動怪手的鏟斗接住鐵球，打垮一整棟頂樓加蓋的遊戲",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "resume": "繼續",
+  "restart": "重來",
+  "soundOn": "聲音開",
+  "soundOff": "聲音關",
+  "back": "回標題",
+  "stage.apt.name": "四樓公寓",
+  "stage.apt.short": "公寓",
+  "stage.apt.intro": "合法四樓，上面五層是「臨時」的",
+  "stage.apt.boss": "鐵皮機器人",
+  "stage.row.name": "連棟透天",
+  "stage.row.short": "透天",
+  "stage.row.intro": "隔壁也蓋了，還接一條走廊過來",
+  "stage.row.boss": "連棟機器人",
+  "stage.bridge.name": "橋上的卡拉OK",
+  "stage.bridge.short": "橋上",
+  "stage.bridge.intro": "橋是大家的，歌聲也是",
+  "stage.bridge.boss": "點歌機器人",
+  "stage.sky.name": "一百零一層的家",
+  "stage.sky.short": "地獄",
+  "stage.sky.intro": "只要一直蓋，就沒有「頂樓」",
+  "stage.sky.boss": "越蓋越高機器人",
+  "room.suite": {"n": "頂樓套房", "hit": ["我有繳房租！", "網路不要斷！", "房東說合法啊"], "fall": ["押金還我", "反正夏天四十度", "我再睡五分鐘"], "d": "夏天四十二度，房東說這叫採光好。"},
+  "room.bath": {"n": "泡澡間", "hit": ["我沒穿！", "不要看！", "敲門好不好"], "fall": ["水還是熱的", "毛巾，毛巾！", "借過，我在泡澡"], "d": "全棟視野最好。你看得到大家，大家也看得到你。"},
+  "room.shrine": {"n": "神明廳", "hit": ["先擲筊再拆！", "香不要熄掉"], "fall": ["神明先下來了", "有保佑，沒事"], "d": "問過神明能不能蓋。問到聖筊為止。"},
+  "room.kitchen": {"n": "加蓋廚房", "hit": ["我在煎魚！", "湯要灑了！"], "fall": ["魚沒有焦", "有人要吃飯嗎"], "d": "抽油煙機直接接到隔壁的客廳。"},
+  "room.pigeon": {"n": "鴿舍", "hit": ["咕？"], "fall": ["咕咕咕！"], "d": "住戶兩百位，都沒有報戶口。"},
+  "room.tank": {"n": "第六顆水塔", "hit": [], "fall": [], "d": "沒有人知道水管接到哪裡。打破會洗掉整排。"},
+  "room.garden": {"n": "空中菜園", "hit": ["我的絲瓜！", "剛種活的欸！"], "fall": ["絲瓜有救", "土比人重要"], "d": "三棵絲瓜，十二個保麗龍箱。會掉花盆。"},
+  "room.store": {"n": "儲藏室", "hit": ["不要丟，有用！", "那些都還能用！"], "fall": ["塑膠袋有用吧", "留三十年值得了"], "d": "塑膠袋裡裝塑膠袋，再裝塑膠袋。"},
+  "room.claw": {"n": "娃娃機店", "hit": ["快夾到了！", "再一次就好！"], "fall": ["掉下來了！", "全部都是我的"], "d": "開在頂樓，因為一樓都開滿了。"},
+  "room.mahjong": {"n": "麻將間", "hit": ["不要搖，我的牌！", "誰推的？", "地震？繼續"], "fall": ["碰！", "不准偷看", "打完這圈再說", "我聽牌了！"], "d": "四個人從中午打到現在，去年中午。"},
+  "room.tv": {"n": "加蓋客廳", "hit": ["正精彩欸！", "擋到電視了", "等廣告再拆啦"], "fall": ["遙控器咧？", "剛好進廣告", "沙發有帶到"], "d": "三代同堂，搶同一支遙控器。"},
+  "room.ktv": {"n": "卡拉OK包廂", "hit": ["這首我的！", "還有兩首！", "不准切歌！"], "fall": ["下一首也是我的", "麥克風還有電"], "d": "隔音很好。整條街都這樣反映。"},
+  "room.laundry": {"n": "曬衣場", "hit": ["才剛曬的！", "那件還沒乾！"], "fall": ["我的內衣！", "乾得好快喔"], "d": "曬衣架是合法的。只有曬衣架。"},
+  "room.cram": {"n": "頂樓補習班", "hit": ["用力一點！", "拜託打這間", "老師，地震！"], "fall": ["提早下課！", "考卷飛走了耶"], "d": "成績保證往上，跟樓層一樣。"},
+  "room.salon": {"n": "家庭理髮", "hit": ["我燙到一半！", "瀏海歪了啦！"], "fall": ["蓬蓬的也不錯", "這樣算吹乾嗎"], "d": "只會剪一種頭，但是剪了四十年。"},
+  "room.box": {"n": "空運貨櫃屋", "hit": ["我昨天才搬來！", "仲介沒有講！"], "fall": ["行李還沒拆", "幸好沒拆箱"], "d": "直升機送的。阿伯說飛來的不算蓋。"},
+  "room.walk": {"n": "空中走廊", "hit": ["這是捷徑欸！", "借過，趕時間"], "fall": ["更快到一樓了", "下坡比較快"], "d": "兩棟中間的捷徑，省兩百階樓梯。"},
+  "robot.name": "加蓋機器人",
+  "robot.description": "會動，所以他說這是車子，不是房子。",
+  "dialogue": {
+    "build": [
+      "這個是臨時的",
+      "臨時三十年了",
+      "再一間就好",
+      "這間給兒子結婚",
+      "這間給貓住的",
+      "只是遮雨而已",
+      "這個防漏水啦",
+      "先蓋再說",
+      "你拆你的，我蓋我的",
+      "這不是房間，是陽台",
+      "上面還很空啊",
+      "空著也是浪費",
+      "鐵皮特價，不蓋可惜",
+      "水平用看的就好",
+      "我算過，很穩",
+      "這間是狗的",
+      "最後一間，真的",
+      "釘子還有兩桶"
+    ],
+    "col": [
+      "隔壁也有蓋啊！",
+      "你怎麼不去拆他的",
+      "我阿公那時就有了",
+      "那是裝置藝術！",
+      "神明說不能拆",
+      "我認識人",
+      "這間有感情的欸",
+      "你知道鐵皮多貴嗎",
+      "那間昨天才油漆",
+      "我要陳情！",
+      "那不是牆，是屏風",
+      "樓下都沒意見啊",
+      "大家都這樣蓋",
+      "我有繳電費啊",
+      "那是古蹟！",
+      "你們幾點下班？",
+      "先吃便當再拆啦",
+      "本來就鬆鬆的",
+      "剛好我想改裝潢",
+      "房客押金怎麼辦",
+      "那個本來就要拆",
+      "我只有轉個身欸"
+    ],
+    "hit": [
+      "我有申請啦！",
+      "我頭暈，坐一下",
+      "我要調監視器！",
+      "你打到屋主了！",
+      "收據我有留啦",
+      "等一下，我找公文",
+      "哪個單位的？"
+    ],
+    "top": [
+      "再一層就看到海了",
+      "這樣比較通風",
+      "快到了，快到了"
+    ],
+    "heli": [
+      "空運的，不算蓋",
+      "貨櫃來了，借過",
+      "那是我叫的外送"
+    ],
+    "burst": [
+      "一個便當的時間就好",
+      "你眨眼我就蓋好了",
+      "好，重新來過",
+      "大家出來幫忙！",
+      "這批是備用的"
+    ],
+    "bossin": [
+      "會動就不算房子！",
+      "合體！全部上車！",
+      "這台有行照嗎？沒有"
+    ],
+    "boss": [
+      "冷氣還在分期！",
+      "招牌是隔壁的！",
+      "小心，裡面在煮飯",
+      "這塊保固內欸！",
+      "它只是比較高",
+      "輕一點，我租來的"
+    ],
+    "bossdie": [
+      "好啦，我明天再蓋",
+      "地基還在，沒關係",
+      "沒關係，我有設計圖"
+    ],
+    "aunt": [
+      "我四樓，我合法的！",
+      "終於有人來了",
+      "我檢舉十二年了",
+      "漏水漏二十年了",
+      "小力一點，我在追劇",
+      "陽光進來了耶！",
+      "水塔也順便拆",
+      "這聲音真好聽"
+    ],
+    "moto": [
+      "我的機車！",
+      "才剛換機油欸！",
+      "我只停一下下！",
+      "那格我停十年了",
+      "貸款還有兩年！",
+      "我去買個早餐而已！"
+    ],
+    "drv": [
+      "這棟我上禮拜拆過",
+      "主任，他又蓋了",
+      "便當不要先開",
+      "收工前再一間",
+      "他蓋得比我拆快",
+      "這個我熟"
+    ],
+    "red": [
+      "我們不收這個！",
+      "拿回去啦！",
+      "有錄影，不能收"
+    ],
+    "pot": [
+      "花盆！",
+      "頭好暈"
+    ],
+    "fish": [
+      "魚都被你嚇跑了",
+      "我只是來釣魚的",
+      "這首唱了八年",
+      "河裡釣到一支麥克風",
+      "橋下比較涼"
+    ],
+    "aunt4": [
+      "我八十七樓，我合法的！",
+      "電梯只到四樓欸",
+      "飛機從我家旁邊過",
+      "我的外送還在爬",
+      "曬衣服會碰到雲"
+    ]
+  },
+  "item.doc.name": "公文",
+  "item.doc.effect": "鏟斗變長",
+  "item.letter.name": "檢舉信",
+  "item.letter.effect": "多一顆球",
+  "item.bento.name": "便當",
+  "item.bento.effect": "修好機車",
+  "item.up.name": "怪手升級",
+  "item.up.effect": "一路貫穿",
+  "item.press.name": "記者",
+  "item.press.effect": "全場慢動作",
+  "item.red.name": "紅包",
+  "item.red.effect": "不能收！",
+  "item.pot.name": "花盆",
+  "item.pot.effect": "快閃！",
+  "chain.tower": "整棟歸零！",
+  "chain.applause": "里長站起來鼓掌！",
+  "chain.domino": "骨牌大會！",
+  "chain.row": "整排下來！",
+  "chain.bonus": "順便拆了！",
+  "result.statements": ["那是臨時的，才三十年", "我只是在曬衣服", "隔壁比我還高", "牆是自己長出來的", "我不在家，不知道", "那個是裝置藝術", "風吹來的，不是我蓋的", "我以為頂樓是我的", "狗蓋的"],
+  "result.verdicts": {
+    "win": [
+      "拆得很乾淨，明天見",
+      "鄰居送來三箱橘子",
+      "四樓阿姨說陽光進來了",
+      "主任說可以報加班"
+    ],
+    "limit": [
+      "他蓋完了，還請你喝茶",
+      "警戒線被拿去曬衣服"
+    ],
+    "moto": [
+      "車主在樓下排隊等你",
+      "違建還在，機車沒了"
+    ],
+    "sky": [
+      "往上看，看不到屋頂",
+      "他說樓上還有樓上"
+    ]
+  },
+  "rank.scooters": "機車終結者",
+  "rank.envelope": "紅包退回專員",
+  "rank.endless": "拆不完也要拆",
+  "rank.friend": "機車之友",
+  "rank.strike": "一球一棟",
+  "rank.owner": "專門打屋主",
+  "rank.shuttle": "住戶接駁車",
+  "rank.punctual": "準時下班的人",
+  "rank.domino": "骨牌藝術家",
+  "rank.spectator": "看著他蓋完的人",
+  "rank.pigeon": "鴿子記得你的臉",
+  "rank.wash": "幫整條街洗地",
+  "rank.hot": "鐵球燙手",
+  "rank.gentle": "不敢打老人家",
+  "rank.done": "有拆有交代",
+  "rank.tomorrow": "明天再來拆",
+  "rank.rookie": "第一天報到",
+  "sign.sleep": "Z",
+  "sign.year": "1987",
+  "sign.good": "宜",
+  "sign.rent": "房租",
+  "sign.peace": "平安",
+  "sign.sixth": "第六顆",
+  "sign.carton": "紙箱",
+  "sign.prize": "必中",
+  "sign.bad": "忌",
+  "sign.luck": "福",
+  "sign.pass": "一定上榜",
+  "sign.copy": "不要抄旁邊",
+  "sign.congrats": "賀",
+  "sign.urgentLeft": "急",
+  "sign.urgentRight": "件",
+  "sign.shortcut": "← 捷徑 →",
+  "sign.paper": "公文",
+  "sign.report": "檢",
+  "sign.pierce": "穿",
+  "sign.demolish": "拆",
+  "sign.gameOver": "GG",
+  "sign.high": ["87F", "86F", "85F"],
+  "sign.low": ["4F", "3F", "2F"],
+  "sign.boss": ["吉屋出租", "本棟合法", "點歌請進", "頂樓還有"],
+  "sign.bridge": "橋梁上禁止唱歌",
+  "sign.sing": "歡唱",
+  "sign.booth": "包廂",
+  "sign.maybeLegal": "以下好像也合法",
+  "sign.legal": "以下是合法的",
+  "sign.corridor": "走廊是空中的",
+  "play.endless": "蓋到停不下來，拆到停不下來",
+  "play.target": "拆 {area} 坪，把他逼出來",
+  "play.blocked": "遮住了啦！",
+  "play.refund": "退回 {area} 坪",
+  "play.warning": "要蓋超過了！",
+  "play.singing": ["啊～～～", "嘿～～～", "高音來了～"],
+  "play.note": "啊～～～",
+  "play.moving": "它會動，所以不算房子",
+  "play.repair": "又釘一塊",
+  "play.intercept": "空中攔截！",
+  "play.signDown": "招牌掉了",
+  "play.block": "擋下來！",
+  "play.tea": "蓋好了！進來喝茶",
+  "play.fix": "住戶湊錢修車！",
+  "play.help": "住戶一起幫忙拆＋5",
+  "play.caughtFix": "接到了 {count}／{goal} 修車",
+  "play.caught": "接到了 {count}／{goal}",
+  "play.rebuilt": "又蓋好一間",
+  "play.floor": "{floor} 樓",
+  "play.wave": ["他說這裡空氣比較好", "還沒到頂樓，不算頂樓加蓋", "樓下已經看不到了", "再上去要帶外套", "這裡手機沒有訊號"],
+  "play.total": "共拆 {area} 坪",
+  "play.progress": "已拆{area}／{goal} 坪",
+  "play.chain": "連垮 {rooms} 間　{area} 坪",
+  "play.aim": "左右滑瞄準，放開就發球",
+  "play.collapse": "打垮下面，上面全部掉下來",
+  "play.stop": "打到他就停工",
+  "play.live": "現場連線",
+  "play.news": "快訊　四樓公寓驚見九樓　屋主：那是裝置藝術　記者爬樓梯爬到一半　",
+  "play.limit": "限高到此",
+  "play.wind": "風吹了一下",
+  "play.tooHigh": "蓋到頂了！",
+  "play.crushed": "機車都扁了！",
+  "play.invite": "他請你上去坐坐",
+  "play.waiting": "車主們在樓下等你",
+  "play.cleared": "拆完了！",
+  "menu.owner": ["臨時三十年了", "上面還很空啊", "再一間就好", "只是遮雨而已", "我有申請啦"],
+  "menu.driver": ["這要開幾張單？", "又長高了", "上禮拜才拆過"],
+  "menu.title": "頂樓不能加蓋",
+  "menu.tagline": "你一邊拆，他一邊蓋",
+  "menu.top": "頂樓",
+  "menu.bottom": "不能加蓋",
+  "menu.closed": "沒開工",
+  "area": "{value} 坪",
+  "menu.endless": "沒有終點",
+  "menu.time": "{seconds} 秒拆完",
+  "menu.unfinished": "還沒拆完",
+  "menu.first": "先拆完「{name}」",
+  "menu.locked": "還沒解鎖",
+  "menu.go": "開 拆 ！",
+  "menu.home": "回電動間",
+  "dex.count": "違建圖鑑 {count}／{total}",
+  "dex.regulars": "都是熟客",
+  "dex.title": "違建圖鑑",
+  "dex.intro": "拆過的都會登記在這裡，明天再拆一次",
+  "dex.entry": "{name}　拆過 {count} 間",
+  "dex.unknown": "還沒拆到。放心，他一定會蓋",
+  "dex.choose": "點一間，看它的檔案",
+  "result.watermark": "違",
+  "result.notice": "拆除通知單",
+  "result.number": "頂拆字第 {id} 號",
+  "result.location": "違建地點",
+  "result.sky": "一百零一層的家（拆到 {floor} 樓）",
+  "result.address": "{name}（第五樓以上）",
+  "result.area": "拆除面積",
+  "result.record": "新紀錄",
+  "result.time": "施工時間",
+  "result.duration": "{minutes} 分 {seconds} 秒",
+  "result.most": "最多一次",
+  "result.chain": "連垮 {count} 間",
+  "result.single": "一間一間拆",
+  "result.residents": "接住的住戶",
+  "result.saved": "{count} 位，都說謝謝",
+  "result.umbrellas": "0 位，都自己有傘",
+  "result.damages": "賠償機車",
+  "result.pay": "{count} 台　{amount} 元",
+  "result.drinks": "0 台，車主送飲料",
+  "result.empty": "（這次沒有拆到東西）",
+  "result.opinion": "屋主陳述意見",
+  "result.rank": "稱號",
+  "result.new": "新",
+  "result.date": "複查日期",
+  "result.tomorrow": "明天",
+  "result.reason": "（因為明天又蓋好了）",
+  "result.comment": "主任批示：{message}",
+  "result.bye": "明天見",
+  "result.done": "已拆除",
+  "result.building": "還在蓋",
+  "result.failed": "拆不完",
+  "result.return": "明天再來拆一次",
+  "result.again": "再拆一次",
+  "result.next": "去{name}",
+  "pause.title": "休息一下",
+  "pause.subtitle": "（他沒有休息，他還在蓋）",
+  "pause.resume": "繼續拆",
+  "result.quote": "「{message}」"
+});
+}
+</script>
 <script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=6"></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=6" onerror="showLoadError()"></script>
 </body>
 </html>

@@ -1,4 +1,26 @@
-"use strict";(() => {
+"use strict";(function startBreakout() {
+// mg-recovery begin
+function mgLoadFailed() {
+  if (window.mgLoadBlocked) return;
+  window.mgLoadBlocked = true;
+  const box = document.createElement('dialog');
+  box.id = 'mgLoadError';
+  box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+  box.oncancel = e => e.preventDefault();
+  (document.body || document.documentElement).append(box);
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+// mg-recovery end
+// A pre-i18n page can receive this new script through the old worker.
+if (!window.MGI18N?.has('breakout') || !MGI18N.has('score')) {
+  if (document.readyState !== 'loading') return mgLoadFailed();
+  if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
+  if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('breakout')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  document.addEventListener('DOMContentLoaded', startBreakout, { once: true });
+  return;
+}
 const { t: tr, get: words } = MGI18N;
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
