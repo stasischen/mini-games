@@ -3,8 +3,261 @@
 <head>
 <meta charset="utf-8">
 <script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
 <script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
 <script src="lang/zh-Hant.js?v=20261226a"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('dragon-king-shrimp')) {
+MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  'error.page': "遊戲出了點問題，重新整理通常就好。（{detail}）",
+  'error.boot': "遊戲沒有開起來，重新整理再試一次。（{detail}）",
+  'times': "{count} 次",
+  'lines': "{count} 條",
+  'shrimp': "{count} 隻",
+  'wraps': "{count} 圈",
+  'total': "總共 {amount} 元",
+  'payer': "龍王付",
+  'time': "{minutes} 分 {seconds} 秒",
+  'time.record': "{minutes} 分 {seconds} 秒，新紀錄",
+  'wrong': "反了，{cue}",
+  'sign.hours': "24H",
+  'title': "釣蝦場釣到龍王",
+  'description': "在霓虹燈釣蝦場用小蝦竿釣到龍王的手機遊戲：反方向拉、牠衝就放線、牠累就往上甩，三關贏了牠請你吃烤蝦",
+  'canvasLabel': "遊戲畫面",
+  'pause': "暫停",
+  'logo.pond': "釣蝦場",
+  'logo.dragon': "釣到龍王",
+  'intro': "牠往左，你往右拉。牠衝，你放手。",
+  'difficulty': "難度",
+  'start': "下竿",
+  'portal': "回電動間",
+  'calm': "減少閃光和搖晃",
+  'resume': "繼續",
+  'restart': "從第一關開始",
+  'titleBack': "回到標題",
+  'sound': "聲音",
+  'quality': "畫面細緻度",
+  'receipt': "釣蝦單",
+  'back': "回標題",
+  'again': "再釣一次",
+  'loading': "老闆正在放水",
+  'missingFile': "檔案沒有載入",
+  'easy': "輕鬆",
+  'normal': "普通",
+  'hard': "硬拚",
+  'stage.pond': "水底有東西",
+  'stage.ride': "被拖著跑",
+  'stage.dragon': "龍王抬頭",
+  'finest': "最細",
+  'high': "高",
+  'medium': "中",
+  'low': "低",
+  'lowest': "最省",
+  'power': "龍王的力氣",
+  'distance': "離龍王還有",
+  'mouth': "龍王的嘴巴",
+  'flicks': "再甩 {hp} 次",
+  'up': "起來了！",
+  'metres': "{value} 公尺",
+  'circles': "纏 {wraps} / {value1} 圈",
+  'last': "最後一條線",
+  'strength': "力",
+  'line': "線",
+  'danger': "快斷了",
+  'auto': "自動",
+  'smoother': "順一點",
+  'stage': "第 {n} 關，{value}",
+  'tea': "先喝口茶",
+  'tip.release': "牠眼睛變紅衝出去的時候，\n手指要離開畫面，讓線放出去。",
+  'tip.hold': "手指要按著，線才不會鬆掉。",
+  'tip.pull': "牠往左游就往右拉，\n跟牠反方向才拉得動。",
+  'tip.dodge': "障礙中間都有空位，\n往空的那邊拖。",
+  'tip.jump': "看到橫桿，往上甩一下就會跳。",
+  'tip.lean': "牠頭歪向哪邊，\n就往另一邊拖。",
+  'tip.splash': "牠舉起兩隻手拍水的時候，\n往上甩一下跳過去。",
+  'retry': "再試一次。",
+  'continue': "從第 {stage} 關再來",
+  'elapsed': "釣了多久",
+  'breaks': "斷掉的線",
+  'hits': "被撞被咬",
+  'sweet': "放線放得剛好",
+  'caught': "路上撈到的蝦",
+  'tries': "重來",
+  'hook': "中！",
+  'pull': "再拉滿一點",
+  'unsupported': "這個瀏覽器畫不出立體畫面，請換 Chrome 或 Safari 再開一次。",
+  'seating': "龍王正在找座位",
+  'contextLost': "畫面被手機收走了，重新整理就能再玩。",
+  'tex1': "釣蝦",
+  'tex2': "現烤",
+  'tex3': "營業中",
+  'tex4': "冰啤酒",
+  'tex5': "海產粥",
+  'tex6': "滷肉飯",
+  'tex7': "大補湯",
+  'tex8': "蚵仔煎",
+  'tex9': "打香腸",
+  'tex10': "卡拉歡唱",
+  'tex11': "老地方",
+  'tex12': "收驚",
+  'tex13': "本池無龍",
+  'tex14': "一小時\n三百元",
+  'tex15': "請勿跳水",
+  'tex16': "阿珠現炒",
+  'tex17': "水電五金",
+  'tex18': "豆花 剉冰",
+  'tex19': "金興中藥",
+  'tex20': "鹹酥雞",
+  'tex21': "青草茶",
+  'tex22': "保麗龍\n別亂丟",
+  'CUE': {
+    cast: ['手指往上甩', '把竿子甩出去'], left: ['往左拉', '按住往左，跟牠反方向'], right: ['往右拉', '按住往右，跟牠反方向'],
+    ready: ['準備放手', '牠吸飽氣要衝了'], release: ['放手！', '還按著，線會斷'], tired: ['往上甩！', '牠沒力了，快'], grab: ['往上甩！', '牠暈船了，快'],
+    circle: ['一直畫圈', '把線纏到牠嘴上'], down: ['按住往下拖', '把竿子拉滿'], haul: ['往上甩！', '用力'], jump: ['往上甩，跳！', ''], bite: ['', '牠往哪邊歪，你躲另一邊'],
+    hold: ['按住收線', '左右拖就能閃'], sl: ['往左閃', ''], sr: ['往右閃', ''], ok: ['對，撐住', ''], wrong: ['反了！', '']
+  },
+  'STAGE_GOAL': ['', '把水底的東西拉上來', '收短線，追到牠嘴邊', '躲開牠，把牠的嘴綁起來'],
+  'SAY': {
+    dragon: {
+      hook: ['嗯？這蝦有鉤子'], swim: ['誰在拉我的嘴', '放手，我趕時間', '我是龍王，不是蝦', '你這一竿多少錢', '輕一點，我有蛀牙', '我家在海裡，很大間', '蝦我吃了，人我不要', '再拉我要叫老闆囉'],
+      turn: ['換邊！', '這邊啦', '騙你的'], wind: ['吸～～', '我生氣囉', '數到三', '你站好'], steal: ['欸你偷跑'],
+      tired: ['等一下，喘一下', '年紀到了', '暫停，真的暫停', '我膝蓋不好'], lift: ['哇啊啊啊', '我的牙！', '放我下來'], missed: ['嚇死我', '休息夠了', '你在等什麼'],
+      snap: ['哈，線好便宜', '下一條', '這條沒味道'], burst: ['誰！在！拉！我！'],
+      ski: ['來追我啊', '小心招牌', '這條路我熟', '淹水不關我的事', '抓緊，要轉彎', '有沒有戴安全帽'], bump: ['看路啦', '那攤要賠喔', '痛不痛'], grab: ['等等，我暈船', '讓我吐一下'], yank: ['嘴！我的嘴！', '你手勁很大耶'], near: ['你怎麼追上來了'],
+      rise: ['好，我認真了'], bite: ['啊～～', '嘴巴張開', '開動'], wave: ['洗澡時間', '浪來囉', '幫你洗地板'], surge: ['吸～～'], dodge: ['咬到桌腳', '你會跳喔', '再來一次'], struck: ['有點鹹', '這才對嘛'],
+      dizzy: ['怎麼有六個你', '天花板在轉', '等等，沒有天花板'], wrap: ['欸欸欸', '不要亂綁'], wake: ['我醒了', '綁得真醜'], tied: ['唔唔唔唔！'], haul: ['唔！有話好說', '唔唔，我請客'], win: ['我投降我投降！'], end: ['算你行，蝦我請', '要不要加胡椒鹽', '下次用網子撈好不好'], over: ['明天再來玩', '竿子還你']
+    },
+    boss: {
+      start: ['一小時三百，釣到算你的', '今天的蝦有點大隻喔'], bite: ['中了中了，快拉'], hook: ['欸，那個不是蝦喔'], snap: ['線一條五十，先記著', '備用的給你'], tired: ['牠累了，甩起來！'], burst: ['我的屋頂！'], lift: ['漂亮！', '再高一點'],
+      ski: ['記得把板子還我'], rise: ['我這裡沒有保險'], tied: ['綁好一點，會掉'], win: ['這隻不能打包喔'], end: ['龍王坐那桌'], over: ['還有線，再試一次啦']
+    },
+    folk: { swim: ['這隻有沒有秤重', '我釣三小時才兩隻', '先生你水桶太小', '借過，我拍一張'], wind: ['快放線快放線', '要衝了要衝了'], tired: ['現在啦！'], burst: ['下雨了耶', '有星星'], ski: ['龍王又出來散步了', '保麗龍要回收喔', '欸那是我的傘'], shrimp: ['蝦給我留一隻'], dodge: ['好險', '厲害喔'], dizzy: ['快纏快纏'], win: ['拍到了拍到了'] },
+  },
+  'POW': { snap: ['斷線！', '啪！'], charge: ['衝了！'], sweet: ['放得好', '漂亮'], lift: ['起來！', '嘿咻！'], yank: ['拉過來！'], bump: ['撞！', '砰！'], bite: ['好痛！'], wave: ['嘩啦！'], dodge: ['閃過！'], steal: ['搶到先機'], shrimp: ['蝦！'], tied: ['綁緊了！'], win: ['釣到了！'], early: ['太早了'] },
+  'TIPS': { early: '等牠吐舌頭沒力，再往上甩', slack: '線太鬆會脫鉤，按住拉緊', wrong: '跟牠反方向拉才拉得動', missed: '牠喘氣的時候要快點往上甩', steer: '障礙中間有空位，往空位閃', jump: '橫桿往上甩一下就跳得過', bite: '牠頭歪哪邊，就躲另一邊', wave: '牠舉起兩隻手，等拍下來再跳', charge: '看到眼睛變紅，手指就離開畫面', circle: '手指在畫面上一直畫圈，不要停', help: '老闆多塞了一條線給你' },
+  'LOSE': ['線用完了', '龍王贏這一局', '竿子還在，線沒了'],
+  'GRADES': [{ n: '釣蝦傳說', p: '老闆把你的照片掛在櫃台' }, { n: '龍王認證', p: '牠說下次讓你先甩' }, { n: '釣蝦場常客', p: '老闆記得你要喝冰的' }, { n: '線行最愛的人', p: '有釣到就好，線再買就有' }],
+});
+}
+</script>
 <title data-i18n="title">釣蝦場釣到龍王</title>
 <meta name="description" content="在霓虹燈釣蝦場用小蝦竿釣到龍王的手機遊戲：反方向拉、牠衝就放線、牠累就往上甩，三關贏了牠請你吃烤蝦" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -45,7 +298,46 @@
   window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon|score-client/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
 </script>
 <script src="../../score-client.js" defer></script>
-<script src="lib/three.min.js" defer></script>
-<script src="js/config.js?v=20261226a" defer></script><script src="js/gest.js" defer></script><script src="js/sim.js" defer></script><script src="js/meshes.js" defer></script><script src="js/geo.js" defer></script><script src="js/tex.js?v=20261226a" defer></script><script src="js/fx.js" defer></script><script src="js/dragon.js" defer></script><script src="js/water.js" defer></script><script src="js/world.js" defer></script><script src="js/view.js" defer></script><script src="js/audio.js" defer></script><script src="js/words.js?v=20261226a" defer></script><script src="js/hud.js?v=20261226a" defer></script><script src="js/main.js?v=20261226a" defer></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<template id="gameScripts">
+<script src="lib/three.min.js"></script>
+<script src="js/config.js?v=20261226a"></script>
+<script src="js/gest.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/meshes.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/tex.js?v=20261226a"></script>
+<script src="js/fx.js"></script>
+<script src="js/dragon.js"></script>
+<script src="js/water.js"></script>
+<script src="js/world.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/words.js?v=20261226a"></script>
+<script src="js/hud.js?v=20261226a"></script>
+<script src="js/main.js?v=20261226a"></script>
+</template>
+<script>
+// An inert list keeps the original URLs and order. Stop at a missing dependency.
+(function next() {
+  const source = document.getElementById('gameScripts').content.querySelector('script');
+  if (!source) { return; }
+  const script = document.createElement('script');
+  script.src = source.getAttribute('src');
+  script.onload = next;
+  script.onerror = script.src.endsWith('/score-client.js') ? next : showLoadError;
+  source.remove();
+  document.head.append(script);
+})();
+</script>
 <script src="../../register-sw.js" defer></script>
 </body></html>

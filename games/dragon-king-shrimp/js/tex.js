@@ -1,5 +1,23 @@
 // 全部的貼圖都在開場時用畫布現畫：招牌、鐵皮、磁磚、海報、雜訊。店名都是自己編的。
 (function () {
+  if (!globalThis.MGI18N?.has('dragon-king-shrimp')) {
+    if (!window.gameReady) {
+      window.gameReady = import('./legacy.js');
+      // Old main consumes View.load() one step at a time. Hold its first
+      // texture step until the dictionary and all queued initializers finish.
+      document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
+        if (!window.G.api) return;
+        const view = window.G.View.prototype, load = view.load;
+        let done = false, error;
+        window.gameReady.then(() => { done = true; }, e => { error = e; });
+        view.load = function* (...args) {
+          while (!done) { if (error) throw error; yield 0; }
+          view.load = load;
+          yield* load.apply(this, args);
+        };
+      }, { once: true });
+    }
+  }
   const G = (globalThis.G = globalThis.G || {}), R = G.rng(77), F = '900 ';
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
   const FONT = '"Shrimp","Noto Sans TC","PingFang TC",sans-serif'; G.FONT = FONT;

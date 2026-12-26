@@ -1,5 +1,23 @@
 // 畫在最上面那一層：現在該做的動作、線繃多緊、還剩幾條線、對話泡泡、示範的手。
 (function () {
+  if (!globalThis.MGI18N?.has('dragon-king-shrimp')) {
+    if (!window.gameReady) {
+      window.gameReady = import('./legacy.js');
+      // Old main consumes View.load() one step at a time. Hold its first
+      // texture step until the dictionary and all queued initializers finish.
+      document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
+        if (!window.G.api) return;
+        const view = window.G.View.prototype, load = view.load;
+        let done = false, error;
+        window.gameReady.then(() => { done = true; }, e => { error = e; });
+        view.load = function* (...args) {
+          while (!done) { if (error) throw error; yield 0; }
+          view.load = load;
+          yield* load.apply(this, args);
+        };
+      }, { once: true });
+    }
+  }
   const G = (globalThis.G = globalThis.G || {}), PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ez = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
   const INK = '#fff8e8', DK = '#0b1f26', GOLD = '#ffd13f', RED = '#ff4632', GRN = '#3fe08c', FN = '"Shrimp","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', FT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
   const HAND = 'M30 8q8 0 8 9v24q14-4 17 2 12-2 14 5 10 0 10 11v10q0 21-19 24H42q-9 0-15-9L8 58q-4-7 3-10 6-2 11 4V17q0-9 8-9z';
