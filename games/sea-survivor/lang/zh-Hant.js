@@ -1,4 +1,6 @@
 MGI18N.add('sea-survivor', 'zh-Hant', {
+  "board.value": "通關時間 {time} 秒",
+  "board.rule": "打倒三樓套房的頭目才會上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "牠會飛！｜拿藍白拖打蟑螂",
   "description": "半夜開燈，牠也看到你了。拿起藍白拖活下去，撐不住就叫媽媽。",
@@ -375,3 +377,4 @@ MGI18N.add('sea-survivor', 'zh-Hant', {
   "warning": "!",
   "step.snack": "{snack}！"
 });
+MGI18N.boardLabels = 'sea-survivor';

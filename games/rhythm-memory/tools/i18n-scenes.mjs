@@ -19,11 +19,11 @@ export async function setup(page) {
 
 // The checker visits the original, current and pseudo pages in order per viewport.
 let original;
-async function checkSave(page) {
+async function checkSave(page, before) {
   const raw = await page.evaluate(() => localStorage.getItem('breakfast-v1'));
   assert(raw);
   const save = JSON.parse(raw);
-  if (!await page.evaluate(() => window.MGI18N?.has('rhythm-memory'))) {
+  if (before) {
     original = { save, storage: await page.context().storageState() };
     return;
   }
@@ -48,7 +48,7 @@ async function checkSave(page) {
   }
 }
 
-export async function play(page, shot) {
+export async function play(page, shot, { before }) {
   const tick = n => page.evaluate(n => advance(n), n);
   const key = async k => { await page.keyboard.press(k); await tick(4); };
   async function click(id) {
@@ -103,5 +103,5 @@ export async function play(page, shot) {
   await key('ArrowLeft'); await tick(100); await shot('play');
   await tick(2400); await result(false); await key('Enter');
   await serve(false); await result(true); await key('Escape'); await tick(36); await shot('selection'); await key('Enter'); await tick(8); await shot('note');
-  await checkSave(page);
+  await checkSave(page, before);
 }

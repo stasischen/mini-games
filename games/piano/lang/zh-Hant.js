@@ -1,4 +1,5 @@
 MGI18N.add('piano', 'zh-Hant', {
+  "board.value": "演奏總分 {score} 分",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "整條巷子都在吵｜晚上七點，噪音剛好在同一拍",
   "description": "阿嬤剁肉、阿伯按叭噗、小孩吹直笛。按下每一戶的電鈴，讓整條巷子的噪音剛好湊成一首歌。",
@@ -490,3 +491,4 @@ MGI18N.add('piano', 'zh-Hant', {
   "result.hits": "{perfect}／{good}／{miss}",
   "listSeparator": "、"
 });
+MGI18N.boardLabels = 'piano';

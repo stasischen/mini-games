@@ -517,7 +517,7 @@ MOD.gate0 = () => { RB.flat(120); };
 const chance = p => Math.random() < p;
 function newItem(st, i) { const c = st.cg; return { id: i, k: c.k, r: c.r * (c.k === 'cab' || c.k === 'mel' ? rnd(.93, 1.07) : 1), x: 0, y: 0, vx: 0, vy: 0, ox: 0, oy: 0, a: ['cab', 'mel'].includes(c.k) ? rnd(TAU) : 0, w: 0, im: c.im, mu: c.mu, e: c.e, st: 'bed', off: 0, lx: 0, ly: 0, hp: 2, s: i, jt: rnd(2, 6), roll: 0, face: chance(.5) ? 1 : -1, hop: 0 }; }
 function newRun(si) {
-  const st = STAGES[si]; G = { si, st, ev: [], tr: null, C: [], phase: 'ready', pt: 0, gt: 0, gas: 0, brk: 0, hold: null, lost: 0, stolen: 0, eggs: 0, eggL: 0, drop: null, mir: [], crowd: 0, say: null, by: null, sg: null, bless: 0, tie: 0, rope: 0, rain: 0, fog: 0, kara: 0, kT: 0, kL: 0, beats: 0, ktv: 0, horns: 0, hornT: 0, fine: 0, bon: 0, corn: 0, air: 0, maxAir: 0, jumps: 0, dogs: 0, bonk: 0, bl: 0, flips: 0, crush: 0, stopT: 0, slowT: 0, stuckT: 0, pushT: 0, sayT: 6, puff: 0, sq: 0, ban: null, parts: [], rk: [], pat: 100, pee: null, peeN: 0, soup: 100, sl: 0, slv: 0, spill: 0, hype: 0, tl: st.T, core: st.core ? { ...st.core, hop: 0, hv: 0 } : null, jolt: 0, tip: null, tut: SV.tut || si ? 9 : 0, dist0: 0, ends: [], mi: 0, bag: null, land: 0, gateN: 0, sun: 0, warn: {} };
+  const st = STAGES[si]; G = { si, st, ev: [], tr: null, C: [], phase: 'ready', pt: 0, gt: 0, gas: 0, brk: 0, hold: null, lost: 0, stolen: 0, eggs: 0, eggL: 0, drop: null, mir: [], crowd: 0, say: null, by: null, sg: null, bless: 0, tie: 0, rope: 0, rain: 0, fog: 0, kara: 0, kT: 0, kL: 0, beats: 0, ktv: 0, horns: 0, hornT: 0, fine: 0, bon: 0, corn: 0, air: 0, maxAir: 0, jumps: 0, dogs: 0, bonk: 0, bl: 0, flips: 0, crush: 0, stopT: 0, slowT: 0, stuckT: 0, pushT: 0, sayT: 6, puff: 0, sq: 0, ban: null, parts: [], rk: [], pat: 100, pee: null, peeN: 0, soup: 100, sl: 0, slv: 0, spill: 0, hype: 0, tl: st.T, core: st.core ? { ...st.core, hop: 0, hv: 0 } : null, jolt: 0, tip: null, tutorial: !SV.tut && si === 0, tut: SV.tut || si ? 9 : 0, dist0: 0, ends: [], mi: 0, bag: null, land: 0, gateN: 0, sun: 0, warn: {} };
   R = null; paused = false; acc = 0; layRoad(st); G.tr = newTruck(170); G.dist0 = 170; const t = G.tr; t.y = hAt(170) - 43; perf(); if (st.hell) moreRoad();
   // 疊貨：從車斗底一層一層排，再讓它自己落定
   const c = st.cg, per = Math.floor((92 - (G.core ? 0 : 0)) / (c.r * 2.02)); let n = 0, row = 0; while (n < c.N && row < 14) { const m = row % 2 ? per - 1 : per; for (let i = 0; i < m && n < c.N; i++) { const lx = -78 + c.r + 1 + (row % 2 ? c.r : 0) + i * c.r * 2.04, ly = BED.fl - c.r - row * c.r * 1.78; if (row > 1 && !G.core && i < row - 1) continue; if (G.core && Math.hypot(lx - G.core.x, ly - G.core.y) < G.core.r + c.r * .8) continue; const o = newItem(st, n); o.x = t.x + lx; o.y = t.y + ly; o.ox = o.x; o.oy = o.y; G.C.push(o); n++; } row++; }
@@ -601,10 +601,7 @@ function finish(win) {
   if (st.hell) R.km = Math.max(0, km);
   const rk = RANKS.find(q => q[3](R)); R.rk = rk[0]; R.ttl = rk[1]; R.newT = !SV.ttl[rk[0]]; SV.ttl[rk[0]] = 1; const key = st.id, b = SV.best[key]; const sc = st.hell ? Math.round(km * 100) / 100 : net; R.rec = (win || st.hell) && (b === undefined || sc > b); if (R.rec) SV.best[key] = sc; if (win && !st.hell && SV.open < G.si + 1) { SV.open = Math.min(5, G.si + 1); R.unlock = 1; } SV.cash += net; SV.tut = 1; R.cm = pick1(win ? n >= G.N ? COMMENT.full : COMMENT.win : st.hell ? COMMENT.hell : COMMENT[G.why] || COMMENT.lose); SV.save(); mode = 'result';
   try {
-    if (win || st.hell) {
-      const score = st.hell ? Math.round(Number(R.km.toFixed(2)) * 1000) : net;
-      window.GameCabinet?.submit('neon-racer', score, { board: ['main', 'lv2', 'lv3', 'lv4', 'lv5', 'hell'][G.si] });
-    }
+    if (G.si === 0 && win && !G.tutorial) window.GameCabinet?.submit('neon-racer', net, { board: 'main' });
   } catch {}
 }
 // ---------- 掉在地上的、會跑回來的 ----------
