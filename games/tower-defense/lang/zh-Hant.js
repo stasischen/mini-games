@@ -1,4 +1,7 @@
 MGI18N.add('tower-defense', 'zh-Hant', {
+  "board.value": "全收通關 {time} 秒",
+  "board.rule": "小巷夜市全收通關才上榜",
+  "board.practice": "教學局不上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "不准空手回家｜夜市攔客塔防",
   "description": "夜市的規矩：誰都可以進來，但是沒有人可以帶著錢出去。擺攤、拉客，把每個人的錢包掏空，讓他們抱著戰利品開心癱倒。",
@@ -593,3 +596,4 @@ MGI18N.add('tower-defense', 'zh-Hant', {
   "wave.progress": "{current}/{total}",
   "listSeparator": "、"
 });
+MGI18N.boardLabels = 'tower-defense';

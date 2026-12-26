@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('piano') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('piano') || MGI18N.boardLabels !== 'piano' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('piano')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('piano') || MGI18N.boardLabels !== 'piano') document.write('<script src="lang/zh-Hant.js?v=10"><\/script>');
   document.addEventListener('DOMContentLoaded', startPiano, { once: true });
   return;
 }
@@ -542,14 +542,12 @@ function anim(dt) {
 }
 function finish(win) {
   const L = S.L, n = S.p + S.g + S.miss, key = L.id + (L.hell ? '' : S.diff), t = Math.max(0, S.t), r = { li: S.li, diff: S.diff, win, hell: L.hell, t, prog: L.hell ? 0 : t / S.end, acc: accOf(), pf: n ? S.p / n : 0, p: S.p, g: S.g, miss: S.miss, ghost: S.ghost, cry: S.cry, drop: S.drop, maxc: S.maxc, hp: S.hp, fev: S.fev, off: S.offN > 12 ? S.offs / S.offN : 0, db: dB(), join: Math.max(4, 4 + Math.min(44, Math.round(S.maxc * .9))), at: clock, no: Math.floor(rnd(100, 999)), right: S.right };
+  r.points = Math.round(S.sc);
   r.star = L.hell ? (t >= 120 ? 3 : t >= 70 ? 2 : t >= 35 ? 1 : 0) : win ? 1 + (r.acc >= .78) + (r.acc >= .92) : 0; const rank = TITLES.find(q => q.f(r)); r.rank = rank.n; r.newT = SV.ttl[rank.id] ? 0 : 1; SV.ttl[rank.id] = 1; const v = L.hell ? t : win ? r.db : 0; r.rec = v > (SV.best[key] || 0) && v > 0; if (r.rec) SV.best[key] = +v.toFixed(1); SV.star[key] = Math.max(SV.star[key] || 0, r.star); if (win && S.li === SV.open && SV.open < 5) { SV.open++; r.open = TRACKS[SV.open].n; }
   r.say = pick(L.hell ? DOC.hell : !win ? DOC.fail : r.star === 3 ? DOC.good : DOC.win); r.slip = shuffle(DOC.slip[L.id].slice()).slice(0, 2); SV.save(); R = r; mode = 'result'; paused = false; FX.p = []; FX.f = []; sfx('paper');
   try {
-    if (!S.tutorial && (L.hell || win)) {
-      const board = L.hell ? 'hell' : r.li === 0 && r.diff === 1 ? 'main' : L.id + '-' + ['easy', 'normal', 'hard'][r.diff];
-      // seconds 以百分位儲存，搭配單位顯示一位小數。先按結算畫面取位。
-      const score = Math.round(Number(v.toFixed(1)) * (L.hell ? 10 : 100));
-      window.GameCabinet?.submit('piano', score, { board });
+    if (!S.tutorial && win && r.li === 0 && r.diff === 1) {
+      window.GameCabinet?.submit('piano', r.points, { board: 'best' });
     }
   } catch {}
 }
@@ -662,6 +660,7 @@ function result(dt) {
   resT += dt; const L = TRACKS[R.li], t = clock - R.at; ctx.fillStyle = '#6d5a86'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < VH; y += 44) for (let x = (y / 44 % 2) * 44; x < VW; x += 88) ctx.fillRect(x, y, 42, 42); const bwid = Math.min(VW - 10, 720), bx = CX - bwid / 2, by0 = 8, bh = VH - 144; rr(bx, by0, bwid, bh, 6); ink('#8a5230', 3.4); rr(bx + 9, by0 + 9, bwid - 18, bh - 18, 3); ink('#d9a566', 2.4); for (let i = 0; i < 70; i++) { ctx.fillStyle = i % 2 ? 'rgba(120,70,30,.28)' : 'rgba(255,230,180,.35)'; ctx.fillRect(bx + 14 + hs(i) * (bwid - 32), by0 + 14 + hs(i + 80) * (bh - 32), 4, 3); }
   const zs = Math.min(1.36, (VW - 44) / 318, (bh - (VW > 560 ? 34 : 122)) / 378), w = 318, H = 378, x = CX - w / 2, y = by0 + 16, q = back(t / .28), pin = (X, Yy, c) => { dot(X, Yy, 6, 6, c, 2); el(X - 2, Yy - 2, 1.8, 1.8); ctx.fillStyle = '#fff'; ctx.fill(); }; if (VW > 560) { R.slip.forEach((s, i) => slip(s, CX + (i ? 1 : -1) * (112 + w * zs / 2 - 38), y + 90 + i * 26, i, t, 126)); for (const i of [0, 1]) flyer(R.no + i, CX + (i ? 1 : -1) * (108 + w * zs / 2 - 38), y + 270 + i * 34, i, t, 124); }
   ctx.save(); ctx.translate(CX, y); ctx.rotate((1 - Math.min(1, t * 4)) * -.2); ctx.scale(q * zs, q * zs); ctx.translate(-CX, -y); ctx.fillStyle = 'rgba(60,30,10,.35)'; ctx.fillRect(x + 4, y + 5, w, H); rr(x, y, w, H, 2); ink('#fffdf4', 2.8); const LX = x + 18, RX = x + w - 18; T(tr('result'), CX, y + 27, 27, { fill: '#c8352a' }); line([[LX, y + 45], [RX, y + 45]], 3, '#c8352a'); line([[LX, y + 49], [RX, y + 49]], 1.2, '#c8352a'); T(tr('result.2', { no: R.no }), RX, y + 61, 11.5, { al: 'right', fill: '#6a5a60', w: 700 });
+  if (R.li === 0 && R.diff === 1) T(tr('board.value', { score: R.points }), LX, y + 61, 14, { al: 'left', fill: '#a82a1f', max: 184 });
   const tx = L.hell ? tr('result.3', { value: Math.floor(R.t) }) : R.win ? tr('result.4', { name: L.n }) : tr('result.5', { name: L.n }); const TL = [tr('result.6'), ...bal(tx, 15, 280).split('\n')]; if (L.id !== 'elise' && R.win) TL.splice(1, 9, ...bal(tr('result.7', { value: TRACKS[R.li].band.slice(0, 2).map(h => HH[h].b).join(tr('listSeparator')), name: L.n }), 15, 280).split('\n')); TL.slice(0, 3).forEach((l, i) => T(l, LX, y + 76 + i * 20, 15, { al: 'left', fill: INK, max: w - 36 }));
   const rows = [[tr('result.8'), (!L.hell && R.rec ? tr('result.9', { value: R.db.toFixed(1) }) : tr('result.10', { value: R.db.toFixed(1) })), R.rec ? '#d9302a' : INK], [tr('result.11'), (R.join >= 48 ? tr('result.12', { join: R.join }) : tr('result.13', { join: R.join })), INK], [tr('result.14'), tr('result.hits', { perfect: R.p, good: R.g, miss: R.miss }), INK], [L.hell ? tr('result.15') : tr('result.16'), L.hell ? (R.rec ? tr('result.17', { value: R.t.toFixed(1) }) : tr('result.18', { value: R.t.toFixed(1) })) : tr('result.19', { maxc: R.maxc }), L.hell && R.rec ? '#d9302a' : INK]]; rows.forEach(([a, b, c], i) => { if (t < .2 + i * .1) return; const Yy = y + 146 + i * 23; T(a, LX, Yy, 14.5, { al: 'left', fill: '#6a5a70' }); T(b, RX, Yy, 17, { al: 'right', fill: c, max: 190 }); line([[LX, Yy + 11.5], [RX, Yy + 11.5]], 1, '#e3d8c4'); });
   if (t > .6) { const k = back((t - .6) / .22); ctx.save(); ctx.translate(CX, y + 262); ctx.scale(k, k); ctx.rotate(-.025); rr(-w / 2 + 14, -23, w - 28, 46, 6); ink(R.win ? '#ffd23f' : '#ffd0c4', 2.6); T(tr('result.20'), -w / 2 + 38, 0, 12.5, { fill: '#8a4a1a' }); T(R.rank, 16, 1, 21, { fill: '#a82a1f', max: w - 96 }); ctx.restore(); } T(tr('result.21'), LX, y + 299, 13, { al: 'left', fill: '#6a5a70' }); bal(R.say, 15, 278).split('\n').slice(0, 2).forEach((l, i) => T(l, LX, y + 319 + i * 19, 15, { al: 'left', fill: INK, max: 218 })); horn3(LX + 12, y + 359, R.star, .9); T(R.newT ? tr('result.22') : '', LX + 96, y + 359, 13, { al: 'left', fill: '#b83a7c' });

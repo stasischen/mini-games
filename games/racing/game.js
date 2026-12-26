@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('racing') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('racing') || MGI18N.boardLabels !== 'racing' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('racing')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('racing') || MGI18N.boardLabels !== 'racing') document.write('<script src="lang/zh-Hant.js?v=10"><\/script>');
   document.addEventListener('DOMContentLoaded', startRacing, { once: true });
   return;
 }
@@ -686,11 +686,9 @@ function finish(win) {
   let unlock = 0; if (win) { SV.wins++; if (SV.stage <= G.si && G.si < 3) { SV.stage = G.si + 1; unlock = 1; } } if (G.t > 20) SV.tut = 1; SV.save();
   const ph = G.tix.length ? G.tix[G.tix.length - 1] : G.phase === 'dogfail' ? 'dog' : G.shots.length ? G.shots[G.shots.length - 1] : 'speed';
   R = { win, si: G.si, t: 0, fine, net, tix: G.tix.slice(), time: win ? G.punchT : G.phase === 'dogfail' ? G.gt : limit(), dog: G.phase === 'dogfail', caught: G.caught, ti, nt, rec, unlock, food: G.food, near: G.near, maxC: G.maxC, hits: G.hits, lights: G.lights, moves: G.moves, km: G.km, ph, kick: G.kick, domino: G.domino, thr: G.thr, tip: pick(TIPS), pr: prog() }; if (win && !G.fine && G.shots.length === 0) R.ph = null; mode = 'result'; sfx(win ? 'win' : 'lose'); FX.p = []; FX.f = [];
+  if (G.si === 0 && win && fine === 0) R.elapsed = Math.round((G.punchT - T0) * 100);
   try {
-    if (!G.tut && (win || s.loop)) {
-      const score = s.loop ? Math.round(Number(R.km.toFixed(2)) * 1000) : fine;
-      window.GameCabinet?.submit('racing', score, { board: ['main', 'lv2', 'lv3', 'hell'][G.si] });
-    }
+    if (R.elapsed != null && !G.tut) window.GameCabinet?.submit('racing', R.elapsed, { board: 'best' });
   } catch {}
 }
 
@@ -907,6 +905,8 @@ function resultUI(dt) {
   const L = []; if (S.loop) L.push([tr('resultUI.9', { moves: R.moves }), '0', BR]); else L.push([tr('resultUI.10'), R.win ? '+1,000' : tr('resultUI.11'), R.win ? '#2f8f4a' : RD]); const cnt = {}; R.tix.forEach(q => cnt[q] = (cnt[q] || 0) + 1); const ks = Object.keys(cnt); ks.slice(0, ks.length > 4 ? 3 : 4).forEach(q => L.push([cnt[q] > 1 ? tr('result.tickets', { name: PH[q].n, count: cnt[q] }) : PH[q].n, '-' + fmt(FINE[q] * cnt[q]), RD])); if (ks.length > 4) L.push([tr('resultUI.12'), '-' + fmt(ks.slice(3).reduce((a, q) => a + FINE[q] * cnt[q], 0)), RD]); if (!ks.length) L.push([tr('resultUI.13'), '0', '#2f8f4a']);
   const lh = 24.5 * u; L.forEach((r, i) => { if (t < .8 + i * .13) return; if (!r.s) { r.s = 1; } T(r[0], tx + 8, yy + 17 * u + i * lh, 16.5, { al: 'left', fill: INK }); T(r[1], w - 24, yy + 17 * u + i * lh, 18, { al: 'right', fill: r[2] }); }); yy += 5 * lh + 8 * u; ctx.fillStyle = INK; ctx.fillRect(tx, yy, tw, 2.6); const t2 = .8 + L.length * .13 + .15; if (t > t2) { if (!R.b) { R.b = 1; sfx(R.net >= 0 ? 'coin' : 'bill'); } T(tr('resultUI.14'), tx + 8, yy + 24 * u, 18, { al: 'left', fill: INK }); T((R.net > 0 ? '+' : R.net < 0 ? '-' : '') + fmt(R.net), w - 22, yy + 24 * u, 33 * Math.min(1, u + .08), { al: 'right', fill: R.net > 0 ? '#2f8f4a' : R.net < 0 ? RD : INK, max: tw * .5 }); } yy += 46 * u; ctx.fillStyle = INK; ctx.fillRect(tx, yy, tw, 2.6);
   const fd = words('resultUI.15'); T(tr('resultUI.16', { near: R.near, maxC: R.maxC, hits: R.hits }), tx + 8, yy + 17 * u, 14, { al: 'left', fill: BR, max: tw - 14 }); T((R.thr.includes('pc') ? tr('resultUI.17', { value: fd[R.food] }) : tr('resultUI.18', { value: fd[R.food] })), tx + 8, yy + 37 * u, 14, { al: 'left', fill: BR, max: tw - 14 }); T(tr('resultUI.19', { value: verdict(R) }), tx + 8, yy + 61 * u, 16.5, { al: 'left', fill: BL, max: tw - 14 }); const bs = SV.best[S.id]; if (R.rec) T(tr('resultUI.20'), w - 20, yy + 37 * u, 16, { al: 'right', fill: RD }); else if (bs) T(S.loop ? tr('resultUI.21', { value: bs.km.toFixed(2) }) : tr('resultUI.22', { value: bs.net > 0 ? '+' : bs.net < 0 ? '-' : '', value2: fmt(bs.net) }), w - 20, yy + 37 * u, 13.5, { al: 'right', fill: BR });
+  const note = R.elapsed == null ? tr('board.rule') : G.tut ? tr('board.practice') : tr('board.value', { time: (R.elapsed / 100).toFixed(2) });
+  T(note, tx + 8, yy + 84 * u, 15, { al: 'left', fill: BL, max: tw - 14 });
   // 稱號章
   const st = t - t2 - .35; if (st > 0) { if (!R.c) { R.c = 1; sfx('stamp'); shake(6); if (R.nt) sfx('good'); } const q = 1 + Math.max(0, .2 - st) * 7; ctx.save(); ctx.translate(w / 2, H - 45 * u); ctx.rotate(-.035); ctx.scale(q, q); rr(-w * .43, -33 * u, w * .86, 64 * u, 9); ink('#fff6d8', 4.4, '#d92a45'); T(R.nt ? tr('resultUI.23', { value: R.ti[2] }) : R.ti[2], 0, -17 * u, 13, { fill: '#d92a45', max: w * .8 }); T(R.ti[1], 0, 9 * u, 28, { fill: '#d92a45', max: w * .8 }); ctx.restore(); }
   if (ph) { const q = back((t - .35) * 3); if (t > .35) { photoCard(R.ph || 'dog', w * .79, 92 * u + 2, .54 * Math.min(1.05, u + .1) * q, .07, { mini: 1, time: R.time }); rr(w * .79 - 5, 16 * u, 11, 32, 5); ink('#c9d2d8', 2.6); } } ctx.restore();

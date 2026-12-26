@@ -4,10 +4,10 @@ import { chromium } from 'playwright';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
-import { all } from './score-config.mjs';
+import { all, single } from './score-config.mjs';
 
 const tmp=mkdtempSync(join(tmpdir(),'score-offline-'));
 console.log('Evidence',tmp);
@@ -42,6 +42,17 @@ try {
         }
         return !!await caches.match('/score-client.js');
       });
+      // Simulate a partial update: new page and entry, cached pre-best dictionary.
+      if(single[slug]?.public==='best'){
+        const file='games/'+slug+'/lang/zh-Hant.js';
+        const old=execFileSync('git',['show','origin/main:'+file],{encoding:'utf8'});
+        await page.evaluate(async ({file,old})=>{
+          const key=location.origin+'/'+file;
+          const cache=await caches.open((await caches.keys())[0]);
+          if(!await cache.match(key)) throw Error('Uncached '+file);
+          await cache.put(key,new Response(old,{headers:{'Content-Type':'text/javascript; charset=utf-8'}}));
+        },{file,old});
+      }
       await page.context().setOffline(true);
       const cached=[];
       page.on('response',r=>{if(r.fromServiceWorker() && r.ok()) cached.push(new URL(r.url()).pathname)});
@@ -61,6 +72,10 @@ try {
         if(game==='garbage-truck' || game==='dinosaur-judge') return window.__g?.mode==='title';
         return true;
       },slug);
+      if(single[slug]?.public==='best'){
+        assert.equal(await page.evaluate(()=>MGI18N.boardLabels),slug);
+        assert.ok(await page.evaluate(()=>MGI18N.t('board.value')!=='board.value' && !window.mgLoadBlocked));
+      }
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       await page.screenshot({path:join(tmp,slug+'.png')});
       assert.deepEqual(errors,[]);

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "one-board-a",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "七款遊戲各送一個排行榜",
+  "state": "review",
+  "branch": "codex/one-board-a-20261227",
+  "pr": null,
+  "brief": "coord/tasks/specs/one-board-a.md",
+  "next": "本機驗證完成，保留在工作分支。發布前先在排名服務套用七款公開清單並確認顯示精度。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T21:53:01Z",
+  "updatedBy": "codex",
+  "base": "34c3abb29df63dcf2ab3b89f2ca81a6c420ca263",
+  "allowedFiles": [
+    "games/neon-racer/",
+    "games/pet-care/",
+    "games/piano/",
+    "games/racing/",
+    "games/rhythm-memory/",
+    "games/sea-survivor/",
+    "games/tower-defense/",
+    "coord/score-boards/",
+    "coord/tasks/one-board-a.json",
+    "coord/tasks/specs/one-board-a.md",
+    "tools/score-*-test.mjs",
+    "tools/score-config.mjs",
+    "tools/i18n-check.mjs",
+    "tools/score-one-board-test.py"
+  ],
+  "version": "20261227a",
+  "tests": {
+    "scoresAndOffline": 77,
+    "visibility": 7,
+    "i18nGames": 7,
+    "upgradeChecks": 252,
+    "officialRequests": 0
+  }
+}
