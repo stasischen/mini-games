@@ -1,6 +1,7 @@
 // 巨貓。身體用「很多圓球融在一起」算出一整塊，再套骨架；毛是一層一層疊出來的。
 // 前腳和尾巴是會伸縮的管子。貓臉朝 -z。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {});
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = (dt, k) => 1 - Math.exp(-dt * k);
   // [骨頭, 起點, 終點, 起點半徑, 終點半徑, 前後壓扁]

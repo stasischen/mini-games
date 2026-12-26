@@ -1,5 +1,6 @@
 // 把規則的狀態變成畫面：鏡頭、燈光、貓、飛出去的東西、灰塵。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, K = G.KINDS;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const rnd = Math.random, rr = (a, b) => a + (b - a) * rnd(), ease = (dt, k) => 1 - Math.exp(-dt * k), pick = (a) => a[(rnd() * a.length) | 0];

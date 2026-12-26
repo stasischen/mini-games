@@ -20,7 +20,7 @@ export async function setup(page) {
 
 export async function ready(page) {
   await page.waitForFunction(() => document.getElementById('load').hidden, null, { polling: 50, timeout: 120000 });
-  await page.addStyleTag({content: '*, *::before, *::after { animation: none !important; transition: none !important } #pause { will-change: transform }'});
+  await page.addStyleTag({content: '*, *::before, *::after { animation: none !important; transition: none !important } #pause, #left { will-change: transform }'});
   await page.evaluate(() => { window.started = true; });
   await page.evaluate(() => {
     const view = G.dbg?.view || G.view;

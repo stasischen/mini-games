@@ -1,5 +1,6 @@
 // 灰塵、碎片、水花、天空、海、雷射和最後的調色。粒子的飛行都在顯示卡上算，CPU 只負責「發射」。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), V3 = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) });
   const SUN = new THREE.Vector3(0.5, 0.72, -1).normalize();
   // 所有特效共用的數值

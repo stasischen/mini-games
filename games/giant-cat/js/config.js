@@ -1,5 +1,6 @@
 // 所有可調的數字。距離是公尺，時間是秒。s 是沿著大街往港口走了幾公尺，x 是左右。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {});
   G.DT = 1 / 120;
   G.rng = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -137,9 +138,22 @@
     G.TIERS[3].name = MGI18N.t('low');
     G.TIERS[4].name = MGI18N.t('lowest');
   }
-  if (!globalThis.MGI18N?.has('giant-cat')) {
+  // mg-recovery begin
+  function mgLoadFailed() {
+    if (window.mgLoadBlocked) return;
+    window.mgLoadBlocked = true;
+    const box = document.createElement('dialog');
+    box.id = 'mgLoadError';
+    box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+    box.oncancel = e => e.preventDefault();
+    (document.body || document.documentElement).append(box);
+    box.showModal();
+    window.addEventListener('online', () => location.reload(), {once:true});
+  }
+  // mg-recovery end
+  if (!globalThis.MGI18N?.has('giant-cat') || !MGI18N.has('score')) {
     if (!window.gameReady) {
-      window.gameReady = import('./legacy.js');
+      window.gameReady = import('./legacy.js').catch(mgLoadFailed);
       // Old main consumes View.load() one step at a time. Hold its first
       // texture step until the dictionary and all queued initializers finish.
       document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
@@ -155,6 +169,7 @@
       }, { once: true });
     }
     window.gameReady = window.gameReady.then(() => {
+      if (window.mgLoadBlocked) return;
       labels();
       // Old main has already created these buttons under the loading screen.
       const levels = Object.values(G.LEVELS);

@@ -1,6 +1,7 @@
 // 規則。不碰畫面，可以單獨用 node 跑。
 // 手指位置用「半個畫面高 = 1」的座標：x 往右、y 往上，中心是 0。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, K = G.KINDS;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (t) => t * t * (3 - 2 * t);
   const inGap = (s) => G.STAGES.some((q) => q.id !== 'dock' && s > q.s + 53 && s < q.s + 66); // 橫的那條路

@@ -1,7 +1,21 @@
 // 開場、手指、提示、暫停和修理單。把規則、畫面和聲音接在一起。
 (function start() {
-  if (!globalThis.MGI18N?.has('giant-cat')) {
-    window.gameReady = (window.gameReady || import('./legacy.js')).then(start);
+  if (globalThis.mgLoadBlocked) return;
+  // mg-recovery begin
+  function mgLoadFailed() {
+    if (window.mgLoadBlocked) return;
+    window.mgLoadBlocked = true;
+    const box = document.createElement('dialog');
+    box.id = 'mgLoadError';
+    box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+    box.oncancel = e => e.preventDefault();
+    (document.body || document.documentElement).append(box);
+    box.showModal();
+    window.addEventListener('online', () => location.reload(), {once:true});
+  }
+  // mg-recovery end
+  if (!globalThis.MGI18N?.has('giant-cat') || !MGI18N.has('score')) {
+    window.gameReady = (window.gameReady || import('./legacy.js').catch(mgLoadFailed)).then(start);
     return;
   }
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
