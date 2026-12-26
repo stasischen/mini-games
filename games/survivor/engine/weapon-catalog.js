@@ -20,7 +20,7 @@ globalThis.SurvivorWeaponCatalog=(()=>{
   function change(id,current){
     const w=get(id), next=level(id,current+1), old=current?level(id,current):null;
     const number=n=>Math.round(n*100)/100, before=key=>old?number(old[key]||0):0;
-    const parts=[survivorText('weapon-catalog.parts2', { value: before('power'), power: next.power }),survivorText('weapon-catalog.parts', { interval: next.interval })];
+    const parts=[MGI18N.t('weapon-catalog.parts2', survivorArgs({ value: before('power'), power: next.power })),MGI18N.t('weapon-catalog.parts', survivorArgs({ interval: next.interval }))];
     const labels={count:MGI18N.t('weapon-catalog.count'),bounces:MGI18N.t('weapon-catalog.bounces'),wave:MGI18N.t('weapon-catalog.wave'),branches:MGI18N.t('weapon-catalog.branches'),seconds:MGI18N.t('weapon-catalog.seconds')};
     for(const [key,label] of Object.entries(labels))if(next[key] && (!old || old[key]!==next[key]))parts.push(`${label} ${before(key)} → ${number(next[key])}`);
     return parts.join('；');

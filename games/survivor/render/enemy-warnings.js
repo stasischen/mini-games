@@ -13,7 +13,7 @@ function drawPacingWarningsPlaceholder() {
     if(a && a.kind==='charge') {
       ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+Math.cos(a.angle)*GAME_DATA.pacing.chargeSpeed*GAME_DATA.pacing.chargeSeconds,e.y+Math.sin(a.angle)*GAME_DATA.pacing.chargeSpeed*GAME_DATA.pacing.chargeSeconds);SurvivorNeon.stroke(ctx,'orange');
     }
-    if(feedback.hint) SurvivorNeon.lettering(ctx,a && a.kind==='blast'?survivorText('warning.blast', { warning: Math.ceil(a.warning) }):shooting?MGI18N.t('warning.throw'):a.kind==='shield'?MGI18N.t('warning.hide'):MGI18N.t('warning.charge'),e.x,e.y-e.r-14,14,'#ffe39a');
+    if(feedback.hint) SurvivorNeon.lettering(ctx,a && a.kind==='blast'?MGI18N.t('warning.blast', survivorArgs({ warning: Math.ceil(a.warning) })):shooting?MGI18N.t('warning.throw'):a.kind==='shield'?MGI18N.t('warning.hide'):MGI18N.t('warning.charge'),e.x,e.y-e.r-14,14,'#ffe39a');
     ctx.restore();
   }
 }

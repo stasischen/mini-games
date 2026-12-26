@@ -33,8 +33,8 @@ function updateSettingsButtons() {
     const button = document.getElementById(id);
     if (!button) continue;
     button.innerHTML = SurvivorIcons.html(gameSettings[key] ? icon : key === "music" ? "music-off" : "mute");
-    button.setAttribute("aria-label", gameSettings[key] ? survivorText('settings.on', { label }) : survivorText('settings.off', { label }));
-    button.setAttribute("title", gameSettings[key] ? survivorText('settings.on', { label }) : survivorText('settings.off', { label }));
+    button.setAttribute("aria-label", gameSettings[key] ? MGI18N.t('settings.on', survivorArgs({ label })) : MGI18N.t('settings.off', survivorArgs({ label })));
+    button.setAttribute("title", gameSettings[key] ? MGI18N.t('settings.on', survivorArgs({ label })) : MGI18N.t('settings.off', survivorArgs({ label })));
     button.setAttribute("aria-pressed", String(gameSettings[key]));
   }
   Survivor.audio.sync();
@@ -67,7 +67,7 @@ function makeSettingsControls() {
     [MGI18N.t('settings.audio'),['musicVolume','soundVolume']],
     [MGI18N.t('settings.display'),['lowEffects']]
   ];
-  const labels={...MGI18N.get('settings.labels'),joystickFollow:MGI18N.t('settings.joystickFollow'),hitFeedback:MGI18N.t('settings.hitFeedback'),lowEffects:MGI18N.t('settings.lowEffects')};
+  const labels={...MGI18N.get('defaults')['settings.labels'],joystickFollow:MGI18N.t('settings.joystickFollow'),hitFeedback:MGI18N.t('settings.hitFeedback'),lowEffects:MGI18N.t('settings.lowEffects')};
   for (const [title,keys] of groups) {
     const group=document.createElement('fieldset'), legend=document.createElement('legend');
     legend.textContent=title;group.appendChild(legend);settingsControls.appendChild(group);
@@ -78,7 +78,7 @@ function makeSettingsControls() {
       const bounds=SurvivorData.PLAYER_BOUNDS[key];
       if (!bounds) {
         const button=document.createElement('button');button.type='button';button.className='settings-action';button.id='setting-'+key;
-        const refresh=()=>{button.textContent=survivorText(gameSettings[key]?'settings.on':'settings.off', { label: labels[key] });button.setAttribute('aria-checked',String(gameSettings[key]));};
+        const refresh=()=>{button.textContent=MGI18N.t(gameSettings[key]?'settings.on':'settings.off', survivorArgs({ label: labels[key] }));button.setAttribute('aria-checked',String(gameSettings[key]));};
         button.setAttribute('role','switch');button.addEventListener('click',()=>{gameSettings[key]=!gameSettings[key];applyPlayerSettings();state.joy=null;state.pointerId=null;if(!gameSettings.hitFeedback){state.hitStop=0;state.hitShake=0;}saveSettings();refresh();});
         refresh();group.appendChild(button);continue;
       }

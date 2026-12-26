@@ -271,9 +271,9 @@ function tickImpacts(dt,clockDt=dt) {
   // 計時器下方小字倒數魔王，讓玩家知道還要撐多久；魔王出場或試煉時不顯示。
   const bossLeft=!state.trial&&!PREVIEW_MODE&&!state.boss&&state.bossIntro<=0?Math.ceil(SurvivorWaves.bossTime()-state.stageElapsed):0;
   const statusKey=Math.floor(state.elapsed)+'|'+bossLeft;
-  if(statusEl.dataset.key!==statusKey || !statusEl.textContent.startsWith(survivorText('hud.seconds', { elapsed: Math.floor(state.elapsed) }))){
-    statusEl.dataset.key=statusKey;statusEl.textContent=survivorText('hud.seconds', { elapsed: Math.floor(state.elapsed) });
-    if(bossLeft>0){const eta=document.createElement('small');eta.className='boss-eta';eta.textContent=survivorText('hud.eta', { bossLeft });statusEl.appendChild(eta);}
+  if(statusEl.dataset.key!==statusKey || !statusEl.textContent.startsWith(MGI18N.t('hud.seconds', survivorArgs({ elapsed: Math.floor(state.elapsed) })))){
+    statusEl.dataset.key=statusKey;statusEl.textContent=MGI18N.t('hud.seconds', survivorArgs({ elapsed: Math.floor(state.elapsed) }));
+    if(bossLeft>0){const eta=document.createElement('small');eta.className='boss-eta';eta.textContent=MGI18N.t('hud.eta', survivorArgs({ bossLeft }));statusEl.appendChild(eta);}
   }
 }
 

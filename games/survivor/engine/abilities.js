@@ -49,12 +49,12 @@ globalThis.SurvivorAbilities=(()=>{
     const amount=row=>['ice','magnet'].includes(c.kind)?row.damage*.35:row.damage;
     if(damaging)parts.push(`${['ice','magnet','orbit'].includes(c.kind)?MGI18N.t('ability.pulse'):MGI18N.t('ability.damage')} ${old?n(amount(old))+' → ':''}${n(amount(next))}`);
     if(c.kind==='fortress'&&next.level>=5)parts.push(MGI18N.t('ability.remaining'));
-    if(['ice','magnet'].includes(c.kind)&&next.level>=(c.kind==='ice'?5:3))parts.push(survivorText('ability.explosion', { damage: n(next.damage) }));
-    if(next.shield)parts.push(survivorText('ability.shield', { shield: old?n(old.shield)+' → ':'', shield2: n(next.shield) }));
-    if(next.heal)parts.push(survivorText('ability.heal', { heal: old?n(old.heal)+' → ':'', heal2: n(next.heal) }));
-    if(next.haste>1)parts.push(survivorText('ability.haste', { haste: old?n(old.haste)+' → ':'', haste2: n(next.haste) }));
-    parts.push(survivorText('ability.cooldown', { cooldown: old?n(old.cooldown)+' → ':'', cooldown2: n(next.cooldown) }));
-    return survivorText(c.ability==='active'?'ability.activeSummary':'ability.secretSummary', { stats: parts.join('；') });
+    if(['ice','magnet'].includes(c.kind)&&next.level>=(c.kind==='ice'?5:3))parts.push(MGI18N.t('ability.explosion', survivorArgs({ damage: n(next.damage) })));
+    if(next.shield)parts.push(MGI18N.t('ability.shield', survivorArgs({ shield: old?n(old.shield)+' → ':'', shield2: n(next.shield) })));
+    if(next.heal)parts.push(MGI18N.t('ability.heal', survivorArgs({ heal: old?n(old.heal)+' → ':'', heal2: n(next.heal) })));
+    if(next.haste>1)parts.push(MGI18N.t('ability.haste', survivorArgs({ haste: old?n(old.haste)+' → ':'', haste2: n(next.haste) })));
+    parts.push(MGI18N.t('ability.cooldown', survivorArgs({ cooldown: old?n(old.cooldown)+' → ':'', cooldown2: n(next.cooldown) })));
+    return MGI18N.t(c.ability==='active'?'ability.activeSummary':'ability.secretSummary', survivorArgs({ stats: parts.join('；') }));
   }
   return {enabled,initialize,level,counts,eligible,choices,acquire,guarantee,settings,cooldown,name,cast,tick,absorb,haste,speed,lure,summary};
 })();

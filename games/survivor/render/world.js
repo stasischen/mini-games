@@ -79,7 +79,7 @@ function render() {
         const weak=b.posture.stun>0;ctx.fillStyle=weak?'#fff0a5':'#ffb95c';
         ctx.fillRect(x-18,y-hop-66,36,36);SurvivorIcons.draw(ctx,weak?'weakpoint':'posture',x-14,y-hop-62,28);
       }
-      if(!state.trial){SurvivorNeon.lettering(ctx, state.bossShout > 0 ? MGI18N.t('boss.quiet') : b.pursuing ? MGI18N.t('boss.chase') : survivorText('boss.phase', { name: GAME_DATA.boss.name, bossPhase: state.bossPhase }), x, y + 56, 14, "#fff8e4");}
+      if(!state.trial){SurvivorNeon.lettering(ctx, state.bossShout > 0 ? MGI18N.t('boss.quiet') : b.pursuing ? MGI18N.t('boss.chase') : MGI18N.t('boss.phase', survivorArgs({ name: GAME_DATA.boss.name, bossPhase: state.bossPhase })), x, y + 56, 14, "#fff8e4");}
     }
     for (const hazard of state.enemyHazards) {
       SurvivorNeon.warning(ctx, hazard.x, hazard.y, hazard.r);
@@ -136,7 +136,7 @@ function render() {
   if (state.mode === "transition") {
     ctx.fillStyle = "rgba(34,26,36,.8)"; ctx.fillRect(0, 0, state.width, state.height);
     ctx.fillStyle = "#ffd23a"; ctx.font = "900 30px \"PingFang TC\",\"Noto Sans TC\",system-ui"; ctx.textAlign = "center";
-    ctx.fillText(survivorText('stage.title', { stageIndex: state.stageIndex + 1, name: SurvivorRoutes.name() }), state.width/2, state.height/2);
+    ctx.fillText(MGI18N.t('stage.title', survivorArgs({ stageIndex: state.stageIndex + 1, name: SurvivorRoutes.name() })), state.width/2, state.height/2);
   }
   ctx.restore();
   ctx.save();

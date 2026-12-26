@@ -9,7 +9,7 @@ function setupArcadeHud() {
   const avatar=document.createElement('canvas');avatar.className='hud-avatar';avatar.width=108;avatar.height=108;avatar.setAttribute('aria-hidden','true');
   const details=document.createElement('div');details.className='hud-player-details';
   const name=document.createElement('strong');name.className='hud-player-name';name.textContent=MGI18N.t('hud.player');
-  hudPlayerLevel=document.createElement('span');hudPlayerLevel.className='hud-player-level';hudPlayerLevel.textContent=survivorText('level.label', { level: 1 });
+  hudPlayerLevel=document.createElement('span');hudPlayerLevel.className='hud-player-level';hudPlayerLevel.textContent=MGI18N.t('level.label', survivorArgs({ level: 1 }));
   details.append(name,hudPlayerLevel,track);health.replaceChildren(avatar,details);
   const context=avatar.getContext('2d');
   if(context&&globalThis.SurvivorArt){context.scale(2,2);context.translate(27,48);context.scale(.48,.48);SurvivorArt.drawCharacter('character/player',{context,animation:'idle',elapsed:0});}
@@ -32,7 +32,7 @@ function bossHudEntries() {
   if (!body) return [];
   return [{
     id: state.miniboss ? 'miniboss' : 'boss',
-    name: state.miniboss ? (body.armor > 0 ? survivorText('hud.armor', { name: GAME_DATA.chocobear.name }) : GAME_DATA.chocobear.name) : GAME_DATA.boss.name,
+    name: state.miniboss ? (body.armor > 0 ? MGI18N.t('hud.armor', survivorArgs({ name: GAME_DATA.chocobear.name })) : GAME_DATA.chocobear.name) : GAME_DATA.boss.name,
     ratio: Math.max(0, (body.hp + (body.armor || 0)) / (body.maxHp + (body.maxArmor || 0)))
   }];
 }
@@ -65,7 +65,7 @@ function updateBossHealthHud() {
     if (state.trial) entries.forEach((entry, index) => {
       const row = rows.children[index], name = row.children[0], track = row.children[1];
       name.textContent = entry.name; name.title = entry.name;
-      track.setAttribute('aria-label', survivorText('hud.health', { name: entry.name }));
+      track.setAttribute('aria-label', MGI18N.t('hud.health', survivorArgs({ name: entry.name })));
       track.setAttribute('aria-valuenow', String(Math.round(entry.ratio * 100)));
       track.children[0].style.width = `${entry.ratio * 100}%`;
     });
@@ -86,19 +86,19 @@ function updateHud() {
   const shell=document.querySelector('.game-shell');
   if(shell)shell.classList[ratio>0&&ratio<0.3?'add':'remove']('low-health');
   experienceFill.style.width = `${state.xp / experienceNeeded() * 100}%`;
-  if(hudPlayerLevel)hudPlayerLevel.textContent=SurvivorWaves.enabled() ? survivorText('hud.hudPlayerLevel', { number: SurvivorWaves.current().number, level: state.level }) : survivorText('level.label', { level: state.level });
+  if(hudPlayerLevel)hudPlayerLevel.textContent=SurvivorWaves.enabled() ? MGI18N.t('hud.hudPlayerLevel', survivorArgs({ number: SurvivorWaves.current().number, level: state.level })) : MGI18N.t('level.label', survivorArgs({ level: state.level }));
   if(hudKillCount)hudKillCount.textContent=String(state.schoolCombat&&state.schoolCombat.kills||0);
   if(hudGemCount)hudGemCount.textContent=String(state.gems.reduce((count,gem)=>count+(gem.alive?1:0),0));
   levelLabel.hidden=!!state.trial;statusEl.hidden=!!state.trial;
   const experienceWrap=document.querySelector('.experience-wrap');
   if(experienceWrap)experienceWrap.hidden=!!state.trial;
-  levelLabel.textContent = survivorText('hud.levelLabel2', { stageIndex: state.stageIndex + 1, enabled: SurvivorWaves.enabled()?survivorText('hud.levelLabel', { number: SurvivorWaves.current().number }):"", level: state.level });
+  levelLabel.textContent = MGI18N.t('hud.levelLabel2', survivorArgs({ stageIndex: state.stageIndex + 1, enabled: SurvivorWaves.enabled()?MGI18N.t('hud.levelLabel', survivorArgs({ number: SurvivorWaves.current().number })):"", level: state.level }));
   const slots = document.getElementById("buildSlots");
   const slotMarkup = Object.keys(BUILD_SLOTS).map((slot) => {
     const cards = UPGRADES.filter((card) => card.slot === slot && upgradeLevel(card.id));
     const weapon = slot === "attack" && state.weaponId ? activeWeapon() : null;
-    const base = slot==='skill'&&SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' '+survivorText('level.short', { level: state.abilities.active.level }):'') : slot==='attack' && state.loadout ? state.loadout.map(w=>{const def=SurvivorWeaponCatalog.get(w.weaponId);return SurvivorIcons.html(def.icon)+def.name+' '+survivorText('level.short', { level: w.level });}).join('、') : weapon ? SurvivorIcons.html(weapon.icon) + weapon.name : '';
-    const detail = cards.map(card => `${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} ${survivorText('level.short', { level: upgradeLevel(card.id) })} · ${card.school ? BUILD_TUNING[card.school].name : MGI18N.t('hud.detail')}`).join("、");
+    const base = slot==='skill'&&SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' '+MGI18N.t('level.short', survivorArgs({ level: state.abilities.active.level })):'') : slot==='attack' && state.loadout ? state.loadout.map(w=>{const def=SurvivorWeaponCatalog.get(w.weaponId);return SurvivorIcons.html(def.icon)+def.name+' '+MGI18N.t('level.short', survivorArgs({ level: w.level }));}).join('、') : weapon ? SurvivorIcons.html(weapon.icon) + weapon.name : '';
+    const detail = cards.map(card => `${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} ${MGI18N.t('level.short', survivorArgs({ level: upgradeLevel(card.id) }))} · ${card.school ? BUILD_TUNING[card.school].name : MGI18N.t('hud.detail')}`).join("、");
     return `<span><b>${SurvivorIcons.html(slot)}${slot==='skill'&&SurvivorAbilities.enabled()?MGI18N.t('type.active'):BUILD_SLOTS[slot]}</b> <span>${[base,detail].filter(Boolean).join("、") || MGI18N.t('hud.empty')}</span></span>`;
   }).join("") + survivalAbilityMarkup();
   if (slotMarkup !== lastSlotMarkup) {
@@ -127,7 +127,7 @@ function updateActionControls() {
   Survivor.audio.sync();
   actionControls.hidden = state.mode !== "playing";
   if (typeof updateManualControls === "function") updateManualControls();
-  const abilityLabel=SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' '+survivorText('level.short', { level: state.abilities.active.level }):''):'';
+  const abilityLabel=SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' '+MGI18N.t('level.short', survivorArgs({ level: state.abilities.active.level })):''):'';
   skillButton.dataset.abilityLabel=abilityLabel;
   actionControls.style.cssText = `--action-size: ${gameSettings.actionButtonSize}px`;
   for (const [button, remaining, total, label] of [
@@ -147,8 +147,8 @@ function updateActionControls() {
       button.style.background = `conic-gradient(${segments.join(',')})`;
     }
     button.setAttribute("aria-disabled", String(!ready || state.mode !== "playing"));
-    button.setAttribute("aria-label", ready ? survivorText('hud.ready', { label }) : survivorText('hud.cooling', { label }));
-    button.title = ready ? survivorText('hud.ready', { label }) : survivorText('hud.cooldown', { label, ceil: Math.ceil(remaining) });
+    button.setAttribute("aria-label", ready ? MGI18N.t('hud.ready', survivorArgs({ label })) : MGI18N.t('hud.cooling', survivorArgs({ label })));
+    button.title = ready ? MGI18N.t('hud.ready', survivorArgs({ label })) : MGI18N.t('hud.cooldown', survivorArgs({ label, ceil: Math.ceil(remaining) }));
   }
 }
 for (const [button, activate] of [[dashButton, activateDash], [skillButton, activateSkill]]) {

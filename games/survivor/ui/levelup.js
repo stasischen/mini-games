@@ -15,7 +15,7 @@ function showWeaponChoices() {
 }
 
 function cardRequirements(card) {
-  return (card.requires || []).map(id => SurvivorWeapons.cardPresentation(UPGRADES.find(other => other.id === id),activeWeapon()).name + " " + survivorText('level.short', { level: 1 })).join(" ＋ ");
+  return (card.requires || []).map(id => SurvivorWeapons.cardPresentation(UPGRADES.find(other => other.id === id),activeWeapon()).name + " " + MGI18N.t('level.short', survivorArgs({ level: 1 }))).join(" ＋ ");
 }
 
 
@@ -33,8 +33,8 @@ function showOverlay(mode) {
   updateActionControls();
   overlay.classList.remove("hidden"); messageCard.hidden = false; if (messageCard.dataset) messageCard.dataset.mode = mode; upgradePanel.hidden = true; settingsPanel.hidden = true;
   if (mode === "paused") { SurvivorIcons.set(iconEl, "pause"); titleEl.textContent = MGI18N.t('pause.title'); textEl.textContent = MGI18N.t('pause.description'); startButton.textContent = MGI18N.t('pause.resume'); statusEl.textContent = MGI18N.t('pause.status'); SurvivorIcons.set(pauseButton, "settings"); }
-  else if (mode === "over") { SurvivorIcons.set(iconEl, "over"); titleEl.textContent = MGI18N.t('loss.title'); textEl.textContent = survivorText('loss.summary', { elapsed: Math.floor(state.elapsed), value: bestRecord ? survivorText('result.record', { bestRecord }) : "" }); startButton.textContent = MGI18N.t('loss.restart'); statusEl.textContent = MGI18N.t('loss.status'); SurvivorIcons.set(pauseButton, "settings"); }
-  else if (mode === "won") { SurvivorIcons.set(iconEl, "win"); titleEl.textContent = survivorText('win.title', { name: GAME_DATA.boss.name }); textEl.textContent = survivorText('win.summary', { name: GAME_DATA.boss.name, elapsed: Math.floor(state.elapsed), value: bestRecord ? survivorText('result.record', { bestRecord }) : "" }); startButton.textContent = MGI18N.t('win.playAgain'); statusEl.textContent = MGI18N.t('win.status'); SurvivorIcons.set(pauseButton, "settings"); }
+  else if (mode === "over") { SurvivorIcons.set(iconEl, "over"); titleEl.textContent = MGI18N.t('loss.title'); textEl.textContent = MGI18N.t('loss.summary', survivorArgs({ elapsed: Math.floor(state.elapsed), value: bestRecord ? MGI18N.t('result.record', survivorArgs({ bestRecord })) : "" })); startButton.textContent = MGI18N.t('loss.restart'); statusEl.textContent = MGI18N.t('loss.status'); SurvivorIcons.set(pauseButton, "settings"); }
+  else if (mode === "won") { SurvivorIcons.set(iconEl, "win"); titleEl.textContent = MGI18N.t('win.title', survivorArgs({ name: GAME_DATA.boss.name })); textEl.textContent = MGI18N.t('win.summary', survivorArgs({ name: GAME_DATA.boss.name, elapsed: Math.floor(state.elapsed), value: bestRecord ? MGI18N.t('result.record', survivorArgs({ bestRecord })) : "" })); startButton.textContent = MGI18N.t('win.playAgain'); statusEl.textContent = MGI18N.t('win.status'); SurvivorIcons.set(pauseButton, "settings"); }
   else { SurvivorIcons.set(iconEl, "monster"); titleEl.textContent = MGI18N.t('index.title'); textEl.textContent = MGI18N.t('index.messageText'); startButton.textContent = MGI18N.t('index.startButton'); statusEl.textContent = MGI18N.t('index.status'); }
 }
 
@@ -57,12 +57,12 @@ function chooseUpgradeCards(excludedIds = []) {
 }
 function renderSkillTree(tree) {
   const hint=document.querySelector('.skill-rule-hint');
-  if(hint)hint.textContent=SurvivorAbilities.enabled()?MGI18N.t('tree.survivalRules'):survivorText('tree.rules', { transformCards: GAME_DATA.schoolRules.transformCards, ultimateCards: GAME_DATA.schoolRules.ultimateCards, fusionCards: GAME_DATA.schoolRules.fusionCards });
+  if(hint)hint.textContent=SurvivorAbilities.enabled()?MGI18N.t('tree.survivalRules'):MGI18N.t('tree.rules', survivorArgs({ transformCards: GAME_DATA.schoolRules.transformCards, ultimateCards: GAME_DATA.schoolRules.ultimateCards, fusionCards: GAME_DATA.schoolRules.fusionCards }));
   if(SurvivorAbilities.enabled()){
-    tree.innerHTML=survivalAbilityMarkup()+SurvivorAbilityCatalog.all.map(c=>`<span class="${SurvivorAbilities.level(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${c.ability==='secret'?MGI18N.t('tree.secret'):MGI18N.t('type.active')} · ${c.name} ${survivorText('level.short', { level: SurvivorAbilities.level(c.id) })} · ${SurvivorAbilities.eligible(c.id)?MGI18N.t('tree.available'):SurvivorAbilities.level(c.id)>=5?MGI18N.t('tree.max'):c.ability==='active'&&state.abilities.active?MGI18N.t('tree.locked'):c.ability==='secret'&&state.abilities.secrets.length>=2&&!SurvivorAbilities.level(c.id)?MGI18N.t('tree.full'):c.ability==='secret'?survivorText('tree.requirement', { name: BUILD_TUNING[c.school].name }):MGI18N.t('hud.empty')}</span>`).join('')+`<div><b>${MGI18N.t('tree.passives')}</b>`+UPGRADES.filter(c=>c.tier!=='ultimate').map(c=>`<span class="${upgradeLevel(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${upgradeEscape(c.name)} ${survivorText('level.short', { level: upgradeLevel(c.id) })}</span>`).join('')+'</div>';
+    tree.innerHTML=survivalAbilityMarkup()+SurvivorAbilityCatalog.all.map(c=>`<span class="${SurvivorAbilities.level(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${c.ability==='secret'?MGI18N.t('tree.secret'):MGI18N.t('type.active')} · ${c.name} ${MGI18N.t('level.short', survivorArgs({ level: SurvivorAbilities.level(c.id) }))} · ${SurvivorAbilities.eligible(c.id)?MGI18N.t('tree.available'):SurvivorAbilities.level(c.id)>=5?MGI18N.t('tree.max'):c.ability==='active'&&state.abilities.active?MGI18N.t('tree.locked'):c.ability==='secret'&&state.abilities.secrets.length>=2&&!SurvivorAbilities.level(c.id)?MGI18N.t('tree.full'):c.ability==='secret'?MGI18N.t('tree.requirement', survivorArgs({ name: BUILD_TUNING[c.school].name })):MGI18N.t('hud.empty')}</span>`).join('')+`<div><b>${MGI18N.t('tree.passives')}</b>`+UPGRADES.filter(c=>c.tier!=='ultimate').map(c=>`<span class="${upgradeLevel(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${upgradeEscape(c.name)} ${MGI18N.t('level.short', survivorArgs({ level: upgradeLevel(c.id) }))}</span>`).join('')+'</div>';
     return;
   }
-  tree.innerHTML = (state.schoolRun ? state.schoolRun.schools : GAME_DATA.schools.map(s => s.id)).concat('neutral').map(school => `<div><b style="color:${school === "neutral" ? "#e5c77d" : BUILD_TUNING[school].color}">${SurvivorIcons.html(school === "neutral" ? "passive" : school)}${school === "neutral" ? MGI18N.t('tree.neutral') : BUILD_TUNING[school].name}</b> ${UPGRADES.filter(card => school === "neutral" ? card.neutral && (!state.schoolRun || state.schoolRun.neutralPool.includes(card.id)) : card.school === school).map(card => `<span class="${upgradeLevel(card.id) ? "owned" : ""}" title="${SurvivorWeapons.cardNote(card,activeWeapon())}${card.requires && card.requires.length ? survivorText('tree.requires', { value: cardRequirements(card) }) : ""}">${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} ${survivorText('level.short', { level: upgradeLevel(card.id) })}${card.requires && card.requires.length ? " ← " + cardRequirements(card) : ""}</span>`).join("")}</div>`).join("");
+  tree.innerHTML = (state.schoolRun ? state.schoolRun.schools : GAME_DATA.schools.map(s => s.id)).concat('neutral').map(school => `<div><b style="color:${school === "neutral" ? "#e5c77d" : BUILD_TUNING[school].color}">${SurvivorIcons.html(school === "neutral" ? "passive" : school)}${school === "neutral" ? MGI18N.t('tree.neutral') : BUILD_TUNING[school].name}</b> ${UPGRADES.filter(card => school === "neutral" ? card.neutral && (!state.schoolRun || state.schoolRun.neutralPool.includes(card.id)) : card.school === school).map(card => `<span class="${upgradeLevel(card.id) ? "owned" : ""}" title="${SurvivorWeapons.cardNote(card,activeWeapon())}${card.requires && card.requires.length ? MGI18N.t('tree.requires', survivorArgs({ value: cardRequirements(card) })) : ""}">${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} ${MGI18N.t('level.short', survivorArgs({ level: upgradeLevel(card.id) }))}${card.requires && card.requires.length ? " ← " + cardRequirements(card) : ""}</span>`).join("")}</div>`).join("");
 }
 function showUpgradeChoices() {
   const choices = state.pendingChoices;
@@ -79,13 +79,13 @@ function showUpgradeChoices() {
   reroll.hidden = !!state.pickingWeapon;
   reroll.disabled = state.pickingWeapon || state.rerollsRemaining <= 0 || !(UPGRADES.some(canOffer)||SurvivorLoadout.choices().length||SurvivorAbilities.choices().length);
   document.getElementById("rerollCount").textContent = String(state.rerollsRemaining);
-  reroll.setAttribute("aria-label", survivorText('levelup.reroll', { rerollsRemaining: state.rerollsRemaining }));
-  reroll.title = survivorText('levelup.reroll', { rerollsRemaining: state.rerollsRemaining });
+  reroll.setAttribute("aria-label", MGI18N.t('levelup.reroll', survivorArgs({ rerollsRemaining: state.rerollsRemaining })));
+  reroll.title = MGI18N.t('levelup.reroll', survivorArgs({ rerollsRemaining: state.rerollsRemaining }));
   reroll.onclick = rerollUpgradeCards;
   const choiceButtons = [];
   renderUpgradeLoadout();
   state.pendingChoices.forEach((card, index) => {
-    const current = card.ability?SurvivorAbilities.level(card.id):card.weaponId?(SurvivorLoadout.owned(card.id)?.level||0):upgradeLevel(card.id), level = survivorText('level.range', { current, next: current + 1 });
+    const current = card.ability?SurvivorAbilities.level(card.id):card.weaponId?(SurvivorLoadout.owned(card.id)?.level||0):upgradeLevel(card.id), level = MGI18N.t('level.range', survivorArgs({ current, next: current + 1 }));
     const button = document.createElement("button"); button.className = "upgrade-card"; button.type = "button";
     button.dataset.rarity = card.rarity || (card.tier === "ultimate" ? "legendary" : card.tier === "fusion" ? "epic" : card.requires && card.requires.length ? "rare" : "common");
     if (card.school) button.style.setProperty("--school-color", BUILD_TUNING[card.school].color);
@@ -96,15 +96,15 @@ function showUpgradeChoices() {
     choiceButtons.push(button); upgradeCards.appendChild(button);
     const preview = () => {
       selectedIndex = index; confirm.disabled = false;
-      confirm.setAttribute("aria-label", survivorText('levelup.confirm', { name: SurvivorWeapons.cardPresentation(card,activeWeapon()).name }));
-      confirm.title = survivorText('levelup.confirm', { name: SurvivorWeapons.cardPresentation(card,activeWeapon()).name });
+      confirm.setAttribute("aria-label", MGI18N.t('levelup.confirm', survivorArgs({ name: SurvivorWeapons.cardPresentation(card,activeWeapon()).name })));
+      confirm.title = MGI18N.t('levelup.confirm', survivorArgs({ name: SurvivorWeapons.cardPresentation(card,activeWeapon()).name }));
       choiceButtons.forEach(node => node.setAttribute('aria-pressed', String(node === button)));
 
     };
     button.addEventListener('click', preview);button.addEventListener('focus', preview);
     if (!index) preview();
   });
-  const rewardText = state.pickingWeapon ? (state.pendingTrial?MGI18N.t('trial.pick'):MGI18N.t('weapon.pick')) : state.rewardPicking ? survivorText('reward.pick', { rewardChoices: 3-state.rewardChoices }) : MGI18N.t('index.upgradeHeading');
+  const rewardText = state.pickingWeapon ? (state.pendingTrial?MGI18N.t('trial.pick'):MGI18N.t('weapon.pick')) : state.rewardPicking ? MGI18N.t('reward.pick', survivorArgs({ rewardChoices: 3-state.rewardChoices })) : MGI18N.t('index.upgradeHeading');
   document.getElementById('upgradeHeading').textContent = rewardText;
   statusEl.textContent = state.pickingWeapon || state.rewardPicking ? rewardText : MGI18N.t('upgrade.select');
 }

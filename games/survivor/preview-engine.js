@@ -173,7 +173,7 @@ function spacePreviewTargets() {
 }
 function paintPreview() {
   render();SurvivorDebugTools.draw();
-  if (previewFeatures.includes('item-clover')) {ctx.fillStyle='#fff1b9';ctx.font='12px sans-serif';ctx.fillText(survivorText('preview-engine.paintPreview', { rerollsRemaining: state.rerollsRemaining, luckyRareMultiplier: GAME_DATA.neutralRules.luckyRareMultiplier }),6,18);}
+  if (previewFeatures.includes('item-clover')) {ctx.fillStyle='#fff1b9';ctx.font='12px sans-serif';ctx.fillText(MGI18N.t('preview-engine.paintPreview', survivorArgs({ rerollsRemaining: state.rerollsRemaining, luckyRareMultiplier: GAME_DATA.neutralRules.luckyRareMultiplier })),6,18);}
   if (previewSpec.id === 'heal' || previewFeatures.some(id=>['bubble-shield','auto-heal','item-crown','item-cookie'].includes(id))) {
     ctx.fillStyle='#142331';ctx.fillRect(4,4,90,16);
     ctx.fillStyle='#5be08b';ctx.fillRect(6,6,86*state.player.health/maxPlayerHealth(),12);

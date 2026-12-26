@@ -113,7 +113,7 @@ function practiceReset(keepPosition=false) {
 
   }
   updateActionControls();
-  document.getElementById('practiceName').textContent=survivorText('practice-engine.practiceReset', { name: practiceConfig.name });
+  document.getElementById('practiceName').textContent=MGI18N.t('practice-engine.practiceReset', survivorArgs({ name: practiceConfig.name }));
   document.getElementById('practiceDescription').textContent=practiceRules.describe(practiceConfig);
   practiceBuildTimeline();practicePaint();
 }
@@ -181,7 +181,7 @@ function practicePaint() {
   if(practiceWasHit&&practiceToast>0){ctx.save();ctx.strokeStyle='#ff596d';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px,py,state.player.r+5,0,Math.PI*2);ctx.stroke();if(state.player.hitFlash>0){ctx.fillStyle='rgba(255,50,70,.45)';ctx.fill();}ctx.restore();}
   const toast=document.getElementById('practiceFeedback');toast.hidden=practiceToast<=0;
   toast.style.left=(Math.max(80,Math.min(state.width-80,px))/state.width*100)+'%';toast.style.top=(Math.max(90,py-32)/state.height*100)+'%';
-  document.getElementById('practiceStats').textContent=practiceConfig.kind==='weapon'?survivorText('practice.weaponStats', { weaponAttack: state.weaponAttack?state.weaponAttack.number:0, comboEvery: activeWeapon().comboEvery, round: Math.round((state.weaponAttack?state.weaponAttack.charge:0)/activeWeapon().chargeSeconds*100), attackMode: GAME_DATA.attackMode==='manual'?MGI18N.t('practice.controls'):survivorText('practice.retention', { round: Math.round(activeWeapon().moveRetention*100) }) }) :survivorText('practice.dodgeStats', { dodged: practiceStats.dodged, hit: practiceStats.hit+(practiceWasHit&&!practiceResolved?1:0), streak: practiceWasHit?0:practiceStats.streak, streak2: practiceWasHit?0:Math.min(10,practiceStats.streak) });
+  document.getElementById('practiceStats').textContent=practiceConfig.kind==='weapon'?MGI18N.t('practice.weaponStats', survivorArgs({ weaponAttack: state.weaponAttack?state.weaponAttack.number:0, comboEvery: activeWeapon().comboEvery, round: Math.round((state.weaponAttack?state.weaponAttack.charge:0)/activeWeapon().chargeSeconds*100), attackMode: GAME_DATA.attackMode==='manual'?MGI18N.t('practice.controls'):MGI18N.t('practice.retention', survivorArgs({ round: Math.round(activeWeapon().moveRetention*100) })) })) :MGI18N.t('practice.dodgeStats', survivorArgs({ dodged: practiceStats.dodged, hit: practiceStats.hit+(practiceWasHit&&!practiceResolved?1:0), streak: practiceWasHit?0:practiceStats.streak, streak2: practiceWasHit?0:Math.min(10,practiceStats.streak) }));
 
   const current=practiceTimelineState(),line=practiceRules.timeline(practiceConfig,current.phase,current.left);
   document.getElementById('practiceCursor').style.left=(line.progress*100)+'%';

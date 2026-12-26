@@ -125,7 +125,7 @@ function drawBossGuidePlaceholder() {
     ctx.restore();
   }
   if (!state.trial && state.boss && state.bossIntro > 0) {
-    ctx.save();ctx.translate(state.width/2,state.height/2-50/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, survivorText('encounters.enemyNotice2', { name: GAME_DATA.boss.name }), 0, 0, 34, "#ffd23a"); ctx.restore();
+    ctx.save();ctx.translate(state.width/2,state.height/2-50/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, MGI18N.t('encounters.enemyNotice2', survivorArgs({ name: GAME_DATA.boss.name })), 0, 0, 34, "#ffd23a"); ctx.restore();
   }
 }
 
@@ -173,7 +173,7 @@ function drawBossZoneGuidePlaceholder() {
     ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-8,-11); ctx.lineTo(-3,0); ctx.lineTo(-8,11); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  const text = z.warning > 0 ? survivorText('boss.countdown', { warning: Math.ceil(z.warning) }) : outsideBossZone() ? MGI18N.t('boss.outside') : z.shrinking ? MGI18N.t('boss.dust') : "";
+  const text = z.warning > 0 ? MGI18N.t('boss.countdown', survivorArgs({ warning: Math.ceil(z.warning) })) : outsideBossZone() ? MGI18N.t('boss.outside') : z.shrinking ? MGI18N.t('boss.dust') : "";
   if (text) {
     ctx.save();ctx.translate(state.width/2,(110-(state.viewTop||0))/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, text, 0, 0, 18, "#fff8e4"); ctx.restore();
   }

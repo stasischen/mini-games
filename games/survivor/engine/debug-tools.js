@@ -43,13 +43,13 @@ globalThis.SurvivorDebugTools = (()=>{
     const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:6px;max-width:400px';host.appendChild(controls);
     function button(label,action) {const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;color:#fff;background:#31485b;border:1px solid #9ab7ca;border-radius:5px';b.addEventListener('click',()=>{action(b);frameElement._debugOptions={...options,hitboxes:!!state.practiceHitboxes};draw();});controls.appendChild(b);return b;}
     function toggle(label,key) {const b=button(label,()=>{options[key]=!options[key];b.setAttribute('aria-pressed',String(options[key]));});b.setAttribute('aria-pressed',String(options[key]));}
-    button(MGI18N.t('debug-tools.mount8'),b=>{options.speed=options.speed===1?.25:1;b.textContent=survivorText('debug-tools.b', { speed: options.speed });});
+    button(MGI18N.t('debug-tools.mount8'),b=>{options.speed=options.speed===1?.25:1;b.textContent=MGI18N.t('debug-tools.b', survivorArgs({ speed: options.speed }));});
     toggle(MGI18N.t('debug-tools.mount7'),'frozen');toggle(MGI18N.t('debug-tools.mount6'),'bodies');toggle(MGI18N.t('debug-tools.mount5'),'arrows');toggle(MGI18N.t('debug-tools.mount4'),'compare');
     state.practiceHitboxes=!!options.hitboxes;
     const boxes=button(MGI18N.t('debug-tools.boxes'),b=>{state.practiceHitboxes=!state.practiceHitboxes;b.setAttribute('aria-pressed',String(state.practiceHitboxes));});
     boxes.setAttribute('aria-pressed',String(state.practiceHitboxes));
     button(MGI18N.t('debug-tools.mount3'),()=>capture());button(MGI18N.t('debug-tools.mount2'),()=>{before=[];trail=[];frameElement._debugBefore=[];});
-    for(const count of [1,5,20])button(survivorText('debug-tools.mount', { count }),()=>spawn(count));
+    for(const count of [1,5,20])button(MGI18N.t('debug-tools.mount', survivorArgs({ count })),()=>spawn(count));
     const note=document.createElement('small');note.textContent=MGI18N.t('debug-tools.note');host.appendChild(note);
     document.body.appendChild(host);
     window.captureDebugBefore=()=>{frameElement._debugBefore=capture();};

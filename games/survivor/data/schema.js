@@ -288,8 +288,9 @@
   // use the original zh-Hant defaults, including legacy name migrations.
   function display(data) {
     const view = copy(data);
+    const defaults = MGI18N.get('defaults');
     function apply(row, key) {
-      const original = SurvivorZh[key], translated = MGI18N.get(key);
+      const original = SurvivorZh[key], translated = defaults[key] ?? original;
       for (const field of Object.keys(original)) {
         if (row[field] === original[field]) row[field] = translated[field] ?? original[field];
       }

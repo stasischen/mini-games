@@ -95,7 +95,7 @@ function trialMenu(message=MGI18N.t('index.trialTitle'),data=null) {
     const button=document.createElement('button');button.type='button';button.className='trial-choice';button.setAttribute('aria-label',b.name);button.title=b.name;
     const image=document.createElement('img');image.src=SurvivorArt.portrait(b.artId);image.alt='';button.appendChild(image);
     const name=document.createElement('span');name.textContent=b.name;button.appendChild(name);
-    const best=document.createElement('small');best.textContent=records[b.id]?survivorText('trial.best', { id: records[b.id].toFixed(2) }):MGI18N.t('trial.noRecord');button.appendChild(best);
+    const best=document.createElement('small');best.textContent=records[b.id]?MGI18N.t('trial.best', survivorArgs({ id: records[b.id].toFixed(2) })):MGI18N.t('trial.noRecord');button.appendChild(best);
     button.onclick=()=>startTrial(b.id);choices.appendChild(button);
   }
 }

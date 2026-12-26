@@ -30,7 +30,7 @@ function spawnChocobear() {
     maxArmor:b.armor, alive:true, flash:0, wobble:0, shadowSize:1.1,
     shotCooldown:Infinity, slamTimer:b.slamInterval, behavior:'chase' };
   state.enemies.push(bear); state.miniboss = bear; state.bearSpawned = true;
-  if(b.sound!=='none') playSound('warning');if(b.hint) {enemyNotice.textContent=survivorText('encounters.enemyNotice2', { name: b.name });enemyNotice.hidden=false;state.bookNoticeTimer=4;} updateHud(); return true;
+  if(b.sound!=='none') playSound('warning');if(b.hint) {enemyNotice.textContent=MGI18N.t('encounters.enemyNotice2', survivorArgs({ name: b.name }));enemyNotice.hidden=false;state.bookNoticeTimer=4;} updateHud(); return true;
 }
 // 回傳 true 代表這下被護盾／盔甲擋住；破甲這下不穿透到本體。
 function encounterShield(enemy, damage) {
@@ -145,7 +145,7 @@ function drawEncounterGroundPlaceholder() {
     if (!e.alive || !e.elite) continue;
     ctx.fillStyle = e.shotWarning > 0 ? '#b84958' : '#72512c';
     ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(e.shotWarning > 0 ? MGI18N.t('encounters.drawEncounterGroundPlaceholder') : MGI18N.get('elite.names')[e.elite],e.x,e.y-e.r-22);
+    ctx.fillText(e.shotWarning > 0 ? MGI18N.t('encounters.drawEncounterGroundPlaceholder') : MGI18N.get('defaults')['elite.names'][e.elite],e.x,e.y-e.r-22);
     const haste = e.elite === 'haste';
     ctx.strokeStyle = haste ? 'rgba(92,190,128,.6)' : 'rgba(255,222,117,.8)';
     ctx.lineWidth = 3+Math.sin(state.elapsed*5);

@@ -69,7 +69,7 @@ function finishRun(won) {
     saveTrialRecord(definition.id, elapsed, won, custom);
     const valid = won && Number.isFinite(elapsed) && elapsed > 0;
     const score = Math.max(1, Math.round(elapsed * 100));
-    trialMenu(valid ? survivorText('trial.time', { toFixed: (score / 100).toFixed(2) }) : won ? MGI18N.t('trial.won') : MGI18N.t('trial.retry'));
+    trialMenu(valid ? MGI18N.t('trial.time', survivorArgs({ toFixed: (score / 100).toFixed(2) })) : won ? MGI18N.t('trial.won') : MGI18N.t('trial.retry'));
     if (valid && !custom) submitRun(definition.id, score);
     return;
   }

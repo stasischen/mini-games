@@ -39,7 +39,7 @@
           <h2 data-i18n="index.trialConfirmTitle" id="trialConfirmTitle"></h2>
           <div class="trial-confirm-actions">
             <button data-title="index.trialConfirmYes" data-i18n="index.trialConfirmYes" data-i18n-attr="aria-label" id="trialConfirmYes" class="settings-action" type="button" aria-label="" title=""><span data-icon="confirm" aria-hidden="true"></span><span data-i18n="index.trialConfirmYes"></span></button>
-            <button data-title="index.trialConfirmNo2" data-i18n="index.trialConfirmNo" data-i18n-attr="aria-label" id="trialConfirmNo" class="settings-action" type="button" aria-label="" title=""><span data-icon="close" aria-hidden="true"></span></button>
+            <button data-i18n="index.trialConfirmNo" data-i18n-attr="aria-label" id="trialConfirmNo" class="settings-action" type="button" aria-label="" title=""><span data-icon="close" aria-hidden="true"></span></button>
           </div>
         </section>
         <section data-i18n="index.trialPanel" data-i18n-attr="aria-label" id="trialPanel" class="trial-panel" hidden aria-label="">
@@ -108,6 +108,7 @@
   <script src="lang/zh-Hant.js?v=20261226f"></script>
   <script>
     MGI18N.apply();
+    document.getElementById('trialConfirmNo').title = MGI18N.t('index.trialConfirmNo2');
     for (const node of document.querySelectorAll('[data-title]')) node.title = MGI18N.t(node.dataset.title);
   </script>
   <script src="icons.js?v=20261226f"></script>

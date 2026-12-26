@@ -48,13 +48,13 @@ globalThis.SurvivorWaves=(()=>{
     const row=current();
     if(!state.survivalWave||state.survivalWave.number!==row.number){
       state.survivalWave={number:row.number,cursor:0,stage:state.stageIndex};
-      enemyNotice.textContent=survivorText('wave.label', { number: row.number, name: row.name });enemyNotice.hidden=false;state.bookNoticeTimer=3;
+      enemyNotice.textContent=MGI18N.t('wave.label', survivorArgs({ number: row.number, name: row.name }));enemyNotice.hidden=false;state.bookNoticeTimer=3;
       updateHud();
     }
     const f=formation();
     if(state.survivalWave.formationStep!==f.step){
       state.survivalWave.formationStep=f.step;
-      enemyNotice.textContent=survivorText('wave.label', { number: row.number, name: f.name });enemyNotice.hidden=false;state.bookNoticeTimer=2.5;
+      enemyNotice.textContent=MGI18N.t('wave.label', survivorArgs({ number: row.number, name: f.name }));enemyNotice.hidden=false;state.bookNoticeTimer=2.5;
     }
   }
   function spawnBatch(){
