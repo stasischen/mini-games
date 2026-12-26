@@ -2,21 +2,551 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>半糖去冰｜啊我不是說半糖？</title>
-<meta name="description" content="手搖飲店第一天上班，機器壞了一直自己漏料。拖著杯子左右跑，糖幾顆、冰幾塊，剛剛好才交得出去。">
+<title data-i18n="title">半糖去冰｜啊我不是說半糖？</title>
+<meta name="description" content="手搖飲店第一天上班，機器壞了一直自己漏料。拖著杯子左右跑，糖幾顆、冰幾塊，剛剛好才交得出去。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#2f5a43">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="siteName" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="../../register-sw.js"></script>
 <script src="../../score-client.js" defer></script>
 </head>
 <body>
-<canvas id="game" role="img" aria-label="半糖去冰，手搖飲店接料的動作小遊戲。左右移動杯子接料，剛好就往上甩封膜，再左右搖"></canvas>
-<script src="game.js?v=6"></script>
+<canvas id="game" role="img" aria-label="半糖去冰，手搖飲店接料的動作小遊戲。左右移動杯子接料，剛好就往上甩封膜，再左右搖" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=2"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('ice-cream-stacker')) {
+MGI18N.add('ice-cream-stacker', 'zh-Hant', {
+  "title": "半糖去冰｜啊我不是說半糖？",
+  "description": "手搖飲店第一天上班，機器壞了一直自己漏料。拖著杯子左右跑，糖幾顆、冰幾塊，剛剛好才交得出去。",
+  "siteName": "巷口電動間",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "canvasLabel": "半糖去冰，手搖飲店接料的動作小遊戲。左右移動杯子接料，剛好就往上甩封膜，再左右搖",
+  "pause.resume": "繼續",
+  "pause.again": "重來",
+  "pause.soundOn": "聲音開",
+  "pause.soundOff": "聲音關",
+  "pause.quit": "回標題",
+  "item.sugar.n": "糖",
+  "item.sugar.no": "糖",
+  "item.ice.n": "冰",
+  "item.ice.no": "冰塊",
+  "item.pearl.n": "珍珠",
+  "item.pearl.no": "珍珠",
+  "item.milk.n": "奶",
+  "item.milk.no": "奶",
+  "item.coco.n": "椰果",
+  "item.coco.no": "椰果",
+  "item.grass.n": "仙草",
+  "item.grass.no": "仙草",
+  "item.lemon.n": "檸檬",
+  "item.lemon.no": "檸檬",
+  "sw.0": "無糖",
+  "sw.3": "微糖",
+  "sw.5": "半糖",
+  "sw.7": "少糖",
+  "sw.10": "全糖",
+  "ic.0": "去冰",
+  "ic.2": "微冰",
+  "ic.4": "少冰",
+  "ic.6": "正常冰",
+  "menu.green.n": "茉莉綠茶",
+  "menu.black.n": "古早味紅茶",
+  "menu.oolong.n": "高山烏龍",
+  "menu.milk.n": "奶茶",
+  "menu.boba.n": "珍珠奶茶",
+  "menu.bobag.n": "珍珠綠茶",
+  "menu.coco.n": "椰果綠茶",
+  "menu.cocom.n": "椰果奶茶",
+  "menu.grass.n": "仙草奶茶",
+  "menu.grassb.n": "仙草凍紅茶",
+  "menu.lemon.n": "檸檬紅茶",
+  "menu.lemong.n": "檸檬綠茶",
+  "menu.all.n": "三兄弟奶茶",
+  "odd.n": "珍奶不要奶不要珍珠",
+  "odd.say": "一杯珍奶，不要奶，也不要珍珠。",
+  "odd.ok": "對，珍奶就是要這樣喝。",
+  "odd.n.2": "去冰但要冰的",
+  "odd.say.2": "去冰，可是要冰的喔。",
+  "odd.il": "去冰要冰",
+  "odd.ok.2": "有冰到，又沒有冰。厲害。",
+  "odd.n.3": "無糖但是要甜",
+  "odd.say.3": "無糖，可是要甜。",
+  "odd.sl": "無糖要甜",
+  "odd.ok.3": "對！就是這個甜！",
+  "odd.n.4": "全糖我在減肥",
+  "odd.say.4": "全糖正常冰，我在減肥。",
+  "odd.ok.4": "好喝。明天開始減。",
+  "odd.n.5": "跟上次一樣",
+  "odd.say.5": "跟上次一樣。",
+  "odd.ok.5": "你居然記得我！",
+  "odd.n.6": "都可以",
+  "odd.say.6": "都可以，你決定就好。",
+  "odd.ok.6": "……嗯。下次我自己點。",
+  "odd.n.7": "冰塊三顆我會數",
+  "odd.say.7": "冰塊三顆，我會數。",
+  "odd.il.2": "冰三顆",
+  "odd.ok.7": "一、二、三。可以。",
+  "odd.n.8": "騙小孩有糖",
+  "odd.say.8": "小孩要喝的，騙他有加糖。",
+  "odd.sl.2": "假裝有糖",
+  "odd.ok.8": "他說好甜，成功！",
+  "odd.n.9": "半糖再甜一點點",
+  "odd.say.9": "半糖，再甜一點點點。",
+  "odd.sl.3": "半糖再多一滴",
+  "odd.ok.9": "那一點點，我喝到了！",
+  "odd.n.10": "大杯裝中杯的量",
+  "odd.say.10": "中杯的量，幫我用大杯裝。",
+  "odd.ok.10": "看起來賺到了！",
+  "odd.n.11": "我朋友要喝的",
+  "odd.say.11": "我朋友要喝的，你問他。",
+  "odd.ok.11": "他說謝謝，他說的。",
+  "odd.n.12": "不要吸管",
+  "odd.say.12": "不要吸管，愛地球。",
+  "odd.ok.12": "好喝。",
+  "odd.n.13": "珍珠只要三顆",
+  "odd.say.13": "珍珠三顆就好，控制澱粉。",
+  "odd.ok.13": "剛好三顆，我好自律。",
+  "odd.n.14": "不要搖我自己搖",
+  "odd.say.14": "不要搖，我要自己搖。",
+  "odd.ok.14": "謝啦，我搖比較好喝。",
+  "odd.n.15": "去冰但是要滿",
+  "odd.say.15": "去冰，可是要滿到上面。",
+  "odd.il.3": "去冰要滿",
+  "odd.ok.15": "這杯根本是一餐！",
+  "odd.n.16": "他全糖我無糖",
+  "odd.say.16": "他全糖，我無糖，一起喝。",
+  "odd.sl.4": "全糖加無糖",
+  "odd.ok.16": "他嫌淡，我嫌甜，剛好。",
+  "odd.n.17": "熱的正常冰",
+  "odd.say.17": "我要熱的，冰塊正常。",
+  "odd.il.4": "熱的正常冰",
+  "odd.ok.17": "夏天就是要喝熱的。",
+  "odd.n.18": "跟前面那個一樣",
+  "odd.say.18": "跟前面那個人一樣。",
+  "odd.ok.18": "別人點的果然比較好喝。",
+  "odd.n.19": "全糖但不要太甜",
+  "odd.say.19": "全糖，但是不要太甜。",
+  "odd.sl.5": "全糖不太甜",
+  "odd.ok.19": "會做人！剛剛好！",
+  "odd.n.20": "珍奶不要茶",
+  "odd.say.20": "珍奶，不要茶，也不要奶。",
+  "odd.ok.20": "一杯珍珠，這才實在。",
+  "odd.n.21": "綠茶不要綠茶",
+  "odd.say.21": "綠茶，冰塊就好，茶不用。",
+  "odd.ok.21": "透心涼，還不用跑廁所。",
+  "odd.n.22": "用心搖我看得出來",
+  "odd.say.22": "用心搖，阿嬤看得出來。",
+  "odd.ok.22": "這孩子有前途！",
+  "odd.n.23": "左邊全糖右邊無糖",
+  "odd.say.23": "左邊全糖，右邊無糖。",
+  "odd.sl.6": "左全糖右無糖",
+  "odd.ok.23": "我轉著喝，非常精準。",
+  "odd.n.24": "自己人算便宜一點",
+  "odd.say.24": "老闆也要喝，珍珠多一點。",
+  "odd.ok.24": "不錯，算你員工價，付錢。",
+  "levels.n": "平日下午",
+  "levels.sub": "沒什麼人，所以機器先壞",
+  "levels.n.2": "放學時間",
+  "levels.sub.2": "隔壁學校，一千兩百人",
+  "levels.n.3": "團購日",
+  "levels.sub.3": "整棟辦公大樓都知道你電話了",
+  "levels.n.4": "週年慶買一送一",
+  "levels.sub.4": "沒有打烊，隊伍排到隔壁里",
+  "say.hello": "我要{s}{i}。",
+  "say.hello.2": "你好，{n}{s}。",
+  "say.hello.3": "帥哥，{s}{i}謝謝。",
+  "say.hello.4": "一樣{s}{i}就好。",
+  "say.hello.5": "{n}一杯，快一點。",
+  "say.hello.6": "我只喝{s}的。",
+  "say.hello.7": "{n}，{s}，不用袋子。",
+  "say.picky": ["我很懂喝，{s}。","{s}就是{s}，不要騙我。","我一喝就知道幾滴糖。"],
+  "say.ricer": ["單號三七二，好了沒？","客人備註：快一點。","客人說他在頂樓揮手。","我車停紅線啦！"],
+  "say.wait": ["好了沒？","我只是要喝個飲料。","我公車要來了。","你們只有一個人喔？","我便當都吃完了。","我是不是該自己進去做？","在種茶葉喔？","我站到腳麻。","等到我都不渴了。"],
+  "say.leave": ["算了，我去喝水。","我回家自己煮。","一星，我現在就打。","隔壁那間不用等。","我渴到不渴了。"],
+  "say.good": ["對！就是這個！","終於有人聽得懂{s}。","這才叫{s}！","我要跟我媽說。","明天還來。","你有練過喔。","剛剛好，一滴都沒多。","這杯可以當教材。","差點哭出來。"],
+  "say.okay": ["好啦，可以喝。","跟我想的差一點。","算了，渴了。","有努力，我看到了。","嗯，還行。"],
+  "say.sugarUp": ["啊我不是說{s}？","你是要醃我嗎？","螞蟻跟過來了啦！","這是糖水加茶。","我牙齒在叫。","甜到我聽見喇叭聲。"],
+  "say.sugarDn": ["糖放假喔？","這是洗杯子的水？","你把糖喝掉了？","說好的{s}咧？"],
+  "say.iceUp": ["我是買冰塊嗎？","吸三口就沒了！","裡面住企鵝喔？","啊我不是說{i}？"],
+  "say.iceDn": ["溫的？你抱著喔？","冰塊咧？融了？","我要{i}，不是體溫。"],
+  "say.miss": ["{t}咧？","{t}今天請假？","{t}是要自己帶喔？","說好的{t}呢？"],
+  "say.extra": ["為什麼有{t}？","這{t}哪來的？","我沒有點{t}！","{t}是送的嗎？我不要。"],
+  "say.noshk": ["糖都在下面，沒搖吧？","第一口水，最後一口糖。"],
+  "say.shook": ["我說不要搖！","我自己要搖的啦！"],
+  "say.lazy": ["沒有用心，阿嬤知道。"],
+  "say.me": ["我第一天來！","夠了夠了夠了！","糖你冷靜！","不是現在！","誰點的啦！","我媽以為我在吹冷氣。","這個不是我弄壞的！"],
+  "say.over": ["太多了啦！","啊！多一顆！","停！停停停！","完了，手滑。"],
+  "say.wrong": ["這個沒點！","誰丟進來的！","不是你啦！"],
+  "say.dump": ["再來一次。","水溝今天很甜。","這杯我沒看到。","當作沒發生。"],
+  "say.boss": ["等一下就好了啦。","修什麼，拍一下就好。","會漏，代表它很勤勞。","我以前一次搖八杯。","搖快一點，電費很貴。","冰塊不用錢，多給啊。","客人永遠是對的，你不是。","哎，別踩到珍珠。","那個還可以用啦。","一百、兩百、三百……"],
+  "say.help": ["我來幫你！","多加一點，客人才高興。","看我的，學著點。","免客氣，老闆請的。"],
+  "say.lead": ["二十杯，先給我{n}杯。","等等，經理又改了。","你慢慢來，我們三點開會。","現在兩點五十八。"],
+  "initials": ["小","經","阿","會","實","總","副","業","新","櫃"],
+  "mates": ["小美","經理","阿德","會計","實習生","總務","副理","業務","新來的","櫃台"],
+  "chats": ["改{x}，謝謝","我要{x}才對","剛剛看錯，{x}","{x}啦，拜託","那我{x}好了","主管說{x}"],
+  "reviews": ["飲料很好喝，扣四星因為要排隊。","沒去過，先給一星。","店員一直尖叫，但飲料還行。","停車不方便，飲料我還沒喝。","我點半糖，人生還是很苦。","杯子很漂亮。飲料沒印象。","老闆在後面數錢，數錯了。","本來要給五星，手滑。","珍珠很Q，店員很慌。","我朋友說好喝，所以我給一星。","冰塊有一顆形狀不喜歡。","跟隔壁那家不一樣，扣分。"],
+  "fired": [["你的圍裙，先脫下來好了。","老闆說這叫轉換跑道。"],["評分掉光了。","連自己家人都沒給五星。"],["老闆說：明天不用來了。","後天要來，後天很忙。"],["你搖到一半，招牌先掉了。","剛好，星星也沒了。"]],
+  "done": ["打烊。你的手還在搖。","拖地的時候，掃出一碗珍珠。","回家你媽問：要喝飲料嗎？","老闆說辛苦了，然後就沒有然後。","你夢裡全部都是半糖。"],
+  "ranks": "半糖之神",
+  "ranks.2": "第一天就想離職",
+  "ranks.3": "人體量杯",
+  "ranks.4": "集點卡印刷廠",
+  "ranks.5": "水溝甜度管理員",
+  "ranks.6": "冰塊搬運工",
+  "ranks.7": "螞蟻最愛的店員",
+  "ranks.8": "泡泡製造機",
+  "ranks.9": "裝沒事冠軍",
+  "ranks.10": "客人自己走光協會",
+  "ranks.11": "手搖界的電動馬達",
+  "ranks.12": "連續剛好專業戶",
+  "ranks.13": "準正職（錢算工讀）",
+  "ranks.14": "撐到打烊的人",
+  "ranks.15": "試用期第一天",
+  "ranks.16": "差一點點就半糖",
+  "skins.n": "工讀生帽",
+  "skins.d": "第一天發的，押金兩百",
+  "skins.n.2": "阿公的斗笠",
+  "skins.d.2": "室內也會曬，因為招牌太亮",
+  "skins.n.3": "忘記拿下來",
+  "skins.d.3": "騎車來的，還沒回神",
+  "skins.n.4": "阿嬤的花頭巾",
+  "skins.d.4": "阿嬤說這樣頭髮不會掉進去",
+  "skins.n.5": "面試那套西裝",
+  "skins.d.5": "只有這一套，洗了三次",
+  "skins.n.6": "請機器安靜的師傅",
+  "skins.d.6": "作法三天，機器漏更兇",
+  "itemArt": "奶",
+  "cupArt": "半",
+  "signs": "機車行",
+  "signs.2": "早餐",
+  "signs.vertical": "五金百",
+  "signs.3": "五金百貨",
+  "signs.vertical.2": "影印刻",
+  "signs.4": "影印刻印",
+  "signs.5": "補習班",
+  "signs.6": "便當",
+  "signs.7": "剪頭髮",
+  "signs.8": "鎖匙",
+  "signs.9": "診所",
+  "signs.10": "香鋪",
+  "streetBg": "讚",
+  "schoolGate": "隔壁國中",
+  "shopBg": "禁止拍打機器|（拍了會好）",
+  "shopBg.2": "誠徵夥伴|不怕濕的",
+  "shopBg.3": "今天",
+  "shopBg.4": "慶",
+  "shopBg.5": "宜搖",
+  "shopBg.6": "冰塊正常＝很多",
+  "shopBg.7": "糖會自己掉下來|屬於正常現象",
+  "sides": "奶",
+  "sides.2": "老闆的布丁|數過了",
+  "sides.3": "甜度對照表",
+  "sides.4": [["全糖","人生已經夠苦"],["少糖","跟媽媽交代"],["半糖","自認很養生"],["微糖","開始健身了"],["無糖","有在硬撐"]],
+  "hopper": "!",
+  "slab.format": "糖{s}滴",
+  "ilab.format": "冰{i}塊",
+  "oddOrder": "跟上次一樣",
+  "oddOrder.2": "跟前面一樣",
+  "oddOrder.3": "都可以",
+  "spawn": "綠茶，微糖去冰。第一天喔？",
+  "spawn.2": "珍奶，半糖微冰。",
+  "spawn.3": "半糖",
+  "spawn.4": "去冰",
+  "caught": "隨便",
+  "caught.2": "他要無糖！",
+  "caught.3": "他要去冰！",
+  "caught.format": "多了{count}！",
+  "caught.4": "剛好！",
+  "send": "杯子還空的！",
+  "send.2": "……應該喝不出來。",
+  "cupStep": "啵！",
+  "cupStep.2": "超綿密！",
+  "star": "半顆星沒了",
+  "star.2": "兩顆星沒了",
+  "star.3": "一顆半星沒了",
+  "star.4": "一顆星沒了",
+  "star.5": "你過來一下。",
+  "star.6": "我就說我第一天來！",
+  "react": "這樣",
+  "react.format": "連續剛好 ×{combo}",
+  "react.2": "多半顆星！",
+  "react.format.2": "只付 ${p}",
+  "react.3": "不付錢！",
+  "nick": ["在地嚮導","路過的陳小姐","喝遍全台灣","附近住戶","匿名用戶","不喝甜的人","等很久的人","外送員小林","阿明","會數冰塊的人"],
+  "nick.2": "{name}（長輩代打）",
+  "giveStraw": "……愛地球明天再愛。",
+  "giveStraw.2": "+$5",
+  "customers.format": "等等，他說改{x}。",
+  "customers": "……",
+  "customers.2": "送的，一樣",
+  "customers.3": "送的那杯咧？",
+  "customers.4": "啊吸管咧？",
+  "customers.5": "不給吸管，一星。",
+  "customers.6": "說不要吸管，就真的不給我吸管。",
+  "flying": "啵！",
+  "startGroup": "團購主揪來了！",
+  "startGroup.format": "一張單，{n} 杯，{n} 種意見",
+  "groupStep": "打烊！",
+  "groupStep.2": "鐵門拉下來之前，還有人探頭",
+  "groupStep.3": ["零","一","兩","三","四","五","六","七","八","九","十"],
+  "groupStep.4": "……我再揪一團。",
+  "groupStep.5": "團購獎金 +$100",
+  "groupStep.6": "開會了，剩的你自己喝。",
+  "groupStep.7": "團購主揪",
+  "groupStep.format": "訂 {n} 杯，來 {left} 杯，會議變成聲討大會。",
+  "ev.format": "{n}卡住了！",
+  "ev": "等一下會一次掉一大把",
+  "ev.2": "修什麼，拍一下就好。",
+  "ev.3": "放學了！",
+  "ev.4": "全校都往這裡跑",
+  "ev.5": "叮咚！有外送單",
+  "ev.6": "外送員已經站在你面前",
+  "ev.7": "開始亂噴了！",
+  "ev.8": "零件是老闆用膠帶黏的",
+  "ev.9": "機器在晃！",
+  "ev.10": "螺絲少三顆，老闆說剛好",
+  "ev.11": "管子接錯了！",
+  "ev.12": "老闆說看顏色就知道",
+  "ev.13": "老闆來幫忙了",
+  "ev.14": "快躲開他的好意",
+  "ev.15": "跳電了！",
+  "ev.16": "搖杯機、冷氣、微波爐一起開",
+  "director.format": "外送。{sugar}{ice}。",
+  "finish": ["在地嚮導","匿名用戶","附近住戶","路過的陳小姐","喝遍全台灣","不喝甜的人"],
+  "customer": "外送",
+  "leaderDraw.format": "團購 {n}/{n1} 杯",
+  "sticker": "點他，給吸管",
+  "sticker.2": "只要茶",
+  "sticker.3": "龜毛",
+  "sticker.4": "都可以（隨便）",
+  "sticker.format": "{count}・{total}",
+  "hud.format": "第 {count} 杯",
+  "hud.format.2": "連續剛好 ×{combo}",
+  "gauge": "隨便",
+  "gauges.format": "{v}滴",
+  "gauges.format.2": "{v}塊",
+  "cupDraw": "不要搖！",
+  "cupDraw.2": "左右搖！",
+  "dark": "緊急出口",
+  "tutor": "剛好！往上甩，或點杯子",
+  "tutor.2": "左右拖，接剛剛好的量",
+  "tutor.format": "還要 {n} 滴糖，多了不行",
+  "tutor.format.2": "還要 {n} 塊冰，多了不行",
+  "tutor.format.3": "還要 {n} 份{n1}",
+  "tutor.3": "太多了，按「倒掉」重來",
+  "button.dump": "倒掉",
+  "playDraw": "封膜！",
+  "playDraw.2": "裝沒事出杯",
+  "playDraw.3": "搖一搖",
+  "playDraw.4": "拖這裡",
+  "playDraw.5": "集點卡 +1",
+  "playDraw.6": "零顆星",
+  "stampdraw": "剛好",
+  "titleScene": ["我第一天來！","這不是我弄壞的！","糖你冷靜！","誰點全糖的啦！"],
+  "title.logo": "半糖去冰",
+  "title.2": "「啊我不是說半糖？」",
+  "title.format": "先撐過「{n}」",
+  "title.format.2": "最佳業績 ${b}",
+  "title.3": "還沒有紀錄",
+  "title.4": "開門迎戰",
+  "title.5": "開店",
+  "button.home": "回電動間",
+  "title.format.3": "集點卡 {count}/{length}",
+  "title.6": "聲音開",
+  "title.7": "聲音關",
+  "titleSides": ["去冰，可是要冰的。","好了沒？","我車停紅線！","跟上次一樣。"],
+  "cardUI.logo": "集點卡",
+  "cardUI": "？",
+  "cardUI.2": "還沒解鎖",
+  "cardUI.format": "集滿 {c} 個章（還差 {total}）",
+  "cardUI.3": "穿著了",
+  "cardUI.4": "換這套",
+  "button.back": "回標題",
+  "result": "半糖去冰（敬業門市）",
+  "result.format": "單號 {no}",
+  "result.2": "撐到打烊",
+  "result.format.2": "撐了 {count} 分 {total} 秒",
+  "result.3": "中途請離",
+  "result.4": "半糖（真的）",
+  "result.5": "接近半糖",
+  "result.6": "薛丁格的半糖",
+  "result.7": "全憑手感",
+  "result.format.3": "客人心冷 {gone} 位",
+  "result.8": "服務有溫度",
+  "result.9": "今日業績",
+  "result.format.4": "${cash}（新紀錄）",
+  "result.10": "剛剛好",
+  "result.format.5": "{perf} 杯，共 {cups} 杯",
+  "result.11": "被說不好喝",
+  "result.format.6": "{bad} 次",
+  "result.12": "倒進水溝",
+  "result.format.7": "{dump} 杯",
+  "result.13": "稱號",
+  "result.format.8": "新時段：{open}",
+  "result.format.9": "集點卡多 {newSt} 個章",
+  "result.14": "請於十分鐘內喝完",
+  "button.again": "再來一杯",
+  "button.nextL": "下一個時段",
+  "result.15": "再開一次店",
+  "result.16": "不服，再來",
+  "button.title": "回標題",
+  "result.format.10": "集點卡 {count}/{length}",
+  "frame": "先喘一下",
+  "frame.2": "客人還在看著你",
+  "frame.3": "難得沒人",
+  "onDown": "先做這位",
+  "caught.ok": "{item} OK",
+  "order.mate": "{name}：{drink}",
+  "result.cash": "${cash}",
+  "review.avatar": "{initial}",
+  "locked": "？？？",
+  "calendar.day": "22",
+  "caught.unexpected": "{item}？",
+  "gauge.hidden": "？",
+  "income": "+${amount}"
+});
+}
+</script>
+<script>MGI18N.apply()</script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=8" onerror="showLoadError()"></script>
 </body>
 </html>
