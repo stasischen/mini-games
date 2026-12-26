@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 export const all = JSON.parse(readFileSync('coord/score-boards/all.json'));
-assert.equal(Object.keys(all).length,25);
-assert.equal(Object.values(all).flatMap(Object.keys).length,127);
+assert.equal(Object.keys(all).length,26);
+assert.equal(Object.values(all).flatMap(Object.keys).length,130);
 for (const [slug,boards] of Object.entries(all)) {
   assert.ok(boards.main,slug);
-  if (!['giant-cat','survivor','piano','banquet-turf'].includes(slug)) {
+  if (slug==='dragon-king-shrimp') assert.deepEqual(Object.keys(boards),['main','easy','hard']);
+  else if (!['giant-cat','survivor','piano','banquet-turf'].includes(slug)) {
     const ids=Object.keys(boards);
     assert.deepEqual(ids,ids.map((id,i)=>i===0?'main':i===ids.length-1 && !['pigeon-street','xiaxia-live'].includes(slug)?'hell':'lv'+(i+1)),slug);
   }

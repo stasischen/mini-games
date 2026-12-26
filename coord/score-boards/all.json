@@ -1064,5 +1064,31 @@
       "unit": "人",
       "format": "integer"
     }
+  },
+  "dragon-king-shrimp": {
+    "main": {
+      "name": "普通・通關時間",
+      "min": 30,
+      "max": 1800,
+      "higher": false,
+      "unit": "",
+      "format": "time"
+    },
+    "easy": {
+      "name": "輕鬆・通關時間",
+      "min": 30,
+      "max": 1800,
+      "higher": false,
+      "unit": "",
+      "format": "time"
+    },
+    "hard": {
+      "name": "硬拚・通關時間",
+      "min": 30,
+      "max": 1800,
+      "higher": false,
+      "unit": "",
+      "format": "time"
+    }
   }
 }
