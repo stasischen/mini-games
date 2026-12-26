@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "dog-run-adult",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "汪汪衝馬桶：跟跑的主人改為成年人造型",
+  "state": "doing",
+  "branch": "codex/dog-run-adult-20261227",
+  "pr": null,
+  "brief": "coord/tasks/specs/dog-run-adult.md",
+  "next": "重製角色，檢查動作與手機直式畫面。",
+  "reviewers": [],
+  "waitingFor": null,
+  "updated": "2026-12-26T18:14:53Z",
+  "updatedBy": "codex"
+}
