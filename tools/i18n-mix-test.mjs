@@ -19,7 +19,7 @@ console.log('Evidence',out,'baseline',rev);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css',
   '.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2',
   '.json':'application/json','.webmanifest':'application/manifest+json','.ogg':'audio/ogg'};
-let mode, fault, failures;
+let mode, fault, failures, dropPage, droppedRequests;
 const main = home ? '/assets/street.js' :
   ['game.js','js/main.js'].map(f=>path+f).find(f=>existsSync('.'+f));
 const english = path+'lang/en.js';
@@ -30,6 +30,11 @@ const server=createServer((req,res)=>{
   let file=new URL(req.url,'http://localhost').pathname;
   if(file.endsWith('/')) file+='index.html';
   if(!/^\/(?:assets\/|games\/|lang\/|[\w.-]+$)/.test(file)) return res.writeHead(404).end();
+  if(mode==='fault' && dropPage && file===entry) {
+    droppedRequests++;
+    req.socket.destroy();
+    return;
+  }
   if(mode==='fault' && file===fault) {
     failures++;
     if (file===entry) req.socket.destroy(); // Only fetch rejection triggers the old navigation fallback.
@@ -161,26 +166,30 @@ async function exercise(page,label) {
 
 let browser;
 async function scenario(name, target=null) {
+  dropPage=name==='mixed';
+  droppedRequests=0;
   fault=target;
   failures=0;
-  const sw=name==='warm' || name==='fresh';
-  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:sw?'allow':'block'});
+  const sw=dropPage || name==='warm' || name==='fresh';
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:sw?'allow':'block'});
+  const original=await context.newPage();
+  let page=original;
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  context.on('weberror',e=>errors.push(e.error().message));
   const affected = url=>fault && ['fault','disconnected'].includes(mode) && new URL(url).pathname===fault;
-  page.on('console',m=>{
+  context.on('console',m=>{
     if(m.type()!=='error') return;
     if(m.text().startsWith('Failed to load resource:') && affected(m.location().url)) return;
-    errors.push(m.text());
+    errors.push([m.text(),m.location().url]);
   });
   const scripts=new Map();
-  page.on('response',r=>{
+  context.on('response',r=>{
     if(r.status()===503 && affected(r.url())) return;
     if(r.status()>=400) errors.push(r.status()+' '+r.url());
     if(r.request().resourceType()==='script') scripts.set(new URL(r.url()).pathname,r.headers()['x-mix-build']);
   });
-  if(slug==='formosa-rush') await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
-  await page.addInitScript(()=>{
+  if(slug==='formosa-rush') await context.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
+  await context.addInitScript(()=>{
     window.painted=new Set();
     const proto=CanvasRenderingContext2D.prototype, paint=proto.fillText;
     proto.fillText=function(text,...args) {
@@ -193,19 +202,32 @@ async function scenario(name, target=null) {
     name==='fresh'?['fresh','offline']:[name];
   try {
     for(const step of steps) {
-      if (step!==steps[0]) await page.goto('about:blank');
+      // Keep the failed tab alive. Use another tab for the offline reopen, then
+      // observe the original's online listener without navigating it ourselves.
+      const auto=dropPage && step==='restored';
+      if(dropPage && step==='disconnected') page=await context.newPage();
+      else if(auto) {
+        await page.close();
+        page=original;
+        await page.waitForFunction(()=>!navigator.onLine);
+      } else if(step!==steps[0]) await page.goto('about:blank');
       mode=step;
       const offline=step==='offline'||step==='disconnected';
-      await page.context().setOffline(offline);
       served.clear();
       scripts.clear();
-      const res=await page.goto(url,{waitUntil:'networkidle'});
+      const navigation=auto && page.waitForNavigation({waitUntil:'networkidle',timeout:15000});
+      await context.setOffline(offline);
+      const res=await (navigation || page.goto(url,{waitUntil:'networkidle'}));
       assert.equal(page.url(),url);
-      const dropped=fault===entry && ['fault','disconnected'].includes(step);
+      const dropped=(dropPage || fault===entry) && ['fault','disconnected'].includes(step);
       const expected=dropped||['warm','score-only','old-html'].includes(step)?'old':'current';
       assert.equal(res.headers()['x-mix-build'],expected);
       if(sw && step!==steps[0]) assert(res.fromServiceWorker());
       if(step==='fault') {
+        if(dropPage) {
+          assert(droppedRequests>0,'Navigation did not fail');
+          assert.equal(scripts.get(main),'current','old HTML did not receive the new entry');
+        }
         assert(failures>0,'No request for '+fault);
         assert([...served].some(f=>f.startsWith('current:')));
       }
@@ -219,13 +241,23 @@ async function scenario(name, target=null) {
       if(step==='old-js') assert([...served].some(f=>f.startsWith('old:') && f.endsWith('.js')));
       if(slug==='breakout' && !offline && !(step==='fault' && fault===main))
         assert(served.has((['old-js','warm','score-only'].includes(step)?'old':'current')+':'+path+'game.js'));
-      if(step==='warm') await page.waitForFunction(titleReady,slug,{timeout:90000});
+      if(step==='warm') {
+        await page.waitForFunction(titleReady,slug,{timeout:90000});
+        if(home) {
+          // The error dialog prevents scrolling during the fault. Warm all lazy
+          // covers under the old worker before checking every image offline.
+          await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+          await exercise(page,'warm');
+        }
+      }
       else {
-        const label=(fault?fault.slice(1).replaceAll('/','-')+'-':'')+step;
-        const prompt=page.locator('#loadError:visible');
+        const label=(dropPage?'mixed-':'')+(fault?fault.slice(1).replaceAll('/','-')+'-':'')+step;
+        const prompt=page.locator(dropPage?'#mgLoadError:visible':'#loadError:visible');
+        if(dropPage && step==='fault') await prompt.waitFor({timeout:5000});
         const notice=await prompt.count()>0;
         if(notice) {
-          assert(fault===main && ['fault','disconnected'].includes(step));
+          assert((dropPage || fault===main) && ['fault','disconnected'].includes(step));
+          assert(await prompt.evaluate(el=>el.matches(':modal') && el.getBoundingClientRect().top<innerHeight));
           assert.equal(await prompt.innerText(),'遊戲尚未載入完成，請連上網路後重新整理。');
           await page.screenshot({path:out+'/'+label+'.png'});
         } else await exercise(page,label);
@@ -240,7 +272,8 @@ async function scenario(name, target=null) {
         if(fault && ['restored','offline'].includes(step) && fault!==entry)
           assert.equal(scripts.get(fault),'current','did not recover '+fault);
         assert.deepEqual(errors,[]);
-        console.log('PASS',slug,fault||'',step,notice?'提示':await page.title(),dropped?'cached HTML':'');
+        console.log('PASS',slug,dropPage?'mixed':name,fault||'',step,notice?'提示':await page.title(),
+          auto?'automatic reload':dropped?'cached HTML':'');
       }
       if(sw && !offline) await page.waitForFunction(async skip=>{
         if(!navigator.serviceWorker.controller) return false;
@@ -254,9 +287,9 @@ async function scenario(name, target=null) {
     }
     assert.deepEqual(errors,[]);
   } catch(e) {
-    console.error('FAIL',slug,fault,mode,errors);
+    console.error('FAIL',slug,name,fault,mode,errors);
     throw e;
-  } finally { await page.close(); }
+  } finally { await context.close(); }
 }
 try {
   execFileSync('git',['archive',commit,'-o',out+'/base.tar']);
@@ -266,6 +299,12 @@ try {
   await once(server,'listening');
   browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--no-proxy-server',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+  // Before localization, home had a static SVG. Inline games also have no new game entry.
+  if(main && (!home || readFileSync(old+entry,'utf8').includes('assets/street.js'))) {
+    const targets=['/i18n.js',path+'lang/zh-Hant.js'];
+    if(!home && slug!=='formosa-rush') targets.push('/lang/score/zh-Hant.js');
+    for(const file of targets) await scenario('mixed',file);
+  } else console.log('N/A mixed',slug,'no external localized entry in old HTML');
   for(const name of ['old-html','old-js',...(slug==='breakout'?['score-only']:[]),'fresh'])
     await scenario(name);
   for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,slug==='breakout' && '/lang/score/zh-Hant.js'].filter(Boolean))
