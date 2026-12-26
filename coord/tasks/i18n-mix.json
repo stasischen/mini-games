@@ -9,11 +9,11 @@
   "branch": "codex/i18n-mix-20261227",
   "pr": null,
   "brief": "coord/tasks/specs/i18n-mix.md",
-  "next": "已驗證新頁缺檔恢復與首頁卡片，待主控驗收及各批次套用。排行榜回歸使用相容後端副本，預設後端的多榜設定差異見規格。",
+  "next": "已驗證舊頁補載失敗提示及自動重開，待主控轉交各批次更新入口、重新產生備份及複審。",
   "reviewers": [
     "dot"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T18:03:57Z",
+  "updated": "2026-12-26T18:57:03Z",
   "updatedBy": "codex"
 }
