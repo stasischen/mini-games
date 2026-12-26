@@ -5,3 +5,8 @@
 html,body{height:100%;margin:0;background:#7a1f1a;overflow:hidden;overscroll-behavior:none}
 body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none;outline:none}
+
+/* 橫向時讓暱稱欄避開中央結算單，保留輸入和送出空間。 */
+@media (orientation: landscape) and (min-width: 700px) {
+  body > [data-game="clown-catch"] { max-width: max(294px, calc(50vw - 31vh - 10px)); }
+}
