@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>刪除我的排行榜資料｜巷口電動間</title>
+  <style>
+    body { margin: 0; color: #123f47; background: #f1f7f6; font: 17px/1.7 "PingFang TC", system-ui, sans-serif }
+    header { background: #1b727c; color: white; padding: 22px 16px; text-align: center; font-weight: bold; letter-spacing: .16em }
+    header::after { content: ""; display: block; height: 6px; margin: 20px -16px -22px;
+      background: repeating-linear-gradient(90deg,#ffd166 0 24px,#fff 24px 48px,#ef6956 48px 72px,#fff 72px 96px) }
+    main, footer { width: min(580px, 100% - 32px); margin: clamp(24px,6vw,56px) auto; box-sizing: border-box }
+    main { padding: clamp(20px,5vw,36px); background: white; border-radius: 18px; box-shadow: 0 4px 0 #d8e8e6 }
+    h1 { margin: 0; font-size: clamp(22px,6vw,30px); line-height: 1.4 }
+    strong { color: #ab3026 }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #b63529; color: white; font: inherit; font-weight: bold; cursor: pointer }
+    button:disabled { background: #596b70; cursor: wait }
+    #status { font-weight: bold; white-space: pre-line }
+    #status:empty { margin: 0 }
+    footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px }
+    a { color: #14646e; text-underline-offset: 4px }
+  </style>
+</head>
+<body>
+  <header>巷口電動間</header>
+  <main>
+    <h1>刪除我的排行榜資料</h1>
+    <p>這裡可以刪除這台裝置用這個瀏覽器送到排行榜的所有成績和暱稱。<strong>刪除後無法復原。</strong></p>
+    <p>各遊戲存在手機或電腦裡的最高分和進度不受影響。下次送出成績時，會再問你暱稱。</p>
+    <p>如果你也用別的裝置或瀏覽器玩過，請到那邊各自刪除。</p>
+    <p id="extra" hidden></p>
+    <p id="status" role="status"></p>
+    <button hidden>刪除我的排行榜資料</button>
+  </main>
+  <footer>
+    <a href="https://microphonetw.duckdns.org/games/">回遊戲櫃</a>
+    <a href="./">回 mini-games 首頁</a>
+  </footer>
+  <script type="module">
+    const also = new URLSearchParams(location.hash.slice(1)).get('also') || '';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+    const button = document.querySelector('button');
+    const status = document.querySelector('#status');
+    const extra = document.querySelector('#extra');
+    let local;
+    try {
+      local = localStorage.getItem('score:device');
+      if (!local) status.textContent = '這個瀏覽器沒有送過成績';
+    } catch {
+      status.textContent = '無法讀取這個瀏覽器的資料，請允許網站儲存資料後再試。';
+    }
+
+    async function forget(device) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch('https://microphonetw.duckdns.org/games/api/forget', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device }), signal: controller.signal, redirect: 'error'
+        });
+        if (response.status !== 200) throw new Error();
+        const count = (await response.json()).deleted.scores;
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error();
+        return count;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    if (local) {
+      const others = [...new Set(also.split(','))]
+        .filter(id => id !== local && /^[a-zA-Z0-9-]{16,64}$/.test(id)).slice(0, 3);
+      const cabinet = `遊戲櫃帶來的 ${others.length} 組排行榜資料`;
+      if (others.length) {
+        extra.textContent = `這次也會刪除${cabinet}。`;
+        extra.hidden = false;
+      }
+      const pending = new Set([local, ...others]);
+      let total = 0;
+      let warning = '';
+      button.hidden = false;
+      button.onclick = async () => {
+        const scope = pending.has(local)
+          ? '這個瀏覽器的排行榜資料' + (others.length ? '和' + cabinet : '')
+          : '遊戲櫃上次沒刪成功的資料';
+        if (!confirm(`確定要刪除${scope}嗎？刪除後無法復原。`)) return;
+        button.disabled = true;
+        const failures = [];
+        for (const device of pending) {
+          const label = device === local ? '這個瀏覽器' : `遊戲櫃第 ${others.indexOf(device) + 1} 組`;
+          status.textContent = `正在刪除${label}的資料…`;
+          try {
+            total += await forget(device);
+          } catch {
+            failures.push(`${label}的資料沒刪成功，可以再試。`);
+            if (device === local) {
+              if (others.length) failures.push('遊戲櫃的資料還沒開始刪除。');
+              break;
+            }
+            continue;
+          }
+          pending.delete(device);
+          if (device === local) {
+            try { localStorage.removeItem('score:name'); }
+            catch { warning = '無法清除這個瀏覽器記住的暱稱。'; }
+          }
+        }
+        const result = pending.has(local) ? '' : `共刪除 ${total} 筆成績。`;
+        status.textContent = [result, ...failures, warning].filter(Boolean).join('\n');
+        button.hidden = !pending.size;
+        button.disabled = false;
+        if (pending.size) button.textContent = '再試一次';
+      };
+    }
+  </script>
+</body>
+</html>
