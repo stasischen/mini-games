@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>媽媽的冰箱｜擠一下就有了</title>
-<meta name="description" content="冰箱已經滿了，媽媽說擠一下就有了。把整條魚、一把蔥、阿嬤寄的箱子塞進去，排滿一排全家就吃掉。塞不下，門會爆開。">
+<title data-i18n="title">媽媽的冰箱｜擠一下就有了</title>
+<meta name="description" content="冰箱已經滿了，媽媽說擠一下就有了。把整條魚、一把蔥、阿嬤寄的箱子塞進去，排滿一排全家就吃掉。塞不下，門會爆開。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f2b84b">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="siteName" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="媽媽的冰箱，食物方塊拼放小遊戲。把下面三樣食物拖進八乘八的冰箱，排滿一橫排或一直排就會被全家吃掉。媽媽會一直多塞東西進來，全部塞不下就輸了"></canvas>
+<canvas id="game" role="img" aria-label="媽媽的冰箱，食物方塊拼放小遊戲。把下面三樣食物拖進八乘八的冰箱，排滿一橫排或一直排就會被全家吃掉。媽媽會一直多塞東西進來，全部塞不下就輸了" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=6"></script>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js?v=1"></script>
+<script>MGI18N.apply()</script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

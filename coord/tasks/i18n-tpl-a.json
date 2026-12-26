@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-tpl-a",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "七款畫布遊戲抽出繁中文字",
+  "state": "doing",
+  "branch": "codex/i18n-tpl-a-20261226",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-tpl-a.md",
+  "next": "交主控驗收本機改動及截圖，再送 Dot 審查。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T15:36:11Z",
+  "updatedBy": "codex"
+}
