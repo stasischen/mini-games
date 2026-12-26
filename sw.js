@@ -2,13 +2,49 @@
 // 網站根目錄（sw.js 所在資料夾）底下的檔案一律先問網路並更新快取，確保 ?v= 新版會立即生效；
 // 只有離線時才退回存過的檔案。存檔一律去掉 ?v=，同一個檔案只留最新一份。
 // 第一次進來只存目錄頁的外殼；每個遊戲等到打開才存（見 saveForOffline），不會一次下載全部遊戲。
-const CACHE_NAME = 'arcade-games-20261226d';
+const CACHE_NAME = 'arcade-games-20261226e';
 // 改名前留下的快取（四個字母開頭、後面接版號），換版時一起清掉。
 const OLD_CACHE = /^(?!mini)[a-z]{4}-games-(?:v\d+|\d{8}[a-z])$/;
 const ROOT = new URL('./', self.location.href).pathname;
 // 各遊戲離線要用的檔案清單。打開某個遊戲時，會補存清單裡屬於它、但頁面還沒載入的檔案。
 const PRECACHE_URLS = [
   'score-client.js',
+  'games/formosa-rush/',
+  'games/formosa-rush/css/style.css',
+  'games/formosa-rush/index.html',
+  'games/formosa-rush/js/assist.js',
+  'games/formosa-rush/js/audio.js',
+  'games/formosa-rush/js/car-body.js',
+  'games/formosa-rush/js/career.js',
+  'games/formosa-rush/js/carmesh.js',
+  'games/formosa-rush/js/cars.js',
+  'games/formosa-rush/js/core.js',
+  'games/formosa-rush/js/fonts.js',
+  'games/formosa-rush/js/fx.js',
+  'games/formosa-rush/js/game.js',
+  'games/formosa-rush/js/gauge.js',
+  'games/formosa-rush/js/input.js',
+  'games/formosa-rush/js/livery.js',
+  'games/formosa-rush/js/main.js',
+  'games/formosa-rush/js/penghu-kit.js',
+  'games/formosa-rush/js/people.js',
+  'games/formosa-rush/js/perf.js',
+  'games/formosa-rush/js/physics.js',
+  'games/formosa-rush/js/podium.js',
+  'games/formosa-rush/js/post.js',
+  'games/formosa-rush/js/props.js',
+  'games/formosa-rush/js/sky.js',
+  'games/formosa-rush/js/stage-jiufen.js',
+  'games/formosa-rush/js/stage-penghu.js',
+  'games/formosa-rush/js/stage-taipei.js',
+  'games/formosa-rush/js/stage-taroko.js',
+  'games/formosa-rush/js/stage.js',
+  'games/formosa-rush/js/taroko-kit.js',
+  'games/formosa-rush/js/textures.js',
+  'games/formosa-rush/js/track.js',
+  'games/formosa-rush/js/ui.js',
+  'games/formosa-rush/js/world.js',
+  'games/formosa-rush/vendor/three.module.min.js',
   'games/banquet-turf/', 'games/banquet-turf/font/table.woff2',
   'games/xiaxia-live/', 'games/xiaxia-live/font/xia.woff2',
   'games/dragon-king-shrimp/', 'games/dragon-king-shrimp/font/shrimp.woff2',
