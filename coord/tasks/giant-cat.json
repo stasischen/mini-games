@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "giant-cat",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "新增遊戲：巨貓逛大街",
+  "state": "peer_review",
+  "branch": "claude/giant-cat",
+  "pr": 58,
+  "brief": "coord/tasks/specs/giant-cat.md",
+  "next": "獨立審查：照 brief 的驗收跑 games/giant-cat/tools 的流程與觸控測試，直式、橫式各實際試玩，確認目錄卡片、回電動間和斷網重開；通過後合併並確認 Pages 上線。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T05:10:00Z",
+  "updatedBy": "claude"
+}

@@ -1,10 +1,10 @@
 # 目前交接
 
-更新：2026-12-25。以前的交接見 [history-until-20261222.md](history-until-20261222.md)。
+更新：2026-12-26。以前的交接見 [history-until-20261222.md](history-until-20261222.md)。
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 22 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 23 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261225g`。
 
@@ -32,7 +32,13 @@
 
 - 《汪汪衝馬桶》第一版已在 2026-12-25 合併上線（PR #55）。第二版加配樂、新場景「放屁上太空」和街道修飾，只改 `games/dog-run/index.html`，任務卡 `coord/tasks/dog-run-music.json`，規格 `coord/tasks/specs/dog-run-music.md`。配樂是程式即時編的，沒有音檔；只做過錄音和波形檢查，沒有真人聽過的紀錄。
 
+## 2026-12-26
+
+- 新增 3D 遊戲《巨貓逛大街》（`games/giant-cat/`），依家長要求由雲端 Claude 製作，家長在私人試玩頁玩過三版後說放進清單。十層樓高的橘貓走過十個路口，用揮、重踩、丟、甩尾四招撞倒擋路的立牌，最後在港口抓魚。沒有外部模型、圖片或音檔，全部由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。離線不用改 `sw.js`：執行要用的檔案都在頁面載入時就下載，打開一次就會存好。任務卡 `coord/tasks/giant-cat.json`。
+
 ## 還沒做或沒確認
+
+- 《巨貓逛大街》只用程式觸控試玩（360×740、390×844、橫放），沒有真手機的順暢度、iPhone Safari 和真人聽聲音的測試紀錄。
 
 - 《汪汪衝馬桶》只用程式自動試玩（390×780、900×420 各跑完一整局）和看截圖，沒有真手機、順暢度和聲音的測試紀錄。
 

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>巨貓逛大街</title>
+<meta name="description" content="十層樓高的橘貓逛老街的手機小遊戲：揮掌、重踩、抓起來丟、甩尾巴，四招撞倒擋路的里長立牌，一路走到港口抓虱目魚氣球">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a1a22">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
+<link rel="preload" href="font/cat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="view" aria-label="遊戲畫面"></canvas>
+
+<div id="hud" hidden>
+  <div id="marks"></div>
+  <div id="dash"></div>
+  <div id="loop"></div>
+  <div id="pows"></div>
+  <div id="bubs"></div>
+  <div id="top">
+    <div id="way" role="img" aria-label="路程：十個路口，終點是港口的魚"><u></u><b></b><q></q></div>
+    <button id="pause" aria-label="暫停"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  </div>
+  <div id="left"></div>
+  <div id="life"><b></b><span></span></div>
+  <div id="cast"><svg width="26" height="24" viewBox="0 0 26 24" fill="none"><path d="M3 9h5l9-6v18l-9-6H3z" fill="#fff6e0" stroke="#4a1d10" stroke-width="2" stroke-linejoin="round"/><path d="M20 8q3 4 0 8M22.500 5q4 7 0 14" stroke="#fff6e0" stroke-width="2" stroke-linecap="round"/></svg><span></span></div>
+  <div id="combo"></div>
+  <div id="banner"></div>
+  <div id="hand"><svg width="84" height="96" viewBox="0 0 84 96"><path d="M30 8q8 0 8 9v24q14-4 17 2 12-2 14 5 10 0 10 11v10q0 21-19 24H42q-9 0-15-9L8 58q-4-7 3-10 6-2 11 4V17q0-9 8-9z" fill="#fff8ea" stroke="#4a1d10" stroke-width="5" stroke-linejoin="round"/></svg></div>
+  <div id="say" role="status"></div>
+  <div id="read"></div>
+  <div id="moves" hidden aria-label="學會的打法"></div>
+  <div id="paws" aria-label="剩下幾掌"></div>
+  <div id="jump" hidden><svg width="90" height="150" viewBox="0 0 90 150" fill="none" stroke="#ffd35c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M14 52 45 20l31 32"/><path d="M14 94l31-32 31 32" opacity=".7"/><path d="M14 136l31-32 31 32" opacity=".4"/></svg><b>往上滑，跳！</b></div>
+</div>
+
+<div id="title" hidden>
+  <div class="logo"><h1>巨貓逛大街</h1><p>揮、踩、丟、甩尾巴，一路撞去港口抓魚</p></div>
+  <div class="panel">
+    <div class="seg" id="lv" role="group" aria-label="難度"></div>
+    <button class="go" id="start">出門散步</button>
+    <div class="foot"><a class="portal" href="../../">回電動間</a><label class="tog"><b>減少閃光和搖晃</b><input type="checkbox" class="calm"></label></div>
+  </div>
+</div>
+
+<div id="menu" hidden><div class="card wide"><h2 id="mh">貓在舔毛</h2><p id="mp"></p>
+  <button class="go" id="m1">繼續</button>
+  <div class="two"><button class="btn" id="m2">從頭開始</button><button class="btn" id="m3">回到標題</button></div>
+  <div id="opts"><div class="two"><label class="tog"><b>聲音</b><input type="checkbox" id="snd" checked></label><label class="tog"><b>減少閃光和搖晃</b><input type="checkbox" class="calm"></label></div>
+  <p style="margin:6px 0">畫面細緻度</p><div class="seg" id="ql" role="group" aria-label="畫面細緻度" style="margin:0"></div></div>
+</div></div>
+
+<div id="result" hidden><div id="slip"><div class="l"><div class="hd">里辦公室修理單</div><h2 id="rg"></h2><p id="rp"></p></div><dl id="rd"></dl><div class="pair"><button class="btn" id="r2">回標題</button><button class="go" id="r1">再逛一次</button></div></div></div>
+
+<div id="load"><h1>巨貓逛大街</h1><div id="bar"><i></i></div><p id="lt">貓正在起床</p></div>
+<div id="err" hidden></div>
+<script>
+  // 不管哪裡出錯，都說清楚，不留一片空白
+  window.addEventListener('error', function (e) { var b = document.getElementById('err'); b.hidden = false; b.textContent = '遊戲出了點問題，重新整理通常就好。（' + String(e.message || '檔案沒有載入').slice(0, 120) + '）'; }, true);
+</script>
+<script src="lib/three.min.js" defer></script>
+<script src="js/config.js" defer></script><script src="js/sim.js" defer></script><script src="js/tex.js" defer></script><script src="js/town.js" defer></script><script src="js/cat.js" defer></script><script src="js/fx.js" defer></script><script src="js/view.js" defer></script><script src="js/audio.js" defer></script><script src="js/words.js" defer></script><script src="js/main.js" defer></script>
+<script src="../../register-sw.js" defer></script>
+</body></html>
