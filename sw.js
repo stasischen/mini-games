@@ -27,6 +27,7 @@ const PRECACHE_URLS = [
   'games/formosa-rush/js/gauge.js',
   'games/formosa-rush/js/input.js',
   'games/formosa-rush/js/livery.js',
+  'games/formosa-rush/js/locale.js',
   'games/formosa-rush/js/main.js',
   'games/formosa-rush/js/penghu-kit.js',
   'games/formosa-rush/js/people.js',

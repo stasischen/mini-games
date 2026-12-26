@@ -9,11 +9,11 @@
   "branch": "codex/i18n-rush-20261226",
   "pr": null,
   "brief": "coord/tasks/specs/i18n-rush.md",
-  "next": "交主控驗收來源、同步結果與本機截圖，再由主控安排 Dot 審查及合批換版。",
+  "next": "交主控驗收換版混搭、聲音與同步結果，再由主控安排 Dot 審查及合批換版。",
   "reviewers": [
     "dot"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T16:22:20Z",
+  "updated": "2026-12-26T18:57:07Z",
   "updatedBy": "codex"
 }
