@@ -46,4 +46,4 @@ async function run(test) {
   finally { chrome.kill(); server.close(); await sleep(300); try { fs.rmSync(profile, { recursive: true, force: true }); } catch {} }
   process.exitCode = failed ? 1 : 0;
 }
-module.exports = { run };
+module.exports = { run, serve };

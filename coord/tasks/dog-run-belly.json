@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "dog-run-belly",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "汪汪衝馬桶：新場景「汪汪的肚子裡」、場景輪替、火鍋段減負",
+  "state": "peer_review",
+  "branch": "claude/dog-run-belly-20261226",
+  "pr": 60,
+  "brief": "coord/tasks/specs/dog-run-belly.md",
+  "next": "PR 60 送 Dot 審。Claude 已看過轉場連續圖與各段截圖、重跑兩個測試、合併最新 main。家長 2026-12-26 已定 mini-games Dot 審過即可合併公開。未測真手機。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T07:30:00Z",
+  "updatedBy": "claude",
+  "dependsOn": [
+    "dog-run-hotpot"
+  ]
+}
