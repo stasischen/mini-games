@@ -338,20 +338,5 @@
     "file": "index.html",
     "text": "本席",
     "reason": "發話角色代號"
-  },
-  {
-    "file": "index.html",
-    "text": "恐龍法官",
-    "reason": "HTML 預設值"
-  },
-  {
-    "file": "index.html",
-    "text": "你是一隻穿法官袍的巨大恐龍，敲碎唬爛的證詞，吃掉酸民。十件鄰居糾紛，人物和案件都是虛構的。",
-    "reason": "HTML 預設值"
-  },
-  {
-    "file": "index.html",
-    "text": "恐龍法官遊戲畫面。點證詞用法槌敲碎，空白鍵敲最急的一塊，R 鍵吼叫。",
-    "reason": "HTML 預設值"
   }
 ]
