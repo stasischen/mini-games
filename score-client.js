@@ -1,0 +1,109 @@
+(() => {
+  const ENABLED = false;
+  // 僅供自動測試。頁面和載入前指定的完整 API 網址都必須是本機 HTTP。
+  const localHTTP = url => url.protocol === 'http:' &&
+    ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  let testAPI;
+  if (localHTTP(location)) {
+    try {
+      const value = window.__CABINET_TEST_API__;
+      if (typeof value === 'string') {
+        const url = new URL(value);
+        if (localHTTP(url)) testAPI = url.href.replace(/\/?$/, '/');
+      }
+    } catch {} // 無效網址視為未指定。
+  }
+  const api = testAPI || 'https://microphonetw.duckdns.org/games/api/';
+  let busy=false;
+  async function submit(slug,score,options) {
+    if (!ENABLED && !testAPI) return;
+    if (busy || typeof slug!=='string' || !/^[a-z0-9-]{1,40}$/.test(slug)
+        || !Number.isSafeInteger(score) || score<0) return;
+    busy=true;
+    let host,timer;
+    try {
+      const board=options?.board;
+      if (board!==undefined && (typeof board!=='string' || !/^[a-z0-9-]{1,24}$/.test(board))) return;
+      const device=localStorage.getItem('score:device') ||
+        Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      localStorage.setItem('score:device',device);
+      const tag=new URLSearchParams(location.hash.slice(1)).get('cabinet');
+      if (/^[A-Za-z0-9-]{16,64}$/.test(tag || '')) localStorage.setItem('score:player',tag);
+      const player=localStorage.getItem('score:player') || '';
+      let name=localStorage.getItem('score:name');
+      host=document.createElement('div');
+      host.style.cssText='position:fixed;top:max(6px,env(safe-area-inset-top));z-index:2147483647;width:min(340px,94vw);pointer-events:none';
+      host.dataset.game=slug;
+      const root=host.attachShadow({mode:'open'});
+      root.innerHTML=`<style>
+      :host{left:50%;transform:translateX(-50%)}
+      @media(orientation:landscape){
+        :host{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;max-width:48vw}
+        :host([data-game="garbage-truck"]){left:max(8px,env(safe-area-inset-left));right:auto}
+      }
+      section{background:#fff;color:#123f47;font:16px/1.5 system-ui,sans-serif;border-radius:14px;padding:6px;box-shadow:0 3px 24px #0004;text-align:center}
+      form{pointer-events:auto;display:flex;gap:4px;align-items:end}label{flex:1;min-width:0}span{font-size:13px;display:block}input,button{font:inherit;border:1px solid #98bebb;border-radius:10px;padding:9px;color:inherit;background:white}
+      input{width:100%;box-sizing:border-box;user-select:text}button{min-height:44px;padding-inline:7px}button[type=submit]{background:#1b727c;color:white}
+      </style><section role="status"></section>`;
+      // 只隔離表單內的按鍵，不自動聚焦或攔截遊戲操作。
+      root.addEventListener('keydown',e=>e.stopPropagation());
+      const box=root.querySelector('section');
+      const hide=()=>host.style.display='none';
+      const show=()=>host.style.display='block';
+      hide();
+      document.body.append(host);
+      let invalid=false;
+      while (true) {
+        if (!name) {
+          show();
+          box.innerHTML=`<form><label><span></span><input autocomplete="off" placeholder="暱稱（1–12 字）"></label>
+            <button type="button">不用了</button> <button type="submit">送出分數</button></form>`;
+          box.querySelector('span').textContent=invalid?'請換個暱稱再試試':'上排行榜，取個暱稱吧！';
+          const input=box.querySelector('input');
+          name=await new Promise(finish=>{
+            // 從結算直接重玩時收起未送出的表單，解除 busy。
+            const events=new AbortController();
+            const resolve=value=>{events.abort();finish(value);};
+            const outside=e=>{
+              if (e.target===host) return;
+              if (e.type==='pointerdown' || ['Enter',' ','ArrowUp'].includes(e.key)) resolve(null);
+            };
+            for (const type of ['pointerdown','keydown']) {
+              window.addEventListener(type,outside,{capture:true,signal:events.signal});
+            }
+            box.querySelector('button').onclick=()=>resolve(null);
+            box.querySelector('form').onsubmit=e=>{
+              e.preventDefault();
+              const value=input.value.trim();
+              if (!value || [...value].length>12) {
+                box.querySelector('span').textContent='請輸入 1–12 字';
+              } else resolve(value);
+            };
+          });
+          hide();
+          if (!name) return;
+        }
+        const ctrl=new AbortController();
+        timer=setTimeout(()=>ctrl.abort(),4000);
+        const res=await fetch(api+'score',{method:'POST',signal:ctrl.signal,
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,score,name,device,player,board})});
+        const result=await res.json();
+        clearTimeout(timer);
+        if (res.status===400 && result?.error==='name') {
+          invalid=true; name=null; localStorage.removeItem('score:name'); continue;
+        }
+        if (!res.ok || !Number.isSafeInteger(result?.week) || result.week<1) return;
+        localStorage.setItem('score:name',name);
+        box.textContent='本週第 '+result.week+' 名';
+        show();
+        const toast=host;
+        setTimeout(()=>toast.remove(),3000);
+        host=null;
+        return;
+      }
+    } catch {} finally {
+      clearTimeout(timer); host?.remove(); busy=false;
+    }
+  }
+  window.GameCabinet={submit};
+})();

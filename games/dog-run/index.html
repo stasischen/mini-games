@@ -1022,6 +1022,7 @@ function update(dt) {
         $('grade').textContent = (pct >= GOLD ? '✨ ' : '') + g + (pct >= GOLD ? ' ✨' : '');
         $('stats').textContent = '吃了 ' + eaten + ' / ' + total + ' 個，便便 ' + towerH().toFixed(1) + ' 公尺，' + runT.toFixed(1) + ' 秒' + (isBest && eaten > 0 ? '，新紀錄！' : best ? '（最多 ' + best + ' 個）' : '');
         setTimeout(() => { if (st === 'done') $('result').hidden = false; }, 1200);
+        try { window.GameCabinet?.submit('dog-run', eaten); } catch {}
       }
     }
   }
@@ -1194,6 +1195,7 @@ requestAnimationFrame(frame);
 window.__dbg = { R, S, sun, cam, road, dog, girl, THREE };
 window.__game = { get girlX(){return girlX}, pads, get potStats(){return {landings,splashes,bestStreak}}, POT0,POT1, get audioState() { return { muted, music: !!mBus, ctx: ac ? ac.state : 'none', style: mCur }; }, audioPeak() { if (!ac) return 0; if (!window.__an || window.__an.context !== ac) { window.__an = ac.createAnalyser(); window.__an.fftSize = 2048; outNode(1).connect(window.__an); } const a = new Float32Array(2048); window.__an.getFloatTimeDomainData(a); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return m; }, get sections() { const o = {}; for (const f of foods) { const k = inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : inPot(f.s) ? 'hotpot' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
 </script>
+<script src="../../score-client.js" defer></script>
 <script src="../../register-sw.js" defer></script>
 </body>
 </html>
