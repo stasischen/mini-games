@@ -16,11 +16,11 @@ export async function setup(page) {
 
 // The checker visits the original, current and pseudo pages in order per viewport.
 let original;
-async function checkSave(page) {
+async function checkSave(page, before) {
   const raw = await page.evaluate(() => localStorage.getItem('night-stall-v1'));
   assert(raw);
   const save = JSON.parse(raw);
-  if (!await page.evaluate(() => window.MGI18N?.has('tower-defense'))) {
+  if (before) {
     original = { save, storage: await page.context().storageState() };
     return;
   }
@@ -45,7 +45,7 @@ async function checkSave(page) {
   }
 }
 
-export async function play(page, shot) {
+export async function play(page, shot, { before }) {
   const tick = n => page.evaluate(n => advance(n), n);
   const key = async k => { await page.keyboard.press(k); await tick(4); };
   async function click(id) {
@@ -96,5 +96,5 @@ export async function play(page, shot) {
     });
   }
   await result(true);
-  await checkSave(page);
+  await checkSave(page, before);
 }

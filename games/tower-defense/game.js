@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('tower-defense') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('tower-defense')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense') document.write('<script src="lang/zh-Hant.js?v=9"><\/script>');
   document.addEventListener('DOMContentLoaded', startTowerDefense, { once: true });
   return;
 }
@@ -495,13 +495,14 @@ const tip = (k, s) => { if (SV.seen[k]) return; SV.seen[k] = 1; SV.save(); G.tip
 // ---------- 開一局 ----------
 function newRun(li) {
   const L = LEVELS[li], M = MAPS[li]; G = { li, L, M, RT: ROUTES[li], t: 0, cash: L.cash, face: L.face, wave: -1, wq: [], wT: 0, wMax: 1, cust: [], sp: M.spots.map(([x, y], i) => ({ i, x, y, k: null, lv: 0, cd: 0, dz: 0, half: 0, fire: 0, pop: 0, got: 0 })), pj: [], coins: [], say: [], tips: [], tip: null, sel: -1, pick: null, sk: {}, light: 0, cop: 0, rain: 0, callT: 0, arm: null, armCd: 0, gross: 0, net: 0, earn: 0, by: {}, cnt: {}, used: {}, leak: 0, leakM: 0, n: 0, maxed: 0, grab: 0, combo: {}, streak: 0, stT: 0, maxst: 0, ban: null, end: 0, id: 0, cashFx: 0, faceFx: 0, sellN: 0, hw: L.hell ? [hellWave(0), hellWave(1)] : null, quiet: 0, fw: 2, kb: 0, last: null };
-  for (const k of L.sk) G.sk[k] = 6; R = null; paused = false; mode = 'play'; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; G.tut = li === 0 && !SV.tut ? 1 : 0; banner(L.n, L.sub, 2.2);
+  for (const k of L.sk) G.sk[k] = 6; R = null; paused = false; mode = 'play'; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; G.tutorial = li === 0 && !SV.tut; G.tut = G.tutorial ? 1 : 0; banner(L.n, L.sub, 2.2);
 }
 const waveDef = w => G.L.hell ? G.hw[w] : G.L.waves[w], waveN = () => G.L.hell ? 999 : G.L.waves.length, moreW = () => G.wave + 1 < waveN();
 const rate = () => G.L.cut * Math.pow(Math.max(1, hpM() / G.L.hp), -1); // 管委會越抽越多
 const hpM = () => G.L.hp * Math.pow(G.L.g, Math.max(0, G.wave));
 function nextWave() {
   if (!moreW() || G.wq.length || G.end) return false; if (G.wave >= 0 && G.wT > 0) { const b = Math.round(G.wT * 9 * (1 + G.wave * .22) / 10) * 10; if (b > 0) { G.cash += b; G.net += b; G.cashFx = .4; fl(tr('nextWave', { b }), CX, VH - PH - 58, '#ffd23f', 19, { big: 1 }); } }
+  if (G.wave < 0) G.openedAt = G.t;
   G.wave++; if (G.L.hell) G.hw.push(hellWave(G.wave + 2)); const d = waveDef(G.wave); let boss = null; for (const [k, n, gap, lt = 0] of d) { for (let i = 0; i < n; i++) G.wq.push({ k, t: lt + i * gap + (i ? rnd(-.12, .12) : 0), r: Math.random() * G.RT.length | 0 }); if (CUST[k].boss) boss = k; if (TIPS[k]) tip('c' + k, TIPS[k]); } G.wq.sort((a, b) => a.t - b.t); G.wqT = 0; G.wT = 0;
   if (boss) { banner(CUST[boss].n, CUST[boss].d, 2.6, '#ff8fb0'); sfx('boss'); shake(9); } else { banner(G.L.hell ? tr('nextWave.2', { value: G.wave + 1 }) : G.wave + 1 === waveN() ? tr('nextWave.3') : tr('nextWave.2', { value: G.wave + 1 }), '', 1.3); sfx('wave'); } SONGS.play.hot = boss ? 2 : Math.min(2, G.wave * .3); if (G.tut === 4) { G.tut = 5; } return true;
 }
@@ -581,8 +582,9 @@ function step(dt) {
 function finish(win) {
   const L = G.L, top = Object.keys(G.by).filter(k => STALLS[k]).sort((a, b) => G.by[b] - G.by[a])[0] || null; R = { win: !!win, li: G.li, wave: G.wave + 1, waves: L.hell ? 0 : L.waves.length, gross: G.gross, net: G.earn, n: G.n, leak: G.leak, leakM: G.leakM, face: G.face, grab: G.grab, cnt: G.cnt, used: { cop: 0, rain: 0, light: 0, call: 0, ...G.used }, top, sh: top ? G.by[top] / Math.max(1, G.gross) : 0, hand: G.by.hand || 0, maxst: G.maxst, combo: Object.keys(G.combo).length, k: G.loseK, at: clock, no: 1000 + Math.random() * 8999 | 0, t: G.t, fee: shuffle(FEES.slice()).slice(0, 2).map(s => [s, (3 + Math.random() * 40 | 0) * 10]) };
   const k = RANKS.find(q => q[2](R)); R.rk = k[3]; R.rd = k[1]; R.neu = !SV.rk[k[0]]; SV.rk[k[0]] = 1; const sc = L.hell ? R.wave : Math.round(G.gross); R.rec = sc > (SV.best[L.id] || 0); if (R.rec) SV.best[L.id] = sc; if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.lv = G.li; SV.runs++; SV.tut = 1; SV.save(); mode = 'result'; paused = false; FX.p = []; FX.f = []; FX.hs = 0; SONGS.play.hot = 0; sfx('stamp');
+  if (L.id === 'alley' && win && !R.leak) R.elapsed = Math.round((G.t - G.openedAt) * 100);
   try {
-    window.GameCabinet?.submit('tower-defense', sc, { board: ({ alley: 'main', temple: 'lv2', river: 'lv3', hell: 'hell' })[L.id] });
+    if (!G.tutorial && R.elapsed >= 1 && R.elapsed <= 60000) window.GameCabinet?.submit('tower-defense', R.elapsed, { board: 'best' });
   } catch {}
 }
 
@@ -702,6 +704,8 @@ let billL = 0; function result(dt) {
   // 中間：最會賺的攤、統計
   const top = R.top; rr(X, y + 10, 104, 104, 8); ctx.fillStyle = '#2b2f63'; ctx.fill(); ctx.save(); rr(X, y + 10, 104, 104, 8); ctx.clip(); if (top) { stamp(glow('warm', '#ffca6a'), X + 52, y + 70, 0, 1.1); stallDraw(top, 3, X + 52, y + 104, .88); } else { ctx.save(); ctx.translate(X + 52, y + 118); folk(ctx, { ...YOU, mood: 'sad', t: clock }); ctx.restore(); } ctx.restore(); rr(X, y + 10, 104, 104, 8); ink(null, 2.4); T(top ? tr('result.11') : tr('result.12'), X + 52, y + 125, 13, { fill: '#5a4038' });
   const st = [[tr('result.13'), tr('result.14', { name: R.n })], [tr('result.15'), tr('result.16', { grab: R.grab })], [tr('result.17'), tr('result.18', { maxst: R.maxst })], [tr('result.19'), tr('result.20', { combo: R.combo })], [LEVELS[R.li].hell ? tr('result.21') : tr('result.22'), tr('result.23', { wave: R.wave })]]; st.forEach(([a, b], i) => { T(a, X + 118, y + 20 + i * 23, 14, { al: 'left', fill: '#5a4038', w: 700 }); T(b, X + W, y + 20 + i * 23, 16, { al: 'right', fill: INK, max: 90 }); });
+  const note = R.elapsed == null ? tr('board.rule') : G.tutorial ? tr('board.practice') : tr('board.value', { time: (R.elapsed / 100).toFixed(2) });
+  T(note, X + W - 148, y + 124, 12.5, { al: 'left', fill: '#a3201c', max: 138 });
   y += 137; line([[X, y], [X + W, y]], 1.6, '#a3201c'); T(tr('result.24'), X, y + 22, 14, { al: 'left', fill: '#6d4e3e', w: 700 }); T(R.rd, X, y + 53, 17, { al: 'left', fill: INK, max: W - 4 }); const lk = R.win ? tr('result.25') : R.k ? tr('result.26', { name: CUST[R.k].n }) : ''; T(lk, X, y + 74, 13.5, { al: 'left', fill: '#5a4038', w: 700, max: W });
   if (t > .75) { const q = 1 + Math.max(0, .9 - t) * 8, ry = y + 18; ctx.save(); ctx.translate(X + W - 82, ry); ctx.rotate(-.05); ctx.scale(q, q); rr(-84, -21, 168, 42, 6); ctx.fillStyle = 'rgba(255,251,233,.82)'; ctx.fill(); ctx.strokeStyle = '#d9302a'; ctx.lineWidth = 4; ctx.stroke(); rr(-79, -16.5, 158, 33, 4); ctx.lineWidth = 1.4; ctx.stroke(); T(R.rk, 0, 1, 24, { fill: '#d9302a', max: 146 }); ctx.restore(); if (R.neu) { ctx.save(); ctx.translate(X + W - 172, ry - 13); ctx.rotate(-.2); starP(ctx, 0, 0, 20, 11, .78); ink('#ffd23f', 2.2); T(tr('result.27'), 0, 1, 16, { fill: '#a3201c' }); ctx.restore(); } }
   if (t > .55) { ctx.save(); ctx.translate(X + W - 26, 34); ctx.rotate(.16); el(0, 0, 27, 27); ctx.strokeStyle = R.win ? '#2f8a4a' : '#d9302a'; ctx.lineWidth = 3.4; ctx.stroke(); T(R.win ? tr('result.28') : tr('result.29'), 0, -7, 13.5, { fill: R.win ? '#2f8a4a' : '#d9302a' }); T(R.win ? tr('result.30') : tr('result.31'), 0, 9, 13.5, { fill: R.win ? '#2f8a4a' : '#d9302a' }); ctx.restore(); }
