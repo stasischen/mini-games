@@ -8,15 +8,5 @@
     "file": "index.html",
     "text": "好累超商",
     "reason": "字型探測"
-  },
-  {
-    "file": "index.html",
-    "text": "超商大夜班",
-    "reason": "HTML 預設值"
-  },
-  {
-    "file": "index.html",
-    "text": "超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力，Esc 暫停。",
-    "reason": "HTML 預設值"
   }
 ]
