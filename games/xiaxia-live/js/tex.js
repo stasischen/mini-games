@@ -1,5 +1,13 @@
 // 用畫布畫出來的圖案：花布、桌巾、窗外、招牌、表情、裂痕。沒有用任何現成圖片。
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, TAU = Math.PI * 2;
   const F = (G.FONT = '"XiaXia","PingFang TC","Noto Sans TC",sans-serif');
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x, w, h); return c; };

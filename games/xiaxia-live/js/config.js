@@ -1,5 +1,13 @@
 // 數值和名字都在這裡：想調難度、改關卡、換名字，先看這個檔案。
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {});
   // ── 七場直播。goal 是這場要到的粉絲數；sec 是秒數；ev 是中途會發生的事；k 是這場每一分值多少粉絲
   G.NIGHTS = [

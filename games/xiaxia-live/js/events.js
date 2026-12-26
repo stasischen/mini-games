@@ -1,5 +1,13 @@
 // 突發狀況：垃圾車來了、阿嬤擋鏡頭、跳電、地震。做完就回到剛剛的題材
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { mix, clamp, rr, ease, lin, pick } = G;
   class Ev {
     constructor(L, name, tip) { this.L = L; this.t = 0; this.n = 0; this.out = 0; const V = G.view; this.g = new T.Group(); V.scene.add(this.g); V.camTo('event', 0, 7); G.ui.big(name); G.ui.tip(tip); this.tip = tip; this.p = V.port; const H = V.host; H.look = null; H.g.scale.setScalar(1); H.g.rotation.y = 0; }

@@ -1,5 +1,13 @@
 // 電蚊子：拍子跟著手指，揮快才有電；停在臉上的用點的；螢火蟲不能打
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { mix, clamp, rr, ease, lin, pick } = G, Z = 0.9;
   G.Zap = class {
     constructor(L) { this.L = L; const g = (this.g = new T.Group()); G.view.scene.add(g); this.rk = G.mdl.racket(); this.rk.scale.setScalar(0.92); g.add(this.rk); this.net = [1.6, 1.2]; this.pn = null; this.vx = this.vy = 0; this.t = 0; this.M = []; this.F = []; this.sp = 0.2; this.ph = 'fly'; this.swT = rr(12, 16); this.landT = L.n < 2 ? 12 : 7; this.act = 0; this.kills = 0; this.cam(1); this.burnt = new T.MeshStandardMaterial({ color: '#2a2224', roughness: 0.9 }); this.fT = 6; G.ui.tip(MGI18N.t('zap1')); this.hot = 0; this.pool = []; }

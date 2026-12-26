@@ -1,5 +1,13 @@
 // 畫面上的字和按鈕：聊天室、點單、人氣、跳出來的字、手勢示範。
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), $ = (i) => document.getElementById(i), { clamp, pick } = G, TAU = Math.PI * 2;
   const E = {}; for (const k of ['hud', 'eyes', 'goal', 'fill', 'fans', 'need', 'time', 'heat', 'hx', 'hf', 'ask', 'order', 'chat', 'tip', 'big', 'ring', 'rz', 'rp', 'rt', 'pops', 'hand', 'dark', 'flash', 'scr', 'load', 'lb', 'face']) E[k] = $(k);
   // ── 觀眾的大頭貼

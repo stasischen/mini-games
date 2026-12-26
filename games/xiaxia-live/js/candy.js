@@ -1,5 +1,13 @@
 // 糖葫蘆：串（拖到竹籤上放手、往下壓、點水果再點竹籤都行）→ 轉糖（畫圈，變金黃就放手）→ 咬（按住，到綠色就放手）
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { mix, clamp, ss, rr, ease, lin } = G, K = 0.86;
   const X0 = -0.12, BASE = 0.7, TIP = 4.42;
   G.Candy = class {

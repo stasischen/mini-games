@@ -1,5 +1,27 @@
 // 遊戲流程：開場 → 選題材 → 直播 → 結算 → 拆包裹 → 下一場
-(function () {
+(function start() {
+  // An old page may already have a score client loading its own copy.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', start, { once: true });
+      return;
+    }
+    const load = src => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(Error(src));
+      document.head.append(script);
+    });
+    (async () => {
+      if (!window.MGI18N) await load('../../i18n.js');
+      if (!MGI18N.has('score')) await load('../../lang/score/zh-Hant.js');
+      await load('lang/zh-Hant.js');
+      if (!MGI18N.has('xiaxia-live')) throw Error('Missing xiaxia-live dictionary');
+      start();
+    })();
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { clamp, mix, pick, rr, ease } = G, U = G.ui, E = U.E, mk = U.mk, $ = (i) => document.getElementById(i);
   // ── 存檔
   const KEY = 'xiaxia-live-1', S = (G.save = { n: 0, stars: [], gifts: [], last: null, seen: {}, best: {}, sound: true, music: true, calm: false, tier: 1, done: false }); try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -106,10 +128,12 @@
   const loop = (now) => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (document.hidden) return; if (!G.hold) { step(dt); G.music.tick(); G.view.frame(dt); } if (mode === 'live' && !G.hold) { sum += dt; if (++cnt >= 50) { const a = sum / cnt; sum = cnt = 0; slow = a > 0.0235 ? slow + 1 : 0; if (slow >= 2 && G.view.tier < 3) { slow = 0; G.view.quality(G.view.tier + 1); S.tier = G.view.tier; } } } };
   // 分段載入時背景尚未建立。載入完成後會用當下的尺寸做第一次排版。
   addEventListener('resize', () => G.ready && G.view.resize(innerWidth, innerHeight));
-  addEventListener('load', async () => {
+  async function bootLive() {
     try { await Promise.race([document.fonts.load('40px XiaXia', '呷'), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {} const V = (G.view = new G.View(cv, G.opt)); const bar = (v) => { E.lb.style.transform = `scaleX(${v})`; return new Promise((r) => setTimeout(r, 0)); }; for (const v of V.load()) await bar(v);
     for (const k in G.ING) U.icons[k] = V.icon(G.mdl.food(k), 0.66); for (const k in G.GIFTS) U.icons['gift_' + k] = V.icon(new T.Mesh(G.giftModel(k).build(), G.M.soft), 0.78, 0.4, 0.55); await bar(0.85); { const g = new T.Group(); ['berry', 'kumquat', 'tomato'].forEach((k, i) => { const m = G.mdl.food(k); m.position.y = i * 0.86; g.add(m); }); const s = G.mdl.stick(); s.scale.y = 0.72; s.position.y = 0.9; g.add(s); g.rotation.z = -0.5; U.icons.sub_candy = V.icon(g, 1.75, 0, 0.75); const c = G.mdl.cup(); c.fill([{ co: new T.Color('#9a4a1a'), y0: 0, y1: 1.4, soft: 2 }, { co: new T.Color('#fff0dc'), y0: 1.4, y1: 2.6, soft: 2 }], 2.6, 0, '#fff', 0); const t = new T.Group(); t.add(c); const w = G.mdl.straw(); w.scale.setScalar(0.75); w.position.set(0.1, 1.2, 0); w.rotation.z = -0.15; t.add(w); U.icons.sub_tea = V.icon(t, 2.6, 0, 2.3); const z = new T.Group(), r = G.mdl.racket(); r.rotation.z = -0.5; z.add(r); const q = G.mdl.mos(); q.position.set(0.4, 0.8, 0.9); q.scale.setScalar(1.5); z.add(q); U.icons.sub_zap = V.icon(z, 1.8, 0, 0.3); U.icons.sub_lion = V.icon(new T.Mesh(G.mdl.lion(), G.M.soft), 2.4, 0.35, 2.1); }
     E.face.getContext('2d').drawImage(U.av('host', 72), 0, 0); await bar(1); V.resize(innerWidth, innerHeight); V.r.compile(V.scene, V.cam); E.load.remove(); title(); requestAnimationFrame(loop); G.ready = 1;
-  });
+  }
+  if (document.readyState === 'complete') bootLive();
+  else addEventListener('load', bootLive, { once: true });
   G.api = { on: () => mode, live: () => live, go, prep, title, result, parcel, ending, free: (v) => (free = v), P, save: S, has };
 })();

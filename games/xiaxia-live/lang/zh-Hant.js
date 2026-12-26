@@ -1,4 +1,5 @@
 MGI18N.add('xiaxia-live', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'number.wan': "{value}萬",
   'combo': "連續 {count}",
   'ask': "點播：{text}",

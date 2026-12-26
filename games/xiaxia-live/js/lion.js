@@ -1,5 +1,13 @@
 // 洗石獅子：拖曳沖水；貼紙慢慢撕；癢處沖一下牠會笑；不要沖到貓
-(function () {
+(function init() {
+  // Any one parser-blocking script can be the first new file on a cached page.
+  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+    if (window.resumeGame || document.readyState !== 'loading') throw Error('Missing xiaxia-live dictionary');
+    window.resumeGame = init;
+    const root = document.currentScript.getAttribute('src').startsWith('../') ? '../' : '';
+    document.write('<script src="' + root + 'js/legacy.js"><\/script>');
+    return;
+  }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { mix, clamp, rr, ease, lin, pick } = G;
   const ADS = [[MGI18N.t('lion1'), '#ffe14a', '#d8202a'], [MGI18N.t('lion2'), '#ffffff', '#1a5ac8'], [MGI18N.t('lion3'), '#ff8a2a', '#ffffff'], [MGI18N.t('lion4'), '#8fe06a', '#8a1a1a'], [MGI18N.t('lion5'), '#ffffff', '#d8202a']];
   let GL, GS; const v = new T.Vector3(), o3 = new T.Vector3(), d3 = new T.Vector3();
