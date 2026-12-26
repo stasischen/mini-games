@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-words",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "五款 3D 遊戲的繁中文字表與畫面驗證",
+  "state": "doing",
+  "branch": "codex/i18n-words-20261226",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-words.md",
+  "next": "交主控驗收本機改動及截圖，再送 Dot 審查。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T15:50:03Z",
+  "updatedBy": "codex"
+}
