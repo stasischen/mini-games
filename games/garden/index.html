@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>颱風前一天｜平常十塊，今天三百</title>
-<meta name="description" content="阿嬤的頂樓有十二箱菜。颱風要來了，菜價一路衝，箱子一箱一箱飛。你要現在賣，還是再等一下？">
+<title data-i18n="title">颱風前一天｜平常十塊，今天三百</title>
+<meta name="description" content="阿嬤的頂樓有十二箱菜。颱風要來了，菜價一路衝，箱子一箱一箱飛。你要現在賣，還是再等一下？" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1f6f5c">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="siteName" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="颱風前一天，頂樓種菜的動作遊戲。滑過箱子播種、澆水、拔菜，看菜價看板抓時機賣掉"></canvas>
+<canvas id="game" role="img" aria-label="颱風前一天，頂樓種菜的動作遊戲。滑過箱子播種、澆水、拔菜，看菜價看板抓時機賣掉" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=6"></script>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js?v=1"></script>
+<script>MGI18N.apply()</script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
