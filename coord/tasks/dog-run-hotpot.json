@@ -9,13 +9,13 @@
   "branch": "claude/dog-run-hotpot-20261226",
   "pr": null,
   "brief": "coord/tasks/specs/dog-run-hotpot.md",
-  "next": "Codex 實作（由遊戲專案對話直接派，協調器不派工）。做完由 Claude 實際玩過驗收，再送 Dot 審。會換掉公開版，合併前要家長看過這一版並同意。",
+  "next": "本機已分項完成畫面補強、跑位與大火鍋。食物、音訊及存放庫完整測試（含版面）通過。Mac 無頭 Chrome 即時自動試玩 390×780、844×390 各一局到結算，分別 73.6、73.8 秒，鍋內各吃到 10/10，無頁面錯誤。未測真手機，急轉時角色可能短暫重疊。尚未推送或發布。接下來由 Claude 實際玩過驗收，再送 Dot 審。合併前仍須家長看過並同意。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T03:30:00Z",
-  "updatedBy": "claude",
+  "updated": "2026-12-26T03:30:21Z",
+  "updatedBy": "codex",
   "dependsOn": [
     "dog-run-music"
   ]
