@@ -559,7 +559,7 @@ function finish(win) {
   const L = G.L, top = Object.keys(G.by).filter(k => STALLS[k]).sort((a, b) => G.by[b] - G.by[a])[0] || null; R = { win: !!win, li: G.li, wave: G.wave + 1, waves: L.hell ? 0 : L.waves.length, gross: G.gross, net: G.earn, n: G.n, leak: G.leak, leakM: G.leakM, face: G.face, grab: G.grab, cnt: G.cnt, used: { cop: 0, rain: 0, light: 0, call: 0, ...G.used }, top, sh: top ? G.by[top] / Math.max(1, G.gross) : 0, hand: G.by.hand || 0, maxst: G.maxst, combo: Object.keys(G.combo).length, k: G.loseK, at: clock, no: 1000 + Math.random() * 8999 | 0, t: G.t, fee: shuffle(FEES.slice()).slice(0, 2).map(s => [s, (3 + Math.random() * 40 | 0) * 10]) };
   const k = RANKS.find(q => q[2](R)); R.rk = k[0]; R.rd = k[1]; R.neu = !SV.rk[k[0]]; SV.rk[k[0]] = 1; const sc = L.hell ? R.wave : Math.round(G.gross); R.rec = sc > (SV.best[L.id] || 0); if (R.rec) SV.best[L.id] = sc; if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.lv = G.li; SV.runs++; SV.tut = 1; SV.save(); mode = 'result'; paused = false; FX.p = []; FX.f = []; FX.hs = 0; SONGS.play.hot = 0; sfx('stamp');
   try {
-    window.GameCabinet?.submit('tower-defense', sc, { board: L.id === 'alley' ? 'main' : L.id });
+    window.GameCabinet?.submit('tower-defense', sc, { board: ({ alley: 'main', temple: 'lv2', river: 'lv3', hell: 'hell' })[L.id] });
   } catch {}
 }
 

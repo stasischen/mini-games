@@ -1,9 +1,10 @@
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API_DIR=/path/to/api node tools/score-batch-d-test.mjs
+import { configure } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -11,14 +12,10 @@ import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const tmp = mkdtempSync(join(tmpdir(),'batch-d-'));
-const json = path => JSON.parse(readFileSync(path,'utf8'));
-const games = json('coord/score-boards/batch-d.json');
 const saves = ['it-flies-v1','night-stall-v1','demolition-v1','moms-fridge-v1','crooked-gun-v1'];
 const apiDir = join(tmp,'api'), config = join(apiDir,'games.json');
 cpSync(process.env.SCORE_API_DIR || join(homedir(),'Dev/ops/games-site-social-20261226/work/api'),apiDir,{recursive:true});
-const cfg = json(config);
-Object.assign(cfg.games,games);
-writeFileSync(config,JSON.stringify(cfg));
+const games=configure(config,["sea-survivor", "tower-defense", "breakout", "block-grid", "bubble-pop"]);
 console.log('Evidence',tmp);
 const pass = (...a) => console.log('PASS',...a);
 
@@ -212,6 +209,7 @@ async function check(slug){
       const score=await round(page,slug,level);
       const input=page.locator('input');
       assert.equal(await input.evaluate(e=>e.matches(':focus')),false);
+      await input.tap();
       await input.fill('Tester');
       await input.press('Enter');
       await page.getByText(/本週第/).waitFor();
@@ -236,6 +234,7 @@ async function check(slug){
     for(const width of [390,844]){
       const {page,errors,posts}=await open(slug,api,width);
       await round(page,slug);
+      await page.locator('input').tap();
       await page.locator('input').fill('Test');
       await page.keyboard.press('Space');
       assert.equal(await page.evaluate(()=>state()),'result');

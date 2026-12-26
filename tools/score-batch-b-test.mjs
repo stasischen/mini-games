@@ -1,7 +1,8 @@
+import { configure } from './score-config.mjs';
 // node tools/score-batch-b-test.mjs [slug ...]  (Playwright 1.65.2)
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -15,10 +16,8 @@ const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),work
 const tmp=mkdtempSync(join(tmpdir(),'score-b-')),db=join(tmp,'scores.db');
 console.log('Evidence',tmp);
 cpSync(join(work,'api'),join(tmp,'api'),{recursive:true});
-const config=join(tmp,'api/games.json'), read=f=>JSON.parse(readFileSync(f,'utf8'));
-const rules=read(config),games=read('coord/score-boards/batch-b.json');
-Object.assign(rules.games,games);
-writeFileSync(config,JSON.stringify(rules));
+const config=join(tmp,'api/games.json');
+const games=configure(config,["ice-cream-stacker", "mario-like", "rhythm-memory", "pet-care", "piano"]);
 const selected=process.argv.length>2?process.argv.slice(2):Object.keys(games);
 const pass=(...a)=>console.log('PASS',...a);
 async function serve(args, env={}) {
@@ -187,6 +186,7 @@ async function enabled(slug) {
     }
     const a=await open(slug,true),{p,errors,posts,input}=a;
     const first=await play(a,board);
+    await input.tap();
     await input.pressSequentially('m1 r');
     await input.press('Enter');
     await p.evaluate(()=>window.pending);
@@ -227,6 +227,7 @@ async function replay(slug,width,down=false,board='main') {
   } else {
     await p.screenshot({path:join(tmp,slug+'-'+board+'-'+width+'.png')});
     assert.equal(await input.evaluate(el=>el.matches(':focus')),false);
+    await input.tap({trial:true});
     const rect=await p.locator('form').boundingBox();
     const centers=await p.evaluate(()=>['again','nextL','nextst','next','title'].map(button).filter(Boolean));
     for(const [x,y] of centers) {

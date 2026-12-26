@@ -609,7 +609,7 @@ function finish(win) {
   R.medal = !win ? 0 : G.stars >= 4.5 ? 3 : G.stars >= 3 ? 2 : 1; R.rank = RANKS.find(q => q[1](R))[0]; if (G.L.hell) R.medal = G.cups >= 26 ? 3 : G.cups >= 16 ? 2 : G.cups >= 8 ? 1 : 0; if (R.rec) SV.best[id] = G.cash; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rev = shuffle(G.rev).slice(0, 3); const p = shuffle(REVIEWS.slice()), who = shuffle(['在地嚮導', '匿名用戶', '附近住戶', '路過的陳小姐', '喝遍全台灣', '不喝甜的人']); while (R.rev.length < 3) R.rev.push({ n: who.pop(), s: p.pop() }); R.at = clock; mode = 'result'; sfx(win ? 'win' : 'lose');
   try {
-    window.GameCabinet?.submit('ice-cream-stacker', R.cash, { board: G.li === 0 ? 'main' : id });
+    window.GameCabinet?.submit('ice-cream-stacker', R.cash, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
   } catch {}
 }
 

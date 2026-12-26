@@ -1,5 +1,6 @@
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API=/path/to/api node tools/score-batch-a-test.mjs
+import { configure } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -12,15 +13,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const tmp = mkdtempSync(join(tmpdir(), 'score-batch-a-')), db = join(tmp,'scores.db');
 const source = process.env.SCORE_API || join(homedir(),'Dev/ops/games-site-social-20261226/work/api');
-const boards = JSON.parse(readFileSync('coord/score-boards/batch-a.json'));
-const games = Object.keys(boards);
+
 const [cat,delivery,pigeon,night,school]=['giant-cat','typhoon-delivery','pigeon-street','night-shift','survivor'];
-assert.deepEqual([...games].sort(),[cat,delivery,pigeon,night,school].sort());
+
 const copy = join(tmp,'api'), config=join(copy,'games.json');
 cpSync(source,copy,{recursive:true});
-const rules=JSON.parse(readFileSync(config));
-Object.assign(rules.games,boards);
-writeFileSync(config,JSON.stringify(rules));
+const games=[cat,delivery,pigeon,night,school];
+const boards=configure(config,games);
 const selected=process.argv.length>2 ? process.argv.slice(2) : games;
 assert.ok(selected.every(g=>games.includes(g)));
 const pass = (...args) => console.log('PASS', ...args);
@@ -142,8 +141,8 @@ async function open(slug,on,query='') {
 
 async function round({p,slug},board='main',worse=false,skip='') {
   const index=({
-    [delivery]:['main','tea','cake','fan','mattress','endless'],
-    [pigeon]:['main','day2','day3','day4'],
+    [delivery]:['main','lv2','lv3','lv4','lv5','hell'],
+    [pigeon]:['main','lv2','lv3','lv4'],
     [night]:['main','hell']
   }[slug]||[]).indexOf(board);
   await p.evaluate(()=>{lines.length=0});
@@ -174,7 +173,7 @@ async function round({p,slug},board='main',worse=false,skip='') {
     await p.evaluate(args=>__app.drive(...args),[index,worse,skip]);
     await p.waitForFunction(()=>__app.scr==='result'&&__app.rt>=2);
     const lines=await p.evaluate(()=>window.lines);
-    const match=lines.filter(t=>board==='endless'?/^\d+ 公尺$/.test(t):/^\d+ 元$/.test(t)).at(-1);
+    const match=lines.filter(t=>board==='hell'?/^\d+ 公尺$/.test(t):/^\d+ 元$/.test(t)).at(-1);
     assert.ok(match||skip,lines.slice(-30).join('|'));
     score=parseInt(match);
   }else if(slug===pigeon){
@@ -345,6 +344,7 @@ async function live(slug){
     for(const board of slug===school?['main','gatekeeper']:['main']){
       await round(ctx,board);
       await input(p).waitFor();
+      await input(p).tap({trial:true});
       if(slug===cat)await p.locator('#slip').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       await p.screenshot({path:join(tmp,slug+'-'+board+'-'+width+'.png')});
       await again(ctx,board!=='main');

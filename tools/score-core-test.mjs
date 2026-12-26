@@ -1,9 +1,10 @@
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-core-test.mjs
+import { configure } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, cpSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -11,8 +12,11 @@ import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const tmp = mkdtempSync(join(tmpdir(), 'score-core-')), db = join(tmp,'scores.db');
-const server = process.env.SCORE_SERVER || join(homedir(),'Dev/ops/games-site-social-20261226/work/api/server.py');
+const source = process.env.SCORE_SERVER || join(homedir(),'Dev/ops/games-site-social-20261226/work/api/server.py');
+const server=join(tmp,'api/server.py'), config=join(tmp,'api/games.json');
+cpSync(join(source,'..'),join(tmp,'api'),{recursive:true});
 const games = ['dog-run','garbage-truck','dinosaur-judge'];
+configure(config,games);
 const selected=process.argv.length>2 ? process.argv.slice(2) : games;
 assert.ok(selected.every(g=>games.includes(g)));
 const pass = (...args) => console.log('PASS', ...args);
@@ -128,7 +132,7 @@ async function again(p,slug) {
 }
 
 const rows=slug=>JSON.parse(execFileSync('sqlite3',['-json',db,
-  `SELECT score FROM scores WHERE slug='${slug}' ORDER BY id`],{encoding:'utf8'})||'[]').map(r=>r.score);
+  `SELECT board,score FROM scores WHERE slug='${slug}' ORDER BY id`],{encoding:'utf8'})||'[]').map(r=>{assert.equal(r.board,'main');return r.score});
 let browser,web,backend,api;
 // 保留真實頁面來源，僅以本機程式和攔截回應測試，不連外。
 async function overrides() {
@@ -185,7 +189,7 @@ async function open(slug,on) {
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error') errors.push(m.text())});
   p.on('request',r=>{
-    if(r.url().includes('duckdns')) errors.push(r.url());
+    if(/^https?:/.test(r.url()) && new URL(r.url()).origin!==web.url && !(on && r.url()===api+'score')) errors.push(r.url());
     if(r.method()==='POST') posts.push(r.url());
   });
   await p.addInitScript(({api,slug})=>{
@@ -233,6 +237,7 @@ async function enabled(slug) {
   const first=await round(p,slug);
   const input=p.getByPlaceholder('暱稱（1–12 字）');
   await input.waitFor();
+  await input.tap();
   await input.pressSequentially('m1 r');
   await input.press('Enter');
   await p.getByText('本週第 1 名').waitFor();

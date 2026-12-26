@@ -20,6 +20,7 @@ canvas{display:block;touch-action:none;outline:none}
 #portal[hidden],#turn[hidden]{display:none}
 #turn{display:none;position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));top:50%;white-space:nowrap;padding:10px 12px;transform:translateY(-50%);border:3px solid #10222b;border-radius:16px;background:#ffd35a;color:#10222b;font:900 16px/1.45 NightShift,sans-serif;text-align:center}
 @media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{display:block}}
+@media (orientation:landscape){[data-game="night-shift"]{max-width:min(48vw,max(280px,50vw - 31vh - 12px))}}
 </style>
 <script defer src="../../score-client.js"></script>
 </head>

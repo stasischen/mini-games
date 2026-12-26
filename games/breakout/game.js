@@ -639,7 +639,7 @@ function toResult() {
   const w = G.why === 'win', id = G.st.id, py = Math.max(0, G.py), sky = !!G.st.loop; R = { si: G.si, n: G.st.n, win: w, why: G.why, t: G.rt, py, miss: G.miss, chain: G.best, own: G.own, got: G.got, red: G.red, pig: G.pig, tank: G.tank, heat: G.heat, sky, lvl: G.lvl, list: Object.entries(G.kills).sort((a, b) => b[1] - a[1]).map(a => a[0]), say: line1(STATE), st: 0 };
   R.rank = RANK.find(q => q[0](R))[1]; R.v = pick(VERD[w ? 'win' : sky && Math.random() < .5 ? 'sky' : G.why]); R.pay = G.miss * 38600; R.rec = py > 0 && (sky || w) && (sky ? py > (SV.best[id] || 0) : !SV.win[id] || G.rt < SV.win[id]); if (sky) SV.best[id] = Math.max(SV.best[id] || 0, py); else if (w) SV.win[id] = SV.win[id] ? Math.min(SV.win[id], +G.rt.toFixed(1)) : +G.rt.toFixed(1); SV.best[id + 'p'] = Math.max(SV.best[id + 'p'] || 0, py); R.newT = !SV.ttl[R.rank]; SV.ttl[R.rank] = 1; R.open = w && G.si === SV.open && SV.open < 3 ? STAGES[G.si + 1].n : ''; if (w && SV.open === G.si && SV.open < 3) SV.open++; if (w) SV.sel = Math.min(3, G.si + 1); else SV.sel = G.si; SV.tut = Math.max(SV.tut, w || G.rt > 30 ? 2 : 1); SV.save(); mode = 'result'; resT = 0; G.says = []; FX.p = []; FX.f = [];
   try {
-    if (py > 0 && (sky || w)) window.GameCabinet?.submit('breakout', sky ? py : Math.round(Number(G.rt.toFixed(1)) * 10), { board: G.st.id === 'apt' ? 'main' : G.st.id });
+    if (py > 0 && (sky || w)) window.GameCabinet?.submit('breakout', sky ? py : Math.round(Number(G.rt.toFixed(1)) * 10), { board: ({ apt: 'main', row: 'lv2', bridge: 'lv3', sky: 'hell' })[G.st.id] });
   } catch {}
 }
 

@@ -1,9 +1,10 @@
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-batch-c-test.mjs
+import { configure } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, cpSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { once } from 'node:events';
@@ -14,10 +15,8 @@ const tmp = mkdtempSync(join(tmpdir(), 'score-batch-c-')), db = join(tmp,'scores
 const server = process.env.SCORE_SERVER || join(homedir(),'Dev/ops/games-site-social-20261226/work/api/server.py');
 const copy=join(tmp,'api');
 cpSync(dirname(server),copy,{recursive:true});
-const config=join(copy,'games.json'), rules=JSON.parse(readFileSync(config));
-const boards=JSON.parse(readFileSync('coord/score-boards/batch-c.json'));
-Object.assign(rules.games,boards);
-writeFileSync(config,JSON.stringify(rules));
+const config=join(copy,'games.json');
+const boards=configure(config,["garden", "clown-catch", "racing", "memory-flip", "neon-racer"]);
 const games=Object.keys(boards);
 assert.equal(games.length,5);
 assert.equal(Object.values(boards).flatMap(Object.keys).length,22);
@@ -147,14 +146,14 @@ async function round({p,slug,index},style='good') {
   assert.equal(level,index,slug+' '+text);
   const board=Object.keys(boards[slug])[index];
   const calls=await p.evaluate(()=>calls.splice(0));
-  if(board==='god' && style==='weak') assert.ok(text.includes('神轎巡了 0.00 公里'));
+  if(slug==='neon-racer' && board==='hell' && style==='weak') assert.ok(text.includes('神轎巡了 0.00 公里'));
   if(style==='fail') {
     assert.ok(!win);
     if(slug==='memory-flip') assert.match(text,/得意程度 0/);
     assert.deepEqual(calls,[]);
     return;
   }
-  const meters=['sat','god'].includes(board);
+  const meters=boards[slug][board].unit==='公尺';
   const re=meters?/(\d+\.\d\d) *公里/:{
     garden:/總共賣了 \$(\d+)/,'clown-catch':/飯塔最高 (\d+) 公分/,
     racing:/今天上班淨賺 ([+-]?\d+)/,'memory-flip':/得意程度 (\d+)/,'neon-racer':/實領 \$(\d+)/

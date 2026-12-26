@@ -569,7 +569,7 @@ function finish(win) {
   R.medal = L.hell ? (R.score >= 320 ? 3 : R.score >= 200 ? 2 : R.score >= 100 ? 1 : 0) : !win ? 0 : R.day <= L.par[0] ? 3 : R.day <= L.par[1] ? 2 : 1; const v = L.hell ? R.score : R.day, b = SV.best[id]; R.rec = L.hell ? v > (b || 0) : win && (!b || v < b); if (R.rec) SV.best[id] = v; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rank = RANKS.find(q => q[1](R))[0]; R.note = pick(L.hell && Math.random() < .5 ? NOTE.hell : win ? NOTE.win : NOTE.lose); R.at = clock; const O = ['dump', 'jar', 'teeth', 'mold', 'ginger', 'mask', 'nian', 'bag', 'drops', 'stinky', 'snack', 'bowl', 'hotpot', 'urn', 'box', 'bignian', 'chick', 'kuei', 'stew', 'milk', 'sausage', 'pine', 'cans', 'banana', 'fish', 'melon', 'pot', 'cabbage', 'onion', 'eggs', 'soda', 'water', 'pudding']; R.old = O.filter(k => G.seen[k]).slice(0, 4); R.bill = Math.round(R.time * 3 + R.beeps * 88 + 60); mode = 'result'; sfx(win ? 'win' : 'paper');
   try {
-    if (L.hell || win) window.GameCabinet?.submit('block-grid', v, { board: L.id === 'week' ? 'main' : L.id });
+    if (L.hell || win) window.GameCabinet?.submit('block-grid', v, { board: ({ week: 'main', pray: 'lv2', year: 'lv3', typhoon: 'hell' })[L.id] });
   } catch {}
 }
 

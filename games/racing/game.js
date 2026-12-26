@@ -666,7 +666,7 @@ function finish(win) {
   try {
     if (win || s.loop) {
       const score = s.loop ? Math.round(Number(R.km.toFixed(2)) * 1000) : fine;
-      window.GameCabinet?.submit('racing', score, { board: G.si === 0 ? 'main' : s.id });
+      window.GameCabinet?.submit('racing', score, { board: ['main', 'lv2', 'lv3', 'hell'][G.si] });
     }
   } catch {}
 }

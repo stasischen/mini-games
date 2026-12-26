@@ -63,3 +63,6 @@ button:focus-visible, label:focus-within { outline: 3px solid var(--gold); outli
   .card.wide { width: min(560px, 100%); padding: 14px 20px; } .card .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .card .go { min-height: 50px; }
 }
 @media (prefers-reduced-motion: reduce) { #slip, #combo.pop, #jump svg { animation: none; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  body > [data-game="giant-cat"] { left: max(8px, env(safe-area-inset-left)); right: auto; }
+}

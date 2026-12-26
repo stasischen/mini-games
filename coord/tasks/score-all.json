@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "score-all",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "整合 23 款遊戲的排行榜、離線快取與驗證",
+  "state": "doing",
+  "branch": "codex/score-all-20261226",
+  "pr": null,
+  "brief": "coord/tasks/specs/score-all.md",
+  "next": "已整合並完成本機驗證，巨貓手勢分項重測通過，整支仍有波動。保留工作分支，待安排 PR 交 Dot 審查。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T08:09:20Z",
+  "updatedBy": "codex"
+}

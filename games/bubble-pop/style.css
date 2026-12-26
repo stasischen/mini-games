@@ -5,3 +5,5 @@
 html,body{height:100%;margin:0;background:#1a1146;overflow:hidden;overscroll-behavior:none}
 body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none;outline:none}
+
+@media (orientation:landscape){[data-game="bubble-pop"]{max-width:min(48vw,max(280px,50vw - 30vh - 12px))}}

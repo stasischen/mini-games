@@ -541,7 +541,7 @@ function finish() {
   const news = REG_IDS.filter(id => aff(id) >= 10 && !SV.sec[id]); for (const id of news) SV.sec[id] = 1; const tt = TITLES.find(q => q[2](s)); const rv = []; for (const id of shuffle(Object.keys(G.seen))) { if (s.asked[id]) rv.unshift({ id, s: REGS[id].bad, bad: 1 }); else if (s.good[id]) rv.push({ id, s: REGS[id].good }); } const g1 = rv.filter(q => !q.bad), b1 = rv.filter(q => q.bad);
   R = { d: G.d, win: G.win, hell: D.hell, money: G.money, nb, pb, gr, title: tt, rv: [...b1.slice(0, 1), ...g1].slice(0, 2), foods: G.foods, served: G.served, s, t: 0, best: G.best, time: G.t, news, line: pick(G.win ? WINL : LOSEL) }; SV.save(); mode = 'result'; if (!G.win) sfx('lose'); A.play(SONGS.title);
   try {
-    const board = ['main', 'tue', 'wed', 'thu', 'fri', 'sat', 'hell'][G.d];
+    const board = ['main', 'lv2', 'lv3', 'lv4', 'lv5', 'lv6', 'hell'][G.d];
     window.GameCabinet?.submit('rhythm-memory', D.hell ? Math.floor(R.time) : R.money, { board });
   } catch {}
 }

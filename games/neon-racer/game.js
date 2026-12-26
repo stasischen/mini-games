@@ -580,7 +580,7 @@ function finish(win) {
   try {
     if (win || st.hell) {
       const score = st.hell ? Math.round(Number(R.km.toFixed(2)) * 1000) : net;
-      window.GameCabinet?.submit('neon-racer', score, { board: G.si === 0 ? 'main' : key });
+      window.GameCabinet?.submit('neon-racer', score, { board: ['main', 'lv2', 'lv3', 'lv4', 'lv5', 'hell'][G.si] });
     }
   } catch {}
 }

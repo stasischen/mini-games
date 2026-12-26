@@ -610,7 +610,7 @@ function finish(win) {
   R.rec = G.score > (SV.best[id] || 0) && G.score > 0; R.medal = G.L.hell ? (R.round >= 12 ? 3 : R.round >= 7 ? 2 : R.round >= 3 ? 1 : 0) : !win ? 0 : G.left >= 9 ? 3 : G.left >= 5 ? 2 : 1; if (R.rec) SV.best[id] = G.score; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (G.L.hell) SV.far = Math.max(SV.far || 0, R.round); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rank = RANKS.find(q => q[1](R))[0]; R.teach = pick(R.wrong >= 3 ? TEACH.wrong : R.hell ? (Math.random() < .5 ? TEACH.hell : TEACH.lose) : win ? TEACH.win : TEACH.lose); R.par = pick(PARENT); R.at = clock; R.jack = G.jack; mode = 'result'; hot(0); sfx(win ? 'win' : 'paper');
   try {
-    if (R.score > 0) window.GameCabinet?.submit('memory-flip', R.score, { board: G.li === 0 ? 'main' : id });
+    if (R.score > 0) window.GameCabinet?.submit('memory-flip', R.score, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
   } catch {}
 }
 const L_red = () => G.L.red === undefined ? 2 : G.L.red;
