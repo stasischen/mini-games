@@ -8,8 +8,8 @@ function setupArcadeHud() {
   if(!track)return;
   const avatar=document.createElement('canvas');avatar.className='hud-avatar';avatar.width=108;avatar.height=108;avatar.setAttribute('aria-hidden','true');
   const details=document.createElement('div');details.className='hud-player-details';
-  const name=document.createElement('strong');name.className='hud-player-name';name.textContent='值日生';
-  hudPlayerLevel=document.createElement('span');hudPlayerLevel.className='hud-player-level';hudPlayerLevel.textContent='Lv.1';
+  const name=document.createElement('strong');name.className='hud-player-name';name.textContent=MGI18N.t('hud.player');
+  hudPlayerLevel=document.createElement('span');hudPlayerLevel.className='hud-player-level';hudPlayerLevel.textContent=survivorText('level.label', { level: 1 });
   details.append(name,hudPlayerLevel,track);health.replaceChildren(avatar,details);
   const context=avatar.getContext('2d');
   if(context&&globalThis.SurvivorArt){context.scale(2,2);context.translate(27,48);context.scale(.48,.48);SurvivorArt.drawCharacter('character/player',{context,animation:'idle',elapsed:0});}
@@ -25,14 +25,14 @@ function bossHudEntries() {
   if (state.trial) return trialBodies().filter(body => body.hp > 0).map((body, index) => ({
     id: String(body.actorId || state.trial.definition.id || index),
     // 雙湯兩條血條並排，只寫各自的名字，手機上才放得下。
-    name: body.role === 'frost' ? '綠豆湯' : body.role === 'fire' ? '貢丸湯' : state.trial.definition.name,
+    name: body.role === 'frost' ? MGI18N.t('twin.frost') : body.role === 'fire' ? MGI18N.t('twin.fire') : state.trial.definition.name,
     ratio: Math.max(0, Math.min(1, body.hp / body.maxHp))
   }));
   const body = state.miniboss || state.boss;
   if (!body) return [];
   return [{
     id: state.miniboss ? 'miniboss' : 'boss',
-    name: state.miniboss ? GAME_DATA.chocobear.name + (body.armor > 0 ? ' · 護脊板' : '') : GAME_DATA.boss.name,
+    name: state.miniboss ? (body.armor > 0 ? survivorText('hud.armor', { name: GAME_DATA.chocobear.name }) : GAME_DATA.chocobear.name) : GAME_DATA.boss.name,
     ratio: Math.max(0, (body.hp + (body.armor || 0)) / (body.maxHp + (body.maxArmor || 0)))
   }];
 }
@@ -65,7 +65,7 @@ function updateBossHealthHud() {
     if (state.trial) entries.forEach((entry, index) => {
       const row = rows.children[index], name = row.children[0], track = row.children[1];
       name.textContent = entry.name; name.title = entry.name;
-      track.setAttribute('aria-label', entry.name + ' 血量');
+      track.setAttribute('aria-label', survivorText('hud.health', { name: entry.name }));
       track.setAttribute('aria-valuenow', String(Math.round(entry.ratio * 100)));
       track.children[0].style.width = `${entry.ratio * 100}%`;
     });
@@ -86,20 +86,20 @@ function updateHud() {
   const shell=document.querySelector('.game-shell');
   if(shell)shell.classList[ratio>0&&ratio<0.3?'add':'remove']('low-health');
   experienceFill.style.width = `${state.xp / experienceNeeded() * 100}%`;
-  if(hudPlayerLevel)hudPlayerLevel.textContent=`${SurvivorWaves.enabled()?"第"+SurvivorWaves.current().number+"波 · ":""}Lv.${state.level}`;
+  if(hudPlayerLevel)hudPlayerLevel.textContent=SurvivorWaves.enabled() ? survivorText('hud.hudPlayerLevel', { number: SurvivorWaves.current().number, level: state.level }) : survivorText('level.label', { level: state.level });
   if(hudKillCount)hudKillCount.textContent=String(state.schoolCombat&&state.schoolCombat.kills||0);
   if(hudGemCount)hudGemCount.textContent=String(state.gems.reduce((count,gem)=>count+(gem.alive?1:0),0));
   levelLabel.hidden=!!state.trial;statusEl.hidden=!!state.trial;
   const experienceWrap=document.querySelector('.experience-wrap');
   if(experienceWrap)experienceWrap.hidden=!!state.trial;
-  levelLabel.textContent = `${state.stageIndex + 1}關 · ${SurvivorWaves.enabled()?"第 "+SurvivorWaves.current().number+" 波 · ":""}Lv.${state.level}`;
+  levelLabel.textContent = survivorText('hud.levelLabel2', { stageIndex: state.stageIndex + 1, enabled: SurvivorWaves.enabled()?survivorText('hud.levelLabel', { number: SurvivorWaves.current().number }):"", level: state.level });
   const slots = document.getElementById("buildSlots");
   const slotMarkup = Object.keys(BUILD_SLOTS).map((slot) => {
     const cards = UPGRADES.filter((card) => card.slot === slot && upgradeLevel(card.id));
     const weapon = slot === "attack" && state.weaponId ? activeWeapon() : null;
-    const base = slot==='skill'&&SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' Lv'+state.abilities.active.level:'') : slot==='attack' && state.loadout ? state.loadout.map(w=>{const def=SurvivorWeaponCatalog.get(w.weaponId);return SurvivorIcons.html(def.icon)+def.name+' Lv'+w.level;}).join('、') : weapon ? SurvivorIcons.html(weapon.icon) + weapon.name : '';
-    const detail = cards.map(card => `${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} Lv${upgradeLevel(card.id)} · ${card.school ? BUILD_TUNING[card.school].name : "支援"}`).join("、");
-    return `<span><b>${SurvivorIcons.html(slot)}${slot==='skill'&&SurvivorAbilities.enabled()?'大招':BUILD_SLOTS[slot]}</b> <span>${[base,detail].filter(Boolean).join("、") || "尚未取得"}</span></span>`;
+    const base = slot==='skill'&&SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' '+survivorText('level.short', { level: state.abilities.active.level }):'') : slot==='attack' && state.loadout ? state.loadout.map(w=>{const def=SurvivorWeaponCatalog.get(w.weaponId);return SurvivorIcons.html(def.icon)+def.name+' '+survivorText('level.short', { level: w.level });}).join('、') : weapon ? SurvivorIcons.html(weapon.icon) + weapon.name : '';
+    const detail = cards.map(card => `${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} ${survivorText('level.short', { level: upgradeLevel(card.id) })} · ${card.school ? BUILD_TUNING[card.school].name : MGI18N.t('hud.detail')}`).join("、");
+    return `<span><b>${SurvivorIcons.html(slot)}${slot==='skill'&&SurvivorAbilities.enabled()?MGI18N.t('type.active'):BUILD_SLOTS[slot]}</b> <span>${[base,detail].filter(Boolean).join("、") || MGI18N.t('hud.empty')}</span></span>`;
   }).join("") + survivalAbilityMarkup();
   if (slotMarkup !== lastSlotMarkup) {
     slots.innerHTML = slotMarkup; lastSlotMarkup = slotMarkup;
@@ -114,8 +114,8 @@ function updateHud() {
     const stops=[];for(let i=0;i<20;i++)stops.push(`${i/20<progress?color:'#cfc6aa'} ${i*18}deg ${i*18+14}deg`,`#221a24 ${i*18+14}deg ${(i+1)*18}deg`);
     gauge.style.background=`conic-gradient(${stops.join(',')})`;
     gauge.setAttribute('aria-valuenow',String(Math.round(progress*100)));
-    gauge.setAttribute('aria-label',stunned?'老師暈眩，蓄力重擊':'老師架勢');
-    gauge.title=stunned?'弱點！聚氣加快，蓄力重擊':progress>=.75?'架勢快滿了！準備蓄力':'完美閃避、收招命中或打斷可累積架勢';
+    gauge.setAttribute('aria-label',stunned?MGI18N.t('hud.updateHud'):MGI18N.t('index.postureGauge'));
+    gauge.title=stunned?MGI18N.t('posture.weak'):progress>=.75?MGI18N.t('posture.almost'):MGI18N.t('posture.hint');
     const icon=stunned?'weakpoint':'posture';
     if(gauge.dataset.icon!==icon){gauge.dataset.icon=icon;gauge.innerHTML='<span aria-hidden="true">'+SurvivorIcons.html(icon)+'</span>';}
   }
@@ -127,11 +127,11 @@ function updateActionControls() {
   Survivor.audio.sync();
   actionControls.hidden = state.mode !== "playing";
   if (typeof updateManualControls === "function") updateManualControls();
-  const abilityLabel=SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' Lv'+state.abilities.active.level:''):'';
+  const abilityLabel=SurvivorAbilities.enabled()?SurvivorAbilities.name()+(state.abilities.active?' '+survivorText('level.short', { level: state.abilities.active.level }):''):'';
   skillButton.dataset.abilityLabel=abilityLabel;
   actionControls.style.cssText = `--action-size: ${gameSettings.actionButtonSize}px`;
   for (const [button, remaining, total, label] of [
-    [dashButton, state.dashCooldown, gameSettings.dashCooldown, "衝刺"],
+    [dashButton, state.dashCooldown, gameSettings.dashCooldown, MGI18N.t('index.dashButton')],
     [skillButton, state.skillCooldown, SurvivorAbilities.cooldown(), SurvivorAbilities.name()]
   ]) {
     const ready = button === dashButton ? state.dashCharges > 0 && state.dashTimer <= 0 : remaining <= 0;
@@ -147,8 +147,8 @@ function updateActionControls() {
       button.style.background = `conic-gradient(${segments.join(',')})`;
     }
     button.setAttribute("aria-disabled", String(!ready || state.mode !== "playing"));
-    button.setAttribute("aria-label", ready ? label + "準備好了" : label + "冷卻中");
-    button.title = ready ? label + "準備好了" : `${label}冷卻 ${Math.ceil(remaining)} 秒`;
+    button.setAttribute("aria-label", ready ? survivorText('hud.ready', { label }) : survivorText('hud.cooling', { label }));
+    button.title = ready ? survivorText('hud.ready', { label }) : survivorText('hud.cooldown', { label, ceil: Math.ceil(remaining) });
   }
 }
 for (const [button, activate] of [[dashButton, activateDash], [skillButton, activateSkill]]) {

@@ -44,12 +44,12 @@ globalThis.SurvivorEnvironment=(()=>{
       const x=w*.5,y=h*.5;
       if(kind===0){ // 兩人共用的木桌，中間那條線誰都不准過。
         q.box(x-66,y-34,136,74,c.edge);q.box(x-68,y-38,136,74,c.wood,c.woodEdge,2);for(let i=1;i<4;i++)q.line([[x-62,y-38+i*18],[x+62,y-40+i*18]],c.woodEdge,.8);
-        q.line([[x,y-38],[x,y+36]],c.light,3,[7,5]);q.text('楚河',x-36,y-1,17,c.light);q.text('漢界',x+36,y-1,17,c.light);
-      }else if(kind===1){sheetOfPaper(q,c,x-34,y-12,-.18,'59');sheetOfPaper(q,c,x+22,y+16,.14,'訂正');}
+        q.line([[x,y-38],[x,y+36]],c.light,3,[7,5]);q.text(MGI18N.t('environment.candy-forest5'),x-36,y-1,17,c.light);q.text(MGI18N.t('environment.candy-forest4'),x+36,y-1,17,c.light);
+      }else if(kind===1){sheetOfPaper(q,c,x-34,y-12,-.18,'59');sheetOfPaper(q,c,x+22,y+16,.14,MGI18N.t('environment.candy-forest3'));}
       else if(kind===2){ // 粉筆畫的跳格子。
         for(let i=0;i<4;i++){const px=x-72+i*36;if(i%2){q.box(px,y-30,36,30,null,c.light,2.4);q.box(px,y,36,30,null,c.light,2.4);q.text(String(i*2),px+18,y-14,14,c.light);q.text(String(i*2+1),px+18,y+16,14,c.light);}else{q.box(px,y-15,36,30,null,c.light,2.4);q.text(i?'5':'1',px+18,y+1,14,c.light);}}
-      }else if(kind===3){q.oval(x,y+8,46,20,c.path);q.oval(x-8,y+5,20,8,c.patch);q.at(x+18,y-4,.3,()=>{q.box(-20,-9,40,20,c.wood,c.woodEdge,1.5);q.line([[-14,-9],[-14,11]],c.light,2);q.line([[-4,-9],[-4,11]],c.light,2);});q.text('值日生呢',x,y+42,15,c.edge);}
-      else {const [px,py]=spot(3,seed,w,h);q.text('不要在走廊奔跑',x,py,16,c.edge);}
+      }else if(kind===3){q.oval(x,y+8,46,20,c.path);q.oval(x-8,y+5,20,8,c.patch);q.at(x+18,y-4,.3,()=>{q.box(-20,-9,40,20,c.wood,c.woodEdge,1.5);q.line([[-14,-9],[-14,11]],c.light,2);q.line([[-4,-9],[-4,11]],c.light,2);});q.text(MGI18N.t('environment.candy-forest2'),x,y+42,15,c.edge);}
+      else {const [px,py]=spot(3,seed,w,h);q.text(MGI18N.t('environment.candy-forest'),x,py,16,c.edge);}
       for(let i=0;i<5;i++){const [px,py,a,n]=spot(i,seed,w,h,18,18);q.at(px,py,a*6,()=>{if(n%3)q.box(-6,-2,12,4,n%2?c.light:c.chalk,c.edge,.8);else{q.box(-7,-4,14,8,c.chalk,c.edge,1);q.box(-7,-4,5,8,c.light);}});}
     },
     // 操場：草地，每隔幾排有一條跑道橫過去。
@@ -58,10 +58,10 @@ globalThis.SurvivorEnvironment=(()=>{
       for(let i=0;i<34;i++){const [x,y,,n]=spot(i,seed+3,w,h,8,10);q.line([[x-3,y],[x-4,y-5-n%3],[x,y],[x+1,y-7],[x+2,y],[x+5,y-4]],i%4?c.leaf:c.light,1.4);}
       if(cy%2===0){
         q.box(0,h*.28,w,h*.44,c.path);for(let i=0;i<=3;i++)q.line([[0,h*(.28+i*.1467)],[w,h*(.28+i*.1467)]],c.light,2.2);
-        if(cx%3===0){for(let i=0;i<3;i++)q.text(String(i+1),w*.24,h*(.355+i*.1467),24,c.light);q.line([[w*.36,h*.28],[w*.36,h*.72]],c.light,4);q.text('起跑',w*.48,h*.5,18,c.light);}
-        if(cx%3===2)q.text('罰跑三圈',w*.5,h*.5,20,c.light);
+        if(cx%3===0){for(let i=0;i<3;i++)q.text(String(i+1),w*.24,h*(.355+i*.1467),24,c.light);q.line([[w*.36,h*.28],[w*.36,h*.72]],c.light,4);q.text(MGI18N.t('environment.cookie-forest3'),w*.48,h*.5,18,c.light);}
+        if(cx%3===2)q.text(MGI18N.t('environment.cookie-forest2'),w*.5,h*.5,20,c.light);
       }else{
-                if(kind===0){q.box(w*.18,h*.18,w*.64,h*.64,null,c.light,3);q.line([[w*.5,h*.18],[w*.5,h*.82]],c.light,3);q.oval(w*.5,h*.5,30,30,null,c.light,3);q.text('躲避球',w*.32,h*.5,16,c.light);}
+                if(kind===0){q.box(w*.18,h*.18,w*.64,h*.64,null,c.light,3);q.line([[w*.5,h*.18],[w*.5,h*.82]],c.light,3);q.oval(w*.5,h*.5,30,30,null,c.light,3);q.text(MGI18N.t('environment.cookie-forest'),w*.32,h*.5,16,c.light);}
         else if(kind===1){q.oval(w*.5,h*.5,50,24,c.path);q.oval(w*.5,h*.48,34,14,c.edge);q.at(w*.62,h*.42,.6,()=>q.box(-14,-5,28,10,c.wood,c.woodEdge,1.4));}
         else if(kind===2){q.at(w*.5,h*.5,-.2,()=>{q.oval(3,5,21,21,c.edge);q.oval(0,0,20,20,c.wood,c.woodEdge,2);q.line([[-20,0],[20,0]],c.woodEdge,1.6);q.line([[0,-20],[0,20]],c.woodEdge,1.6);});}
       }
@@ -73,10 +73,10 @@ globalThis.SurvivorEnvironment=(()=>{
       for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if((x+y)%2===0)q.box(x*cw,y*ch,cw,ch,c.patch);
       seams(q,w,h,cols,rows,c.path,1);
       const x=w*.5,y=h*.5;
-      if(kind===0){q.box(x-52,y-26,108,60,c.edge);q.box(x-54,y-30,108,60,c.leaf,c.landmark,2);q.box(x-47,y-23,94,46,null,c.light,1.6);q.text('歡迎光臨',x,y+1,19,c.light);}
+      if(kind===0){q.box(x-52,y-26,108,60,c.edge);q.box(x-54,y-30,108,60,c.leaf,c.landmark,2);q.box(x-47,y-23,94,46,null,c.light,1.6);q.text(MGI18N.t('environment.soda-coast3'),x,y+1,19,c.light);}
       else if(kind===1){q.box(x-42,y-24,88,56,c.edge);q.box(x-44,y-28,88,56,c.wood,c.woodEdge,2);for(let i=0;i<4;i++)for(let j=0;j<2;j++){q.oval(x-32+i*21,y-14+j*27,8.5,8.5,(i+j)%3?c.landmark:c.light,c.woodEdge,1.4);q.oval(x-32+i*21,y-14+j*27,3.5,3.5,c.woodEdge);}}
-      else if(kind===2){q.at(x,y,-.06,()=>{q.box(-48,-19,100,42,c.edge);q.box(-50,-22,100,42,c.light,c.landmark,2);q.text('賒帳免談',0,0,20,c.woodEdge);});}
-      else if(kind===3){q.text('排隊',x-30,y,18,c.landmark);q.poly([[x,y-9],[x+34,y-9],[x+34,y-19],[x+56,y],[x+34,y+19],[x+34,y+9],[x,y+9]],c.landmark);}
+      else if(kind===2){q.at(x,y,-.06,()=>{q.box(-48,-19,100,42,c.edge);q.box(-50,-22,100,42,c.light,c.landmark,2);q.text(MGI18N.t('environment.soda-coast2'),0,0,20,c.woodEdge);});}
+      else if(kind===3){q.text(MGI18N.t('environment.soda-coast'),x-30,y,18,c.landmark);q.poly([[x,y-9],[x+34,y-9],[x+34,y-19],[x+56,y],[x+34,y+19],[x+34,y+9],[x,y+9]],c.landmark);}
       for(let i=0;i<7;i++){const [px,py,a,n]=spot(i,seed,w,h,14,14);if(n%3){q.oval(px+1,py+2,6,5,c.edge);q.oval(px,py,6,5,n%2?c.landmark:c.wood,c.woodEdge,1);q.oval(px,py,2.6,2,c.light);}else q.at(px,py,a*8,()=>{q.box(-11,-1.5,22,3,c.light);q.box(-11,-1.5,5,3,c.landmark);});}
     },
     // 游泳池：池底的白磚和深藍水道線。
@@ -88,8 +88,8 @@ globalThis.SurvivorEnvironment=(()=>{
       const x=w*.26,y=h*.28;
       if(kind===0){q.text('1.1 M',x,y,20,c.edge);}
       else if(kind===1){q.at(x,y,.25,()=>{q.oval(2,5,25,25,c.edge);q.oval(0,0,25,25,c.light,c.edge,2);q.oval(0,0,11,11,c.base,c.edge,2);for(let i=0;i<4;i++){const a=i*Math.PI/2;q.line([[Math.cos(a)*13,Math.sin(a)*13],[Math.cos(a)*23,Math.sin(a)*23]],c.landmark,8);}});}
-      else if(kind===2){q.at(x,y,-.2,()=>{q.box(-26,-15,56,36,c.edge);q.box(-28,-18,56,36,c.wood,c.edge,2);q.text('浮板',0,0,16,c.edge);});}
-      else if(kind===3){q.text('沒戴泳帽',x+6,y-10,16,c.edge);q.text('不准下水',x+6,y+10,16,c.edge);}
+      else if(kind===2){q.at(x,y,-.2,()=>{q.box(-26,-15,56,36,c.edge);q.box(-28,-18,56,36,c.wood,c.edge,2);q.text(MGI18N.t('environment.icecream-snow3'),0,0,16,c.edge);});}
+      else if(kind===3){q.text(MGI18N.t('environment.icecream-snow2'),x+6,y-10,16,c.edge);q.text(MGI18N.t('environment.icecream-snow'),x+6,y+10,16,c.edge);}
       else {q.at(x,y,.7,()=>{q.oval(-9,0,9,7,c.landmark,c.edge,2);q.oval(11,0,9,7,c.landmark,c.edge,2);q.line([[0,0],[2,0]],c.edge,3);});}
     },
     // 穿堂：綠底磨石子、黃線，請靠右走。
@@ -98,10 +98,10 @@ globalThis.SurvivorEnvironment=(()=>{
       q.line([[0,0],[0,h]],c.edge,2.4);q.line([[w,0],[w,h]],c.edge,2.4);q.line([[0,h*.5],[w,h*.5]],c.landmark,5);q.line([[0,h*.5],[w,h*.5]],c.light,1.4,[14,10]);
       for(let i=0;i<8;i++){const x=(i+.5)*w/8;q.poly([[x,h*.03],[x+7,h*.055],[x,h*.08],[x-7,h*.055]],i%2?c.leaf:c.path);}
       const x=w*.5,top=h*.28,low=h*.75;
-      if(kind===0||kind===1){for(const [y,d] of [[low,1],[top,-1]])q.poly([[x-46*d,y-7],[x+8*d,y-7],[x+8*d,y-17],[x+34*d,y],[x+8*d,y+17],[x+8*d,y+7],[x-46*d,y+7]],c.landmark);q.text('靠右走',x+74,low+1,18,c.landmark);}
-      else if(kind===2){q.at(x,low,0,()=>{q.box(-62,-20,128,46,c.edge);q.box(-64,-23,128,46,c.wood,c.woodEdge,2);q.text('輕聲細語',0,1,20,c.light);});}
-      else if(kind===3){for(let i=0;i<4;i++)q.at(x-52+i*34,low,(i%2?1:-1)*.12,()=>{q.oval(1,3,9,15,c.edge);q.oval(0,0,8,14,c.light,c.edge,1.4);q.line([[-6,2],[0,-5],[6,2]],c.landmark,3);});q.text('鞋子請排好',x,low+30,15,c.landmark);}
-      else {q.oval(x,top,44,17,c.path);q.at(x-8,top-4,-.4,()=>q.box(-24,-3,48,6,c.wood,c.woodEdge,1.4));q.text('小心地滑',x,top+30,16,c.landmark);}
+      if(kind===0||kind===1){for(const [y,d] of [[low,1],[top,-1]])q.poly([[x-46*d,y-7],[x+8*d,y-7],[x+8*d,y-17],[x+34*d,y],[x+8*d,y+17],[x+8*d,y+7],[x-46*d,y+7]],c.landmark);q.text(MGI18N.t('environment.jam-garden4'),x+74,low+1,18,c.landmark);}
+      else if(kind===2){q.at(x,low,0,()=>{q.box(-62,-20,128,46,c.edge);q.box(-64,-23,128,46,c.wood,c.woodEdge,2);q.text(MGI18N.t('environment.jam-garden3'),0,1,20,c.light);});}
+      else if(kind===3){for(let i=0;i<4;i++)q.at(x-52+i*34,low,(i%2?1:-1)*.12,()=>{q.oval(1,3,9,15,c.edge);q.oval(0,0,8,14,c.light,c.edge,1.4);q.line([[-6,2],[0,-5],[6,2]],c.landmark,3);});q.text(MGI18N.t('environment.jam-garden2'),x,low+30,15,c.landmark);}
+      else {q.oval(x,top,44,17,c.path);q.at(x-8,top-4,-.4,()=>q.box(-24,-3,48,6,c.wood,c.woodEdge,1.4));q.text(MGI18N.t('environment.jam-garden'),x,top+30,16,c.landmark);}
     },
     // 蒸飯室：防滑鋼板、水溝蓋和一直冒的白煙。
     'caramel-lava':(q,c,w,h,seed,cx,cy,kind)=>{
@@ -110,9 +110,9 @@ globalThis.SurvivorEnvironment=(()=>{
       for(const [x,y] of [[10,10],[w-10,10],[10,h-10],[w-10,h-10]])q.oval(x,y,3.4,3.4,c.light,c.edge,1.2);
       const x=w*.5,y=h*.5;
       if(kind===0){q.box(x-60,y-20,120,40,c.edge,c.landmark,3);for(let i=0;i<9;i++)q.line([[x-50+i*12.5,y-13],[x-50+i*12.5,y+13]],c.landmark,4);}
-      else if(kind===1){q.box(x-54,y-20,112,46,c.edge);q.box(x-56,y-23,112,46,c.wood,c.woodEdge,2);q.text('小心燙手',x,y+1,20,c.woodEdge);}
-      else if(kind===2){for(const [dx,dy,t] of [[-34,-6,'301'],[8,10,'座號7'],[44,-12,'蛋']]){q.box(x+dx-20,y+dy-13,44,32,c.edge);q.box(x+dx-22,y+dy-16,44,32,c.light,c.edge,1.8);q.box(x+dx-18,y+dy-12,36,24,null,c.landmark,1);q.text(t,x+dx,y+dy,12,c.edge);}}
-      else if(kind===3){q.text('先洗手再吃飯',x,y,18,c.landmark);}
+      else if(kind===1){q.box(x-54,y-20,112,46,c.edge);q.box(x-56,y-23,112,46,c.wood,c.woodEdge,2);q.text(MGI18N.t('environment.caramel-lava4'),x,y+1,20,c.woodEdge);}
+      else if(kind===2){for(const [dx,dy,t] of [[-34,-6,'301'],[8,10,MGI18N.t('environment.caramel-lava3')],[44,-12,MGI18N.t('environment.caramel-lava2')]]){q.box(x+dx-20,y+dy-13,44,32,c.edge);q.box(x+dx-22,y+dy-16,44,32,c.light,c.edge,1.8);q.box(x+dx-18,y+dy-12,36,24,null,c.landmark,1);q.text(t,x+dx,y+dy,12,c.edge);}}
+      else if(kind===3){q.text(MGI18N.t('environment.caramel-lava'),x,y,18,c.landmark);}
       for(let i=0;i<4;i++){const [px,py,,n]=spot(i,seed,w,h,46,34);q.g.save();q.g.globalAlpha=.16;for(let k=0;k<3;k++)q.oval(px+(k-1)*15,py-(k%2)*7,15+n%8,9+n%5,c.light);q.g.restore();}
     }
   };

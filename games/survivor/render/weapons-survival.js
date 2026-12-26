@@ -55,7 +55,7 @@ function drawSurvivalWeapons() {
           if(g.kind==='bomb')drawSurvivalBody('popper',q.x,q.y-Math.abs(Math.cos(g.age/g.delay*Math.PI/2))*46,11,g.age*9);
         }
         else if(g.kind==='field'){drawWaterLobe(q.x,q.y,g.radius);for(let i=-1;i<=1;i++)drawWaterDrop(q.x+i*g.radius*.45,q.y-18-Math.sin(g.age*9+i)*10,6,0);}
-        else {const p=Math.min(.9,Math.max(0,g.age-g.delay)/(g.seconds||1));SurvivorMaterials.burst(q.x,q.y,g.radius,'thunder',p);if(p<.6&&SurvivorNeon.lettering)SurvivorNeon.lettering(ctx,'啪！',q.x,q.y+7,Math.min(26,g.radius*.5),'#e23a2e');}
+        else {const p=Math.min(.9,Math.max(0,g.age-g.delay)/(g.seconds||1));SurvivorMaterials.burst(q.x,q.y,g.radius,'thunder',p);if(p<.6&&SurvivorNeon.lettering)SurvivorNeon.lettering(ctx,MGI18N.t('weapons-survival.drawSurvivalWeapons'),q.x,q.y+7,Math.min(26,g.radius*.5),'#e23a2e');}
       }
     }else for(const q of g.parts)if(q.alive!==false)drawSurvivalBody(g.kind,q.x,q.y,g.radius,q.angle||0);
     ctx.restore();

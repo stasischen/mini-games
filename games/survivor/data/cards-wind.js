@@ -5,9 +5,9 @@ SURVIVOR_DEFAULTS.cards[13] = {
   "slot": "attack",
   "tier": "entry",
   "icon": "wind-attack",
-  "name": "電風扇三段",
-  "description": "水球飛得更快、更遠",
-  "descriptionMelee": "揮擊距離增加。",
+  "name": SurvivorZh['cards.wind-attack'].name,
+  "description": SurvivorZh['cards.wind-attack'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-attack'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -18,7 +18,7 @@ SURVIVOR_DEFAULTS.cards[13] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "揮擊距離增加。"
+  "descriptionSword": SurvivorZh['cards.wind-attack'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[14] = {
@@ -27,9 +27,9 @@ SURVIVOR_DEFAULTS.cards[14] = {
   "slot": "skill",
   "requires": [],
   "icon": "wind-dash",
-  "name": "走廊龍捲風",
-  "description": "水桶爆開會產生旋風，衝刺也會留下旋風",
-  "descriptionMelee": "水桶爆開會產生旋風，衝刺也會留下旋風",
+  "name": SurvivorZh['cards.wind-dash'].name,
+  "description": SurvivorZh['cards.wind-dash'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-dash'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -39,7 +39,7 @@ SURVIVOR_DEFAULTS.cards[14] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "水桶爆開會產生旋風，衝刺也會留下旋風"
+  "descriptionSword": SurvivorZh['cards.wind-dash'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[15] = {
@@ -48,9 +48,9 @@ SURVIVOR_DEFAULTS.cards[15] = {
   "slot": "dash",
   "requires": [],
   "icon": "wind-speed",
-  "name": "下課衝福利社",
-  "description": "衝刺與移動時加快水球發射",
-  "descriptionMelee": "衝刺和移動時拖把揮得更快。",
+  "name": SurvivorZh['cards.wind-speed'].name,
+  "description": SurvivorZh['cards.wind-speed'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-speed'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -60,7 +60,7 @@ SURVIVOR_DEFAULTS.cards[15] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "衝刺和移動時掃把揮得更快。"
+  "descriptionSword": SurvivorZh['cards.wind-speed'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[16] = {
@@ -70,9 +70,9 @@ SURVIVOR_DEFAULTS.cards[16] = {
   "tier": "ultimate",
   "requires": [],
   "icon": "wind-ultimate",
-  "name": "吊扇開到最強",
-  "description": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。總覺得會掉下來。",
-  "descriptionMelee": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。總覺得會掉下來。",
+  "name": SurvivorZh['cards.wind-ultimate'].name,
+  "description": SurvivorZh['cards.wind-ultimate'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-ultimate'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -82,7 +82,7 @@ SURVIVOR_DEFAULTS.cards[16] = {
     }
   ],
   "rarity": "legendary",
-  "descriptionSword": "旋風環繞傷敵；Lv3兩個、Lv5三個，重疊不重複傷害。總覺得會掉下來。"
+  "descriptionSword": SurvivorZh['cards.wind-ultimate'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[22] = {
@@ -92,9 +92,9 @@ SURVIVOR_DEFAULTS.cards[22] = {
   "tier": "fusion",
   "requires": [],
   "icon": "fusion-storm",
-  "name": "颱風假前一天",
-  "description": "旋風衝刺同時灑下傷敵水窪",
-  "descriptionMelee": "旋風衝刺同時灑下傷敵水窪",
+  "name": SurvivorZh['cards.fusion-storm'].name,
+  "description": SurvivorZh['cards.fusion-storm'].description,
+  "descriptionMelee": SurvivorZh['cards.fusion-storm'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -108,7 +108,7 @@ SURVIVOR_DEFAULTS.cards[22] = {
     "water",
     "wind"
   ],
-  "descriptionSword": "旋風衝刺同時灑下傷敵水窪"
+  "descriptionSword": SurvivorZh['cards.fusion-storm'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[29] = {
@@ -117,9 +117,9 @@ SURVIVOR_DEFAULTS.cards[29] = {
   "slot": "attack",
   "rarity": "rare",
   "icon": "wind-blade",
-  "name": "被紙割到",
-  "description": "水球多穿一隻，穿透後產生一道小風刃",
-  "descriptionMelee": "揮擊後追加一次近距離追打。",
+  "name": SurvivorZh['cards.wind-blade'].name,
+  "description": SurvivorZh['cards.wind-blade'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-blade'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -129,7 +129,7 @@ SURVIVOR_DEFAULTS.cards[29] = {
       "power": 1
     }
   ],
-  "descriptionSword": "揮擊後追加一次近距離追打。"
+  "descriptionSword": SurvivorZh['cards.wind-blade'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[30] = {
@@ -138,9 +138,9 @@ SURVIVOR_DEFAULTS.cards[30] = {
   "slot": "skill",
   "rarity": "common",
   "icon": "wind-gust",
-  "name": "考卷吹走了",
-  "description": "每 8 秒把附近所有怪物推開",
-  "descriptionMelee": "每 8 秒把附近所有怪物推開",
+  "name": SurvivorZh['cards.wind-gust'].name,
+  "description": SurvivorZh['cards.wind-gust'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-gust'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -150,7 +150,7 @@ SURVIVOR_DEFAULTS.cards[30] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每 8 秒把附近所有怪物推開"
+  "descriptionSword": SurvivorZh['cards.wind-gust'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[31] = {
@@ -159,9 +159,9 @@ SURVIVOR_DEFAULTS.cards[31] = {
   "slot": "dash",
   "rarity": "rare",
   "icon": "wind-refund",
-  "name": "順風騎車",
-  "description": "衝刺後退回半格衝刺次數",
-  "descriptionMelee": "衝刺後退回半格衝刺次數",
+  "name": SurvivorZh['cards.wind-refund'].name,
+  "description": SurvivorZh['cards.wind-refund'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-refund'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -171,7 +171,7 @@ SURVIVOR_DEFAULTS.cards[31] = {
       "power": 1
     }
   ],
-  "descriptionSword": "衝刺後退回半格衝刺次數"
+  "descriptionSword": SurvivorZh['cards.wind-refund'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[32] = {
@@ -180,9 +180,9 @@ SURVIVOR_DEFAULTS.cards[32] = {
   "slot": "passive",
   "rarity": "common",
   "icon": "wind-light",
-  "name": "書包沒帶書",
-  "description": "移速 +10%，撿彈珠的範圍變大",
-  "descriptionMelee": "移速 +10%，撿彈珠的範圍變大",
+  "name": SurvivorZh['cards.wind-light'].name,
+  "description": SurvivorZh['cards.wind-light'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-light'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -192,7 +192,7 @@ SURVIVOR_DEFAULTS.cards[32] = {
       "power": 1
     }
   ],
-  "descriptionSword": "移速 +10%，撿彈珠的範圍變大"
+  "descriptionSword": SurvivorZh['cards.wind-light'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[33] = {
@@ -201,9 +201,9 @@ SURVIVOR_DEFAULTS.cards[33] = {
   "slot": "passive",
   "rarity": "legendary",
   "icon": "wind-eye",
-  "name": "心靜自然涼",
-  "description": "站著不動時產生保護風牆",
-  "descriptionMelee": "站著不動時產生保護風牆",
+  "name": SurvivorZh['cards.wind-eye'].name,
+  "description": SurvivorZh['cards.wind-eye'].description,
+  "descriptionMelee": SurvivorZh['cards.wind-eye'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -213,5 +213,5 @@ SURVIVOR_DEFAULTS.cards[33] = {
       "power": 1
     }
   ],
-  "descriptionSword": "站著不動時產生保護風牆"
+  "descriptionSword": SurvivorZh['cards.wind-eye'].descriptionSword
 };

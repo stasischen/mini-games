@@ -1,7 +1,7 @@
 // Rolling eye cube trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "eye-cube",
-  "name": "視聽室老電視",
+  "name": SurvivorZh['trial.eye-cube'].name,
   "artId": "character/eye-cube",
   "hp": 1900,
   "radius": 28,
@@ -42,7 +42,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "cube-roll",
-      "name": "沒人推也會滾",
+      "name": SurvivorZh['trial.eye-cube.cube-roll'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -93,7 +93,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "eye-laser",
-      "name": "請同學看螢幕",
+      "name": SurvivorZh['trial.eye-cube.eye-laser'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {

@@ -79,11 +79,11 @@ function render() {
         const weak=b.posture.stun>0;ctx.fillStyle=weak?'#fff0a5':'#ffb95c';
         ctx.fillRect(x-18,y-hop-66,36,36);SurvivorIcons.draw(ctx,weak?'weakpoint':'posture',x-14,y-hop-62,28);
       }
-      if(!state.trial){SurvivorNeon.lettering(ctx, state.bossShout > 0 ? "安靜！" : b.pursuing ? "不要跑！" : `${GAME_DATA.boss.name} · ${state.bossPhase}階段`, x, y + 56, 14, "#fff8e4");}
+      if(!state.trial){SurvivorNeon.lettering(ctx, state.bossShout > 0 ? MGI18N.t('boss.quiet') : b.pursuing ? MGI18N.t('boss.chase') : survivorText('boss.phase', { name: GAME_DATA.boss.name, bossPhase: state.bossPhase }), x, y + 56, 14, "#fff8e4");}
     }
     for (const hazard of state.enemyHazards) {
       SurvivorNeon.warning(ctx, hazard.x, hazard.y, hazard.r);
-      SurvivorNeon.lettering(ctx, "小心！", hazard.x, hazard.y + 6, 17, "#ffe39a");
+      SurvivorNeon.lettering(ctx, MGI18N.t('stage.warning'), hazard.x, hazard.y + 6, 17, "#ffe39a");
     }
     for (const field of state.makerFields) { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(field.x, field.y, field.effect.radius, 0, Math.PI * 2); SurvivorNeon.stroke(ctx,'pink'); }
     for (const enemy of state.enemies) {
@@ -136,7 +136,7 @@ function render() {
   if (state.mode === "transition") {
     ctx.fillStyle = "rgba(34,26,36,.8)"; ctx.fillRect(0, 0, state.width, state.height);
     ctx.fillStyle = "#ffd23a"; ctx.font = "900 30px \"PingFang TC\",\"Noto Sans TC\",system-ui"; ctx.textAlign = "center";
-    ctx.fillText(`第${state.stageIndex + 1}關：${SurvivorRoutes.name()}`, state.width/2, state.height/2);
+    ctx.fillText(survivorText('stage.title', { stageIndex: state.stageIndex + 1, name: SurvivorRoutes.name() }), state.width/2, state.height/2);
   }
   ctx.restore();
   ctx.save();

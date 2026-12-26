@@ -1,7 +1,7 @@
 // Complete frostfire trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "frostfire",
-  "name": "營養午餐雙湯",
+  "name": SurvivorZh['trial.frostfire'].name,
   "artId": "character/frost-twin",
   "hp": 1250,
   "radius": 30,
@@ -19,7 +19,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "frost-dash",
-      "name": "冰桶滑壘",
+      "name": SurvivorZh['trial.frostfire.frost-dash'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -69,7 +69,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "nova",
-      "name": "熱湯打翻",
+      "name": SurvivorZh['trial.frostfire.nova'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -119,7 +119,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "cross",
-      "name": "湯瓢十字甩",
+      "name": SurvivorZh['trial.frostfire.cross'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -169,7 +169,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "icefall",
-      "name": "冰塊加量",
+      "name": SurvivorZh['trial.frostfire.icefall'].name,
       "minPhase": 2,
       "weight": 1,
       "blocks": {
@@ -219,7 +219,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "meteor",
-      "name": "貢丸掉下來",
+      "name": SurvivorZh['trial.frostfire.meteor'].name,
       "minPhase": 2,
       "weight": 1,
       "blocks": {

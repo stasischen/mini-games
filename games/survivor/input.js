@@ -106,9 +106,9 @@ if (window.visualViewport && !PREVIEW_MODE) {
 if (!PREVIEW_MODE) { resize(); showOverlay("ready"); renderLoop(); }
 if (MAKER_MODE && !PREVIEW_MODE) {
   const makerLink = document.getElementById("makerLink");
-  makerLink.innerHTML = SurvivorIcons.html("maker") + " 回設計室";
+  makerLink.innerHTML = survivorText('input.makerLink', { html: SurvivorIcons.html("maker") });
   if (MAKER_LOAD.valid && new URLSearchParams(location.search).get("play") === "1") startGame();
-  else textEl.textContent = MAKER_LOAD.errors.join("；") + "。本次使用預設作品。";
+  else textEl.textContent = survivorText('input.textEl', { errors: MAKER_LOAD.errors.join("；") });
 }
 
 

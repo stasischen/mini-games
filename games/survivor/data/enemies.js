@@ -2,7 +2,7 @@
 SURVIVOR_DEFAULTS.enemies = [
   {
     "id": "jaben",
-    "name": "作業簿",
+    "name": SurvivorZh['enemies.jaben'].name,
     "spriteId": "gummy-bear",
     "color": "#d58b55",
     "speed": 75,
@@ -55,7 +55,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "otsubon",
-    "name": "聯絡簿",
+    "name": SurvivorZh['enemies.otsubon'].name,
     "spriteId": "dandelion",
     "color": "#a879d8",
     "speed": 105,
@@ -108,7 +108,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "pudding",
-    "name": "鐵便當",
+    "name": SurvivorZh['enemies.pudding'].name,
     "spriteId": "pudding",
     "color": "#c99abc",
     "speed": 38,
@@ -161,7 +161,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "mushroom",
-    "name": "電子雞",
+    "name": SurvivorZh['enemies.mushroom'].name,
     "spriteId": "mushroom-hopper",
     "color": "#c99abc",
     "speed": 62,
@@ -214,7 +214,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "donut",
-    "name": "發瘋陀螺",
+    "name": SurvivorZh['enemies.donut'].name,
     "spriteId": "donut-spinner",
     "color": "#c99abc",
     "speed": 60,
@@ -267,7 +267,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "pop-candy",
-    "name": "水鴛鴦",
+    "name": SurvivorZh['enemies.pop-candy'].name,
     "spriteId": "pop-candy",
     "color": "#c99abc",
     "speed": 82,
@@ -320,7 +320,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "jelly",
-    "name": "桌底口香糖",
+    "name": SurvivorZh['enemies.jelly'].name,
     "spriteId": "jelly-slime",
     "color": "#c99abc",
     "speed": 66,
@@ -373,7 +373,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "fairy",
-    "name": "傳紙條",
+    "name": SurvivorZh['enemies.fairy'].name,
     "spriteId": "marshmallow-fairy",
     "color": "#c99abc",
     "speed": 58,

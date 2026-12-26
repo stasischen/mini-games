@@ -94,15 +94,15 @@ globalThis.SURVIVOR_DEFAULTS = {
   },
   "build": {
     "water": {
-      "name": "水",
+      "name": SurvivorZh['element.water'].name,
       "color": "#35b9ff"
     },
     "wind": {
-      "name": "風",
+      "name": SurvivorZh['element.wind'].name,
       "color": "#70e7ba"
     },
     "thunder": {
-      "name": "雷",
+      "name": SurvivorZh['element.thunder'].name,
       "color": "#bf83ff"
     },
     "splashDamageBase": 0.2,
@@ -145,20 +145,20 @@ globalThis.SURVIVOR_DEFAULTS = {
   "schools": [
     {
       "id": "water",
-      "spirit": "會走路的水桶",
-      "form": "水桶附身",
+      "spirit": SurvivorZh['school.water'].spirit,
+      "form": SurvivorZh['school.water'].form,
       "attackCard": "water-attack"
     },
     {
       "id": "wind",
-      "spirit": "會走路的電風扇",
-      "form": "電風扇附身",
+      "spirit": SurvivorZh['school.wind'].spirit,
+      "form": SurvivorZh['school.wind'].form,
       "attackCard": "wind-attack"
     },
     {
       "id": "thunder",
-      "spirit": "會放電的墊板",
-      "form": "墊板附身",
+      "spirit": SurvivorZh['school.thunder'].spirit,
+      "form": SurvivorZh['school.thunder'].form,
       "attackCard": "thunder-attack"
     }
   ],

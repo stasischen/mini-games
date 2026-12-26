@@ -1,7 +1,7 @@
 // Charging mask trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "mask-statue",
-  "name": "校慶吉祥物",
+  "name": SurvivorZh['trial.mask-statue'].name,
   "artId": "character/mask-statue",
   "hp": 1700,
   "radius": 30,
@@ -42,7 +42,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "mask-rush",
-      "name": "大家一起嗨起來",
+      "name": SurvivorZh['trial.mask-statue.mask-rush'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -89,7 +89,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "mask-hug",
-      "name": "來，合照一張",
+      "name": SurvivorZh['trial.mask-statue.mask-hug'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {

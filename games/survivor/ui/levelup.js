@@ -15,7 +15,7 @@ function showWeaponChoices() {
 }
 
 function cardRequirements(card) {
-  return (card.requires || []).map(id => SurvivorWeapons.cardPresentation(UPGRADES.find(other => other.id === id),activeWeapon()).name + " Lv1").join(" ＋ ");
+  return (card.requires || []).map(id => SurvivorWeapons.cardPresentation(UPGRADES.find(other => other.id === id),activeWeapon()).name + " " + survivorText('level.short', { level: 1 })).join(" ＋ ");
 }
 
 
@@ -32,10 +32,10 @@ function showOverlay(mode) {
   state.keys.clear(); state.pointerId = null; state.joy = null;
   updateActionControls();
   overlay.classList.remove("hidden"); messageCard.hidden = false; if (messageCard.dataset) messageCard.dataset.mode = mode; upgradePanel.hidden = true; settingsPanel.hidden = true;
-  if (mode === "paused") { SurvivorIcons.set(iconEl, "pause"); titleEl.textContent = "老師，我要上廁所"; textEl.textContent = "遊戲停在這裡等你，慢慢來。"; startButton.textContent = "繼續遊戲"; statusEl.textContent = "已暫停"; SurvivorIcons.set(pauseButton, "settings"); }
-  else if (mode === "over") { SurvivorIcons.set(iconEl, "over"); titleEl.textContent = "被留下來罰寫了"; textEl.textContent = `值日生的血條用完了。這次撐了 ${Math.floor(state.elapsed)} 秒。${bestRecord ? ` 最佳紀錄：${bestRecord} 秒。` : ""}`; startButton.textContent = "重新開始"; statusEl.textContent = "本局結束"; SurvivorIcons.set(pauseButton, "settings"); }
-  else if (mode === "won") { SurvivorIcons.set(iconEl, "win"); titleEl.textContent = "打敗" + GAME_DATA.boss.name + "了！"; textEl.textContent = `${GAME_DATA.boss.name}的血條清空，這次撐了 ${Math.floor(state.elapsed)} 秒。${bestRecord ? ` 最佳紀錄：${bestRecord} 秒。` : ""}`; startButton.textContent = "再玩一次"; statusEl.textContent = "勝利！"; SurvivorIcons.set(pauseButton, "settings"); }
-  else { SurvivorIcons.set(iconEl, "monster"); titleEl.textContent = "學期末再來拿"; textEl.textContent = "老師的抽屜沒鎖，沒收的東西全跑出來了，今天剛好輪到你當值日生。"; startButton.textContent = "開始打掃"; statusEl.textContent = "準備開始"; }
+  if (mode === "paused") { SurvivorIcons.set(iconEl, "pause"); titleEl.textContent = MGI18N.t('pause.title'); textEl.textContent = MGI18N.t('pause.description'); startButton.textContent = MGI18N.t('pause.resume'); statusEl.textContent = MGI18N.t('pause.status'); SurvivorIcons.set(pauseButton, "settings"); }
+  else if (mode === "over") { SurvivorIcons.set(iconEl, "over"); titleEl.textContent = MGI18N.t('loss.title'); textEl.textContent = survivorText('loss.summary', { elapsed: Math.floor(state.elapsed), value: bestRecord ? survivorText('result.record', { bestRecord }) : "" }); startButton.textContent = MGI18N.t('loss.restart'); statusEl.textContent = MGI18N.t('loss.status'); SurvivorIcons.set(pauseButton, "settings"); }
+  else if (mode === "won") { SurvivorIcons.set(iconEl, "win"); titleEl.textContent = survivorText('win.title', { name: GAME_DATA.boss.name }); textEl.textContent = survivorText('win.summary', { name: GAME_DATA.boss.name, elapsed: Math.floor(state.elapsed), value: bestRecord ? survivorText('result.record', { bestRecord }) : "" }); startButton.textContent = MGI18N.t('win.playAgain'); statusEl.textContent = MGI18N.t('win.status'); SurvivorIcons.set(pauseButton, "settings"); }
+  else { SurvivorIcons.set(iconEl, "monster"); titleEl.textContent = MGI18N.t('index.title'); textEl.textContent = MGI18N.t('index.messageText'); startButton.textContent = MGI18N.t('index.startButton'); statusEl.textContent = MGI18N.t('index.status'); }
 }
 
 
@@ -46,23 +46,23 @@ function chooseUpgradeCards(excludedIds = []) {
   const fresh = eligible.filter(card => !excludedIds.includes(card.id));
   // 卡池足夠時，整排換成沒看過的卡；卡池不足仍維持合法且不重複的選項。
   const available = fresh.length >= Math.min(3, eligible.length) ? fresh : eligible;
-  if (!available.length) { state.pendingChoices = [{ id: "heal", icon: "heal", name: "回血", description: "恢復 1 顆心" }]; }
+  if (!available.length) { state.pendingChoices = [{ id: "heal", icon: "heal", name: MGI18N.t('reward.heal'), description: MGI18N.t('reward.heart') }]; }
   else {
     state.pendingChoices = SurvivorSchools.pick(available, state.upgrades, state.schoolRun, {...GAME_DATA.schoolRules, rareWeight:GAME_DATA.schoolRules.rareWeight * (effectLevel("item-clover") ? cardBlock('item-clover','onOffer').actions[0].multiplier : 1)}, [Math.random(), Math.random(), Math.random()]);
   }
   state.pendingChoices=SurvivorLoadout.guarantee(state.pendingChoices.filter(c=>c.id!=='heal'),excludedIds);
   state.pendingChoices=SurvivorAbilities.guarantee(state.pendingChoices,excludedIds);
-  if(!state.pendingChoices.length)state.pendingChoices=[{id:'heal',icon:'heal',name:'回血',description:'立即恢復生命'}];
+  if(!state.pendingChoices.length)state.pendingChoices=[{id:'heal',icon:'heal',name:MGI18N.t('reward.heal'),description:MGI18N.t('reward.healNow')}];
   showUpgradeChoices();
 }
 function renderSkillTree(tree) {
   const hint=document.querySelector('.skill-rule-hint');
-  if(hint)hint.textContent=SurvivorAbilities.enabled()?'同元素 3 種基礎能力解鎖秘技；最多 2 秘技、1 大招路線；雙元素各 2 種解鎖合體。':`卡片依作品等級上限；同流派 ${GAME_DATA.schoolRules.transformCards} 張變身、${GAME_DATA.schoolRules.ultimateCards} 張解鎖終極；雙流派各 ${GAME_DATA.schoolRules.fusionCards} 張解鎖合體。`;
+  if(hint)hint.textContent=SurvivorAbilities.enabled()?MGI18N.t('tree.survivalRules'):survivorText('tree.rules', { transformCards: GAME_DATA.schoolRules.transformCards, ultimateCards: GAME_DATA.schoolRules.ultimateCards, fusionCards: GAME_DATA.schoolRules.fusionCards });
   if(SurvivorAbilities.enabled()){
-    tree.innerHTML=survivalAbilityMarkup()+SurvivorAbilityCatalog.all.map(c=>`<span class="${SurvivorAbilities.level(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${c.ability==='secret'?'秘技':'大招'} · ${c.name} Lv${SurvivorAbilities.level(c.id)} · ${SurvivorAbilities.eligible(c.id)?'可抽取':SurvivorAbilities.level(c.id)>=5?'已滿級':c.ability==='active'&&state.abilities.active?'已固定其他路線':c.ability==='secret'&&state.abilities.secrets.length>=2&&!SurvivorAbilities.level(c.id)?'秘技槽已滿':c.ability==='secret'?BUILD_TUNING[c.school].name+' 需 3 種基礎能力':'尚未取得'}</span>`).join('')+'<div><b>被動與合體</b>'+UPGRADES.filter(c=>c.tier!=='ultimate').map(c=>`<span class="${upgradeLevel(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${upgradeEscape(c.name)} Lv${upgradeLevel(c.id)}</span>`).join('')+'</div>';
+    tree.innerHTML=survivalAbilityMarkup()+SurvivorAbilityCatalog.all.map(c=>`<span class="${SurvivorAbilities.level(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${c.ability==='secret'?MGI18N.t('tree.secret'):MGI18N.t('type.active')} · ${c.name} ${survivorText('level.short', { level: SurvivorAbilities.level(c.id) })} · ${SurvivorAbilities.eligible(c.id)?MGI18N.t('tree.available'):SurvivorAbilities.level(c.id)>=5?MGI18N.t('tree.max'):c.ability==='active'&&state.abilities.active?MGI18N.t('tree.locked'):c.ability==='secret'&&state.abilities.secrets.length>=2&&!SurvivorAbilities.level(c.id)?MGI18N.t('tree.full'):c.ability==='secret'?survivorText('tree.requirement', { name: BUILD_TUNING[c.school].name }):MGI18N.t('hud.empty')}</span>`).join('')+`<div><b>${MGI18N.t('tree.passives')}</b>`+UPGRADES.filter(c=>c.tier!=='ultimate').map(c=>`<span class="${upgradeLevel(c.id)?'owned':''}">${SurvivorIcons.html(c.icon)}${upgradeEscape(c.name)} ${survivorText('level.short', { level: upgradeLevel(c.id) })}</span>`).join('')+'</div>';
     return;
   }
-  tree.innerHTML = (state.schoolRun ? state.schoolRun.schools : GAME_DATA.schools.map(s => s.id)).concat('neutral').map(school => `<div><b style="color:${school === "neutral" ? "#e5c77d" : BUILD_TUNING[school].color}">${SurvivorIcons.html(school === "neutral" ? "passive" : school)}${school === "neutral" ? "中立道具" : BUILD_TUNING[school].name}</b> ${UPGRADES.filter(card => school === "neutral" ? card.neutral && (!state.schoolRun || state.schoolRun.neutralPool.includes(card.id)) : card.school === school).map(card => `<span class="${upgradeLevel(card.id) ? "owned" : ""}" title="${SurvivorWeapons.cardNote(card,activeWeapon())}${card.requires && card.requires.length ? "；需要：" + cardRequirements(card) : ""}">${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} Lv${upgradeLevel(card.id)}${card.requires && card.requires.length ? " ← " + cardRequirements(card) : ""}</span>`).join("")}</div>`).join("");
+  tree.innerHTML = (state.schoolRun ? state.schoolRun.schools : GAME_DATA.schools.map(s => s.id)).concat('neutral').map(school => `<div><b style="color:${school === "neutral" ? "#e5c77d" : BUILD_TUNING[school].color}">${SurvivorIcons.html(school === "neutral" ? "passive" : school)}${school === "neutral" ? MGI18N.t('tree.neutral') : BUILD_TUNING[school].name}</b> ${UPGRADES.filter(card => school === "neutral" ? card.neutral && (!state.schoolRun || state.schoolRun.neutralPool.includes(card.id)) : card.school === school).map(card => `<span class="${upgradeLevel(card.id) ? "owned" : ""}" title="${SurvivorWeapons.cardNote(card,activeWeapon())}${card.requires && card.requires.length ? survivorText('tree.requires', { value: cardRequirements(card) }) : ""}">${SurvivorIcons.html(SurvivorWeapons.cardPresentation(card,activeWeapon()).icon)}${SurvivorWeapons.cardPresentation(card,activeWeapon()).name} ${survivorText('level.short', { level: upgradeLevel(card.id) })}${card.requires && card.requires.length ? " ← " + cardRequirements(card) : ""}</span>`).join("")}</div>`).join("");
 }
 function showUpgradeChoices() {
   const choices = state.pendingChoices;
@@ -79,13 +79,13 @@ function showUpgradeChoices() {
   reroll.hidden = !!state.pickingWeapon;
   reroll.disabled = state.pickingWeapon || state.rerollsRemaining <= 0 || !(UPGRADES.some(canOffer)||SurvivorLoadout.choices().length||SurvivorAbilities.choices().length);
   document.getElementById("rerollCount").textContent = String(state.rerollsRemaining);
-  reroll.setAttribute("aria-label", `重抽升級卡，剩下 ${state.rerollsRemaining} 次`);
-  reroll.title = `重抽升級卡，剩下 ${state.rerollsRemaining} 次`;
+  reroll.setAttribute("aria-label", survivorText('levelup.reroll', { rerollsRemaining: state.rerollsRemaining }));
+  reroll.title = survivorText('levelup.reroll', { rerollsRemaining: state.rerollsRemaining });
   reroll.onclick = rerollUpgradeCards;
   const choiceButtons = [];
   renderUpgradeLoadout();
   state.pendingChoices.forEach((card, index) => {
-    const current = card.ability?SurvivorAbilities.level(card.id):card.weaponId?(SurvivorLoadout.owned(card.id)?.level||0):upgradeLevel(card.id), level = `Lv${current} → Lv${current + 1}`;
+    const current = card.ability?SurvivorAbilities.level(card.id):card.weaponId?(SurvivorLoadout.owned(card.id)?.level||0):upgradeLevel(card.id), level = survivorText('level.range', { current, next: current + 1 });
     const button = document.createElement("button"); button.className = "upgrade-card"; button.type = "button";
     button.dataset.rarity = card.rarity || (card.tier === "ultimate" ? "legendary" : card.tier === "fusion" ? "epic" : card.requires && card.requires.length ? "rare" : "common");
     if (card.school) button.style.setProperty("--school-color", BUILD_TUNING[card.school].color);
@@ -96,17 +96,17 @@ function showUpgradeChoices() {
     choiceButtons.push(button); upgradeCards.appendChild(button);
     const preview = () => {
       selectedIndex = index; confirm.disabled = false;
-      confirm.setAttribute("aria-label", "選這張：" + SurvivorWeapons.cardPresentation(card,activeWeapon()).name);
-      confirm.title = "選這張：" + SurvivorWeapons.cardPresentation(card,activeWeapon()).name;
+      confirm.setAttribute("aria-label", survivorText('levelup.confirm', { name: SurvivorWeapons.cardPresentation(card,activeWeapon()).name }));
+      confirm.title = survivorText('levelup.confirm', { name: SurvivorWeapons.cardPresentation(card,activeWeapon()).name });
       choiceButtons.forEach(node => node.setAttribute('aria-pressed', String(node === button)));
 
     };
     button.addEventListener('click', preview);button.addEventListener('focus', preview);
     if (!index) preview();
   });
-  const rewardText = state.pickingWeapon ? (state.pendingTrial?"訓導處 · 選一把手動武器":"選一把武器") : state.rewardPicking ? `書包獎勵 · 選第 ${3-state.rewardChoices} 張／共 2 張` : '升級了！選一張卡';
+  const rewardText = state.pickingWeapon ? (state.pendingTrial?MGI18N.t('trial.pick'):MGI18N.t('weapon.pick')) : state.rewardPicking ? survivorText('reward.pick', { rewardChoices: 3-state.rewardChoices }) : MGI18N.t('index.upgradeHeading');
   document.getElementById('upgradeHeading').textContent = rewardText;
-  statusEl.textContent = state.pickingWeapon || state.rewardPicking ? rewardText : "選一張升級卡";
+  statusEl.textContent = state.pickingWeapon || state.rewardPicking ? rewardText : MGI18N.t('upgrade.select');
 }
 function rerollUpgradeCards() {
   // 只剩回血備案時，保留重抽次數。
@@ -135,7 +135,7 @@ function applyUpgrade(index, choices = state.pendingChoices) {
   if (!card.ability && card.id === 'water-ultimate') { state.ultimateTimers = state.ultimateTimers || {}; state.ultimateTimers.water = BUILD_TUNING.ultimateSeconds; }
   if(SurvivorAbilities.enabled()&&card.school&&!card.ability){
     const previous=SurvivorSchools.counts(UPGRADES.filter(c=>c.tier!=='ultimate'),before);
-    if((previous[card.school]||0)<3&&(SurvivorAbilities.counts()[card.school]||0)>=3)skillVisual('card',state.player.x,state.player.y-60,{text:'秘技解鎖',color:BUILD_TUNING[card.school].color,life:1.5});
+    if((previous[card.school]||0)<3&&(SurvivorAbilities.counts()[card.school]||0)>=3)skillVisual('card',state.player.x,state.player.y-60,{text:MGI18N.t('tree.unlocked'),color:BUILD_TUNING[card.school].color,life:1.5});
   }
   handleSchoolEvents(SurvivorSchools.growth(UPGRADES, before, state.upgrades, GAME_DATA.schoolRules));
   skillVisual("card", state.player.x, state.player.y - 38, { text: SurvivorWeapons.cardPresentation(card,activeWeapon()).icon || "health", color: card.school ? BUILD_TUNING[card.school].color : "#237bc2", life: .8 });

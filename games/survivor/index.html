@@ -4,63 +4,63 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#221a24" />
-  <title>學期末再來拿</title>
+  <title data-i18n="index.title">學期末再來拿</title>
   <link rel="stylesheet" href="style.css?v=20261226f" />
   <link rel="stylesheet" href="upgrade.css?v=20261226f" />
   <link rel="stylesheet" href="maker/style.css?v=20261226f" />
   <link rel="manifest" href="../../manifest.webmanifest" />
   <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="巷口電動間" />
+  <meta data-i18n="appTitle" data-i18n-attr="content" name="apple-mobile-web-app-title" content="巷口電動間" />
 <script defer src="../../score-client.js"></script>
 </head>
 <body>
   <main class="game-shell">
     <header class="topbar">
-      <a class="back" aria-label="回電動間" title="回電動間" href="../../"><span aria-hidden="true"><span data-icon="home" aria-hidden="true"></span></span></a>
-      <h1><span data-icon="monster" aria-hidden="true"></span> 學期末再來拿</h1>
-      <button id="pauseButton" class="pause-button" type="button" aria-label="暫停與設定" title="暫停與設定"><span data-icon="settings" aria-hidden="true"></span></button>
+      <a data-title="index.back" data-i18n="index.back" data-i18n-attr="aria-label" class="back" aria-label="" title="" href="../../"><span aria-hidden="true"><span data-icon="home" aria-hidden="true"></span></span></a>
+      <h1><span data-icon="monster" aria-hidden="true"></span> <span data-i18n="index.title"></span></h1>
+      <button data-title="index.pauseButton" data-i18n="index.pauseButton" data-i18n-attr="aria-label" id="pauseButton" class="pause-button" type="button" aria-label="" title=""><span data-icon="settings" aria-hidden="true"></span></button>
     </header>
-    <section class="stage" id="stage" aria-label="遊戲畫面">
-      <canvas id="gameCanvas" aria-label="值日生在學校裡躲開從老師抽屜跑出來的東西"></canvas>
-      <div id="bossHud" class="boss-hud" hidden><div id="postureGauge" class="posture-gauge" role="progressbar" aria-label="老師架勢" aria-valuemin="0" aria-valuemax="100" title="老師架勢"><span data-icon="posture" aria-hidden="true"></span></div><div id="bossSummary" class="boss-summary"><strong id="bossName">老師</strong><div class="boss-track"><div id="bossHealthFill" class="boss-health-fill"></div></div></div><div id="bossHealthRows" class="boss-health-rows" hidden></div></div>
+    <section data-i18n="index.stage" data-i18n-attr="aria-label" class="stage" id="stage" aria-label="">
+      <canvas data-i18n="index.gameCanvas" data-i18n-attr="aria-label" id="gameCanvas" aria-label="值日生在學校裡躲開從老師抽屜跑出來的東西"></canvas>
+      <div id="bossHud" class="boss-hud" hidden><div data-title="index.postureGauge" data-i18n="index.postureGauge" data-i18n-attr="aria-label" id="postureGauge" class="posture-gauge" role="progressbar" aria-label="" aria-valuemin="0" aria-valuemax="100" title=""><span data-icon="posture" aria-hidden="true"></span></div><div id="bossSummary" class="boss-summary"><strong data-i18n="index.bossName" id="bossName"></strong><div class="boss-track"><div id="bossHealthFill" class="boss-health-fill"></div></div></div><div id="bossHealthRows" class="boss-health-rows" hidden></div></div>
       <div class="hud" aria-live="polite">
-        <div class="health-wrap"><span class="health-label"><span data-icon="health" aria-hidden="true"></span>血條</span><div class="health-track"><div id="healthFill" class="health-fill"></div></div></div>
-        <div class="experience-wrap"><span class="experience-label"><span data-icon="gem" aria-hidden="true"></span>經驗</span><div class="experience-track"><div id="experienceFill" class="experience-fill"></div></div><span id="levelLabel" class="level-label">Lv.1</span></div>
-        <span id="status" class="status">準備開始</span>
+        <div class="health-wrap"><span class="health-label"><span data-icon="health" aria-hidden="true"></span><span data-i18n="index.health-label"></span></span><div class="health-track"><div id="healthFill" class="health-fill"></div></div></div>
+        <div class="experience-wrap"><span class="experience-label"><span data-icon="gem" aria-hidden="true"></span><span data-i18n="index.experience-label"></span></span><div class="experience-track"><div id="experienceFill" class="experience-fill"></div></div><span id="levelLabel" class="level-label"></span></div>
+        <span data-i18n="index.status" id="status" class="status"></span>
       </div>
       <div id="enemyNotice" class="enemy-notice" role="status" hidden></div>
-      <div id="actionControls" class="action-controls" hidden aria-label="動作按鈕"><button id="attackButton" class="action-button attack-button" type="button" aria-label="普攻：點按攻擊，按住聚氣，拖曳瞄準"><span></span></button><button id="specialButton" class="action-button special-button" type="button" aria-label="特殊：按住拖曳，放開出招"><span></span></button>
-        <button id="skillButton" aria-label="打翻水桶" class="action-button skill-button" type="button"><span aria-hidden="true"><span data-icon="skill" aria-hidden="true"></span></span></button>
-        <button id="dashButton" aria-label="衝刺" class="action-button dash-button" type="button"><span aria-hidden="true"><span data-icon="dash" aria-hidden="true"></span></span></button>
+      <div data-i18n="index.actionControls" data-i18n-attr="aria-label" id="actionControls" class="action-controls" hidden aria-label=""><button data-i18n="index.attackButton" data-i18n-attr="aria-label" id="attackButton" class="action-button attack-button" type="button" aria-label=""><span></span></button><button data-i18n="index.specialButton" data-i18n-attr="aria-label" id="specialButton" class="action-button special-button" type="button" aria-label=""><span></span></button>
+        <button data-i18n="index.skillButton" data-i18n-attr="aria-label" id="skillButton" aria-label="" class="action-button skill-button" type="button"><span aria-hidden="true"><span data-icon="skill" aria-hidden="true"></span></span></button>
+        <button data-i18n="index.dashButton" data-i18n-attr="aria-label" id="dashButton" aria-label="" class="action-button dash-button" type="button"><span aria-hidden="true"><span data-icon="dash" aria-hidden="true"></span></span></button>
       </div>
       <div id="overlay" class="overlay">
         <section id="trialConfirm" class="trial-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="trialConfirmTitle">
-          <h2 id="trialConfirmTitle">離開這一局？</h2>
+          <h2 data-i18n="index.trialConfirmTitle" id="trialConfirmTitle"></h2>
           <div class="trial-confirm-actions">
-            <button id="trialConfirmYes" class="settings-action" type="button" aria-label="確定離開" title="確定離開"><span data-icon="confirm" aria-hidden="true"></span>確定離開</button>
-            <button id="trialConfirmNo" class="settings-action" type="button" aria-label="取消，保留這一局" title="取消"><span data-icon="close" aria-hidden="true"></span></button>
+            <button data-title="index.trialConfirmYes" data-i18n="index.trialConfirmYes" data-i18n-attr="aria-label" id="trialConfirmYes" class="settings-action" type="button" aria-label="" title=""><span data-icon="confirm" aria-hidden="true"></span><span data-i18n="index.trialConfirmYes"></span></button>
+            <button data-title="index.trialConfirmNo2" data-i18n="index.trialConfirmNo" data-i18n-attr="aria-label" id="trialConfirmNo" class="settings-action" type="button" aria-label="" title=""><span data-icon="close" aria-hidden="true"></span></button>
           </div>
         </section>
-        <section id="trialPanel" class="trial-panel" hidden aria-label="訓導處選單">
-          <h2 id="trialTitle">訓導處</h2><div id="trialChoices" class="trial-choices"></div>
-          <button id="trialBack" class="settings-action" type="button" aria-label="回開始畫面" title="回開始畫面"><span data-icon="home" aria-hidden="true"></span></button>
+        <section data-i18n="index.trialPanel" data-i18n-attr="aria-label" id="trialPanel" class="trial-panel" hidden aria-label="">
+          <h2 data-i18n="index.trialTitle" id="trialTitle"></h2><div id="trialChoices" class="trial-choices"></div>
+          <button data-title="index.trialBack" data-i18n="index.trialBack" data-i18n-attr="aria-label" id="trialBack" class="settings-action" type="button" aria-label="" title=""><span data-icon="home" aria-hidden="true"></span></button>
         </section>
-        <section id="upgradePanel" class="upgrade-panel" hidden aria-label="選擇升級">
-          <h2 id="upgradeHeading">升級了！選一張卡</h2>
-          <p>選擇卡片，再按確認 · 快捷鍵 1／2／3</p>
-          <aside id="upgradeLoadout" class="upgrade-loadout" aria-label="目前配裝"></aside>
-          <div id="upgradeCards" class="upgrade-cards" role="group" aria-label="可選的升級卡"></div>
+        <section data-i18n="index.upgradePanel" data-i18n-attr="aria-label" id="upgradePanel" class="upgrade-panel" hidden aria-label="">
+          <h2 data-i18n="index.upgradeHeading" id="upgradeHeading"></h2>
+          <p data-i18n="upgrade.instructions"></p>
+          <aside data-i18n="index.upgradeLoadout" data-i18n-attr="aria-label" id="upgradeLoadout" class="upgrade-loadout" aria-label=""></aside>
+          <div data-i18n="index.upgradeCards" data-i18n-attr="aria-label" id="upgradeCards" class="upgrade-cards" role="group" aria-label=""></div>
           <div class="upgrade-actions">
-            <button id="confirmUpgrade" type="button" class="settings-action settings-done" aria-label="選這張卡" title="選這張卡"><span data-icon="confirm" aria-hidden="true"></span>選擇這張</button>
-            <button id="rerollUpgrade" type="button" class="settings-action" aria-label="重抽升級卡" title="重抽升級卡"><span data-icon="reroll" aria-hidden="true"></span>重抽 <span id="rerollCount" class="reroll-count" aria-hidden="true"></span></button>
-            <details class="tree-details"><summary aria-label="查看或關閉技能樹" title="查看或關閉技能樹"><span data-icon="skill-tree" aria-hidden="true"></span></summary><div id="skillTree" class="skill-tree"></div></details>
+            <button data-title="index.confirmUpgrade" data-i18n="index.confirmUpgrade" data-i18n-attr="aria-label" id="confirmUpgrade" type="button" class="settings-action settings-done" aria-label="" title=""><span data-icon="confirm" aria-hidden="true"></span><span data-i18n="index.confirmUpgrade2"></span></button>
+            <button data-title="index.rerollUpgrade" data-i18n="index.rerollUpgrade" data-i18n-attr="aria-label" id="rerollUpgrade" type="button" class="settings-action" aria-label="" title=""><span data-icon="reroll" aria-hidden="true"></span><span data-i18n="index.rerollUpgrade2"></span> <span id="rerollCount" class="reroll-count" aria-hidden="true"></span></button>
+            <details class="tree-details"><summary data-title="tree.toggle" data-i18n="tree.toggle" data-i18n-attr="aria-label" aria-label="" title=""><span data-icon="skill-tree" aria-hidden="true"></span></summary><div id="skillTree" class="skill-tree"></div></details>
           </div>
         </section>
-        <section id="settingsPanel" class="settings-panel" hidden aria-label="遊戲設定">
-          <h2><span data-icon="settings" aria-hidden="true"></span> 遊戲設定</h2>
-          <p>調整後會自動記住這台裝置的設定。</p>
-          <button id="pauseAttackMode" class="attack-mode-toggle" type="button" role="switch" aria-label="手動攻擊" aria-checked="true"><span class="mode-pixel" aria-hidden="true"></span><span>攻擊：手動／自動</span></button>
+        <section data-i18n="index.settingsPanel" data-i18n-attr="aria-label" id="settingsPanel" class="settings-panel" hidden aria-label="">
+          <h2><span data-icon="settings" aria-hidden="true"></span> <span data-i18n="index.settingsPanel"></span></h2>
+          <p data-i18n="settings.autosave"></p>
+          <button data-i18n="index.pauseAttackMode" data-i18n-attr="aria-label" id="pauseAttackMode" class="attack-mode-toggle" type="button" role="switch" aria-label="" aria-checked="true"><span class="mode-pixel" aria-hidden="true"></span><span data-i18n="settings.attackMode"></span></button>
           <div id="settingsControls" class="settings-controls"></div>
           <div class="settings-toggles">
             <button id="soundToggle" class="settings-action audio-toggle" type="button"></button>
@@ -68,30 +68,30 @@
             <button id="vibrationToggle" class="settings-action" type="button"></button>
           </div>
           <div class="settings-actions">
-          <button id="makerLink" class="settings-action menu-settings" type="button"><span data-icon="maker" aria-hidden="true"></span> 自己設計</button>
-            <button id="resetSettingsButton" class="settings-action" type="button">恢復預設</button>
-            <button id="closeSettingsButton" class="settings-action settings-done" type="button">完成</button>
+          <button id="makerLink" class="settings-action menu-settings" type="button"><span data-icon="maker" aria-hidden="true"></span> <span data-i18n="index.makerLink"></span></button>
+            <button data-i18n="index.resetSettingsButton" id="resetSettingsButton" class="settings-action" type="button"></button>
+            <button data-i18n="index.closeSettingsButton" id="closeSettingsButton" class="settings-action settings-done" type="button"></button>
           </div>
         </section>
         <div class="message-card" data-mode="ready">
           <div id="messageIcon" class="message-icon" aria-hidden="true"><span data-icon="monster" aria-hidden="true"></span></div>
-          <h2 id="messageTitle">學期末再來拿</h2>
-          <p id="messageText">老師的抽屜沒鎖，沒收的東西全跑出來了，今天剛好輪到你當值日生。</p>
-          <button id="trialEntry" class="settings-action trial-entry" type="button" aria-label="訓導處" title="訓導處"><span data-icon="boss" aria-hidden="true"></span><b>訓導處</b></button>
-          <button id="settingsButton" class="settings-action menu-settings gear-button" type="button" aria-label="設定" title="設定"><span data-icon="settings" aria-hidden="true"></span></button>
+          <h2 data-i18n="index.title" id="messageTitle"></h2>
+          <p data-i18n="index.messageText" id="messageText"></p>
+          <button data-title="index.trialTitle" data-i18n="index.trialTitle" data-i18n-attr="aria-label" id="trialEntry" class="settings-action trial-entry" type="button" aria-label="" title=""><span data-icon="boss" aria-hidden="true"></span><b data-i18n="index.trialTitle"></b></button>
+          <button data-title="index.settingsButton" data-i18n="index.settingsButton" data-i18n-attr="aria-label" id="settingsButton" class="settings-action menu-settings gear-button" type="button" aria-label="" title=""><span data-icon="settings" aria-hidden="true"></span></button>
           <div id="pauseBuild" class="pause-build" hidden>
-          <h3>本局配裝與共用專長</h3>
-          <div id="buildSlots" class="build-slots" aria-label="本局配裝與共用專長"></div>
-          <details class="tree-details"><summary>能力、合體與解鎖條件</summary><p class="skill-rule-hint">卡片依作品設定等級上限；同流派 3 張變身、5 張解鎖終極；雙流派各 2 張解鎖合體。</p><div id="settingsSkillTree" class="skill-tree"></div></details>
+          <h3 data-i18n="pause.build"></h3>
+          <div data-i18n="pause.build" data-i18n-attr="aria-label" id="buildSlots" class="build-slots" aria-label=""></div>
+          <details class="tree-details"><summary data-i18n="tree.title"></summary><p data-i18n="index.skill-rule-hint" class="skill-rule-hint"></p><div id="settingsSkillTree" class="skill-tree"></div></details>
           </div>
-          <label id="survivalRoutePicker" class="survival-route">今天掃哪裡
-            <select id="survivalRoute" aria-label="生存路線">
-              <option value="forest">教室路線：放學後的教室 → 操場</option>
-              <option value="coast">福利社路線：福利社 → 游泳池</option>
-              <option value="garden">走廊路線：穿堂走廊 → 蒸飯室</option>
-            </select><small>每條兩關。用搖桿或方向鍵跑，水桶一打翻就清場。</small>
+          <label id="survivalRoutePicker" class="survival-route"><span data-i18n="index.survivalRoutePicker"></span>
+            <select data-i18n="index.survivalRoute" data-i18n-attr="aria-label" id="survivalRoute" aria-label="">
+              <option data-i18n="route.forest" value="forest"></option>
+              <option data-i18n="route.coast" value="coast"></option>
+              <option data-i18n="route.garden" value="garden"></option>
+            </select><small data-i18n="route.help"></small>
           </label>
-          <button id="startButton" class="start-button" type="button">開始打掃</button>
+          <button data-i18n="index.startButton" id="startButton" class="start-button" type="button"></button>
         </div>
       </div>
       <section id="makerPanel" class="maker-room" hidden aria-label="自己設計">
@@ -101,8 +101,15 @@
         <footer class="maker-footer"><p id="makerStatus" role="status" aria-live="polite"></p><button id="play" class="start-button" type="button"><span data-icon="play" aria-hidden="true"></span> 試玩</button><button id="playSurvival" class="settings-action" type="button">試玩生存配裝</button></footer>
       </section>
     </section>
-    <footer class="help">移動：方向鍵／WASD／搖桿　空白鍵：衝刺　E：打翻水桶　Esc：暫停</footer>
+    <footer data-i18n="index.help" class="help"></footer>
   </main>
+  <script src="../../i18n.js"></script>
+  <script src="../../lang/score/zh-Hant.js"></script>
+  <script src="lang/zh-Hant.js?v=20261226f"></script>
+  <script>
+    MGI18N.apply();
+    for (const node of document.querySelectorAll('[data-title]')) node.title = MGI18N.t(node.dataset.title);
+  </script>
   <script src="icons.js?v=20261226f"></script>
   <script src="data/manifest.js?v=20261226f"></script><script src="data/load.js?v=20261226f"></script>
   <script src="data/schema.js?v=20261226f"></script>

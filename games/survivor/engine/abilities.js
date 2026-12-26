@@ -31,7 +31,7 @@ globalThis.SurvivorAbilities=(()=>{
     return {...row,damage:row.damage*(c.ability==='active'?gameSettings.bombDamage:PROJECTILE_DAMAGE),radius:row.radius*(c.ability==='active'?gameSettings.bombRadius/SURVIVOR_DEFAULTS.tuning.bombRadius:BUILD_TUNING.fieldRadius/SURVIVOR_DEFAULTS.build.fieldRadius),cooldown:row.cooldown*(c.ability==='active'?gameSettings.bombCooldown:BUILD_TUNING.ultimateSeconds/10)};
   }
   function cooldown(){const a=state.abilities?.active;return a?settings(a.id,a.level).cooldown:gameSettings.bombCooldown;}
-  function name(){const a=state.abilities?.active;return a?SurvivorAbilityCatalog.get(a.id).name:'打翻水桶';}
+  function name(){const a=state.abilities?.active;return a?SurvivorAbilityCatalog.get(a.id).name:MGI18N.t('index.skillButton');}
   function cast(){const a=state.abilities?.active;if(!enabled()||!a)return false;if(state.mode!=='playing'||state.skillCooldown>0)return true;
     state.skillCooldown=cooldown();SurvivorAbilityActions.start(a.id,a.level);triggerMakerEffects('skill',state.player.x,state.player.y);playSound('water');updateActionControls();return true;
   }
@@ -47,14 +47,14 @@ globalThis.SurvivorAbilities=(()=>{
     const n=v=>Math.round(v*10)/10,parts=[next.shape];
     const damaging=!['shield','garden','frenzy'].includes(c.kind)&&(c.kind!=='clone'||next.level>=3)&&(c.kind!=='fortress'||next.level>=5);
     const amount=row=>['ice','magnet'].includes(c.kind)?row.damage*.35:row.damage;
-    if(damaging)parts.push(`${['ice','magnet','orbit'].includes(c.kind)?'每次脈衝':'基礎傷害'} ${old?n(amount(old))+' → ':''}${n(amount(next))}`);
-    if(c.kind==='fortress'&&next.level>=5)parts.push('結束爆破另加剩餘盾量');
-    if(['ice','magnet'].includes(c.kind)&&next.level>=(c.kind==='ice'?5:3))parts.push(`結束爆破 ${n(next.damage)}`);
-    if(next.shield)parts.push(`承傷量 ${old?n(old.shield)+' → ':''}${n(next.shield)}`);
-    if(next.heal)parts.push(`每秒回復 ${old?n(old.heal)+' → ':''}${n(next.heal)}`);
-    if(next.haste>1)parts.push(`攻擊節奏 ${old?n(old.haste)+' → ':''}${n(next.haste)}倍`);
-    parts.push(`間隔 ${old?n(old.cooldown)+' → ':''}${n(next.cooldown)}秒`);
-    return parts.join('；')+(c.ability==='active'?'。首次選擇後，本局固定這條大招路線。':'。佔用 1 個秘技槽。');
+    if(damaging)parts.push(`${['ice','magnet','orbit'].includes(c.kind)?MGI18N.t('ability.pulse'):MGI18N.t('ability.damage')} ${old?n(amount(old))+' → ':''}${n(amount(next))}`);
+    if(c.kind==='fortress'&&next.level>=5)parts.push(MGI18N.t('ability.remaining'));
+    if(['ice','magnet'].includes(c.kind)&&next.level>=(c.kind==='ice'?5:3))parts.push(survivorText('ability.explosion', { damage: n(next.damage) }));
+    if(next.shield)parts.push(survivorText('ability.shield', { shield: old?n(old.shield)+' → ':'', shield2: n(next.shield) }));
+    if(next.heal)parts.push(survivorText('ability.heal', { heal: old?n(old.heal)+' → ':'', heal2: n(next.heal) }));
+    if(next.haste>1)parts.push(survivorText('ability.haste', { haste: old?n(old.haste)+' → ':'', haste2: n(next.haste) }));
+    parts.push(survivorText('ability.cooldown', { cooldown: old?n(old.cooldown)+' → ':'', cooldown2: n(next.cooldown) }));
+    return survivorText(c.ability==='active'?'ability.activeSummary':'ability.secretSummary', { stats: parts.join('；') });
   }
   return {enabled,initialize,level,counts,eligible,choices,acquire,guarantee,settings,cooldown,name,cast,tick,absorb,haste,speed,lure,summary};
 })();

@@ -1,7 +1,7 @@
 // Giant plaster hands trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "stone-hands",
-  "name": "美術室石膏像",
+  "name": SurvivorZh['trial.stone-hands'].name,
   "artId": "character/stone-hands",
   "hp": 2600,
   "radius": 32,
@@ -42,7 +42,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "hand-slam",
-      "name": "這張構圖不行",
+      "name": SurvivorZh['trial.stone-hands.hand-slam'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -97,7 +97,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "hand-clap",
-      "name": "全班一起拍手",
+      "name": SurvivorZh['trial.stone-hands.hand-clap'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {

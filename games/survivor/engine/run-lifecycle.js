@@ -69,7 +69,7 @@ function finishRun(won) {
     saveTrialRecord(definition.id, elapsed, won, custom);
     const valid = won && Number.isFinite(elapsed) && elapsed > 0;
     const score = Math.max(1, Math.round(elapsed * 100));
-    trialMenu(valid ? `挑戰成功！本次 ${(score / 100).toFixed(2)} 秒` : won ? "挑戰成功！" : "再試一次！");
+    trialMenu(valid ? survivorText('trial.time', { toFixed: (score / 100).toFixed(2) }) : won ? MGI18N.t('trial.won') : MGI18N.t('trial.retry'));
     if (valid && !custom) submitRun(definition.id, score);
     return;
   }
@@ -86,7 +86,7 @@ function finishRun(won) {
   bestRecord = Math.max(bestRecord, Math.floor(state.elapsed));
   try { localStorage.setItem(RECORD_KEY, String(bestRecord)); } catch (_) { /* 無法儲存紀錄時不影響結算 */ }
   playSound(won ? "win" : "over");
-  if (MAKER_MODE && window.openSurvivorMaker) window.openSurvivorMaker(won ? "過關了！繼續設計或再試玩。" : "試玩結束！繼續設計或再試玩。");
+  if (MAKER_MODE && window.openSurvivorMaker) window.openSurvivorMaker(won ? MGI18N.t('maker.passed') : MGI18N.t('maker.finished'));
   else showOverlay(won ? "won" : "over");
   submitRun(state.survivalRoute === 'forest' ? 'main' : state.survivalRoute, Math.floor(state.elapsed));
 }

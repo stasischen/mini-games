@@ -1,7 +1,7 @@
 // Bouncing shaved-ice trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "snow-cone",
-  "name": "福利社剉冰",
+  "name": SurvivorZh['trial.snow-cone'].name,
   "artId": "character/snow-cone",
   "hp": 2200,
   "radius": 30,
@@ -42,7 +42,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "snow-throw",
-      "name": "加料不用錢",
+      "name": SurvivorZh['trial.snow-cone.snow-throw'].name,
       "minPhase": 1,
       "weight": 3,
       "ai": {
@@ -94,7 +94,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "snow-bounce",
-      "name": "整碗滾過去",
+      "name": SurvivorZh['trial.snow-cone.snow-bounce'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {

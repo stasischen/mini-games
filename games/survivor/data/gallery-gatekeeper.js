@@ -1,7 +1,7 @@
 // Complete gatekeeper trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "gatekeeper",
-  "name": "校門口警衛",
+  "name": SurvivorZh['trial.gatekeeper'].name,
   "artId": "character/gatekeeper",
   "hp": 1800,
   "radius": 34,
@@ -19,7 +19,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "shield",
-      "name": "訪客登記！",
+      "name": SurvivorZh['trial.gatekeeper.shield'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -63,7 +63,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "axe",
-      "name": "指揮棒左右揮",
+      "name": SurvivorZh['trial.gatekeeper.axe'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -107,7 +107,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "leap",
-      "name": "跳起來抓遲到",
+      "name": SurvivorZh['trial.gatekeeper.leap'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -151,7 +151,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "spin",
-      "name": "交通指揮大旋轉",
+      "name": SurvivorZh['trial.gatekeeper.spin'].name,
       "minPhase": 2,
       "weight": 1,
       "blocks": {
@@ -195,7 +195,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "charge",
-      "name": "外送不能進來",
+      "name": SurvivorZh['trial.gatekeeper.charge'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {

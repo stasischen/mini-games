@@ -1,7 +1,7 @@
 // Complete winged trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "winged",
-  "name": "朝會校長",
+  "name": SurvivorZh['trial.winged'].name,
   "artId": "character/winged",
   "hp": 2200,
   "radius": 35,
@@ -19,7 +19,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "dive",
-      "name": "我再補充三點",
+      "name": SurvivorZh['trial.winged.dive'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -69,7 +69,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "feathers",
-      "name": "演講稿灑出來",
+      "name": SurvivorZh['trial.winged.feathers'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -119,7 +119,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "tornado",
-      "name": "朝會口水旋風",
+      "name": SurvivorZh['trial.winged.tornado'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -169,7 +169,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "spiral",
-      "name": "最後一點，真的最後一點",
+      "name": SurvivorZh['trial.winged.spiral'].name,
       "minPhase": 2,
       "weight": 1,
       "blocks": {

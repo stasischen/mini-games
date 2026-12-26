@@ -1,7 +1,7 @@
 // Confiscation box mimic trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "mimic-box",
-  "name": "沒收箱",
+  "name": SurvivorZh['trial.mimic-box'].name,
   "artId": "character/mimic-box",
   "hp": 2400,
   "radius": 30,
@@ -43,7 +43,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "coin-burst",
-      "name": "通通還給你",
+      "name": SurvivorZh['trial.mimic-box.coin-burst'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -99,7 +99,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "box-leap",
-      "name": "學期末再來拿",
+      "name": SurvivorZh['trial.mimic-box.box-leap'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {

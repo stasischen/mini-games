@@ -1,13 +1,13 @@
 // 可移植純函式：輸入目前作品與招式 id，回傳可序列化資料；時間皆為秒。
 globalThis.SurvivorPracticeRules = (() => {
   const phases=['windup','active','recovery','cooldown'];
-  const labels=['預警','生效','反擊機會','冷卻'];
+  const labels=[MGI18N.t('practice-rules.labels4'),MGI18N.t('practice-rules.labels3'),MGI18N.t('practice-rules.labels2'),MGI18N.t('practice-rules.labels')];
   const colors=['#efc94e','#ed5966','#6ac68a','#8493a2'];
   const seconds=n=>String(Number(n.toFixed(3)));
   function moves(data) {
-    return [{id:'water-ball',name:'水球',icon:'big-water',kind:'weapon'},
-      {id:'candy-sword',name:'竹掃把',icon:'candy-sword',kind:'weapon'},
-      {id:'candy-hammer',name:'濕拖把',icon:'candy-hammer',kind:'weapon'},
+    return [{id:'water-ball',name:MGI18N.t('practice-rules.name3'),icon:'big-water',kind:'weapon'},
+      {id:'candy-sword',name:MGI18N.t('practice-rules.name2'),icon:'candy-sword',kind:'weapon'},
+      {id:'candy-hammer',name:MGI18N.t('practice-rules.name'),icon:'candy-hammer',kind:'weapon'},
       {id:'item-wall',name:data.cards.find(c=>c.id==='item-wall').name,icon:'item-wall',kind:'weapon'},
       ...['pudding','mushroom','fairy','donut','pop-candy'].map(id=>({id,name:data.enemies.find(e=>e.id===id).name,icon:'monster',kind:'enemy'}))];
   }
@@ -39,11 +39,11 @@ globalThis.SurvivorPracticeRules = (() => {
     return {segments,total,elapsed,progress:total?elapsed/total:0,phase:current?current.id:'ready'};
   }
   function describe(c) {
-    if(!c.enabled) return c.name+(c.basic?'：循環展示目前的怪物攻擊設定（以可出招等級示範）':'：目前沒有主動招式，可練習移動與走位');
-    const shapes={sector:`扇形 ${c.angle}°`,circle:`圓形 半徑 ${c.radius}`,ring:`圓環 ${c.innerRadius}–${c.radius}`,
-      line:`直線 ${c.length} × ${c.radius*2}`,projectiles:c.radial?`${c.count} 發｜缺口 ${c.gapDegrees}°｜速度 ${c.speed}｜距離 ${c.length}`:`子彈 速度 ${c.speed}｜距離 ${c.length}`,
-      charge:`衝撞 ${c.length}｜速度 ${c.speed}`,blast:`自爆 半徑 ${c.radius}`};
-    return `${c.name}：${phases.map(p=>seconds(c[p]||0)+'s').join(' → ')}｜${shapes[c.shape]}｜傷害 ${seconds(c.damage)}${c.push?'｜擊退 '+c.push:''}${c.spinEvery?'｜每 '+c.spinEvery+' 下旋轉':''}${c.wavePush?'｜浪花擊退 '+c.wavePush+' 互撞傷害 '+c.waveDamage:''}${c.legacy?'｜舊招式，無收招階段':''}${c.kind==='weapon'?`｜紅段為攻擊間隔，飛行可重疊｜${c.comboEvery} 段連擊 ×${c.comboMultiplier}｜停攻 ${c.comboReset}s 重置｜站定 ${c.chargeSeconds}s 聚氣 ×${c.chargeMultiplier}（${{line:"前方直線",sector:"前方扇形",projectile:"穿透水球"}[c.chargeShape]}）${c.chargeStun?"｜暈眩 "+c.chargeStun+"s":""}`:''}`;
+    if(!c.enabled) return survivorText(c.basic?'practice.basic':'practice.passive', { name: c.name });
+    const shapes={sector:survivorText('practice-rules.sector2', { angle: c.angle }),circle:survivorText('practice-rules.circle', { radius: c.radius }),ring:survivorText('practice-rules.ring', { innerRadius: c.innerRadius, radius: c.radius }),
+      line:survivorText('practice-rules.line2', { length: c.length, radius: c.radius*2 }),projectiles:c.radial?survivorText('practice-rules.projectiles2', { count: c.count, gapDegrees: c.gapDegrees, speed: c.speed, length: c.length }):survivorText('practice-rules.projectiles', { speed: c.speed, length: c.length }),
+      charge:survivorText('practice-rules.charge', { length: c.length, speed: c.speed }),blast:survivorText('practice-rules.blast', { radius: c.radius })};
+    return survivorText('practice.move', { name: c.name, map: phases.map(p=>seconds(c[p]||0)+'s').join(' → '), shape: shapes[c.shape], damage: seconds(c.damage), push: c.push?survivorText('practice.push', { push: c.push }):'', spinEvery: c.spinEvery?survivorText('practice.spin', { spinEvery: c.spinEvery }):'', wavePush: c.wavePush?survivorText('practice.wave', { wavePush: c.wavePush, waveDamage: c.waveDamage }):'', legacy: c.legacy?MGI18N.t('practice.legacy'):'', kind: c.kind==='weapon'?survivorText('practice.combo', { comboEvery: c.comboEvery, comboMultiplier: c.comboMultiplier, comboReset: c.comboReset, chargeSeconds: c.chargeSeconds, chargeMultiplier: c.chargeMultiplier, chargeShape: {line:MGI18N.t('practice-rules.line'),sector:MGI18N.t('practice-rules.sector'),projectile:MGI18N.t('practice-rules.projectile')}[c.chargeShape], chargeStun: c.chargeStun?survivorText('practice.stun', { chargeStun: c.chargeStun }):"" }):'' });
   }
   // 輸入上一輪統計與是否命中；一輪只能由接合層結算一次。
   function score(stats, hit) {

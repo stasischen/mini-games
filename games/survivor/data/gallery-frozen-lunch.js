@@ -1,7 +1,7 @@
 // Frozen lunchbox and steam vent trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "frozen-lunch",
-  "name": "忘記蒸的便當",
+  "name": SurvivorZh['trial.frozen-lunch'].name,
   "artId": "character/frozen-lunch",
   "hp": 2400,
   "radius": 30,
@@ -51,7 +51,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "ice-slide",
-      "name": "從走廊滑過來",
+      "name": SurvivorZh['trial.frozen-lunch.ice-slide'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -98,7 +98,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "ice-drop",
-      "name": "冰塊掉滿地",
+      "name": SurvivorZh['trial.frozen-lunch.ice-drop'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {

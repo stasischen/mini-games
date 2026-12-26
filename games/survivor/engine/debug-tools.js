@@ -39,18 +39,18 @@ globalThis.SurvivorDebugTools = (()=>{
     before=frameElement._debugBefore||[];
     const host=document.createElement('details');host.className='sandbox-tools';
     host.style.cssText='position:fixed;z-index:30;bottom:4px;left:4px;max-width:85%;max-height:70%;overflow:auto;background:#142331ed;color:#fff;padding:6px;font:13px system-ui;border:1px solid #8bdcff;border-radius:8px';
-    const title=document.createElement('summary');title.textContent='觀察工具';host.appendChild(title);
+    const title=document.createElement('summary');title.textContent=MGI18N.t('debug-tools.title');host.appendChild(title);
     const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:6px;max-width:400px';host.appendChild(controls);
     function button(label,action) {const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;color:#fff;background:#31485b;border:1px solid #9ab7ca;border-radius:5px';b.addEventListener('click',()=>{action(b);frameElement._debugOptions={...options,hitboxes:!!state.practiceHitboxes};draw();});controls.appendChild(b);return b;}
     function toggle(label,key) {const b=button(label,()=>{options[key]=!options[key];b.setAttribute('aria-pressed',String(options[key]));});b.setAttribute('aria-pressed',String(options[key]));}
-    button('速度 1×／0.25×',b=>{options.speed=options.speed===1?.25:1;b.textContent='速度 '+options.speed+'×';});
-    toggle('凍結','frozen');toggle('身體','bodies');toggle('擊退箭頭','arrows');toggle('前後殘影','compare');
+    button(MGI18N.t('debug-tools.mount8'),b=>{options.speed=options.speed===1?.25:1;b.textContent=survivorText('debug-tools.b', { speed: options.speed });});
+    toggle(MGI18N.t('debug-tools.mount7'),'frozen');toggle(MGI18N.t('debug-tools.mount6'),'bodies');toggle(MGI18N.t('debug-tools.mount5'),'arrows');toggle(MGI18N.t('debug-tools.mount4'),'compare');
     state.practiceHitboxes=!!options.hitboxes;
-    const boxes=button('判定框',b=>{state.practiceHitboxes=!state.practiceHitboxes;b.setAttribute('aria-pressed',String(state.practiceHitboxes));});
+    const boxes=button(MGI18N.t('debug-tools.boxes'),b=>{state.practiceHitboxes=!state.practiceHitboxes;b.setAttribute('aria-pressed',String(state.practiceHitboxes));});
     boxes.setAttribute('aria-pressed',String(state.practiceHitboxes));
-    button('保留調整前殘影',()=>capture());button('清除殘影',()=>{before=[];trail=[];frameElement._debugBefore=[];});
-    for(const count of [1,5,20])button('生怪 '+count,()=>spawn(count));
-    const note=document.createElement('small');note.textContent='橘：調整前　綠：調整後；開啟殘影並播放後，保留再改數值。工具只用於此場景。';host.appendChild(note);
+    button(MGI18N.t('debug-tools.mount3'),()=>capture());button(MGI18N.t('debug-tools.mount2'),()=>{before=[];trail=[];frameElement._debugBefore=[];});
+    for(const count of [1,5,20])button(survivorText('debug-tools.mount', { count }),()=>spawn(count));
+    const note=document.createElement('small');note.textContent=MGI18N.t('debug-tools.note');host.appendChild(note);
     document.body.appendChild(host);
     window.captureDebugBefore=()=>{frameElement._debugBefore=capture();};
   }
