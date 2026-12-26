@@ -429,24 +429,92 @@ function potPiece(geo,mat,x,y,z){
   const m=new THREE.Mesh(geo,mat);
   m.frustumCulled=false; m.position.set(x,y,z); pot.add(m); return m;
 }
-const soup=potPiece(new THREE.PlaneGeometry(34,350).rotateX(-Math.PI/2),
-  std({color:'#c63509',roughness:.22}),0,-.8,-POT0-140);
-const bamboo=std({color:'#e1a04e'}), steel=std({color:'#a6a9ac',metalness:.6,roughness:.24});
-for(const x of [4,4.7]) potPiece(new THREE.BoxGeometry(.62,.55,340),bamboo,x,-.27,-POT0-140);
-for(const x of [-12,12]) potPiece(new THREE.BoxGeometry(.7,7,340),steel,x,1,-POT0-140);
-const riceM=std({color:'#581320',roughness:.38}), riceG=new THREE.BoxGeometry(3.6,1.5,7.6);
+const broth=ctex(512,512,(c,w,h)=>{
+  c.fillStyle='#ad2608'; c.fillRect(0,0,w,h);
+  for(let i=0;i<445;i++){
+    const x=fleck()*w, y=fleck()*h, r=2+fleck()**5*38;
+    c.fillStyle=i%3?'#ffa11b66':'#78140760';
+    c.strokeStyle='#ffc33560'; c.lineWidth=1.2;
+    for(const dx of [0,x<w/2?w:-w]) for(const dy of [0,y<h/2?h:-h]){
+      c.beginPath(); c.ellipse(x+dx,y+dy,r,r*.72,x,0,7); c.fill(); c.stroke();
+    }
+  }
+},true);
+broth.repeat.set(2.45,2.45);
+const soup=potPiece(new THREE.CircleGeometry(21,64).rotateX(-Math.PI/2),
+  std({map:broth,bumpMap:broth,bumpScale:.15,roughness:.28}),0,-.8,0);
+soup.receiveShadow=true;
+const bamboo=std({color:'#bd6230'}), steel=std({color:'#8294ae',metalness:.78,roughness:.25,side:THREE.DoubleSide});
+const sticks=[4,4.7].map(x=>potPiece(new THREE.BoxGeometry(.62,.55,42),bamboo,x,-.27,0));
+// 鏡頭始終靠近鍋中心，食材留在各自的世界座標。
+const wall=potPiece(new THREE.CylinderGeometry(22,19,7,64,1,true),steel,0,1,0);
+const rim=potPiece(new THREE.TorusGeometry(22,.48,8,64).rotateX(Math.PI/2),steel,0,4.5,0);
+const ring=potPiece(new THREE.TorusGeometry(20.4,.12,6,64).rotateX(Math.PI/2),steel,0,.8,0);
+function morsel(base,spot){
+  const map=ctex(256,256,(c,w,h)=>{
+    c.fillStyle=base;c.fillRect(0,0,w,h);
+    for(let i=0;i<1250;i++){
+      c.beginPath();c.ellipse(fleck()*w,fleck()*h,1+fleck()*3,1.5,fleck()*6,0,7);
+      c.fillStyle=i%3?spot:'#40160955';c.fill();
+    }
+  });
+  return std({map,bumpMap:map,bumpScale:.065,roughness:.46});
+}
+const riceM=morsel('#4d1020','#bb604c99'), meatM=morsel('#daad72','#87563080');
+const riceG=new THREE.BoxGeometry(3.6,1.5,7.6);
 const meatG=new THREE.SphereGeometry(1,20,12);
 for(let i=0;i<10;i++){
   const d=POT0+3+i*22;
-  const m=potPiece(i%2?riceG:meatG,i%2?riceM:ballM,0,i%2?-.75:-1.25,-d);
+  const m=potPiece(i%2?riceG:meatG,i%2?riceM:meatM,0,i%2?-.75:-1.25,-d);
   if(!(i%2)) m.scale.set(2.1,1.25,4.4);
-  pads.push({m,d,base:[0,-1.5,1.4,0,1.55,-1.5][i%6]});
+  m.receiveShadow=true;
+  const wake=potPiece(foamG,foamM,0,-.76,-d);
+  wake.scale.set(1.68,1,3.35);
+  pads.push({m,wake,d,base:[0,-1.5,1.4,0,1.55,-1.5][i%6]});
 }
+// 蔥圈、辣椒與沸泡分批畫，避免每顆都多一次繪製。
+function garnish(geometry,material,count){
+  const batch=new THREE.InstancedMesh(geometry,material,count);
+  batch.frustumCulled=false; pot.add(batch); return batch;
+}
+const steam=garnish(new THREE.PlaneGeometry(4,6),bas({map:lampGlow,color:'#fff6ed',transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending}),26);
+const onion=garnish(new THREE.TorusGeometry(.34,.105,5,12),std({color:'#75b934'}),24);
+const chili=garnish(new THREE.ConeGeometry(.38,2.5,8),std({color:'#b00011',roughness:.26}),12);
+const bubble=garnish(new THREE.SphereGeometry(1,9,6),std({color:'#ffae35',roughness:.12}),110);
+const garnishPose=new THREE.Object3D();
+const garnishes=[];
+for(const batch of [onion,chili]) for(let i=0;i<batch.count;i++){
+  garnishPose.position.set((i%2?1:-1)*(5.5+fleck()*11),-.66,-POT0-fleck()*250);
+  garnishPose.rotation.set(1.35+fleck()*.44,fleck()*.6,fleck()*6);
+  garnishPose.updateMatrix(); garnishes.push({batch,i,pose:garnishPose.matrix.clone()});
+}
+const boilPose=new THREE.Matrix4();
 let scald=0, landings=0, splashes=0;
 function drift(){
+  wall.position.z=rim.position.z=ring.position.z=-s-9;
+  soup.position.z=sticks[0].position.z=sticks[1].position.z=wall.position.z;
+  broth.offset.y=s*2.45/42+time*.055; broth.offset.x=Math.sin(time)*.018;
+  for(const {batch,i,pose} of garnishes){
+    pose.elements[14]=-s+6-((i*7.31-s)%28+28)%28;
+    batch.setMatrixAt(i,pose);
+  }
+  onion.instanceMatrix.needsUpdate=chili.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<bubble.count;i++){
+    const r=.35*((time*1.55+i*.39)%1);
+    bubble.setMatrixAt(i,boilPose.makeScale(r,r,r).setPosition(16*Math.sin(i*43),-.78,-s+5-((i*7.1-s)%27+27)%27));
+  }
+  bubble.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<steam.count;i++){
+    const t=(time*.52+i*.39)%1, r=Math.sin(t*Math.PI);
+    steam.setMatrixAt(i,boilPose.makeScale(r,r,r).setPosition(14*Math.sin(i*13+t*.12),t*6-1,-s-9-i%18));
+  }
+  steam.instanceMatrix.needsUpdate=true;
   for(const p of pads){
     p.m.position.x=p.base+.72*Math.sin(time*2.6+p.d);
-    if(p.food.on && dash<=0) p.food.o.position.x=p.food.x=p.m.position.x;
+    p.m.visible=p.wake.visible=p.d-s<34 && p.d-s>-15;
+    p.wake.position.x=p.m.position.x;
+    p.wake.scale.x=1.68+.12*Math.sin(time*5+p.d);
+    if(p.food.on && (dash<=0 || p.d-s>=12)) p.food.o.position.x=p.food.x=p.m.position.x;
   }
 }
 function potStep(){
@@ -459,7 +527,7 @@ function potStep(){
   }
   splashes++; scald=.32; vy=8; y=.001; jumps=1; combo=0;
   noise(.18,3600,520,.12); sfx.boing();
-  if(splashes===1) pop('好燙！空中再跳！');
+  if(splashes===1) $('bn2').textContent='好燙！空中還能再跳一次';
   for(let i=0;i<10;i++) puff(x,0,-s,i%2?'#ff8022':'#ffeb98',rnd(-5,5),rnd(2,7),2,.48,.58,12);
 }
 function buildLevel() {
@@ -769,7 +837,8 @@ function update(dt) {
     let ns = 0; for (let i = 0; i < SECS.length; i++) if (s >= SECS[i][0]) ns = i;
     if (ns !== sec) { sec = ns; $('bn1').textContent = SECS[ns][1]; $('bn2').textContent = SECS[ns][2]; $('banner').classList.add('on'); clearTimeout(popT); popT = setTimeout(() => $('banner').classList.remove('on'), 3200); }
     const h = $('hint');
-    if (hintStep === 0 && runT > 1.6) { hintStep = 1; h.classList.add('big'); h.innerHTML = '<i>👆</i>點一下或往上滑：跳！'; }
+    if (inPot(s)) { h.style.opacity=0; hintStep=3; }
+    else if (hintStep === 0 && runT > 1.6) { hintStep = 1; h.classList.add('big'); h.innerHTML = '<i>👆</i>點一下或往上滑：跳！'; }
     else if (hintStep === 1 && y > 0.4) { hintStep = 1.5; hintT = runT; h.innerHTML = '<i>👆</i>在空中再跳一次：二段跳'; }
     else if (hintStep === 1.5 && (jumps >= 2 || runT - hintT > 6)) { hintStep = 2; h.classList.remove('big'); h.style.opacity = 0; }
     else if (hintStep === 2 && gasv >= 30 && runT > 9 && runT - hintT > 2) { hintStep = 3; h.textContent = '按「衝」：放屁加速，什麼都撞得開'; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 4500); }
@@ -804,20 +873,22 @@ const SAY = ['汪汪——！', '等等我啦！', '不要亂吃！', '那不是
 function place(dt) {
   const pz = -s, onTop = st === 'push' || st === 'done', title = st === 'title', run = st === 'run';
   const pipe = inPipe(s) && (run || st === 'hop'), space = inSpace(s) && run, hot = run && inPot(s), night = run && s >= 300 && s < BOBA0, mode = pipe ? 1 : space ? 2 : night ? 3 : hot ? 4 : 0;
-  if (space) { const e = clamp(Math.min(s - SPACE0, SPACE1 - s) / 60, 0, 1); uBend.value.set(0.0016 * Math.sin((s - SPACE0) / 58) * e, (-0.0011 + 0.0013 * Math.sin((s - SPACE0) / 44)) * e); }
+  if (hot) uBend.value.set(0,0);
+  else if (space) { const e = clamp(Math.min(s - SPACE0, SPACE1 - s) / 60, 0, 1); uBend.value.set(0.0016 * Math.sin((s - SPACE0) / 58) * e, (-0.0011 + 0.0013 * Math.sin((s - SPACE0) / 44)) * e); }
   else if (pipe) { const e = clamp(Math.min(s - PIPE0, PIPE1 - s) / 50, 0, 1); uBend.value.set(0.0013 * Math.sin((s - PIPE0) / 46) * e, 0.0009 * Math.sin((s - PIPE0) / 31 + 1) * e); }
   else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : s < SPACE0 ? Math.min(s - PIPE1, SPACE0 - s) / 12 : (s - POT1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
+  const potCut = mode !== wasPipe && (hot || wasPipe === 4);
   const pipeCut = mode !== wasPipe && (pipe || wasPipe === 1);
   if (mode !== wasPipe) { const from = wasPipe; wasPipe = mode; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    S.background = pipe ? pipeBg : space ? spaceBg : night || hot ? dusk : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : space ? '#140a30' : hot ? '#ffb576' : night ? '#924767' : FOG); S.fog.near = pipe ? 40 : space ? 70 : hot ? 18 : 46; S.fog.far = pipe ? 200 : space ? 330 : hot ? 86 : 250; sun.intensity = pipe ? 0 : space ? 3.4 : night ? .68 : 4.2; S.environmentIntensity = night ? .14 : .35; hemi.color.set(night ? 0x999bff : 0xdfeaff); hemi.intensity = pipe ? 1.5 : space ? 1.25 : 1.0;
-    if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); pop('噗通！掉進大火鍋！'); }
+    S.background = pipe ? pipeBg : space ? spaceBg : night || hot ? dusk : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : space ? '#140a30' : hot ? '#ffb576' : night ? '#924767' : FOG); S.fog.near = pipe ? 40 : space ? 70 : hot ? 24 : 46; S.fog.far = pipe ? 200 : space ? 330 : hot ? 80 : 250; sun.intensity = pipe ? 0 : space ? 3.4 : night ? .68 : 4.2; S.environmentIntensity = night ? .14 : .35; hemi.color.set(night ? 0x999bff : 0xdfeaff); hemi.intensity = pipe ? 1.5 : space ? 1.25 : 1.0;
+    if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
     else if (run && from===4) pop('跳出鍋啦！');
     else if (run && !night && from !== 3) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
   pot.visible=hot; truck.visible=!hot;
   road.visible = walkL.visible = walkR.visible = ground.visible = mode === 0 || night; sunGlow.visible = mode === 0; tube.visible = pipe; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
   road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
   roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = 0; tubeTex.offset.y -= time * .43; uT.value = time; vortex.rotation.z = -time * 2.5;
-  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len && (hot ? inPot(-it.z) : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z)); }
+  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len && (hot ? inPot(-it.z) && dz>-30 : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z)); }
   for (const f of foods) { if (!f.on || f.s < s - 1.5) f.o.visible = false; else if (f.o.visible) {
     // 擦身而過的食物在追跑者前縮小，保留可吃到的判定。
     f.o.scale.setScalar(Math.abs(f.x-girlX)<1 && Math.abs(f.x-x)>1.25 ? clamp((f.s-s+1)/2,0,1) : 1);
@@ -828,7 +899,7 @@ function place(dt) {
   // 小發財
   const pr = clamp(s / (L - 9), 0, 1); gapPen = Math.max(0, gapPen - dt * 2.5);
   const moving = run || title;
-  if (moving) { truck.position.set(Math.sin(s / 70) * 3.2 * (1 - pr * pr * pr * pr), 0, -(s + lerp(36, 19, pr) + gapPen * (1 - pr))); if (run && Math.random() < 0.3) puff(truck.position.x - 0.9, 0.5, truck.position.z + 3.4, '#8c8c96', rnd(-0.5, 0.5), rnd(0.5, 1.5), 2, 0.5, 0.5); }
+  if (moving) { truck.position.set(Math.sin(s / 70) * 3.2 * (1 - pr * pr * pr * pr), 0, -(s + lerp(36, 19, pr) + gapPen * (1 - pr))); if (run && !hot && Math.random() < 0.3) puff(truck.position.x - 0.9, 0.5, truck.position.z + 3.4, '#8c8c96', rnd(-0.5, 0.5), rnd(0.5, 1.5), 2, 0.5, 0.5); }
   else { truck.position.x = lerp(truck.position.x, 0, Math.min(1, dt * 6)); truck.position.z = TZ; }
   if (moving && inPipe(-truck.position.z)) mapP(truck, truck.position.x, 0, truck.position.z); else { truck.rotation.z = 0; truck.position.y = 0; }
   truckIn.position.y = moving ? Math.abs(Math.sin(time * 11)) * 0.05 : 0; truckIn.rotation.z = moving ? Math.sin(time * 7) * 0.012 : 0;
@@ -868,9 +939,12 @@ function place(dt) {
     const narrow = cam.aspect < 1;
     girlX = lerp(girlX, x*.74 + (narrow ? 1.82 : 3.35), Math.min(1, dt*9));
     girlLag = lerp(girlLag, (narrow ? .65 : -.25) + (dash>0 ? .7 : 0) - y*.64, Math.min(1,dt*9));
-    if(hot){ girlX=4.35; girlLag=0; }
+    if(hot){ girlX=4.35; girlLag=0; } else if(potCut || pipeCut){ girlX=x*.74+(narrow?1.82:3.35); girlLag=-y*.64; }
     girl.position.set(title ? -1.7 : girlX, 0, pz + girlLag); girl.position.y = inBoba(s) ? .54 : 0; girlIn.rotation.set(0, title ? 0.35 : clamp((x - girlX) * -0.05, -0.3, 0.3), 0);
-  } else { const gx = 3.4, gz = TZ + TOZ + 2.2; girl.position.x = lerp(girl.position.x, gx, Math.min(1, dt * 3)); girl.position.z = lerp(girl.position.z, gz, Math.min(1, dt * 3)); girlIn.rotation.y = lerp(girlIn.rotation.y, 0.9, Math.min(1, dt * 3)); }
+  } else if(st==='hop'){
+    girl.position.set(lerp(girlX,cam.aspect<1?2.5:3.4,hopT),0,pz+lerp(girlLag,2.2,hopT));
+    girlIn.rotation.y=hopT*.9;
+  } else { const gx = cam.aspect<1 ? 2.5 : 3.4, gz = TZ + TOZ + 2.2; girl.position.x = lerp(girl.position.x, gx, Math.min(1, dt * 3)); girl.position.z = lerp(girl.position.z, gz, Math.min(1, dt * 3)); girlIn.rotation.y = lerp(girlIn.rotation.y, 0.9, Math.min(1, dt * 3)); }
   if (pipe && run) mapP(girl, girlX, 0, girl.position.z); else girl.rotation.z = 0;
   const arrived = !moving && Math.abs(girl.position.z - (TZ + TOZ + 2.2)) < 0.6, ga = run || (!moving && !arrived) ? 1 : 0;
   girlIn.position.y = ga ? Math.abs(Math.sin(gp)) * 0.1 : 0;
@@ -885,7 +959,7 @@ function place(dt) {
   else if (st === 'done') { rot(GB.armL, 0, 0, 1.9 + Math.sin(time * 9) * 0.25); rot(GB.armR, 0, 0, -1.9 + Math.sin(time * 9) * 0.25); rot(GB.foreL, 0); rot(GB.foreR, 0); rot(GB.neck, -0.3); rot(GB.head, -0.3); girlIn.position.y = Math.abs(Math.sin(time * 9)) * 0.15; }
   else { rot(GB.armL, -1.2, 0, 1.3); rot(GB.foreL, -1.6); rot(GB.armR, -1.2, 0, -1.3); rot(GB.foreR, -1.6); rot(GB.neck, -0.35); rot(GB.head, -0.2, 0, Math.sin(time * 25) * 0.03); }   // 摀臉
   rot(GB.pony1, Math.sin(gp * 2) * 0.35 * ga - 0.5 * ga * sp, 0, Math.sin(gp) * 0.4 * ga); rot(GB.pony2, Math.sin(gp * 2 - 1) * 0.4 * ga, 0, Math.sin(gp - 1) * 0.4 * ga);
-  if (run) { sayT -= dt; if (sayT <= 0) { sayT = rnd(4.5, 7.5); const e = $('gsay'); e.textContent = SAY[sayI++ % SAY.length]; e.style.left = girlX > x ? '72%' : '28%'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
+  if (run && !hot) { sayT -= dt; if (sayT <= 0) { sayT = rnd(4.5, 7.5); const e = $('gsay'); e.textContent = SAY[sayI++ % SAY.length]; e.style.left = girlX > x ? '72%' : '28%'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
 
   girlBlob.visible = !pipe; dogBlob.visible = !onTop && st !== 'hop' && !pipe; dogBlob.position.set(x, 0.04, pz); dogBlob.scale.setScalar(clamp(1 - y * 0.13, 0.35, 1) * (1 + fat * 0.3)); girlBlob.position.set(girl.position.x, girl.position.y + .04, girl.position.z); girlBlob.scale.setScalar(0.75);
   // 便便
@@ -895,18 +969,21 @@ function place(dt) {
   // 鏡頭
   let tp, tlk; const port = cam.aspect < 1, FZ = TZ + TOZ;
   if (title) { tp = [1.9, 1.5, pz - 5.4]; tlk = [0.6, port ? 2.0 : 1.2, pz]; }
-  else if (st === 'hop') { tp = [port ? -11 : -7, 2.6, FZ + 6]; tlk = [x * 0.3, (y + SEAT) * 0.5 + 0.6, (pz + FZ) * 0.5]; }
-  else if (onTop) { const d = 8.5 + H * (port ? 1.5 : 1.05); tp = [-3.4 - H * 0.25, SEAT + 0.6 + H * 0.5, FZ + d]; tlk = [0.5, SEAT * 0.75 + H * 0.5 + (port ? 0.4 : 0), FZ]; }
+  else if (st==='hop') {
+    const mid=(x+girl.position.x)*.5;
+    tp=[mid-(port?3.6:6)*hopT,4.7,pz+11.8]; tlk=[mid,1.4+y*.34,pz+1];
+  }
+  else if (onTop) { const d = 8.5 + H * (port ? 1.5 : 1.05); tp = [-3.4 - H * 0.25, SEAT + 0.6 + H * 0.5, FZ + d]; tlk = [port ? 1.3 : .5, SEAT * 0.75 + H * 0.5 + (port ? 0.4 : 0), FZ]; }
   else { const back = (port ? 10.4 : 8.7) + (dash > 0 ? 1.4 : 0); tp = [x * 0.72, (port ? 4.7 : 3.9) + y * 0.45, pz + back]; tlk = [x * 0.8, 1.2 + y * 0.28, pz - 12];
     if (pipe) { mapP(_o, tp[0], tp[1] * 0.85, 0); tp[0] = _o.position.x; tp[1] = _o.position.y; const a = _o.rotation.z; mapP(_o, tlk[0], tlk[1], 0); tlk[0] = _o.position.x; tlk[1] = _o.position.y; camUp = lerp(camUp, a, Math.min(1, dt * 8)); } else camUp = lerp(camUp, 0, Math.min(1, dt * 6)); }
-  const potCut = hot && s-POT0<v*dt+.01 || !hot && s>=POT1 && s-POT1<v*dt+.01;
-  if(hot){ tp=[.65,8+y*.3,pz+(port?15:11)]; tlk=[.65,-1,pz-9]; }
+  if(hot){ tp=[.65,8+y*.3,pz+(port?14:11)]; tlk=[.65,-1,pz-9]; }
   if (pipeCut) camUp = pipe ? x*.8/4.6 : 0;
   cam.up.set(-Math.sin(camUp), Math.cos(camUp), 0);
 
   const k = title || pipeCut || potCut || (run && runT<=dt) ? 1 : Math.min(1,dt*(run ? 9 : st==='hop' ? 5 : 2.6));
-  camP.x = lerp(camP.x, tp[0], k); camP.y = lerp(camP.y, tp[1], k); camP.z = run ? tp[2] : lerp(camP.z, tp[2], k);
-  camL.x = lerp(camL.x, tlk[0], k); camL.y = lerp(camL.y, tlk[1], k); camL.z = run ? tlk[2] : lerp(camL.z, tlk[2], k);
+  const follow = run || st==='hop';
+  camP.x = lerp(camP.x, tp[0], k); camP.y = lerp(camP.y, tp[1], k); camP.z = follow ? tp[2] : lerp(camP.z, tp[2], k);
+  camL.x = lerp(camL.x, tlk[0], k); camL.y = lerp(camL.y, tlk[1], k); camL.z = follow ? tlk[2] : lerp(camL.z, tlk[2], k);
   cam.position.copy(camP); if (shake > 0) { cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; } cam.lookAt(camL);
   if (run) cam.rotation.z += clamp((tx - x) * -0.012, -0.05, 0.05) + uBend.value.x * -40;
   const tf = (port ? 68 : 56) + (dash > 0 ? 10 : 0); if (Math.abs(cam.fov - tf) > 0.1) { cam.fov = lerp(cam.fov, tf, Math.min(1, dt * 5)); cam.updateProjectionMatrix(); }
