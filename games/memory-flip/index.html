@@ -18,9 +18,469 @@
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
 <script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
 <script src="../../lang/score/zh-Hant.js"></script>
-<script src="lang/zh-Hant.js?v=1"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=2"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('memory-flip')) {
+MGI18N.add('memory-flip', 'zh-Hant', {
+  "title": "大獎呢？｜戳戳樂從來沒有人戳到大獎",
+  "description": "放學後的戳戳樂，從來沒有人戳到大獎。記住位置，盯緊老闆的手，他偷藏大獎的時候，當場抓住他。",
+  "siteName": "巷口電動間",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "canvasLabel": "大獎呢，戳戳樂記憶小遊戲。先記住大獎在哪一格，看老闆的手把格子換來換去，再戳下去。老闆偷拿大獎時要按抓",
+  "pause.resume": "繼續",
+  "pause.again": "重來",
+  "pause.soundOn": "聲音開",
+  "pause.soundOff": "聲音關",
+  "pause.quit": "回標題",
+  "item.robot.n": "鐵皮機器人",
+  "item.robot.s": "會走。往桌子外面走。",
+  "item.doll.n": "紙娃娃",
+  "item.doll.s": "換了衣服還是很平。",
+  "item.pog.n": "尪仔標",
+  "item.pog.s": "背面有前任主人的名字。",
+  "item.band.n": "橡皮筋一條",
+  "item.band.s": "一條。就一條。",
+  "item.nut.n": "一顆花生",
+  "item.nut.s": "殼是空的，省得你剝。",
+  "item.candy.n": "過期的糖",
+  "item.candy.s": "過期三年，比較入味。",
+  "item.spring.n": "彩虹彈簧",
+  "item.spring.s": "三分鐘後會打結。",
+  "item.ring.n": "骷髏戒指",
+  "item.ring.s": "會發光，也會染綠手指。",
+  "item.roach.n": "塑膠蟑螂",
+  "item.roach.s": "希望是塑膠的。",
+  "item.car.n": "小汽車",
+  "item.car.s": "四個輪子，三個會轉。",
+  "item.cracker.n": "鞭炮糖",
+  "item.cracker.s": "不會炸，會黏牙。",
+  "item.note.n": "神秘紙條",
+  "item.note.s": "「我兒子也沒抽到過。」",
+  "item.marble.n": "彈珠",
+  "item.marble.s": "裡面有宇宙，外面有口水。",
+  "item.copter.n": "竹蜻蜓",
+  "item.copter.s": "飛上屋頂就是屋頂的了。",
+  "item.whistle.n": "哨子",
+  "item.whistle.s": "今晚全家都會後悔。",
+  "item.top.n": "陀螺",
+  "item.top.s": "轉得比你的成績穩。",
+  "item.balloon.n": "破氣球",
+  "item.balloon.s": "省去吹的時間。",
+  "item.sticker.n": "閃亮貼紙",
+  "item.sticker.s": "貼一秒，撕三天。",
+  "item.yoyo.n": "溜溜球",
+  "item.yoyo.s": "下去了，沒有上來。",
+  "item.watch.n": "塑膠手錶",
+  "item.watch.s": "一天很準，準兩次。",
+  "item.soap.n": "泡泡水",
+  "item.soap.s": "聞起來像洗碗精。",
+  "item.sock.n": "一隻襪子",
+  "item.sock.s": "另一隻是老闆在穿。",
+  "item.button.n": "一顆釦子",
+  "item.button.s": "老闆的襯衫少一顆。",
+  "item.plane.n": "紙飛機",
+  "item.plane.s": "拆開是別人的考卷。",
+  "item.duck.n": "塑膠鴨",
+  "item.duck.s": "捏它，它會嘆氣。",
+  "item.again.n": "再來一次",
+  "item.again.s": "這是全店最誠實的獎。",
+  "item.oar.n": "大槳",
+  "item.oar.s": "木字底，沒有寫錯。",
+  "item.teeth.n": "老闆的假牙",
+  "item.teeth.s": "還是溫的。還會咬人。",
+  "jack.bigdoll.n": "比人還大的娃娃",
+  "jack.bigdoll.s": ["是老闆的午睡枕頭。","口水還沒乾。"],
+  "jack.rc.n": "遙控飛機",
+  "jack.rc.s": ["只有遙控器。","飛機另外賣。"],
+  "jack.bike.n": "變速腳踏車",
+  "jack.bike.s": ["先給車鈴，其他的明年來拿。"],
+  "jack.box.n": "神秘大箱",
+  "jack.box.s": ["裡面有小箱。","小箱裡面沒有。"],
+  "jack.tv.n": "彩色大電視",
+  "jack.tv.s": ["紙箱做的。","你要自己進去演。"],
+  "jack.gold.n": "純金項鍊",
+  "jack.gold.s": ["是巧克力。","已經融了。"],
+  "jack.rocket.n": "太空火箭",
+  "jack.rocket.s": ["水管加膠帶。","老闆說飛過一次。"],
+  "jack.abacus.n": "鎮店之寶",
+  "jack.abacus.s": ["老闆的算盤，難怪每次多算。"],
+  "levels.n": "阿伯的攤子",
+  "levels.sub": "放學後，校門口。假髮很可疑。",
+  "levels.who": "阿伯",
+  "levels.n.2": "換他太太顧攤",
+  "levels.sub.2": "手比較快。頭髮裡面很深。",
+  "levels.who.2": "太太",
+  "levels.n.3": "夜市三隻手",
+  "levels.sub.3": "他只有兩隻手。圍裙裡還有一隻。",
+  "levels.who.3": "老闆",
+  "levels.n.4": "柑仔店祖師爺",
+  "levels.sub.4": "開店一百年，沒有送出過一個大獎。",
+  "levels.who.4": "祖師爺",
+  "say.hi": [["來喔，一次五元。","看好喔，大獎有在裡面。","我做生意，最老實。","上次有人戳到。上次。","最後一盤，我要回家看戲。"],["我先生太笨，換我。","小朋友，眼睛睜大一點。","我手很慢啦。騙你的。","功課寫完沒？","大獎？我聽過。"],["來喔來喔，兩手空空！","帥哥，隨便戳，隨便沒有。","我圍裙裡沒有人。","今天最後一天，天天最後一天。","這盤保證有，保證書也有。"],["百年老店，百年沒送。","大獎？那是傳說。","老夫手裡，格子有靈性。","你阿公當年也沒戳到。","心誠則靈，不靈再五元。"]],
+  "say.mix": [["我整理一下。","格子歪歪的，我看不慣。","這樣比較好看。","沒有在換啦，換氣而已。","你看，都一樣嘛。"],["擦一下灰塵。","這叫收納，學校沒教喔？","眨眼啊，沒關係。","我洗碗也是這個速度。","跟得上算你厲害。"],["手在哪裡？在這裡！","左邊右邊，都是上面。","喔，好燙好燙。","我平常炒麵也這樣。","看清楚喔，看不清楚喔。"],["乾坤大整理！","格子自己想走的。","心亂，格子才亂。","老夫一百年沒停過。","你看到的，都是昨天的。"]],
+  "say.tell": [["哈……鼻子癢。","嗯？沒事沒事。","今天花粉很多。"],["唉呦，手好乾。","我數一下錢喔。"],["～嘘嘘嘘～","今天月亮好圓喔。"],["嗯……老夫想想。","鬍子打結了。"]],
+  "say.got": [["這個……這個是我掉的。","它自己黏上來的！","我在幫你保管啦。","這是手，不是獎。","啊？大獎喔？哪裡？"],["我拿去洗一下而已！","這是我的髮夾。","我怕它著涼。","我先生叫我拿的。"],["不是我，是圍裙！","小孩子不懂事，我也是。","那是我第三隻手。","孫子，不是說好不要動？"],["老夫……測試你的。","百年來你是第一個。","這是鬍子長出來的。","法術失靈，下次改進。"]],
+  "say.search": ["大獎呢？在這裡！","假裝沒事喔？","搜到了！"],
+  "say.no": [["小朋友不要亂講話。","我鼻子癢不行喔？","講話要有證據。","你老師姓什麼？"],["你說誰偷拿？再說一次。","我這個人最老實。","沒禮貌，叫阿姨。","你媽媽電話幾號？"],["冤枉啊大人！","我兩隻手都在這裡。","喊抓要先付五元。","圍裙裡沒有人啦！"],["無憑無據，罰一枚。","放肆，罰一枚。","老夫清清白白。"]],
+  "say.blank": [["銘謝惠顧。這張也很漂亮。","差一點點。差十一格。","下一個一定中。","收集十張，沒有用。","唉呦，好可惜喔。嘻。"],["謝謝你，真的謝謝。","這張可以當書籤。","再戳啊，阿姨等你。","手氣不錯，沒中。"],["銘謝惠顧！給他掌聲！","哇，空的，好幸運！","恭喜，離大獎更遠了。","這格我也沒看過有。"],["空即是有。","老夫早就知道。","銘謝惠顧，此為天意。","再戳，再悟。"]],
+  "say.prize": [["哇，好東西！我也想要。","這個很貴，進價兩角。","中了中了，快回家。"],["好好珍惜，不能退。","這個我兒子小時候玩過。","開心了吧？可以走了。"],["中獎啦！小獎啦！","給你給你，別跟別人說。","這個原價一百，誰會買。"],["拿去，緣分。","小確幸，也是幸。"]],
+  "say.bite": ["啊，我的假牙！","小心，它還沒吃飯。","還我，我等等要啃甘蔗。"],
+  "say.oar": ["是大槳啊，有寫錯嗎？","划船用的，很大。","木字底，國語要加強。"],
+  "say.again": ["再來一次，我最恨這張。","唉，誰放進去的。"],
+  "say.set": ["一套！算你會收。","湊齊了喔？退你銅板。","好啦好啦，集滿退錢。"],
+  "say.gone": ["咦？怎麼會這樣？","大獎它……出國了。","這不是我寫的。"],
+  "say.imp": [["快一點，後面還有人。","不戳我要整理囉。"],["水餃要煮破了，快點。","想那麼久，考試也沒有。"],["老闆的手很癢喔。","後面排到廁所了啦。"],["光陰似箭，手也是。","不戳？格子要走了。"]],
+  "say.look": ["你看，後面有飛機！","啊！有飛碟！","你的考卷在飛！"],
+  "say.back": ["不看！","我才不看！","騙人！","少來！"],
+  "say.lose": [["怎麼可能……我有藏啊。","那是我午睡要用的！","我的大獎！我的！"],["你運氣好，只有運氣好。","回去不要跟別人講。","這個要寫字據喔。"],["音樂停！有人中大獎！","孫子，我們準備跑。","我要去隔壁攤哭一下。"],["百年招牌，碎了。","老夫要閉關了。","這孩子……會被我記住。"]],
+  "say.fail": [["沒錢囉？明天再來。","回家吃飯，乖。"],["沒銅板了？找阿公。","慢走，不送。真的不送。"],["謝謝老闆！你才是老闆！","銅板都姓我了。"],["你的銅板，與老夫有緣。","百年紀錄，繼續。"]],
+  "say.hit": ["我是老人家耶！","眼睛！眼睛！","我頭髮剛弄好！","我會報警喔！","我要跟你媽講！","停！我投降！","咕嚕咕嚕咕嚕。","衣服只有這一件！"],
+  "say.miss": ["打不到。","嘻嘻。"],
+  "say.good": [["這個！","是這格啦！","我有看到！","相信我一次！"],["那個，在走路的那個！","它在這裡！","我沒有眨眼喔！","戳它！快點！"]],
+  "say.lie": [["這個！絕對是！","老闆人很好，戳這個。","這格香香的。","我拿人格保證。"],["嗯……這格好甜。","真的啦，舔舔。","老闆說是這格。","戳這個，不要問。"]],
+  "say.where": ["大獎呢？","欸，大獎呢？","老闆，大獎呢？"],
+  "say.cover": ["大獎還在啊，嘻。","沒有人偷拿喔。","老闆是好人。"],
+  "say.kidwin": ["哇！！！","你是神！","借我玩！"],
+  "say.kidbad": ["啊……","我就說吧。","好慘喔。"],
+  "say.agong": ["阿公：再戳，我支持你。","阿公：錢從鐵罐拿的。","阿公：別跟阿嬤講。","阿公：我當年也沒戳到。","阿公：幫我報仇。"],
+  "fine": ["大獎保證有放進去過","大獎以老闆手上為準","戳到不能退 沒戳到更不能退","本店一律誠實 週二公休","圖片僅供參考 獎品也是","銘謝惠顧張數充足","眨眼造成的損失恕不負責","大獎限量一個 限量看一眼"],
+  "ranks": "大獎終結者",
+  "ranks.2": "小小鑑識科",
+  "ranks.3": "老闆的惡夢",
+  "ranks.4": "百年第一人",
+  "ranks.5": "銘謝惠顧收藏家",
+  "ranks.6": "紙箱裡的偵探",
+  "ranks.7": "亂講話小朋友",
+  "ranks.8": "對的事情會做成套",
+  "ranks.9": "被假牙咬過的人",
+  "ranks.10": "划船隊新生",
+  "ranks.11": "眼睛不會被騙",
+  "ranks.12": "糖果證人受害者",
+  "ranks.13": "射擊課代表",
+  "ranks.14": "大獎搬運工",
+  "ranks.15": "只花了一點點",
+  "ranks.16": "老闆的長期飯票",
+  "ranks.17": "差一格先生",
+  "teach.win": ["請把大娃娃帶回家，教室放不下。","觀察力很好，請用在黑板上。","聽說你讓老闆哭了。做得好……不對，不可以。","老師戳了二十年沒中。放學後來找我。","上課也請這樣盯著老師的手。"],
+  "teach.lose": ["零用錢請拿去吃早餐。","今天數學教機率。你好像請假。","「銘謝惠顧」不能當作業交。","老師也沒中過，請節哀。","記得老闆的手，忘記帶課本。"],
+  "teach.wrong": ["老闆打來學校，說你亂喊抓。","懷疑別人要有證據，像老師這樣。"],
+  "teach.hell": ["祖師爺的事，學校管不到。","老師查過了，這個人不存在。"],
+  "parent": [["看過了。大獎在哪？","爸"],["已打。打電話。","媽"],["是我給的錢，不要罵他。","阿公"],["我沒有簽這個。","媽"],["家長有事，我替他簽。","我自己"],["請問那攤明天幾點擺？","爸"],["娃娃很好睡。","阿嬤"],["老師好，我是他家的狗。","汪"]],
+  "guns.n": "水槍",
+  "guns.d": "漏水，一半射到自己",
+  "guns.n.2": "橡皮筋彈弓",
+  "guns.d.2": "終於湊到第二條",
+  "guns.n.3": "痱子粉",
+  "guns.d.3": "射到的人會變香",
+  "guns.n.4": "水球",
+  "guns.d.4": "阿嬤的塑膠袋做的",
+  "itemArt": "大王",
+  "itemArt.2": "一元",
+  "itemArt.3": "轉",
+  "itemArt.4": "泡",
+  "itemArt.5": "52",
+  "itemArt.6": "再來",
+  "itemArt.7": "一次",
+  "itemArt.8": "大槳",
+  "itemArt.9": "Z",
+  "itemArt.10": "？",
+  "itemArt.11": "神秘",
+  "itemArt.12": "演",
+  "itemArt.13": "福",
+  "ticket": "大獎",
+  "bossArt": "福氣",
+  "bossArt.2": "兩手空空",
+  "bossArt.3": "讚",
+  "bossArt.4": "戳",
+  "covArt": "戳",
+  "blankart": "銘謝",
+  "blankart.2": "惠顧",
+  "iouart": "大獎",
+  "iouart.2": "先借一下",
+  "coinArt": "5",
+  "strip": ["一包五元","抽抽樂","口香糖","玩具槍","跳跳糖","橡皮糖"],
+  "sceneArt": ["嚴禁購買校外零食"],
+  "sceneArt.2": ["放學","快樂"],
+  "sceneArt.3": ["好學生 不亂跑"],
+  "sceneArt.4": ["老師正在看著你"],
+  "sceneArt.5": ["今日公休","（沒有啦）"],
+  "sceneArt.6": "宜藏",
+  "sceneArt.7": ["烤香腸","射氣球","地瓜球","撈金魚","木瓜牛奶","臭豆腐","套圈圈","蚵仔煎"],
+  "sceneArt.8": "夜",
+  "sceneArt.9": "心",
+  "sceneArt.10": "不",
+  "sceneArt.11": "誠",
+  "sceneArt.12": "靈",
+  "jar": ["酸梅","金柑糖","彈珠","軟糖","沙士糖","鹹餅"],
+  "startAct": "整盤轉半圈！",
+  "startAct.2": ["借放一下報紙。","哎呀，報紙飛過來。","我看一下頭條。"],
+  "startAct.3": ["啊，跳電。","省電，愛地球。","誰關燈？我啦。"],
+  "startAct.4": ["擦一下而已。","有灰塵，我擦擦。"],
+  "pokeIt": "啵！",
+  "pokeIt.2": ["嘻，糖真好吃。","啊，我看錯了。","我是說左邊啦。"],
+  "pokeIt.3": "新的！",
+  "pokeIt.4": "銅板還你",
+  "pokeIt.5": "咬走一枚！",
+  "pokeIt.6": "湊成一對！",
+  "pokeIt.7": "湊成一套！",
+  "pokeIt.format": "退你 {back} 枚",
+  "pokeIt.8": "再一個就一套！",
+  "broke": "阿公：等一下！我這裡有！",
+  "grab": "亂抓，罰一枚！",
+  "shotStep": "+10",
+  "toshoot": "不要啦！",
+  "skyDraw": "功課寫完沒？",
+  "skyDraw.2": "炒菜鍋蓋",
+  "skyDraw.3": "數學",
+  "skyDraw.4": "37",
+  "skyDraw.5": "他在後面換！點一下，不看！",
+  "status.format": "第 {count} 盤，心誠則靈",
+  "status.format.2": "第 {count} 盤，共 {rounds} 盤",
+  "status.format.3": "記住大獎！{count}",
+  "status": "回來！他在換了！",
+  "status.2": "看不到也要看",
+  "status.3": ["盯好大獎，他要換了","盯緊她的手","三隻手都要盯","用心眼看"],
+  "status.4": "再不戳，又要換了！",
+  "status.5": "戳！一格一枚銅板",
+  "status.6": "銅板用完了",
+  "status.7": "戳戳樂 一次五元",
+  "blockDraw": "頭條日報",
+  "blockDraw.2": "發行量：一份",
+  "blockDraw.3": "戳戳樂大獎，還是沒人中",
+  "kidsDraw": "在偷吃糖",
+  "gunArt": "香",
+  "hud.format": "第 {count} 盤",
+  "hud": "中",
+  "hud.format.2": "得意 {score}",
+  "hud.format.3": "抓 ×{search}",
+  "tutor": "他偷拿大獎！快點他的手！",
+  "playDraw": "緊急出口",
+  "button.memo": "記好了！",
+  "playDraw.2": "不看！",
+  "playDraw.3": "搜老闆！",
+  "playDraw.4": "抓！",
+  "playDraw.format": "+{n} 枚",
+  "playDraw.5": "沒銅板了",
+  "playDraw.6": "大獎一直在他身上",
+  "playDraw.7": "大獎在這裡啦！",
+  "sideKids": ["快點啦，要上課了。","我就說他有假髮。","我戳三年了。","借我五元。","大獎長怎樣？","他昨天也是這樣說。"],
+  "bustDraw": "抓到了！",
+  "bustDraw.2": "搜到了！",
+  "bustDraw.3": "人贓俱獲，得意 ×2",
+  "bustDraw.locations": ["假髮裡","頭髮裡","圍裙裡","鬍子裡"],
+  "bustDraw.format": "藏在{count}",
+  "bustDraw.4": "點一下，換你動手",
+  "shootDraw": "戳戳樂 一次五元",
+  "shootDraw.2": "點他！點他！",
+  "shootDraw.format": "命中 {rh}",
+  "winDraw": "大獎！",
+  "winDraw.2": "？",
+  "winDraw.3": "打開來看看……",
+  "winDraw.4": "新的！",
+  "winDraw.format": "當場抓到　得意 +{winV}",
+  "winDraw.format.2": "搜身搜到　得意 +{winV}",
+  "winDraw.format.3": "第一戳就中！　得意 +{winV}",
+  "winDraw.format.4": "戳中了　得意 +{winV}",
+  "titleScene": "戳戳樂 一次五元",
+  "tsay": ["我背後？/沒有東西。","那格有/灰塵啦。","大獎？/什麼大獎？","小朋友，/先回家吧。"],
+  "title.logo": "大獎呢？",
+  "title.format": "先撐過「{n}」",
+  "title.format.2": "最遠第 {count} 盤　得意 {bs}",
+  "title.format.3": "最佳 得意 {bs}",
+  "title.2": "還沒有紀錄",
+  "title.3": "還沒開",
+  "title.4": "五元，開戳！",
+  "button.home": "回電動間",
+  "title.format.4": "獎品 {count}/{length}",
+  "title.5": "聲音開",
+  "title.6": "聲音關",
+  "titleSide": ["在他背後啦！","他假髮在動！","老闆！後面！","我三年級就知道了。","娃娃露出來了。","戳下去！"],
+  "book.logo": "獎品簿",
+  "book": "大獎",
+  "book.2": "還沒中過的大獎",
+  "book.3": "還沒戳到",
+  "book.4": "去戳就有，也可能沒有。",
+  "book.format": "{c} 種",
+  "book.5": "帶著",
+  "book.6": "換這個",
+  "book.7": "解鎖",
+  "button.back": "回標題",
+  "result": "大獎在哪裡",
+  "result.2": "家庭聯絡簿",
+  "result.format": "三年二班　第 {no} 次",
+  "result.3": "今天在學校外面花了",
+  "result.format.2": "{count} 元",
+  "result.4": "戳了幾格",
+  "result.format.3": "{poke} 格，謝謝 {blank} 張",
+  "result.5": "大獎",
+  "result.format.4": "中了 {round} 盤",
+  "result.6": "五盤全中",
+  "result.format.5": "中了 {round} 盤，共五盤",
+  "result.7": "抓老闆",
+  "result.format.6": "抓到 {search} 次，亂喊 {wrong} 次",
+  "result.format.7": "抓到 {search} 次",
+  "result.format.8": "亂喊 {wrong} 次",
+  "result.8": "沒有抓",
+  "result.9": "得意程度",
+  "result.format.9": "（剩下 {left} 枚銅板 ×20）",
+  "result.10": "戰利品",
+  "result.11": "一手的紙屑",
+  "result.12": "今日綽號",
+  "result.13": "老師的話",
+  "result.14": "家長的話",
+  "result.15": "家長簽名",
+  "result.16": "新紀錄！",
+  "result.format.10": "最佳 得意 {count}",
+  "result.format.11": "獎品簿 +{newN}",
+  "result.17": ["丙","乙","甲","甲上"],
+  "result.18": ["乙","甲","甲上","優"],
+  "result.19": "丙",
+  "result.20": "丁",
+  "result.format.12": "下一攤開了：{open}",
+  "result.21": "再戳一次",
+  "result.22": "不服，再戳",
+  "button.quit": "回標題",
+  "button.nextL": "下一攤",
+  "result.format.13": "獎品 {count}/{length}",
+  "frame": "老闆去洗手",
+  "frame.format": "第 {count} 盤　他會不會偷看，不知道",
+  "onDown": "等他換完",
+  "locked": "？？？",
+  "calendar.day": "22",
+  "book.hidden": "？"
+});
+}
+</script>
 <script>MGI18N.apply()</script>
-<script src="game.js?v=7"></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=8" onerror="showLoadError()"></script>
 </body>
 </html>
