@@ -56,6 +56,7 @@ THE SOFTWARE.
   #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ffd21e; border-radius: 6px; }
   #mark { position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); font-size: 24px; }
   #goal { position: absolute; top: 50%; right: -16px; transform: translate(0, -55%); font-size: 24px; }
+  #dist { width: max-content; }
   #dist small { display: block; font-size: 12px; margin-top: 6px; }
   #dist b { font-size: 24px; line-height: 1.05; }
   #time { font-size: 15px; margin-top: 34px; position: absolute; right: 2px; }
@@ -147,6 +148,7 @@ THE SOFTWARE.
 
 <script type="module">
 import * as THREE from './lib/three.module.min.js';
+import { mergeGeometries } from './lib/addons/BufferGeometryUtils.js';
 import { GLTFLoader } from './lib/addons/GLTFLoader.js';
 import { RoomEnvironment } from './lib/addons/RoomEnvironment.js';
 import { addFur } from './fur.js';
@@ -369,7 +371,7 @@ function pour(){
   const recede=ease(BOBA1-60,BOBA1+7);
   river.position.y=.34-.12*recede;
   drain.visible=s>BOBA1-115 && s<BOBA1+22;
-  if(inBoba(s)) riverTex.offset.y=time*.17+recede*.48;
+  riverTex.offset.y=time*.17+recede*.48;
 }
 const strawM = std({ color: '#ff5f8a', roughness: 0.3 });
 for (let s = BOBA0 + 20, i = 0; s < BOBA1 - 10; s += 46, i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 20, 12), strawM); const sd = i % 2 ? 1 : -1; m.position.set(sd * 9.5, 6, -s); m.rotation.set(0.3, 0, sd * -0.45); put(m, -s); }
@@ -649,12 +651,14 @@ soup.receiveShadow=true;
 const bamboo=std({color:'#bd6230'}), steel=std({color:'#8294ae',metalness:.78,roughness:.25,side:THREE.DoubleSide});
 const rimCut=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
 steel.clippingPlanes=[rimCut];
-const sticks=[4,4.7].map(x=>potPiece(new THREE.BoxGeometry(.62,.55,70),bamboo,x,-.27,0));
-// 鏡頭始終靠近鍋中心，食材留在各自的世界座標。
-const wall=potPiece(new THREE.CylinderGeometry(22,19,7,64,1,true),steel,0,1,0);
-const rim=potPiece(new THREE.TorusGeometry(22,.48,8,64).rotateX(Math.PI/2),steel,0,4.5,0);
-const ring=potPiece(new THREE.TorusGeometry(20.4,.12,6,64).rotateX(Math.PI/2),steel,0,.8,0);
-for(const m of [wall,rim,ring]) m.scale.z=1.68;
+// 鍋壁和兩圈鋼邊一起移動，筷子也共用一次繪製。
+const sticks=potPiece(mergeGeometries([4,4.7].map(x=>new THREE.BoxGeometry(.62,.55,70).translate(x,0,0))),bamboo,0,-.27,0);
+const wall=potPiece(mergeGeometries([
+  new THREE.CylinderGeometry(22,19,7,64,1,true).translate(0,1,0),
+  new THREE.TorusGeometry(22,.48,8,64).rotateX(Math.PI/2).translate(0,4.5,0),
+  new THREE.TorusGeometry(20.4,.12,6,64).rotateX(Math.PI/2).translate(0,.8,0)
+]),steel,0,0,0);
+wall.scale.z=1.68;
 const fireTex=ctex(128,128,c=>{
   for(let i=0;i<9;i++){
     const x=10+i*13,y=12+fleck()*60;
@@ -725,7 +729,7 @@ const chili=garnish(new THREE.ConeGeometry(.38,2.5,8),std({color:'#b00011',rough
 const bubble=garnish(new THREE.SphereGeometry(1,9,6),std({color:'#ffae35',roughness:.12}),110);
 // 在鍋邊截斷湯面和配料，讓街道接到出口踏板。
 const potEnd=new THREE.Plane(new THREE.Vector3(0,0,1),POT1);
-for(const mesh of [soup,...sticks,steam,flames,bubble,chili,onion,wall,ring,rim]){
+for(const mesh of [soup,sticks,steam,flames,bubble,chili,onion,wall]){
   const mat=mesh.material;
   if(!mat.clippingPlanes?.includes(potEnd)) mat.clippingPlanes=[...(mat.clippingPlanes||[]),potEnd];
 }
@@ -772,7 +776,7 @@ function drift(s){
   exitBoard.position.set(-6.9,4.2,-POT1-6);
   exitBoard.rotation.y=.38;
   exitBoard.scale.setScalar(.77);
-  wall.position.z=rim.position.z=ring.position.z=-s-18;
+  wall.position.z=-s-18;
   for(let i=0;i<flames.count;i++){
     const a=(i-12)*.122;
     firePose.position.set(22.6*Math.sin(a),5,-s-18-38*Math.cos(a));
@@ -780,7 +784,7 @@ function drift(s){
     firePose.rotation.y=-a; firePose.updateMatrix(); flames.setMatrixAt(i,firePose.matrix);
   }
   flames.instanceMatrix.needsUpdate=true;
-  soup.position.z=sticks[0].position.z=sticks[1].position.z=wall.position.z;
+  soup.position.z=sticks.position.z=wall.position.z;
   broth.offset.y=s*4.1/70+time*.055; broth.offset.x=Math.sin(time)*.018;
   for(const {batch,i,pose} of garnishes){
     pose.elements[14]=-s+6-((i*7.31-s)%28+28)%28;
@@ -984,7 +988,7 @@ function buildLevel() {
   for (const o of levelObjs) { S.remove(o); const i = items.findIndex(it => it.o === o); if (i >= 0) items.splice(i, 1); }
   levelObjs = []; foods = []; obs = [];
   const food = (s, x, y, big) => { const o = foodObj(big); if (inPipe(s)) mapP(o, x, y, -s); else o.position.set(x, y, -s); put(o, -s); levelObjs.push(o); foods.push({ o, s, x, y, v: big ? 3 : 1, on: true, ph: Math.random() * 6 }); };
-  const ob = (s, x, k, vz) => { const X = OBX[k], d = X ? X.d : OB[k], o = X ? X.make() : new THREE.Mesh(things.geo[k], obM[k]); o.traverse(c => { c.castShadow = true; }); if (!X) o.scale.setScalar(d[3]); if (inPipe(s)) mapP(o, x, 0, -s); else o.position.set(x, 0, -s); if (k === 'car' || k === 'pickup') o.rotation.y = Math.random() < 0.5 ? 0 : Math.PI; put(o, -s); levelObjs.push(o); obs.push({ o, s, x, k, hx: d[0], hz: d[1], h: d[2], on: true, bounce: !!(X && X.bounce), vz: vz || 0, it: items[items.length - 1], sq: 0 }); };
+  const ob = (s, x, k, vz) => { const X = OBX[k], d = X ? X.d : OB[k], o = X ? X.make() : new THREE.Mesh(things.geo[k], obM[k]); o.traverse(c => { c.castShadow = true; }); if (!X) o.scale.setScalar(d[3]); if (inPipe(s)) mapP(o, x, 0, -s); else o.position.set(x, 0, -s); if (k === 'car' || k === 'pickup') o.rotation.y = Math.random() < 0.5 ? 0 : Math.PI; put(o, -s); items[items.length-1].obstacle=true; levelObjs.push(o); obs.push({ o, s, x, k, hx: d[0], hz: d[1], h: d[2], on: true, bounce: !!(X && X.bounce), vz: vz || 0, it: items[items.length - 1], sq: 0 }); };
   const ln = () => (Math.random() * 4) | 0, low = ['cone', 'gas', 'potp', 'chair'];
   for (let i = 0; i < 6; i++) food(36 + i * 3.2, LANES[1], 0.9);
   for (let i = 0; i < 6; i++) food(70 + i * 3.2, LANES[2], 0.9);
@@ -1068,8 +1072,8 @@ function keepTarget(){
   aim.copy(truck.position); aim.y+=1.55;
   point.copy(aim).project(cam);
   if(y>0 && !raft.visible) point.y+=Math.min(.14,y*.04);
-  point.x=clamp(point.x,cam.aspect<1?-.63:-.19,cam.aspect<1?.63:.19);
-  point.y=clamp(point.y,cam.aspect<1?.12:.02,cam.aspect<1?.33:.39);
+  point.x=clamp(point.x,cam.aspect<1?-.55:-.17,cam.aspect<1?.55:.17);
+  point.y=clamp(point.y,cam.aspect<1?.12:.02,cam.aspect<1?.30:.31);
   truck.position.add(point.unproject(cam).sub(aim));
 }
 const poopM = std({ color: '#8a5a33', roughness: 0.35 }), goldM = std({ color: '#ffcf3f', roughness: 0.18, metalness: 0.85 });
@@ -1375,7 +1379,8 @@ function update(dt) {
     }
     // 段落牌子和提示
     let ns = 0; for (let i = 0; i < SECS.length; i++) if (s >= SECS[i][0]) ns = i;
-    if (ns !== sec) { sec = ns; $('bn1').textContent = SECS[ns][1]; $('bn2').textContent = SECS[ns][2]; $('banner').classList.add('on'); clearTimeout(popT); popT = setTimeout(() => $('banner').classList.remove('on'), 3200); }
+    if (ns !== sec) { sec = ns; $('bn1').textContent = SECS[ns][1]; $('bn2').textContent = SECS[ns][2]; $('banner').classList.add('on'); popT=runT+3.2; }
+    if(runT>=popT) $('banner').classList.remove('on');
     const h = $('hint');
     if (inPot(s)||inBelly(s)) { h.style.opacity=0; h.classList.remove('big'); hintStep=3; }
     else if (hintStep === 0 && runT > 1.6) { hintStep = 1; h.classList.add('big'); h.innerHTML = '<i>👆</i>點一下或往上滑：跳！'; }
@@ -1467,6 +1472,7 @@ function place(dt) {
     else if (run && from===4) { sfx.boing(); pop('跳出鍋啦！'); }
     else if (run && !night && from !== 3 && from!==5) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
   lightScene(mode);
+  if(hot) S.fog.far+=95*ease(POT1-69,POT1-38)*(1-ease(POT1-38,POT1));
   swallow(belly);
   const landing=run && s>POT0-118 && s<POT0;
   const approach=ease(POT0-62,POT0);
@@ -1480,8 +1486,11 @@ function place(dt) {
   rimCut.constant=landing?-POT0+26-31*ease(POT0-65,POT0-24):-s-5;
   pot.position.y=landing?-6*(1-approach):0;
   if(landing) drift(POT0);
+  if(belly && bellyEnd===PIPE1){
+    S.fog.far+=82*ease(PIPE1-114,PIPE1-70)*(1-ease(PIPE1-70,PIPE1));
+  }
   if(bellyEnd===POT0 && landing){
-    const open=ease(POT0-109,POT0-36);
+    const open=ease(POT0-116,POT0-68);
     S.fog.far+=open*(1-approach)*69;
     S.fog.near+=open*(1-approach)*19;
   }
@@ -1490,7 +1499,11 @@ function place(dt) {
   chaseDepth.value=run?1:0;
   if(s<PIPE0+21) townSpan(-60,PIPE0+1);
   else if(s<SPACE0+21) townSpan(PIPE1-1,SPACE0);
-  else townSpan(POT1,L+120);
+  else {
+    townSpan(POT1,lerp(POT1,L+120,ease(POT1-57,POT1-8)));
+    if(s<POT1-57) road.visible=walkL.visible=walkR.visible=ground.visible=false;
+    ground.visible &&= s>POT1-25;
+  }
   tubeSpan(PIPE0,PIPE1);
   tube.visible &&= inPipe(PIPE0+1);
   sunGlow.visible = sunGlow.material.opacity>0; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
@@ -1506,7 +1519,17 @@ function place(dt) {
     else if(inBelly(-it.z)) show &&=dz> -44 && s<bellyEnd;
     else if(inSpace(-it.z)) show &&=inSpace(SPACE0) && s>SPACE0-80;
     else if(inPipe(-it.z)) show &&=s>PIPE0-70;
-    else if(-it.z>=PIPE1) show &&=s>PIPE1-105 && s<SPACE0+20 || s>POT1-128;
+    else if(-it.z>=POT1){
+      // 先看見出口的路，再讓街景從鍋邊升起。遠方尚未露出的街區不送去繪製。
+      show &&=s>POT1-55 && dz> -lerp(64,240,ease(POT1-8,POT1+32));
+      if(hot && (it.o.userData.m || it.o.material===scM || it.o.isGroup)) show=false;
+      if(show && !it.obstacle && !it.o.userData.m){
+        const base=it.o.userData;
+        base.streetY??=it.o.position.y;
+        it.o.position.y=base.streetY-64*(1-ease(POT1-55,POT1-21));
+      }
+    }
+    else if(-it.z>=PIPE1) show &&=s>PIPE1-105 && s<SPACE0+20;
     it.o.visible=show;
   }
   if(pot.visible) potFood.clear();
