@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>不是我推的｜柑仔店店貓的日常</title>
-<meta name="description" content="你是柑仔店的貓。趁阿嬤看電視，把東西一個一個推下去。她回頭的時候，記得舔手。">
+<title data-i18n="title">不是我推的｜柑仔店店貓的日常</title>
+<meta name="description" content="你是柑仔店的貓。趁阿嬤看電視，把東西一個一個推下去。她回頭的時候，記得舔手。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#3b2416">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="../../register-sw.js"></script>
 <script src="../../score-client.js" defer></script>
 </head>
 <body>
-<canvas id="game" role="img" aria-label="不是我推的！柑仔店的貓趁阿嬤看電視，把櫃台上的東西推下去的遊戲"></canvas>
-<script src="game.js?v=5"></script>
+<canvas id="game" role="img" aria-label="不是我推的！柑仔店的貓趁阿嬤看電視，把櫃台上的東西推下去的遊戲" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script>MGI18N.apply()</script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
