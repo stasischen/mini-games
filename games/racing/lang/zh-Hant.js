@@ -1,4 +1,7 @@
 MGI18N.add('racing', 'zh-Hant', {
+  "board.value": "打卡用時 {time} 遊戲秒",
+  "board.rule": "週一零罰款打卡才會上榜",
+  "board.practice": "教學局不上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "8:59｜還有一分鐘打卡，前面還有七個紅綠燈",
   "description": "全勤獎一千塊，罰單一張一千八。騎機車鑽過公車、計程車、廟會和睡在路中間的狗，趕在九點前打到卡。",
@@ -646,3 +649,4 @@ MGI18N.add('racing', 'zh-Hant', {
   "combo": "{label}×{count}",
   "album.progress": "{earned}／{total}"
 });
+MGI18N.boardLabels = 'racing';

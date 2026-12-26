@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('sea-survivor') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('sea-survivor') || MGI18N.boardLabels !== 'sea-survivor' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('sea-survivor')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('sea-survivor') || MGI18N.boardLabels !== 'sea-survivor') document.write('<script src="lang/zh-Hant.js?v=9"><\/script>');
   document.addEventListener('DOMContentLoaded', startSeaSurvivor, { once: true });
   return;
 }
@@ -522,8 +522,9 @@ function finish(win) {
   const pay = Math.round(G.coins * .22 + (win ? 80 + G.si * 50 : 0)), prize = inv.reduce((a, q) => a + q.m, 0); SV.cash += pay + prize; SV.runs++; save();
   let rk = RANKS[0][1]; for (const q of RANKS) if (score >= q[0]) rk = q[1]; const top = Object.entries(G.dmgBy).sort((a, c) => c[1] - a[1])[0], bad = Object.entries(G.hurtBy).sort((a, c) => c[1] - a[1])[0];
   R = { win, sec, score, rk, rec, unlock, nums, inv, pay, prize, t: 0, lose: pick(LOSE), top: top && top[0], bad: bad && bad[0], si: G.si }; mode = 'result'; sfx(win ? 'win' : 'sad');
+  if (s.id === 'flat' && win) R.elapsed = Math.round(G.t * 100);
   try {
-    window.GameCabinet?.submit('sea-survivor', s.loop ? sec : G.kills, { board: ({ flat: 'main', roof: 'lv2', home: 'lv3', hell: 'hell' })[s.id] });
+    if (R.elapsed >= 18000 && R.elapsed <= 360000) window.GameCabinet?.submit('sea-survivor', R.elapsed, { board: 'best' });
   } catch {}
 }
 
@@ -798,6 +799,7 @@ function resultUI(dt) {
   const d = yy => { ctx.setLineDash([5, 5]); line([[x + 16, yy], [x + w - 16, yy]], 1.6, '#b9a98f'); ctx.setLineDash([]); }; d(y + 120); const row = (a, b, i, c = INK) => { T(a, x + 22, y + 140 + i * 22, 15, { al: 'left', fill: '#5c4034', w: 700 }); T(b, x + w - 22, y + 140 + i * 22, 16, { al: 'right', fill: c, max: w * .56 }); }; row(tr('resultUI.5'), (R.rec ? tr('resultUI.6', { kills: G.kills }) : tr('resultUI.7', { kills: G.kills })), 0, R.rec ? '#c8352a' : INK); row(tr('resultUI.8'), `${G.maxCombo || 0}`, 1); row(tr('resultUI.9'), R.top === 'mom' ? (R.si === 2 ? tr('resultUI.10') : tr('resultUI.11')) : R.top === 'laya' ? tr('resultUI.12') : R.top && WEAPONS[R.top] ? (G.evo[R.top] ? EVOS[WEAPONS[R.top].evo].n : WEAPONS[R.top].n) : tr('resultUI.13'), 2); row(tr('resultUI.14'), R.bad ? (BUGS[R.bad] ? BUGS[R.bad].n : BOSSES[R.bad] ? BOSSES[R.bad].n : tr('resultUI.15')) : tr('resultUI.16'), 3); row(tr('resultUI.17'), R.rk, 4, '#2f6fc0'); d(y + 246);
   T(tr('resultUI.18'), CX, y + 266, 16, { fill: '#c8352a' }); R.nums.forEach((n, i) => { const on = t > .7 + i * .3; rr(CX - 100 + i * 68, y + 280, 62, 30, 5); ink(on ? '#ffd23f' : '#e6dccb', 2); T(on ? n : Math.random() * 1000 | 0, CX - 69 + i * 68, y + 295.5, 19, { fill: on ? '#a82f1f' : '#a59c94' }); });
   if (!R.inv.length) T(tr('resultUI.19'), CX, y + 340, 14, { fill: '#7a5a48', w: 700 }); R.inv.forEach((q, i) => { const X = x + 22 + (i % 5) * ((w - 44) / 5) + (w - 44) / 10, Y = y + 336 + (i / 5 | 0) * 36, on = t > 1.8 + i * .18; ctx.save(); ctx.translate(X, Y); if (on && q.w) ctx.rotate(Math.sin(t * 10) * .06); rr(-26, -14, 52, 28, 3); ink(on && q.w ? '#ffe27a' : '#fff', 1.8); T(q.n, 0, on && q.w ? -4 : 1, 14, { fill: INK }); if (on && q.w) T('+' + q.m, 0, 8, 10.5, { fill: '#c8352a' }); ctx.restore(); });
+  T(R.elapsed == null ? tr('board.rule') : tr('board.value', { time: (R.elapsed / 100).toFixed(2) }), CX, y + 395, 14, { fill: '#2f6fc0', max: w - 44 });
   const yy = y + 404; d(yy); T(tr('resultUI.20'), x + 22, yy + 22, 15, { al: 'left', fill: '#5c4034', w: 700 }); T(tr('resultUI.21', { pay: R.pay }), x + w - 22, yy + 22, 16, { al: 'right', fill: INK }); T(tr('resultUI.22'), x + 22, yy + 44, 15, { al: 'left', fill: '#5c4034', w: 700 }); T(R.prize ? tr('resultUI.23', { prize: R.prize }) : tr('resultUI.24'), x + w - 22, yy + 44, 16, { al: 'right', fill: R.prize ? '#c8352a' : '#a59c94' }); if (R.unlock) { rr(x + 20, yy + 60, w - 40, 32, 8); ink('#ffd23f', 2.4); T(tr('resultUI.25', { unlock: R.unlock }), CX, yy + 76.5, 17, { fill: '#a82f1f' }); } else T(tr('resultUI.26', { cash: SV.cash }), CX, yy + 76, 13, { fill: '#7a5a48', w: 700 }); ctx.restore();
   const by = VH - 84, bw = (w - 10) / 2; if (t > .5) { button('again', x, by, bw, 56, R.unlock ? tr('resultUI.27') : tr('resultUI.28'), { size: 21 }); button('title', x + bw + 10, by, bw, 56, tr('resultUI.title'), { size: 21, fill: '#4a90d9', dk: '#285a94' }); }
 }
