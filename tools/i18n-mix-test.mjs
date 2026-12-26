@@ -19,7 +19,10 @@ console.log('Evidence',out,'baseline',rev);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css',
   '.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2',
   '.json':'application/json','.webmanifest':'application/manifest+json','.ogg':'audio/ogg'};
-let mode, drops=0;
+let mode, fault, failures;
+const main = home ? '/assets/street.js' :
+  ['game.js','js/main.js'].map(f=>path+f).find(f=>existsSync('.'+f));
+const english = path+'lang/en.js';
 const served=new Set();
 // The browser, including the service worker, talks to one origin throughout.
 // A broken TCP connection exercises fetch's rejection path. A 404 would not.
@@ -27,19 +30,24 @@ const server=createServer((req,res)=>{
   let file=new URL(req.url,'http://localhost').pathname;
   if(file.endsWith('/')) file+='index.html';
   if(!/^\/(?:assets\/|games\/|lang\/|[\w.-]+$)/.test(file)) return res.writeHead(404).end();
-  if(mode==='drop' && file===entry) {
-    drops++;
-    req.socket.destroy();
+  if(mode==='fault' && file===fault) {
+    failures++;
+    if (file===entry) req.socket.destroy(); // Only fetch rejection triggers the old navigation fallback.
+    else res.writeHead(503,{'Cache-Control':'no-store'}).end();
     return;
   }
   if(file==='/favicon.ico') return res.writeHead(204).end();
   const useOld=mode==='warm' || (mode==='old-html' && file===entry)
     || (mode==='old-js' && file.endsWith('.js') && existsSync(old+file))
     || (mode==='score-only' && file.startsWith(path))
-    || (mode==='drop' && file==='/sw.js'); // pin the installed worker until the next navigation
+    || (fault && file==='/sw.js'); // pin the installed worker until the next navigation
   const build=useOld?'old':'current';
   try {
-    const data=readFileSync(join(useOld?old:'.',file));
+    // Advertise an optional language just for this fixture, without shipping a translation.
+    let data = fault===english && file===english ? "MGI18N.add('"+slug+"','en',{})" :
+      readFileSync(join(useOld?old:'.',file));
+    if (!useOld && file===entry && fault===english)
+      data=data.toString().replace('MGI18N.apply()', "MGI18N.load(['en']); MGI18N.apply()");
     served.add(build+':'+file);
     res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream',
       'Cache-Control':'no-store','X-Mix-Build':build}).end(data);
@@ -152,13 +160,25 @@ async function exercise(page,label) {
 }
 
 let browser;
-async function scenario(name) {
+async function scenario(name, target=null) {
+  fault=target;
+  failures=0;
   const sw=name==='warm' || name==='fresh';
   const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:sw?'allow':'block'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+  const affected = url=>fault && ['fault','disconnected'].includes(mode) && new URL(url).pathname===fault;
+  page.on('console',m=>{
+    if(m.type()!=='error') return;
+    if(m.text().startsWith('Failed to load resource:') && affected(m.location().url)) return;
+    errors.push(m.text());
+  });
+  const scripts=new Map();
+  page.on('response',r=>{
+    if(r.status()===503 && affected(r.url())) return;
+    if(r.status()>=400) errors.push(r.status()+' '+r.url());
+    if(r.request().resourceType()==='script') scripts.set(new URL(r.url()).pathname,r.headers()['x-mix-build']);
+  });
   if(slug==='formosa-rush') await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
   await page.addInitScript(()=>{
     window.painted=new Set();
@@ -168,49 +188,73 @@ async function scenario(name) {
       return paint.call(this,text,...args);
     };
   });
-  const url='http://127.0.0.1:'+server.address().port+path;
+  const url='http://127.0.0.1:'+server.address().port+path+(fault===english?'?lang=en':'');
+  const steps=fault ? ['warm','fault','disconnected','restored','offline'] :
+    name==='fresh'?['fresh','offline']:[name];
   try {
-    for(const step of name==='warm'?['warm','drop']:name==='fresh'?['fresh','offline']:[name]) {
+    for(const step of steps) {
+      if (step!==steps[0]) await page.goto('about:blank');
       mode=step;
+      const offline=step==='offline'||step==='disconnected';
+      await page.context().setOffline(offline);
       served.clear();
-      if(step==='offline') await page.context().setOffline(true);
-      const res=step==='offline'||step==='drop'?await page.reload({waitUntil:'networkidle'}):await page.goto(url,{waitUntil:'networkidle'});
+      scripts.clear();
+      const res=await page.goto(url,{waitUntil:'networkidle'});
       assert.equal(page.url(),url);
-      const expected=['warm','drop','score-only','old-html'].includes(step)?'old':'current';
+      const dropped=fault===entry && ['fault','disconnected'].includes(step);
+      const expected=dropped||['warm','score-only','old-html'].includes(step)?'old':'current';
       assert.equal(res.headers()['x-mix-build'],expected);
-      if(step==='drop'||step==='offline') assert(res.fromServiceWorker());
-      if(step==='drop') {
-        assert(drops>0);
+      if(sw && step!==steps[0]) assert(res.fromServiceWorker());
+      if(step==='fault') {
+        assert(failures>0,'No request for '+fault);
         assert([...served].some(f=>f.startsWith('current:')));
       }
-      if(step==='offline') assert(!served.size, 'offline reload reached the server');
-      if(home && expected==='old' && !existsSync(old+'/assets/street.js')) assert(served.has((step==='warm'?'old:':'current:')+'/assets/street.svg'));
+      if(offline) assert(!served.size, 'offline reload reached the server');
+      if(!offline && home && expected==='old' && !existsSync(old+'/assets/street.js'))
+        assert(served.has((step==='warm'?'old:':'current:')+'/assets/street.svg'));
       if(step==='score-only' && !existsSync(old+'/i18n.js')) {
         for(const file of ['score-client.js','i18n.js','lang/score/zh-Hant.js'])
           assert(served.has('current:/'+file),file);
       }
       if(step==='old-js') assert([...served].some(f=>f.startsWith('old:') && f.endsWith('.js')));
-      if(slug==='breakout' && step!=='offline')
+      if(slug==='breakout' && !offline && !(step==='fault' && fault===main))
         assert(served.has((['old-js','warm','score-only'].includes(step)?'old':'current')+':'+path+'game.js'));
       if(step==='warm') await page.waitForFunction(titleReady,slug,{timeout:90000});
       else {
-        const title=await exercise(page,step);
+        const label=(fault?fault.slice(1).replaceAll('/','-')+'-':'')+step;
+        const prompt=page.locator('#loadError:visible');
+        const notice=await prompt.count()>0;
+        if(notice) {
+          assert(fault===main && ['fault','disconnected'].includes(step));
+          assert.equal(await prompt.innerText(),'遊戲尚未載入完成，請連上網路後重新整理。');
+          await page.screenshot({path:out+'/'+label+'.png'});
+        } else await exercise(page,label);
+        if(expected==='current') {
+          assert(await page.evaluate(game=>window.MGI18N?.has(game),slug),'no dictionary');
+          assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-i18n]')].filter(el=>
+            (el.dataset.i18nAttr?el.getAttribute(el.dataset.i18nAttr):el.textContent)===el.dataset.i18n
+          ).map(el=>el.dataset.i18n)),[]);
+        }
+        if(fault===english) assert.equal(await page.evaluate(()=>MGI18N.lang),
+          ['fault','disconnected'].includes(step)?'zh-Hant':'en');
+        if(fault && ['restored','offline'].includes(step) && fault!==entry)
+          assert.equal(scripts.get(fault),'current','did not recover '+fault);
         assert.deepEqual(errors,[]);
-        console.log('PASS',slug,step,title,step==='drop'?'cached HTML + live resources':'');
+        console.log('PASS',slug,fault||'',step,notice?'提示':await page.title(),dropped?'cached HTML':'');
       }
-      if(step==='warm'||step==='fresh') await page.waitForFunction(async()=>{
+      if(sw && !offline) await page.waitForFunction(async skip=>{
         if(!navigator.serviceWorker.controller) return false;
         const urls=[location.href,...performance.getEntriesByType('resource').map(r=>r.name)];
         for(const href of urls) {
           const url=new URL(href);
-          if(url.origin===location.origin && !await caches.match(url.origin+url.pathname)) return false;
+          if(url.origin===location.origin && url.pathname!==skip && !await caches.match(url.origin+url.pathname)) return false;
         }
         return true;
-      });
+      },step==='fault' && fault!==entry ? fault : null);
     }
     assert.deepEqual(errors,[]);
   } catch(e) {
-    console.error('FAIL',slug,mode,errors);
+    console.error('FAIL',slug,fault,mode,errors);
     throw e;
   } finally { await page.close(); }
 }
@@ -222,8 +266,10 @@ try {
   await once(server,'listening');
   browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--no-proxy-server',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
-  for(const name of ['old-html','old-js',...(slug==='breakout'?['score-only']:[]),'warm','fresh'])
+  for(const name of ['old-html','old-js',...(slug==='breakout'?['score-only']:[]),'fresh'])
     await scenario(name);
+  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,slug==='breakout' && '/lang/score/zh-Hant.js'].filter(Boolean))
+    await scenario('warm',file);
 } finally {
   await browser?.close();
   server.close();

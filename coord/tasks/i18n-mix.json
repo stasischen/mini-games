@@ -9,11 +9,11 @@
   "branch": "codex/i18n-mix-20261227",
   "pr": null,
   "brief": "coord/tasks/specs/i18n-mix.md",
-  "next": "本機混搭、離線及回歸測試已通過，待主控驗收與各批次套用。",
+  "next": "已驗證新頁缺檔恢復與首頁卡片，待主控驗收及各批次套用。排行榜回歸使用相容後端副本，預設後端的多榜設定差異見規格。",
   "reviewers": [
     "dot"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T16:51:58Z",
+  "updated": "2026-12-26T18:03:57Z",
   "updatedBy": "codex"
 }
