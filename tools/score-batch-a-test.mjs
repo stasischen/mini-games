@@ -43,7 +43,7 @@ async function serve(args, env={}) {
 
 // 只在臨時網站副本開放封裝內的迴圈，瀏覽器由本機 HTTP 載入，保留實際送分與結算。
 const site=join(tmp,'site');
-for(const file of ['assets','register-sw.js','score-client.js',...selected.map(g=>'games/'+g)])
+for(const file of ['assets','i18n.js','lang/score','register-sw.js','score-client.js',...selected.map(g=>'games/'+g)])
   cpSync(file,join(site,file),{recursive:true});
 for(const slug of selected){
   if(slug===night||slug===delivery){

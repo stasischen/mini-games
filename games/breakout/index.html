@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>頂樓不能加蓋｜你一邊拆，他一邊蓋</title>
-<meta name="description" content="公寓只有四樓，阿伯蓋到九樓。開怪手接鐵球，把頂樓加蓋一間一間拆下來，裡面的人還在打麻將。">
+<title data-i18n="title">頂樓不能加蓋｜你一邊拆，他一邊蓋</title>
+<meta name="description" data-i18n="description" data-i18n-attr="content" content="公寓只有四樓，阿伯蓋到九樓。開怪手接鐵球，把頂樓加蓋一間一間拆下來，裡面的人還在打麻將。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#5b2f52">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" data-i18n="siteName" data-i18n-attr="content" content="巷口電動間">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="頂樓不能加蓋：左右移動怪手的鏟斗接住鐵球，打垮一整棟頂樓加蓋的遊戲"></canvas>
+<canvas id="game" role="img" data-i18n="canvasLabel" data-i18n-attr="aria-label" aria-label="頂樓不能加蓋：左右移動怪手的鏟斗接住鐵球，打垮一整棟頂樓加蓋的遊戲"></canvas>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

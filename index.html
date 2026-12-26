@@ -5,194 +5,198 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1b727c" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="巷口電動間" />
+    <meta name="apple-mobile-web-app-title" data-i18n="siteName" data-i18n-attr="content" content="巷口電動間" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/site-icon-192.png" />
-    <title>巷口電動間</title>
+    <title data-i18n="title">巷口電動間</title>
     <link rel="icon" type="image/png" sizes="192x192" href="assets/site-icon-192.png" />
     <link rel="stylesheet" href="style.css?v=20261223b" />
   </head>
   <body>
     <header class="portal-header">
       <div class="portal-title">
-        <h1>巷口電動間</h1>
-        <p>選一個遊戲來玩吧！</p>
+        <h1 data-i18n="siteName"></h1>
+        <p data-i18n="welcome"></p>
       </div>
-      <div class="street"><img src="assets/street.svg" width="1600" height="300" alt="" /></div>
+      <div class="street"><img id="street" width="1600" height="300" alt="" /></div>
       <div class="stripe"></div>
     </header>
 
     <main>
-      <!-- 一個遊戲一段。換遊戲時改三個地方：連結 href、封面 img、名字和介紹。封面是 480×300 的 webp。 -->
+      <!-- 一個遊戲一段。換遊戲時更新連結、封面與語言檔。封面是 480×300 的 webp。 -->
       <section class="game-grid" id="gameGrid">
         <a class="game-card" href="games/formosa-rush/">
           <img src="assets/covers/formosa-rush.webp" width="480" height="300" alt="" />
-          <span class="game-title">狂飆福爾摩沙</span>
-          <span class="game-desc">3D 賽車，在台北、九份、太魯閣和澎湖四條賽道上飆車。</span>
+          <span class="game-title" data-i18n="formosa-rush.title"></span>
+          <span class="game-desc" data-i18n="formosa-rush.desc"></span>
         </a>
 
         <a class="game-card" href="games/dragon-king-shrimp/">
           <img src="assets/covers/dragon-king-shrimp.webp" width="480" height="300" alt="" />
-          <span class="game-title">釣蝦場釣到龍王</span>
-          <span class="game-desc">小小一支蝦竿，勾到住在池底的龍王。牠往左你往右，牠衝你就放手。</span>
+          <span class="game-title" data-i18n="dragon-king-shrimp.title"></span>
+          <span class="game-desc" data-i18n="dragon-king-shrimp.desc"></span>
         </a>
 
         <a class="game-card" href="games/xiaxia-live/">
           <img src="assets/covers/xiaxia-live.webp" width="480" height="300" alt="" />
-          <span class="game-title">呷呷開台囉！</span>
-          <span class="game-desc">穿山甲呷呷開直播，串糖葫蘆、搖飲料、電蚊子、洗石獅子。</span>
+          <span class="game-title" data-i18n="xiaxia-live.title"></span>
+          <span class="game-desc" data-i18n="xiaxia-live.desc"></span>
         </a>
 
         <a class="game-card" href="games/banquet-turf/">
           <img src="assets/covers/banquet-turf.webp" width="480" height="300" alt="" />
-          <span class="game-title">辦桌搶地盤</span>
-          <span class="game-desc">拖著鞭炮繞一圈，圈到的通通開桌，小心鄰居來點火。</span>
+          <span class="game-title" data-i18n="banquet-turf.title"></span>
+          <span class="game-desc" data-i18n="banquet-turf.desc"></span>
         </a>
 
         <a class="game-card" href="games/giant-cat/">
           <img src="assets/covers/giant-cat.webp" width="480" height="300" alt="" />
-          <span class="game-title">巨貓逛大街</span>
-          <span class="game-desc">你是十層樓高的橘貓，一掌打飛水塔，撞開擋路的里長。</span>
+          <span class="game-title" data-i18n="giant-cat.title"></span>
+          <span class="game-desc" data-i18n="giant-cat.desc"></span>
         </a>
 
         <a class="game-card" href="games/dog-run/">
           <img src="assets/covers/dog-run.webp" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">汪汪衝馬桶</span>
-          <span class="game-desc">汪汪肚子痛，追著背馬桶的小貨車跑，一路吃到終點。</span>
+          <span class="game-title" data-i18n="dog-run.title"></span>
+          <span class="game-desc" data-i18n="dog-run.desc"></span>
         </a>
 
         <a class="game-card" href="games/garbage-truck/">
           <img src="assets/covers/garbage-truck.webp" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">垃圾車等等我</span>
-          <span class="game-desc">阿嬤踩著藍白拖狂追垃圾車，踩到「慢」字反而更快。</span>
+          <span class="game-title" data-i18n="garbage-truck.title"></span>
+          <span class="game-desc" data-i18n="garbage-truck.desc"></span>
         </a>
 
         <a class="game-card" href="games/dinosaur-judge/">
           <img src="assets/covers/dinosaur-judge.webp" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">恐龍法官</span>
-          <span class="game-desc">法官是一隻恐龍，敲碎唬爛的證詞，順便吃掉酸民。</span>
+          <span class="game-title" data-i18n="dinosaur-judge.title"></span>
+          <span class="game-desc" data-i18n="dinosaur-judge.desc"></span>
         </a>
 
         <a class="game-card" href="games/typhoon-delivery/">
           <img src="assets/covers/typhoon-delivery.webp" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">台風夜送貨</span>
-          <span class="game-desc">颱風夜騎車過淹水的街，後座是一張雙人床墊。</span>
+          <span class="game-title" data-i18n="typhoon-delivery.title"></span>
+          <span class="game-desc" data-i18n="typhoon-delivery.desc"></span>
         </a>
 
         <a class="game-card" href="games/pigeon-street/">
           <img src="assets/covers/pigeon-street.webp" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">鴿子佔領騎樓</span>
-          <span class="game-desc">你是一隻鴿子，偷鹽酥雞、嚇路人，搞瘋整條騎樓街。</span>
+          <span class="game-title" data-i18n="pigeon-street.title"></span>
+          <span class="game-desc" data-i18n="pigeon-street.desc"></span>
         </a>
 
         <a class="game-card" href="games/night-shift/">
           <img src="assets/covers/night-shift.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">超商大夜班</span>
-          <span class="game-desc">半夜奧客一直來，忍不住就拿勺子！</span>
+          <span class="game-title" data-i18n="night-shift.title"></span>
+          <span class="game-desc" data-i18n="night-shift.desc"></span>
         </a>
 
         <a class="game-card" href="games/ice-cream-stacker/">
           <img src="assets/covers/ice-cream-stacker.webp?v=3" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">半糖去冰</span>
-          <span class="game-desc">手搖飲店第一天上班，機器一直漏料，剛剛好才交得出去。</span>
+          <span class="game-title" data-i18n="ice-cream-stacker.title"></span>
+          <span class="game-desc" data-i18n="ice-cream-stacker.desc"></span>
         </a>
 
         <a class="game-card" href="games/mario-like/">
           <img src="assets/covers/mario-like.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">收衣服！</span>
-          <span class="game-desc">在頂樓跟下雨賽跑，後面那朵烏雲是你媽。</span>
+          <span class="game-title" data-i18n="mario-like.title"></span>
+          <span class="game-desc" data-i18n="mario-like.desc"></span>
         </a>
 
         <a class="game-card" href="games/rhythm-memory/">
           <img src="assets/covers/rhythm-memory.webp?v=3" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">跟昨天一樣</span>
-          <span class="game-desc">早餐店代班，每個常客都說老樣子。</span>
+          <span class="game-title" data-i18n="rhythm-memory.title"></span>
+          <span class="game-desc" data-i18n="rhythm-memory.desc"></span>
         </a>
 
         <a class="game-card" href="games/pet-care/">
           <img src="assets/covers/pet-care.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">不是我推的</span>
-          <span class="game-desc">柑仔店的貓，趁阿嬤看電視把東西推下去。</span>
+          <span class="game-title" data-i18n="pet-care.title"></span>
+          <span class="game-desc" data-i18n="pet-care.desc"></span>
         </a>
 
         <a class="game-card" href="games/piano/">
           <img src="assets/covers/piano.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">整條巷子都在吵</span>
-          <span class="game-desc">按鄰居的電鈴，讓整條巷子的噪音湊成一首歌。</span>
+          <span class="game-title" data-i18n="piano.title"></span>
+          <span class="game-desc" data-i18n="piano.desc"></span>
         </a>
 
         <a class="game-card" href="games/garden/">
           <img src="assets/covers/garden.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">颱風前一天</span>
-          <span class="game-desc">平常十塊的蔥今天三百，現在賣還是再等一下？</span>
+          <span class="game-title" data-i18n="garden.title"></span>
+          <span class="game-desc" data-i18n="garden.desc"></span>
         </a>
 
         <a class="game-card" href="games/clown-catch/">
           <img src="assets/covers/clown-catch.webp?v=3" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">阿嬤覺得你餓</span>
-          <span class="game-desc">你說飽了，她說再一碗，飯塔疊到穿過天花板。</span>
+          <span class="game-title" data-i18n="clown-catch.title"></span>
+          <span class="game-desc" data-i18n="clown-catch.desc"></span>
         </a>
 
         <a class="game-card" href="games/racing/">
           <img src="assets/covers/racing.webp?v=3" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">8:59</span>
-          <span class="game-desc">全勤獎一千，罰單一張一千八，騎機車趕打卡。</span>
+          <span class="game-title" data-i18n="racing.title"></span>
+          <span class="game-desc" data-i18n="racing.desc"></span>
         </a>
 
         <a class="game-card" href="games/survivor/">
           <img src="assets/covers/survivor.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">學期末再來拿</span>
-          <span class="game-desc">老師抽屜沒鎖，沒收的東西全跑出來了，值日生快掃！</span>
+          <span class="game-title" data-i18n="survivor.title"></span>
+          <span class="game-desc" data-i18n="survivor.desc"></span>
         </a>
 
         <a class="game-card" href="games/memory-flip/">
           <img src="assets/covers/memory-flip.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">大獎呢？</span>
-          <span class="game-desc">戳戳樂從來沒有人戳到大獎，因為在老闆手上。</span>
+          <span class="game-title" data-i18n="memory-flip.title"></span>
+          <span class="game-desc" data-i18n="memory-flip.desc"></span>
         </a>
 
         <a class="game-card" href="games/neon-racer/">
           <img src="assets/covers/neon-racer.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">高麗菜不要掉</span>
-          <span class="game-desc">藍色小貨車走山路送菜，阿嬤說繩子有綁。</span>
+          <span class="game-title" data-i18n="neon-racer.title"></span>
+          <span class="game-desc" data-i18n="neon-racer.desc"></span>
         </a>
 
         <a class="game-card" href="games/sea-survivor/">
           <img src="assets/covers/sea-survivor.webp?v=3" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">牠會飛！</span>
-          <span class="game-desc">半夜兩點，拿藍白拖打會飛的蟑螂！</span>
+          <span class="game-title" data-i18n="sea-survivor.title"></span>
+          <span class="game-desc" data-i18n="sea-survivor.desc"></span>
         </a>
 
         <a class="game-card" href="games/tower-defense/">
           <img src="assets/covers/tower-defense.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">不准空手回家</span>
-          <span class="game-desc">夜市攔客塔防，沒掏空錢包誰都不准回家。</span>
+          <span class="game-title" data-i18n="tower-defense.title"></span>
+          <span class="game-desc" data-i18n="tower-defense.desc"></span>
         </a>
 
         <a class="game-card" href="games/breakout/">
           <img src="assets/covers/breakout.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">頂樓不能加蓋</span>
-          <span class="game-desc">你開怪手一邊拆，阿伯一邊蓋。</span>
+          <span class="game-title" data-i18n="breakout.title"></span>
+          <span class="game-desc" data-i18n="breakout.desc"></span>
         </a>
 
         <a class="game-card" href="games/block-grid/">
           <img src="assets/covers/block-grid.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">媽媽的冰箱</span>
-          <span class="game-desc">媽媽說擠一下就有了，塞不下門會爆開。</span>
+          <span class="game-title" data-i18n="block-grid.title"></span>
+          <span class="game-desc" data-i18n="block-grid.desc"></span>
         </a>
 
         <a class="game-card" href="games/bubble-pop/">
           <img src="assets/covers/bubble-pop.webp?v=2" width="480" height="300" alt="" loading="lazy" />
-          <span class="game-title">老闆你這槍歪的</span>
-          <span class="game-desc">夜市射氣球，每把槍都是歪的，老闆說沒有。</span>
+          <span class="game-title" data-i18n="bubble-pop.title"></span>
+          <span class="game-desc" data-i18n="bubble-pop.desc"></span>
         </a>
 
         <div class="game-card game-card--empty">
-          <span class="game-title">新遊戲準備中</span>
-          <span class="game-desc">等你設計下一個遊戲！</span>
+          <span class="game-title" data-i18n="upcoming.title"></span>
+          <span class="game-desc" data-i18n="upcoming.desc"></span>
         </div>
       </section>
     </main>
+    <script src="i18n.js"></script>
+    <script src="lang/zh-Hant.js"></script>
+    <script>MGI18N.apply()</script>
+    <script src="assets/street.js"></script>
     <script src="register-sw.js" defer></script>
   </body>
 </html>
