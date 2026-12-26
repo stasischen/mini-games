@@ -49,13 +49,16 @@ try {
     if (m.type()==='error' && !m.text().startsWith('Failed to load resource:')) errors.push(m.text());
   });
   async function run(file, oldPage, drop, frame, maker=false) {
-    single=file; legacy=oldPage; fault=drop; requested=new Set();
+    const isolatedData = oldPage && drop && file?.startsWith('data/');
+    single=file; legacy=oldPage; fault=isolatedData && frame ? null : drop; requested=new Set();
     const label=[oldPage?'old':'new',file,drop,frame,maker?'maker':''].filter(Boolean).join(' ');
     try {
       await page.goto(url+(maker?'maker/':''));
       if (maker) await page.waitForSelector('#makerPanel:not([hidden])',{timeout:5000});
       let target=page;
       if (frame) {
+        // Let the host supply a real payload before failing the child's own bootstrap.
+        if (isolatedData) { requested.clear(); fault=drop; }
         await page.evaluate(name=>{
           const data=SurvivorData.defaults();
           if (name==='practice') SurvivorPractice.open(data,document.body);
@@ -68,13 +71,16 @@ try {
       }
       if (file) assert(requested.has(root+file),file);
       if (drop) assert(requested.has(drop),drop);
-      if (drop && file===frame+'.html') {
-        // Only the child has a cached legacy page. Its parent has the new inline backup.
+      if (isolatedData || (drop && file===frame+'.html')) {
         const dialog=target.locator('#mgLoadError');
         assert(await dialog.isVisible());
-        assert.equal(await dialog.innerText(),await page.evaluate(()=>MGI18N.t('loadError')));
-        assert(await target.evaluate(()=>window.mgLoadBlocked && !window.SURVIVOR_DEFAULTS &&
-          !window.SurvivorData && !window.Survivor && !window.updatePracticeData && !window.setPreviewVisible));
+        const notice=await dialog.innerText();
+        assert(await dialog.evaluate(el=>el.matches(':modal')));
+        assert(await target.evaluate(()=>window.mgLoadBlocked && !window.SurvivorData &&
+          !window.Survivor && !window.updatePracticeData && !window.setPreviewVisible));
+        if (!isolatedData || file==='data/defaults.js')
+          assert(await target.evaluate(()=>!window.SURVIVOR_DEFAULTS));
+        assert.deepEqual(errors,[]);
         await page.context().setOffline(true);
         await target.waitForFunction(()=>!navigator.onLine);
         fault=null;
@@ -82,6 +88,7 @@ try {
         await page.context().setOffline(false);
         await reload;
         assert(!await dialog.count());
+        assert.equal(notice,await target.evaluate(()=>MGI18N.t('loadError')));
       } else if (drop && !drop.includes('zh-Hant') && drop!=='i18n.js') {
         const dialog=target.locator('#loadError');
         assert(await dialog.isVisible());
@@ -105,7 +112,13 @@ try {
       console.log('PASS',label);
     } catch(e) { console.error('FAIL',label,errors); throw e; }
   }
+  // Legacy data/load.js already wrote the rest of the manifest into the parser.
+  for (const frame of [null,'practice','preview'])
+    for (const drop of [root+'startup.js','i18n.js','lang/score/zh-Hant.js',root+'lang/zh-Hant.js'])
+      await run('data/defaults.js',true,drop,frame);
   for (const file of files) {
+    if (file.startsWith('data/') && file!=='data/defaults.js')
+      await run(file,true,root+'startup.js');
     const frame=file==='preview-engine.js'?'preview':file.startsWith('practice-')?'practice':null;
     for (const oldPage of [true,false]) await run(file,oldPage,null,frame);
   }

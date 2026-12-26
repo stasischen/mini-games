@@ -23,7 +23,10 @@
     // mg-recovery end
     globalThis.resumeSurvivor = loadData;
     globalThis.survivorStartupFailed = mgLoadFailed;
-    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>');
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
     return;
   }
   loadData();

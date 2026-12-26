@@ -19,7 +19,7 @@ export async function ready(page) {
   // Chromium occasionally repaints the same rounded edges on a different grid.
   await page.addStyleTag({
     content:
-      '*, *::before, *::after { transition: none !important; animation: none !important; } .health-wrap, .health-track, .health-fill, .hud-counter, .back, .pause-button { will-change: transform; }',
+      '*, *::before, *::after { transition: none !important; animation: none !important; } .health-wrap, .health-track, .health-fill, .hud-counter, .topbar, .back, .pause-button { will-change: transform; }',
   });
   if (!page.url().includes('lang=qps')) return;
   await page.evaluate(() => {

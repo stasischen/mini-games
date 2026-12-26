@@ -7,13 +7,13 @@
   "title": "學期末再來拿繁中文字抽離",
   "state": "doing",
   "branch": "codex/i18n-survivor-20261226",
-  "pr": null,
+  "pr": 73,
   "brief": "coord/tasks/specs/i18n-survivor.md",
-  "next": "交主控驗收本機改動及截圖，再送 Dot 審查。",
+  "next": "交主控驗收本機補載修正，再由 Dot 複核。",
   "reviewers": [
     "dot"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T20:13:01Z",
+  "updated": "2026-12-26T21:43:58Z",
   "updatedBy": "codex"
 }
