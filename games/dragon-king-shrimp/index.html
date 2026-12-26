@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>釣蝦場釣到龍王</title>
+<meta name="description" content="在霓虹燈釣蝦場用小蝦竿釣到龍王的手機遊戲：反方向拉、牠衝就放線、牠累就往上甩，三關贏了牠請你吃烤蝦">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06161b">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
+<link rel="preload" href="font/shrimp.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="view" aria-label="遊戲畫面"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<div id="live" role="status"></div>
+<button id="pause" aria-label="暫停" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+
+<div id="title" hidden>
+  <div class="logo"><h1><span>釣蝦場</span>釣到龍王</h1><p>牠往左，你往右拉。牠衝，你放手。</p></div>
+  <div class="panel">
+    <div class="seg" id="lv" role="group" aria-label="難度"></div>
+    <button class="go" id="start">下竿</button>
+    <div class="foot"><a class="portal" href="../../">回電動間</a><label class="tog"><b>減少閃光和搖晃</b><input type="checkbox" class="calm"></label></div>
+  </div>
+</div>
+
+<div id="menu" hidden><div class="card wide"><h2 id="mh"></h2><p id="mp"></p>
+  <button class="go" id="m1">繼續</button>
+  <div class="two"><button class="btn" id="m2">從第一關開始</button><button class="btn" id="m3">回到標題</button></div>
+  <div id="opts"><div class="two"><label class="tog"><b>聲音</b><input type="checkbox" id="snd" checked></label><label class="tog"><b>減少閃光和搖晃</b><input type="checkbox" class="calm"></label></div>
+  <p class="cap">畫面細緻度</p><div class="seg" id="ql" role="group" aria-label="畫面細緻度"></div></div>
+</div></div>
+
+<div id="result" hidden><div id="slip"><div class="hd"><span>釣蝦單</span><span id="rl"></span></div><h2 id="rg"></h2><p id="rp"></p><dl id="rd"></dl><div class="pair"><button class="btn" id="r2">回標題</button><button class="go" id="r1">再釣一次</button></div></div></div>
+
+<div id="load"><h1>釣蝦場釣到龍王</h1><div id="bar"><i></i></div><p id="lt">老闆正在放水</p><a class="portal" id="lp" href="../../" hidden>回電動間</a></div>
+<div id="err" hidden></div>
+<script>
+  // 不管哪裡出錯，都說清楚，不留一片空白
+  window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = '遊戲出了點問題，重新整理通常就好。（' + String(e.message || '檔案沒有載入').slice(0, 120) + '）'; }, true);
+</script>
+<script src="lib/three.min.js" defer></script>
+<script src="js/config.js" defer></script><script src="js/gest.js" defer></script><script src="js/sim.js" defer></script><script src="js/meshes.js" defer></script><script src="js/geo.js" defer></script><script src="js/tex.js" defer></script><script src="js/fx.js" defer></script><script src="js/dragon.js" defer></script><script src="js/water.js" defer></script><script src="js/world.js" defer></script><script src="js/view.js" defer></script><script src="js/audio.js" defer></script><script src="js/words.js" defer></script><script src="js/hud.js" defer></script><script src="js/main.js" defer></script>
+<script src="../../register-sw.js" defer></script>
+</body></html>
