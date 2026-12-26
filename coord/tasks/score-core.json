@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "score-core",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "三款遊戲接入排行榜，預設關閉",
+  "state": "doing",
+  "branch": "codex/score-core-20261226",
+  "pr": null,
+  "brief": "coord/tasks/specs/score-core.md",
+  "next": "本機測試通過，待驗收後再送 PR 審查。排行榜先保持關閉。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T06:02:23Z",
+  "updatedBy": "codex"
+}
