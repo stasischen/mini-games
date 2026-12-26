@@ -1,5 +1,6 @@
 // 所有貼圖都是程式畫的：柏油路、花布地毯、帆布花紋、店面、招牌、火花。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), T = (G.tex = {}), TAU = Math.PI * 2; let sd = 7; const rnd = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); f(g, w, h); return c; };
   T.cv = cv; T.font = '"Table","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';

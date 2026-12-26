@@ -1,5 +1,6 @@
 // 規則。不碰畫面，可以在 node 裡單獨跑。座標：x 往右，z 往下（靠近鏡頭），公尺。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, N = C.N, c = C.cell, H = (N * c) / 2, TAU = Math.PI * 2;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; };
   const ix = (x) => clamp(Math.floor((x + H) / c), 0, N - 1), at = (x, z) => ix(z) * N + ix(x), cx = (i) => ((i % N) + 0.5) * c - H, cz = (i) => (((i / N) | 0) + 0.5) * c - H;

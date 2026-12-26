@@ -1,7 +1,21 @@
 // 開場、手指、提示、暫停和結算。把規則、畫面、字和聲音接在一起。
 (function bootBanquet() {
+  if (globalThis.mgLoadBlocked) return;
   // An old page may already have a score client loading its own copy.
-  if (!globalThis.MGI18N?.has('banquet-turf')) {
+  // mg-recovery begin
+  function mgLoadFailed() {
+    if (window.mgLoadBlocked) return;
+    window.mgLoadBlocked = true;
+    const box = document.createElement('dialog');
+    box.id = 'mgLoadError';
+    box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+    box.oncancel = e => e.preventDefault();
+    (document.body || document.documentElement).append(box);
+    box.showModal();
+    window.addEventListener('online', () => location.reload(), {once:true});
+  }
+  // mg-recovery end
+  if (!globalThis.MGI18N?.has('banquet-turf') || !MGI18N.has('score')) {
     if (document.readyState !== 'complete') {
       window.addEventListener('load', bootBanquet, { once: true });
       return;
@@ -15,11 +29,12 @@
     });
     (async () => {
       if (!window.MGI18N) await load('../../i18n.js');
-      if (!MGI18N.has('score')) await load('../../lang/score/zh-Hant.js');
-      await load('lang/zh-Hant.js');
-      if (!MGI18N.has('banquet-turf')) throw Error('Missing banquet-turf dictionary');
+      if (!window.MGI18N?.has('score')) await load('../../lang/score/zh-Hant.js');
+      if (!window.MGI18N?.has('banquet-turf')) await load('lang/zh-Hant.js');
+    })().then(() => {
+      if (!globalThis.MGI18N?.has('banquet-turf') || !MGI18N.has('score')) return mgLoadFailed();
       bootBanquet();
-    })();
+    }, mgLoadFailed);
     return;
   }
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random, STEP = 1 / 60;

@@ -1,5 +1,6 @@
 // 人物、桌子、街景。都是簡單的形狀拼起來的，沒有用任何現成模型。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), M = (G.models = {}), TAU = Math.PI * 2, T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z);
   // 一堆形狀合成一個，顏色寫在頂點上。tint=1 的部分會跟著主人的顏色變
   class Kit {
