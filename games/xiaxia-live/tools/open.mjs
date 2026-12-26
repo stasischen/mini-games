@@ -1,0 +1,10 @@
+// 開一個手機大小的瀏覽器。要先有 playwright 和 Chrome；放在別處時用環境變數指：PLAYWRIGHT_DIR（裝 playwright 的 node_modules）、CHROME（執行檔）、SHOTS（截圖資料夾）、ROOT（網站根目錄）
+import { createRequire } from 'module'; const { chromium: pw } = createRequire(process.env.PLAYWRIGHT_DIR ? process.env.PLAYWRIGHT_DIR + '/' : import.meta.url)('playwright');
+import http from 'http'; import fs from 'fs'; import path from 'path';
+export const SHOTS = process.env.SHOTS || '/tmp/xiaxia-shots'; fs.mkdirSync(SHOTS, { recursive: true });
+export async function open(w, h, dpr = 1, page = '') {
+  const root = process.env.ROOT || path.resolve(import.meta.dirname, '../../..'), srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' }[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0);
+  const b = await pw.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas', '--autoplay-policy=no-user-gesture-required'], headless: true }), cx = await b.newContext({ serviceWorkers: process.env.SW ? 'allow' : 'block', viewport: { width: +w, height: +h }, hasTouch: true, isMobile: true, deviceScaleFactor: dpr }), p = await cx.newPage(), o = { b, cx, p, errs: 0 };
+  p.on('console', (m) => { if (!/deprecated with r150|GPU stall|Service Worker registration blocked/.test(m.text())) console.log('>', m.text().slice(0, 900)); }); p.on('pageerror', (e) => { if (o.errs++ < 4) console.log('ERR', e.stack.slice(0, 700)); }); p.on('requestfailed', (r) => console.log('REQ', r.url()));
+  await p.goto(`http://localhost:${srv.address().port}/games/xiaxia-live/${page}`); o.end = async () => { await b.close(); srv.close(); }; return o;
+}
