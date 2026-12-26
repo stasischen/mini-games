@@ -16,11 +16,520 @@
 <body>
 <canvas id="game" role="img" aria-label="牠會飛！拿藍白拖打蟑螂的生存遊戲" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 <script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
 <script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
 <script src="lang/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('sea-survivor')) {
+MGI18N.add('sea-survivor', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "title": "牠會飛！｜拿藍白拖打蟑螂",
+  "description": "半夜開燈，牠也看到你了。拿起藍白拖活下去，撐不住就叫媽媽。",
+  "appTitle": "巷口電動間",
+  "canvasLabel": "牠會飛！拿藍白拖打蟑螂的生存遊戲",
+  "WEAPONS.slipper.n": "藍白拖",
+  "WEAPONS.slipper.d": [
+    "隨手一丟，打最近的那隻",
+    "多丟一隻",
+    "更痛，還會穿過去",
+    "再多一隻",
+    "一次丟四隻，左鄰右舍都在找鞋"
+  ],
+  "WEAPONS.duster.n": "雞毛撢子",
+  "WEAPONS.duster.d": [
+    "繞著你轉，靠近就挨打",
+    "多一支",
+    "轉更快",
+    "再多一支",
+    "轉到看不清楚，童年陰影全開"
+  ],
+  "WEAPONS.racket.n": "電蚊拍",
+  "WEAPONS.racket.d": [
+    "啪滋一聲，電流會跳到旁邊",
+    "多跳一隻",
+    "更痛，對會飛的加倍",
+    "再多跳兩隻",
+    "整排一起啪啪啪"
+  ],
+  "WEAPONS.coil.n": "蚊香",
+  "WEAPONS.coil.d": [
+    "身邊一圈煙，慢慢燻",
+    "煙圈變大",
+    "燻得更痛",
+    "再大一圈",
+    "鄰居以為你家在拜拜"
+  ],
+  "WEAPONS.spray.n": "殺蟲劑",
+  "WEAPONS.spray.d": [
+    "往前噴一大片，躲在家具下面也噴得到",
+    "噴久一點",
+    "更毒",
+    "噴更遠",
+    "整罐噴完，你也有點暈"
+  ],
+  "WEAPONS.trap.n": "蟑螂屋",
+  "WEAPONS.trap.d": [
+    "放在地上，進去就出不來",
+    "多放一間",
+    "住得下更多隻",
+    "再多一間",
+    "社區規模，管理費另計"
+  ],
+  "WEAPONS.gecko.n": "壁虎",
+  "WEAPONS.gecko.d": [
+    "牠幫你吃，不收錢",
+    "舌頭更長",
+    "吃更快",
+    "一口兩隻",
+    "吃到飽模式"
+  ],
+  "EVOS.clog.n": "阿嬤的木屐",
+  "EVOS.clog.d": "實心的。聽到叩叩聲，全家都會安靜。",
+  "EVOS.hanger.n": "媽媽的衣架",
+  "EVOS.hanger.d": "不管你幾歲，看到都會退兩步。",
+  "EVOS.hv.n": "改裝電蚊拍",
+  "EVOS.hv.d": "表哥改的。開的時候整棟樓燈會暗一下。",
+  "EVOS.incense.n": "廟口大環香",
+  "EVOS.incense.d": "可以燒三個月的那種，掛在你頭上。",
+  "EVOS.fog.n": "水煙殺蟲罐",
+  "EVOS.fog.d": "全家請先出門兩小時。你沒有出門。",
+  "EVOS.mansion.n": "蟑螂豪宅",
+  "EVOS.mansion.d": "捷運宅，公設比低，一住進去就不想出來。",
+  "EVOS.gang.n": "壁虎一家",
+  "EVOS.gang.d": "阿公阿嬤都來了，晚上會叫。",
+  "PASSIVES.drink.n": "提神飲料",
+  "PASSIVES.drink.d": "攻擊力 +14%。明天再睡。",
+  "PASSIVES.soup.n": "阿嬤的雞湯",
+  "PASSIVES.soup.d": "慢慢回膽量。喝完還有一碗。",
+  "PASSIVES.fan.n": "電風扇",
+  "PASSIVES.fan.d": "出手更快 9%。會轉頭的那種。",
+  "PASSIVES.amulet.n": "平安符",
+  "PASSIVES.amulet.d": "膽量上限 +22，也比較不怕。",
+  "PASSIVES.mask.n": "口罩",
+  "PASSIVES.mask.d": "範圍 +11%。家裡還剩三盒。",
+  "PASSIVES.vacuum.n": "吸塵器",
+  "PASSIVES.vacuum.d": "吸零錢的範圍變大。",
+  "PASSIVES.steps.n": "人字拖步法",
+  "PASSIVES.steps.d": "跑步速度 +8%。沒有人掉過鞋。",
+  "BUGS.baby.n": "小蟑",
+  "BUGS.big.n": "大蟑",
+  "BUGS.ant.n": "螞蟻",
+  "BUGS.mosq.n": "蚊子",
+  "BUGS.term.n": "大水蟻",
+  "BUGS.mama.n": "帶蛋的",
+  "BUGS.tank.n": "老江湖",
+  "BUGS.egg.n": "卵鞘",
+  "STAGES.n": "三樓套房",
+  "STAGES.sub": "房租九千八，含水不含蟑螂",
+  "STAGES.n.2": "頂樓加蓋",
+  "STAGES.sub.2": "三十七度，下雨會漏，房東說那叫採光",
+  "STAGES.n.3": "阿嬤家灶腳",
+  "STAGES.sub.3": "這裡的蟑螂，輩分比你高",
+  "STAGES.n.4": "颱風夜",
+  "STAGES.sub.4": "停電，沒有天亮，看你撐多久",
+  "BOSSES.uncle.n": "六拖阿伯",
+  "BOSSES.uncle.tag": "六隻腳，六隻藍白拖",
+  "BOSSES.uncle.say": [
+    "少年仔，謝謝你的拖鞋，我湊齊六隻了。",
+    "你丟一隻，我丟六隻。",
+    "我住這三十年，你才搬來三個月。",
+    "叫你媽來也沒用啦。"
+  ],
+  "BOSSES.uncle.die": "拖鞋……留給我孫子……",
+  "BOSSES.lord.n": "蟑螂房東",
+  "BOSSES.lord.tag": "收房租，也收你的膽",
+  "BOSSES.lord.say": [
+    "這個月開始，漲五百。",
+    "漏水？那是採光。",
+    "押金喔，押金就不退了啊。",
+    "電費一度七塊，很公道。",
+    "你也可以不要住啊。"
+  ],
+  "BOSSES.lord.die": "押金……不……退……",
+  "BOSSES.ancestor.n": "蟑螂阿祖",
+  "BOSSES.ancestor.tag": "恐龍搬走那年就住這了",
+  "BOSSES.ancestor.say": [
+    "恐龍搬走那年，我就住這了。",
+    "你阿嬤小時候，也追過我。",
+    "拖鞋？木屐我都挨過。",
+    "乖，叫一聲阿祖。",
+    "你走了以後，這裡還是我的。"
+  ],
+  "BOSSES.ancestor.die": "明年……清明……再回來看你……",
+  "NAGS": [
+    "吃完不收，難怪有蟑螂！",
+    "叫你倒垃圾，倒了沒？",
+    "房間這樣，你還睡得下去？",
+    "我不是叫你不要在床上吃餅乾！",
+    "你就是一直滑手機！",
+    "衣服堆這樣，牠不住你這住誰？",
+    "早就叫你搬回來住！",
+    "飲料杯放三天是要釀酒喔！",
+    "你看隔壁的都結婚了！",
+    "電話都不接，蟑螂來才找我！"
+  ],
+  "GNAGS": [
+    "夭壽喔，半夜在吵什麼！",
+    "吃飽沒？先打完再來吃。",
+    "這隻我認識，打下去！",
+    "瘦成這樣，拖鞋都拿不穩！",
+    "阿嬤在，免驚。"
+  ],
+  "FEAR": [
+    "啊啊啊啊！",
+    "牠會飛！",
+    "不要過來！",
+    "牠看我！",
+    "媽——！",
+    "碰到了碰到了！",
+    "我要搬家！"
+  ],
+  "LOSE": [
+    "你決定把房子讓給牠們。",
+    "房租還是你繳。"
+  ],
+  "LOSE.2": [
+    "你抱著枕頭，去超商坐到天亮。",
+    "店員看你的眼神很懂。"
+  ],
+  "LOSE.3": [
+    "你開始看租屋網。",
+    "每一間照片裡都有一隻。"
+  ],
+  "LOSE.4": [
+    "你打一一九，對方問：多大隻？",
+    "你比了一下，對方也沉默了。"
+  ],
+  "LOSE.5": [
+    "你跟牠們談好了。",
+    "廚房歸牠們，床歸你，暫定。"
+  ],
+  "RANKS": "尖叫型房客",
+  "RANKS.2": "拖鞋見習生",
+  "RANKS.3": "社區滅蟑志工",
+  "RANKS.4": "樓上樓下都來借你",
+  "RANKS.5": "里長請你去演講",
+  "RANKS.6": "蟑螂界的都市傳說",
+  "RANKS.7": "拖鞋之神",
+  "SHOP.n": "收驚米",
+  "SHOP.d": "膽量上限 +10",
+  "SHOP.n.2": "拖鞋加厚墊",
+  "SHOP.d.2": "攻擊力 +6%",
+  "SHOP.n.3": "止滑鞋底",
+  "SHOP.d.3": "跑步速度 +3%",
+  "SHOP.n.4": "市話月租",
+  "SHOP.d.4": "叫媽媽更快充滿 8%",
+  "SHOP.n.5": "重抽籤筒",
+  "SHOP.d.5": "升級時多一次重抽",
+  "SHOP.n.6": "備用內褲",
+  "SHOP.d.6": "嚇到昏倒可以再起來一次",
+  "SNACKS": "鹹酥雞",
+  "SNACKS.2": "珍奶",
+  "SNACKS.3": "滷肉飯",
+  "EV": "嗡～～～",
+  "EV.2": "蚊子來了，剛要睡著就來",
+  "EV.3": "大水蟻找不到燈",
+  "EV.4": "所以牠們來找你",
+  "EV.5": "大水蟻！快關燈！",
+  "EV.6": "跑去踩牆邊的開關",
+  "EV.7": "這隻帶著蛋",
+  "EV.8": "打死以後，趕快踩掉卵鞘",
+  "EV.9": "帶蛋的，不只一隻",
+  "EV.10": "卵鞘要踩，不踩會後悔",
+  "EV.11": "旯犽來了！",
+  "EV.12": "牠專吃蟑螂，是自己人。忍住，別靠太近",
+  "EV.13": "牠們會飛！",
+  "EV.14": "看到翅膀抖，就往旁邊跑",
+  "EV.15": "停電了",
+  "EV.16": "聽到翅膀聲，就是快到了",
+  "director": "牠們自己飛走了",
+  "director.2": "翅膀掉滿地，等一下你掃",
+  "director.3": "燈亮了",
+  "director.4": "……有些東西你寧願沒看到",
+  "lightsOff": "關燈！",
+  "lightsOff.2": "大水蟻全掉下來了",
+  "lightsOff.3": "反應很快，像住了三十年",
+  "killBug.s": "踩爆！",
+  "killBug": "快踩那個蛋！",
+  "scare": "啊啊啊啊啊！",
+  "scare.2": "換一條內褲",
+  "scare.3": "重新站起來",
+  "scare.4": "我不行了……",
+  "shots.s": "房租 +500",
+  "bugAI": "孵出來了！！",
+  "bugAI.2": "牠會飛！！！",
+  "layaTick": [
+    "牠好大……",
+    "自己人，自己人",
+    "謝謝你，但不要過來"
+  ],
+  "choose": "合體完成",
+  "step.s": "撿到發票",
+  "trapArt": "租",
+  "trapArt.2": "捷運宅",
+  "sprayArt": "殺",
+  "PICO": "衝",
+  "PICO.2": "平",
+  "PICO.3": "安",
+  "WICO.fog": "煙",
+  "bossDraw": "壽",
+  "bossDraw.2": "租",
+  "bossDraw.3": "房租",
+  "FUR": "福",
+  "FUR.2": "農民曆",
+  "FUR.3": "宜：搬家",
+  "FUR.4": "忌：開燈",
+  "FUR.5": "瓦斯",
+  "FUR.6": "水電",
+  "FUR.7": "鎖匠",
+  "FUR.8": "最新！有蟑螂",
+  "FUR.9": "租屋網",
+  "FUR.10": "有蟑螂勿租",
+  "FUR.11": "便當",
+  "FUR.12": "搬家用",
+  "FUR.13": "三年沒拆",
+  "FUR.14": "水塔",
+  "FUR.15": "洗過三次",
+  "FUR.16": "保麗龍菜園",
+  "FUR.17": "接漏水",
+  "FUR.18": "滷",
+  "FUR.19": "菜脯",
+  "FUR.20": "雞",
+  "world": "發票",
+  "world.2": "房租",
+  "bugDraw": "踩！",
+  "playerDraw": "好癢！",
+  "hud": "膽量",
+  "hud.2": "頭目",
+  "hud.3": "撐住",
+  "hud.4": "打死牠",
+  "hud.5": "後頭目來",
+  "hud.6": "{kills} 隻",
+  "hud.7": "發票",
+  "hud.8": "{combo} 連打",
+  "hud.9": "叫阿嬤",
+  "hud.10": "叫媽媽",
+  "hud.11": "可以打了！",
+  "hud.12": "開關",
+  "hud.13": "按住畫面拖著走，拖鞋會自己丟",
+  "hud.14": "—— 阿嬤，從一樓喊上來",
+  "hud.15": "—— 媽媽，電話還沒掛人就到了",
+  "faceDraw": "啪！",
+  "levelUI": "升級！",
+  "levelUI.2": "家裡翻一翻，還有這些",
+  "levelUI.3": "便當",
+  "levelUI.4": "零錢",
+  "levelUI.5": "吃個便當",
+  "levelUI.6": "沙發縫的零錢",
+  "levelUI.7": "新的",
+  "levelUI.8": "合體！",
+  "levelUI.9": "膽量 +40。菜已經學完了，吃飽比較實在。",
+  "levelUI.10": "多四十塊。",
+  "levelUI.11": "滿級＋{name}＝{name2}",
+  "levelUI.12": "配{name}可以合體",
+  "levelUI.reroll": "重抽（剩 {rolls} 次）",
+  "pauseUI": "先喘口氣",
+  "pauseUI.2": "蟑螂也在等你",
+  "pauseUI.resume": "繼續打",
+  "pauseUI.3": "聲音：開",
+  "pauseUI.4": "聲音：關",
+  "pauseUI.quit": "認輸，出去住",
+  "titleUI": "不要過來！",
+  "titleUI.2": "牠會飛！",
+  "titleUI.3": "半夜開燈，牠也看到你了",
+  "titleUI.4": "先打贏「{name}」",
+  "titleUI.5": "還沒開放",
+  "titleUI.6": "最久撐了 {value}",
+  "titleUI.7": "最多打死 {k} 隻，打贏過",
+  "titleUI.8": "最多打死 {k} 隻",
+  "titleUI.9": "沒有頭目，只有很多頭目",
+  "titleUI.10": "頭目：{name}",
+  "titleUI.11": "門鎖著",
+  "titleUI.12": "開燈",
+  "titleUI.home": "回電動間",
+  "titleUI.shop": "五金行",
+  "titleUI.13": "聲音開",
+  "titleUI.14": "聲音關",
+  "shopUI": "阿財五金行",
+  "shopUI.2": "什麼都有，問了才知道放哪",
+  "shopUI.3": "發票獎金 {cash} 元",
+  "shopUI.4": "買滿了",
+  "shopUI.5": "{c} 元",
+  "shopUI.back": "出去",
+  "resultUI": "清乾淨了！",
+  "resultUI.2": "撐了 {value}",
+  "resultUI.3": "你被嚇跑了",
+  "resultUI.4": "（大概可以維持到下禮拜）",
+  "resultUI.5": "打死",
+  "resultUI.6": "{kills} 隻（新紀錄）",
+  "resultUI.7": "{kills} 隻",
+  "resultUI.8": "最長連打",
+  "resultUI.9": "最會打",
+  "resultUI.10": "阿嬤",
+  "resultUI.11": "媽媽",
+  "resultUI.12": "旯犽",
+  "resultUI.13": "沒有人",
+  "resultUI.14": "最怕",
+  "resultUI.15": "頭目丟的東西",
+  "resultUI.16": "什麼都不怕",
+  "resultUI.17": "你是",
+  "resultUI.18": "本期發票開獎",
+  "resultUI.19": "你一張發票都沒撿到",
+  "resultUI.20": "工錢",
+  "resultUI.21": "{pay} 元",
+  "resultUI.22": "發票獎金",
+  "resultUI.23": "{prize} 元",
+  "resultUI.24": "槓龜",
+  "resultUI.25": "新地方：{unlock}",
+  "resultUI.26": "目前共有 {cash} 元，去五金行花掉吧",
+  "resultUI.27": "去新地方",
+  "resultUI.28": "再來一次",
+  "resultUI.title": "回家",
+  "onUI": [
+    "老闆說這個保固到他退休",
+    "用報紙包好了",
+    "老闆從最裡面那格拿出來",
+    "收據要不要？要的話比較貴"
+  ],
+  "rentWall": "房東：",
+  "rentWall.2": "不准養寵物",
+  "calendar": "23",
+  "bonus": "+500",
+  "warning": "!",
+  "step.snack": "{snack}！"
+});
+}
+</script>
 <script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=6"></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=7" onerror="showLoadError()"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 MGI18N.add('sea-survivor', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "牠會飛！｜拿藍白拖打蟑螂",
   "description": "半夜開燈，牠也看到你了。拿起藍白拖活下去，撐不住就叫媽媽。",
   "appTitle": "巷口電動間",
