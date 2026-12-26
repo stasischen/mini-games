@@ -1,19 +1,22 @@
 // 這台機器一次只跑一組瀏覽器測試，其餘排隊。多個工作資料夾同時測會把機器拖垮。
-// 用系統檔案鎖（flock）：鎖跟著本程序開著的檔案走，正常結束、當掉或被強制關閉都由系統釋放，沒有舊鎖要回收。
-// 鎖檔會一直留著，不要刪；檔案存在不代表有人持鎖。要略過排隊：MG_TEST_NO_LOCK=1
-import { openSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+// 用佔住本機一個固定連接埠當鎖：由作業系統保證同時只有一個程序佔得到，
+// 程序結束（含當掉、被砍）就自動放開，不會留下過期的鎖。
+// 要略過排隊：MG_TEST_NO_LOCK=1
+import { createServer } from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
+const PORT = 47613;
+const grab = () => new Promise((ok, fail) => {
+  const s = createServer();
+  s.once('error', fail);
+  s.listen({ port: PORT, host: '127.0.0.1', exclusive: true }, () => { s.unref(); ok(s); });
+});
 if (!process.env.MG_TEST_NO_LOCK) {
-  const fd = openSync(process.env.MG_TEST_LOCK_FILE || '/tmp/mini-games-browser-test.flock', 'a'); // 不關，持有到程序結束
-  const lock = (...args) => {
-    const r = spawnSync('/usr/bin/lockf', ['-s', ...args, '3'], { stdio: ['ignore', 'inherit', 'inherit', fd] });
-    if (r.error) throw r.error;
-    return r.status;
-  };
-  let status = lock('-t', '0');
-  if (status === 75) { // 有人持鎖
-    console.error('另一組瀏覽器測試在跑，排隊中…');
-    status = lock();
+  for (let told = false; ;) {
+    try { globalThis.__mgTestLock = await grab(); break; }
+    catch (e) {
+      if (e.code !== 'EADDRINUSE') throw e;
+      if (!told) { told = true; console.error('另一組瀏覽器測試在跑，排隊中…'); }
+      await sleep(2000 + Math.random() * 1000);
+    }
   }
-  if (status !== 0) throw new Error('取得測試鎖失敗，lockf 結束碼 ' + status);
 }
