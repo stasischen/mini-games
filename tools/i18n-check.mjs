@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const [, , slug, ...flags] = process.argv;
+if (!flags.includes('--static') && !flags.includes('--write-fallback')) await import('./test-lock.mjs');
 assert(slug && /^[a-z0-9-]+$/.test(slug), 'Expected home or game slug');
 const home = slug === 'home', dir = home ? '.' : 'games/' + slug;
 const read = f => readFileSync(f, 'utf8');
@@ -48,8 +49,38 @@ function reportUnused() {
     if (unused.length) console.warn(scope, 'possibly unused keys:', unused.join(', '));
   }
 }
+// Keep old URLs for cached pages. A new document also carries its own emergency copy.
+// Generate from the actual blocking scripts, never from translations maintained twice.
+function fallbacks(src, file) {
+  const backup = /\n<script data-mg-fallback>[\s\S]*?<\/script>/g;
+  const clean = src.replace(backup, '');
+  const seen = [];
+  const output = clean.replace(/<script\s+src=["']([^"']+)["']\s*><\/script>/g, (tag, url) => {
+    const path = resolve(dir, file, '..', url.split('?')[0]);
+    const scope = path === resolve('i18n.js') ? null :
+      path === resolve('lang/score/zh-Hant.js') ? 'score' :
+      path === resolve(dir,'lang/zh-Hant.js') ? slug : undefined;
+    if (scope === undefined) return tag;
+    seen.push(scope);
+    const condition = scope ? "!MGI18N.has('" + scope + "')" : '!window.MGI18N';
+    const code = read(path).trimEnd().replace(/<\/script/gi, m => '<\\/' + m.slice(2));
+    return tag + '\n<script data-mg-fallback>\nif (' + condition + ') {\n' + code + '\n}\n</script>';
+  });
+  if ((file === 'index.html' || seen.length) &&
+      !(seen[0] === null && seen.at(-1) === slug &&
+        (seen.length === 2 || (seen.length === 3 && seen[1] === 'score')))) {
+    fail(file,'Expected blocking i18n.js, optional score, then game zh-Hant.js');
+    return clean;
+  }
+  if (output !== src) {
+    if (flags.includes('--write-fallback')) writeFileSync(dir+'/'+file, output);
+    else fail(file,'Missing or stale fallback. Run node tools/i18n-check.mjs '+slug+' --write-fallback');
+  }
+  return clean;
+}
 for (const file of files) {
-  const src = read(dir + '/' + file);
+  const raw = read(dir + '/' + file);
+  const src = file.endsWith('.html') ? fallbacks(raw, file) : raw;
   const scope = file === 'score-client.js' ? 'score' : slug;
   function reference(key, line) {
     const id = scope+'.'+key;
@@ -119,8 +150,20 @@ for (const file of files) {
     const meta = n.tagName === 'meta' && ['description','apple-mobile-web-app-title'].includes(attrs.name);
     const canvas = n.tagName === 'canvas' && ('aria-label' in attrs || attrs['data-i18n-attr'] === 'aria-label');
     const field = meta ? 'content' : canvas ? 'aria-label' : undefined;
-    if (title || field) {
-      const actual = title ? n.childNodes.map(c=>c.value).join('') : attrs[field];
+    const card = home && n.tagName === 'a' && attrs.class?.split(/\s+/).includes('game-card');
+    if (card) {
+      const id = /^\.?\/?games\/([a-z0-9-]+)\/?$/.exec(attrs.href)?.[1];
+      for (const suffix of ['title','desc']) {
+        const fields = n.childNodes.filter(c => c.tagName === 'span' &&
+          c.attrs.some(a => a.name === 'class' && a.value === 'game-'+suffix));
+        if (!id || fields.length !== 1 || !fields[0].attrs.some(a =>
+            a.name === 'data-i18n' && a.value === id+'.'+suffix))
+          fail(file+':'+line,'Missing or wrong game card field',attrs.href,suffix);
+      }
+    }
+    const cardText = home && n.tagName === 'span' && ['game-title','game-desc'].includes(attrs.class);
+    if (title || field || cardText) {
+      const actual = title || cardText ? n.childNodes.map(c=>c.value).join('') : attrs[field];
       const entry = dictionaries.get(scope).get(key);
       const expected = entry?.type === 'TemplateLiteral' && !entry.expressions.length
         ? entry.quasis[0].value.cooked : entry?.value;
@@ -128,7 +171,7 @@ for (const file of files) {
         fail(file+':'+line,'HTML default differs from zh-Hant:',key, {actual,expected});
     }
     for (const a of n.attrs || []) if (a.name !== field) check(a.value,line);
-    if (title) return;
+    if (title || cardText) return;
     if (n.nodeName === '#text') {
       const tag = n.parentNode.tagName;
       if (tag === 'script') {
@@ -149,7 +192,7 @@ for (const file of files) {
 }
 for (const item of allow) if (!item.seen) fail('Unused exception',item);
 console.log(slug,'static',files.length,'files',allow.length,'exceptions',process.exitCode ? 'FAIL' : 'PASS');
-if (flags.includes('--static')) {
+if (flags.includes('--static') || flags.includes('--write-fallback')) {
   reportUnused();
   process.exit(process.exitCode || 0);
 }

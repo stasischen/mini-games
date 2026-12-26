@@ -3,6 +3,7 @@ MGI18N.add('breakout', 'zh-Hant', {
   "siteName": "巷口電動間",
   "description": "公寓只有四樓，阿伯蓋到九樓。開怪手接鐵球，把頂樓加蓋一間一間拆下來，裡面的人還在打麻將。",
   "canvasLabel": "頂樓不能加蓋：左右移動怪手的鏟斗接住鐵球，打垮一整棟頂樓加蓋的遊戲",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "resume": "繼續",
   "restart": "重來",
   "soundOn": "聲音開",
