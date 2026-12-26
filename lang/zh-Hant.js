@@ -1,6 +1,9 @@
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
 MGI18N.add('home', 'zh-Hant', {
   "siteName": "巷口電動間",
   "title": "巷口電動間",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "welcome": "選一個遊戲來玩吧！",
   "formosa-rush.title": "狂飆福爾摩沙",
   "formosa-rush.desc": "3D 賽車，在台北、九份、太魯閣和澎湖四條賽道上飆車。",
