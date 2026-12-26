@@ -10,6 +10,8 @@ Agent 的分工、Git、測試、審查、授權與交接以 [AGENTS.md](AGENTS.
 
 ## 製作原則
 
+家長 2026-12-26 同意：從現在起，新遊戲的玩家可見文字一律放語言檔，不寫死在程式裡。做法見 [docs/I18N.md](docs/I18N.md)，用 `tools/i18n-check.mjs` 檢查。
+
 - 第一版先做「可以玩」，不要一開始就追求完整美術。
 - 每個遊戲都放在 `games/遊戲資料夾/`。
 - 每個遊戲至少包含 `index.html`、`style.css`、`game.js`。

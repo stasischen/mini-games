@@ -158,6 +158,9 @@ async function overrides() {
         const req=route.request();
         if(req.url()===base) return route.fulfill({contentType:'text/html',
           body:'<!doctype html><meta charset="utf-8"><body><script src="score-client.js"></script>'});
+        for (const file of ['i18n.js','lang/score/zh-Hant.js']) {
+          if(req.url()===base+file) return route.fulfill({path:join(process.cwd(),file)});
+        }
         if(req.url()===base+'score-client.js') return route.fulfill({contentType:'text/javascript',
           body:enabled ? source : disabledSource});
         markMock(req);

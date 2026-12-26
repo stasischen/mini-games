@@ -2,12 +2,13 @@
 // 網站根目錄（sw.js 所在資料夾）底下的檔案一律先問網路並更新快取，確保 ?v= 新版會立即生效；
 // 只有離線時才退回存過的檔案。存檔一律去掉 ?v=，同一個檔案只留最新一份。
 // 第一次進來只存目錄頁的外殼；每個遊戲等到打開才存（見 saveForOffline），不會一次下載全部遊戲。
-const CACHE_NAME = 'arcade-games-20261226e';
+const CACHE_NAME = 'arcade-games-20261226f';
 // 改名前留下的快取（四個字母開頭、後面接版號），換版時一起清掉。
 const OLD_CACHE = /^(?!mini)[a-z]{4}-games-(?:v\d+|\d{8}[a-z])$/;
 const ROOT = new URL('./', self.location.href).pathname;
 // 各遊戲離線要用的檔案清單。打開某個遊戲時，會補存清單裡屬於它、但頁面還沒載入的檔案。
 const PRECACHE_URLS = [
+  'i18n.js', 'lang/zh-Hant.js', 'lang/score/zh-Hant.js', 'assets/street.js',
   'score-client.js',
   'games/formosa-rush/',
   'games/formosa-rush/css/style.css',
@@ -223,7 +224,7 @@ const PRECACHE_URLS = [
   'games/neon-racer/', 'games/neon-racer/style.css', 'games/neon-racer/game.js', 'games/neon-racer/three.module.min.js',
   'games/sea-survivor/', 'games/sea-survivor/style.css', 'games/sea-survivor/game.js',
   'games/tower-defense/', 'games/tower-defense/style.css', 'games/tower-defense/game.js',
-  'games/breakout/', 'games/breakout/style.css', 'games/breakout/game.js',
+  'games/breakout/', 'games/breakout/lang/zh-Hant.js', 'games/breakout/style.css', 'games/breakout/game.js',
   'games/block-grid/', 'games/block-grid/style.css', 'games/block-grid/game.js',
   'games/bubble-pop/', 'games/bubble-pop/style.css', 'games/bubble-pop/game.js',
   'games/survivor/preview.html', 'games/survivor/preview.js', 'games/survivor/preview-engine.js',

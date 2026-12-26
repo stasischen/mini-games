@@ -14,6 +14,22 @@
     } catch {} // 無效網址視為未指定。
   }
   const api = testAPI || 'https://microphonetw.duckdns.org/games/api/';
+  // Older pages don't load the shared scripts yet. Keep their score UI working.
+  const rootUrl = document.currentScript.src;
+  function script(path) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = new URL(path, rootUrl);
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.append(el);
+    });
+  }
+  const ready = window.MGI18N?.has('score') ? null :
+    (window.MGI18N ? Promise.resolve() : script('i18n.js'))
+      .then(() => script('lang/score/zh-Hant.js'))
+      .catch(error => { console.warn('Score language unavailable', error); return false; });
+  const text = (key, args) => MGI18N.t(key, args, 'score');
   let busy=false;
   async function submit(slug,score,options) {
     if (!ENABLED && !testAPI) return;
@@ -22,6 +38,7 @@
     busy=true;
     let host,timer;
     try {
+      if (ready && (await ready) === false) return;
       const board=options?.board;
       if (board!==undefined && (typeof board!=='string' || !/^[a-z0-9-]{1,24}$/.test(board))) return;
       const device=localStorage.getItem('score:device') ||
@@ -56,10 +73,13 @@
       while (true) {
         if (!name) {
           show();
-          box.innerHTML=`<form><label><span></span><input autocomplete="off" placeholder="暱稱（1–12 字）"></label>
-            <button type="button">不用了</button> <button type="submit">送出分數</button></form>`;
-          box.querySelector('span').textContent=invalid?'請換個暱稱再試試':'上排行榜，取個暱稱吧！';
+          box.innerHTML=`<form><label><span></span><input autocomplete="off"></label>
+            <button type="button"></button> <button type="submit"></button></form>`;
+          box.querySelector('span').textContent=text(invalid?'retry':'prompt');
           const input=box.querySelector('input');
+          input.placeholder=text('nickname');
+          box.querySelector('button').textContent=text('skip');
+          box.querySelector('[type=submit]').textContent=text('send');
           name=await new Promise(finish=>{
             // 從結算直接重玩時收起未送出的表單，解除 busy。
             const events=new AbortController();
@@ -76,7 +96,7 @@
               e.preventDefault();
               const value=input.value.trim();
               if (!value || [...value].length>12) {
-                box.querySelector('span').textContent='請輸入 1–12 字';
+                box.querySelector('span').textContent=text('lengthHint');
               } else resolve(value);
             };
           });
@@ -94,7 +114,7 @@
         }
         if (!res.ok || !Number.isSafeInteger(result?.week) || result.week<1) return;
         localStorage.setItem('score:name',name);
-        box.textContent='本週第 '+result.week+' 名';
+        box.textContent=text('rank',{week:result.week});
         show();
         const toast=host;
         setTimeout(()=>toast.remove(),3000);
