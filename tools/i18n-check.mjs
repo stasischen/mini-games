@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const [, , slug, ...flags] = process.argv;
+if (!flags.includes('--static')) await import('./test-lock.mjs');
 assert(slug && /^[a-z0-9-]+$/.test(slug), 'Expected home or game slug');
 const home = slug === 'home', dir = home ? '.' : 'games/' + slug;
 const read = f => readFileSync(f, 'utf8');
@@ -19,9 +20,43 @@ const allow = existsSync(allowFile) ? JSON.parse(read(allowFile)) : [];
 for (const item of allow) assert(item.reason?.trim() && item.file && item.text);
 const files = home ? ['index.html','style.css','assets/street.js','score-client.js','register-sw.js','i18n.js'] :
   readdirSync(dir,{recursive:true}).filter(f => !f.startsWith('lang/') && /\.(?:[cm]?js|html|css|json|svg)$/.test(f));
+// Read the registration as syntax, without running game code in Node.
+function dictionary(file, scope) {
+  if (!existsSync(file)) {
+    fail('Missing dictionary:', file);
+    return new Map(); // Still list hardcoded strings before the first extraction.
+  }
+  const body = parse(read(file)).program.body;
+  const call = body.find(n => n.expression?.callee?.object?.name === 'MGI18N'
+    && n.expression.callee.property.name === 'add')?.expression;
+  const [id, lang, data] = call?.arguments || [];
+  assert(id?.value === scope && lang?.value === 'zh-Hant' && data?.type === 'ObjectExpression',
+    file + ': expected MGI18N.add with a zh-Hant object literal for ' + scope);
+  const entries = new Map();
+  for (const prop of data.properties) {
+    const key = prop.key?.value ?? prop.key?.name;
+    assert(typeof key === 'string' && !prop.computed, file + ': expected a literal key');
+    entries.set(key, prop.value);
+  }
+  return entries;
+}
+const dictionaries = new Map([[slug, dictionary(dir+'/lang/zh-Hant.js', slug)]]);
+if (home) dictionaries.set('score', dictionary('lang/score/zh-Hant.js','score'));
+const used = new Set();
+function reportUnused() {
+  for (const [scope, dict] of dictionaries) {
+    const unused = [...dict.keys()].filter(k => !used.has(scope+'.'+k));
+    if (unused.length) console.warn(scope, 'possibly unused keys:', unused.join(', '));
+  }
+}
 for (const file of files) {
   const src = read(dir + '/' + file);
-  if (!han.test(src) && !src.includes('\\u')) continue;
+  const scope = file === 'score-client.js' ? 'score' : slug;
+  function reference(key, line) {
+    const id = scope+'.'+key;
+    used.add(id);
+    if (!dictionaries.get(scope).has(key)) fail(file+':'+line,'Missing zh-Hant key:',id);
+  }
   function check(value, line) {
     if (!han.test(value)) return;
     const match = allow.find(a => a.file === file && a.text === value && !a.seen);
@@ -30,8 +65,39 @@ for (const file of files) {
   }
   function js(code, line=1) {
     const tree = parse(code, {sourceType:'unambiguous', startLine:line,startColumn:0,startIndex:0});
+    const aliases = new Set();
+    const api = n => n?.name === 'MGI18N' || (n?.object?.name === 'window' && n.property.name === 'MGI18N');
+    const method = n => api(n?.object) && ['get','t'].includes(n.property.name);
+    function keyArg(arg) {
+      if (arg?.type === 'ConditionalExpression') {
+        keyArg(arg.consequent);
+        keyArg(arg.alternate);
+      } else if (arg?.type === 'StringLiteral') reference(arg.value,arg.loc.start.line);
+      else if (arg?.type === 'TemplateLiteral' && !arg.expressions.length)
+        reference(arg.quasis[0].value.cooked,arg.loc.start.line);
+    }
     function visit(n) {
       if (!n || typeof n !== 'object') return;
+      if (n.type === 'VariableDeclarator') {
+        if (api(n.init) && n.id.type === 'ObjectPattern') {
+          for (const prop of n.id.properties)
+            if (['t','get'].includes(prop.key?.name)) aliases.add(prop.value.name);
+        }
+        if (method(n.init)) aliases.add(n.id.name);
+        // Follow simple wrappers like key => MGI18N.t(key).replaceAll(...).
+        if (n.init?.type === 'ArrowFunctionExpression') {
+          let expr = n.init.body;
+          while (expr?.type === 'CallExpression' && !method(expr.callee)) expr = expr.callee.object;
+          if (expr?.type === 'CallExpression' && expr.arguments[0]?.type === 'Identifier'
+              && expr.arguments[0].name === n.init.params[0]?.name) aliases.add(n.id.name);
+        }
+        // The third field supplies tr(rankKey), even for ranks not earned on this run.
+        if (slug === 'breakout' && n.id.name === 'RANK')
+          for (const row of n.init.elements) keyArg(row.elements[2]);
+      }
+      if ((n.type === 'CallExpression' || n.type === 'OptionalCallExpression') &&
+          (method(n.callee) || aliases.has(n.callee.name)))
+        keyArg(n.arguments[0]);
       if (n.type === 'StringLiteral') check(n.value,n.loc.start.line);
       else if (n.type === 'TemplateElement') check(n.value.cooked ?? n.value.raw,n.loc.start.line);
       else for (const key in n) if (!['loc','extra','comments'].includes(key)) visit(n[key]);
@@ -46,7 +112,24 @@ for (const file of files) {
   }
   function node(n) {
     const line = n.sourceCodeLocation?.startLine || 1;
-    for (const a of n.attrs || []) check(a.value,line);
+    const attrs = Object.fromEntries((n.attrs || []).map(a=>[a.name,a.value]));
+    const key = attrs['data-i18n'];
+    if (key !== undefined) reference(key,line);
+    // Exempt only these exact fields and only when their decoded values match.
+    const title = n.tagName === 'title' && n.namespaceURI === 'http://www.w3.org/1999/xhtml';
+    const meta = n.tagName === 'meta' && ['description','apple-mobile-web-app-title'].includes(attrs.name);
+    const canvas = n.tagName === 'canvas' && ('aria-label' in attrs || attrs['data-i18n-attr'] === 'aria-label');
+    const field = meta ? 'content' : canvas ? 'aria-label' : undefined;
+    if (title || field) {
+      const actual = title ? n.childNodes.map(c=>c.value).join('') : attrs[field];
+      const entry = dictionaries.get(scope).get(key);
+      const expected = entry?.type === 'TemplateLiteral' && !entry.expressions.length
+        ? entry.quasis[0].value.cooked : entry?.value;
+      if (!key || attrs['data-i18n-attr'] !== field || typeof expected !== 'string' || actual !== expected)
+        fail(file+':'+line,'HTML default differs from zh-Hant:',key, {actual,expected});
+    }
+    for (const a of n.attrs || []) if (a.name !== field) check(a.value,line);
+    if (title) return;
     if (n.nodeName === '#text') {
       const tag = n.parentNode.tagName;
       if (tag === 'script') {
@@ -67,7 +150,10 @@ for (const file of files) {
 }
 for (const item of allow) if (!item.seen) fail('Unused exception',item);
 console.log(slug,'static',files.length,'files',allow.length,'exceptions',process.exitCode ? 'FAIL' : 'PASS');
-if (flags.includes('--static')) process.exit(process.exitCode || 0);
+if (flags.includes('--static')) {
+  reportUnused();
+  process.exit(process.exitCode || 0);
+}
 
 mkdirSync('test-results',{recursive:true});
 const out = mkdtempSync('test-results/'+slug+'-'), base = out+'/original';
@@ -192,6 +278,12 @@ try {
           else console.log(width,name,'identical');
         } else {
           const debug=await page.evaluate(audit);
+          for (const id of debug.used) {
+            if (used.has(id)) continue;
+            used.add(id);
+            const dot = id.indexOf('.'), dict = dictionaries.get(id.slice(0,dot));
+            if (dict && !dict.has(id.slice(dot+1))) fail(name,'Missing zh-Hant key:',id);
+          }
           writeFileSync(path+'.json',JSON.stringify(debug,null,2));
           if(debug.missing.length) fail(name,'DOM',debug.missing);
           console.log(width,name,'qps keys',debug.used.length,'canvas candidates',debug.drawn);
@@ -227,6 +319,7 @@ try {
     }
   }
 } finally {
+  reportUnused();
   await browser?.close();
   servers.forEach(p=>p.kill());
   rmSync(base,{recursive:true,force:true});
