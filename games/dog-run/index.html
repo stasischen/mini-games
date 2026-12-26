@@ -367,8 +367,8 @@ prep(propsG.scene, true);
 const PROP = {}; for (const o of [...propsG.scene.children]) PROP[o.name] = o;
 const FOODM = ['f_drum', 'f_sausage', 'f_boba', 'f_bun', 'f_donut', 'f_onigiri', 'f_tanghulu'];
 const glowTex = ctex(128, 128, c => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,236,150,.5)'); g.addColorStop(0.35, 'rgba(255,214,90,.2)'); g.addColorStop(1, 'rgba(255,200,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
-const glowM = bas({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), glowG = new THREE.PlaneGeometry(1.9, 1.9);
-function foodObj(big) { const g = new THREE.Group(), m = PROP[big ? 'f_bento' : FOODM[(Math.random() * FOODM.length) | 0]].clone(); m.position.set(0, 0, 0); m.scale.setScalar(big ? 2.1 : 1.75); const h = new THREE.Mesh(glowG, glowM); h.frustumCulled = false; h.position.z = -0.25; if (big) h.scale.setScalar(1.5); g.add(h, m); g.userData.m = m; return g; }
+const glowM = bas({ map: glowTex, opacity: .52, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), glowG = new THREE.PlaneGeometry(1.32, 1.32);
+function foodObj(big) { const g = new THREE.Group(), m = PROP[big ? 'f_bento' : FOODM[(Math.random() * FOODM.length) | 0]].clone(); m.position.set(0, 0, 0); m.scale.setScalar(big ? 2.1 : 1.75); const h = new THREE.Mesh(glowG, glowM); h.frustumCulled = false; h.position.z = -0.25; if (big) h.scale.setScalar(1.25); g.add(h, m); g.userData.m = m; return g; }
 const OB = { cone: [0.5, 0.5, 1.0, 1.4, 'th_cone_a'], gas: [0.42, 0.42, 1.05, 1.3, 'th_gas_a'], potp: [0.7, 0.7, 1.0, 1.1, 'th_potp_a'], chair: [0.45, 0.45, 1.1, 1.3, 'th_chair_a'], scooter: [0.6, 1.1, 1.3, 1.15, 'th_scooter_a'], car: [1.25, 2.4, 1.6, 1.05, 'th_car_a'], pickup: [1.4, 2.3, 1.9, 1, 'th_pickup_a'], table: [1.5, 1.5, 1.05, 1, 'th_table_a'] };
 const obM = {}; for (const k in OB) obM[k] = std({ map: T[OB[k][4]] });
 /* 太空：衛生紙跑道、星星、地球、滷蛋月亮、食物星球 */
