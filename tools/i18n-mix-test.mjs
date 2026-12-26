@@ -27,7 +27,7 @@ const served=new Set();
 // The browser, including the service worker, talks to one origin throughout.
 // A broken TCP connection exercises fetch's rejection path. A 404 would not.
 const server=createServer((req,res)=>{
-  let file=new URL(req.url,'http://localhost').pathname;
+  let file=new URL(req.url,'http://localhost').pathname.replaceAll('%20',' ');
   if(file.endsWith('/')) file+='index.html';
   if(!/^\/(?:assets\/|games\/|lang\/|[\w.-]+$)/.test(file)) return res.writeHead(404).end();
   if(mode==='fault' && dropPage && file===entry) {
