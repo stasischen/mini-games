@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { active, single, batchC } from './score-config.mjs';
 
-const suites=['core','batch-a','batch-b','batch-c','batch-d','new','offline'];
+const suites=['core','batch-a','batch-b','batch-c','batch-d','new','rush','offline'];
 const which=process.argv.length===3 && process.argv[2];
 const batch=which==='one-board-c' ? {
   'batch-a':['giant-cat','night-shift'],

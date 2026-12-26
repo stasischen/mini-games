@@ -1228,5 +1228,15 @@
       "unit": "秒",
       "format": "seconds"
     }
+  },
+  "formosa-rush": {
+    "main": {
+      "name": "信義不夜城・計時挑戰",
+      "min": 600,
+      "max": 18000,
+      "higher": false,
+      "unit": "",
+      "format": "tenths"
+    }
   }
 }

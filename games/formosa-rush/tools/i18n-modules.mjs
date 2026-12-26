@@ -24,7 +24,7 @@ async function run(mode, target) {
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{
       if(m.type()==='error' && !(m.text().startsWith('Failed to load resource:') &&
-          m.location().url.endsWith('/'+target) && mode==='503')) errors.push(m.text());
+          m.location().url.split("?")[0].endsWith('/'+target) && mode==='503')) errors.push(m.text());
     });
     await page.addInitScript(()=>{ window.__noLoop=1; });
     await page.route('**/*',async route=>{
