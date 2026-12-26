@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>不准空手回家｜夜市攔客塔防</title>
-<meta name="description" content="夜市的規矩：誰都可以進來，但是沒有人可以帶著錢出去。擺攤、拉客，把每個人的錢包掏空，讓他們抱著戰利品開心癱倒。">
+<title data-i18n="title">不准空手回家｜夜市攔客塔防</title>
+<meta name="description" content="夜市的規矩：誰都可以進來，但是沒有人可以帶著錢出去。擺攤、拉客，把每個人的錢包掏空，讓他們抱著戰利品開心癱倒。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#151a3f">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="不准空手回家，夜市塔防小遊戲。點空地擺攤，攤位會自動拉客掏空錢包，點客人可以伸手拉他，不要讓人帶著錢走出去"></canvas>
+<canvas id="game" role="img" aria-label="不准空手回家，夜市塔防小遊戲。點空地擺攤，攤位會自動拉客掏空錢包，點客人可以伸手拉他，不要讓人帶著錢走出去" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
