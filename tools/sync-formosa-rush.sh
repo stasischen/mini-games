@@ -3,16 +3,23 @@
 set -euo pipefail
 src=${1:?usage: tools/sync-formosa-rush.sh <formosa-rush>}
 rev=$(git -C "$src" rev-parse --verify HEAD)
-dest=$(cd "$(dirname "$0")/.." && pwd)/games/formosa-rush
+root=$(cd "$(dirname "$0")/.." && pwd)
+dest="$root/games/formosa-rush"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-git -C "$src" archive "$rev" index.html css js vendor | tar -xf - -C "$work"
-# Mirror tools/build-site.sh (macOS realpath lacks its -m flag).
+git -C "$src" archive "$rev" index.html css js vendor i18n.js lang tools/i18n-scenes.mjs | tar -xf - -C "$work"
+if ! cmp -s "$work/i18n.js" "$root/i18n.js"; then
+  echo '賽車已提交的 i18n.js 與 mini-games 不一致，請更新來源副本並提交後再同步。' >&2
+  exit 1
+fi
+rm "$work/i18n.js"
+grep -qx '<script src="i18n.js"></script>' "$work/index.html"
+# Exclude the development track.
 rm "$work/js/stage-test.js"
 test -s "$work/vendor/THREE-LICENSE.txt"
 # Register the portal worker even on a first visit via the game URL.
 grep -qx '</body>' "$work/index.html"
-sed 's|^</body>$|<script src="../../register-sw.js" defer></script>\
+sed -e 's|src="i18n.js"|src="../../i18n.js"|' -e 's|^</body>$|<script src="../../register-sw.js" defer></script>\
 </body>|' "$work/index.html" > "$work/page"
 mv "$work/page" "$work/index.html"
 # The two upstream lines ending in "; " fail git diff --check.

@@ -13,6 +13,7 @@ const PRECACHE_URLS = [
   'games/formosa-rush/',
   'games/formosa-rush/css/style.css',
   'games/formosa-rush/index.html',
+  'games/formosa-rush/lang/zh-Hant.js',
   'games/formosa-rush/js/assist.js',
   'games/formosa-rush/js/audio.js',
   'games/formosa-rush/js/car-body.js',
