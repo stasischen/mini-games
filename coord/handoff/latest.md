@@ -4,7 +4,7 @@
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 25 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 26 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261225g`。
 
@@ -40,7 +40,11 @@
 
 - 新增 3D 遊戲《辦桌搶地盤》（`games/banquet-turf/`），依家長要求由雲端 Claude 製作。拖著一長串鞭炮繞一圈，圈到的地方全部開桌；別人踩到鞭炮，火會一路燒過來。四個場地、三段難度，第一次玩會邊玩邊教。模型、貼圖和聲音都由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。`sw.js` 不用改。任務卡 `coord/tasks/banquet-turf.json`，測試怎麼跑見 `coord/tasks/specs/banquet-turf.md`。
 
+- 新增 3D 遊戲《釣蝦場釣到龍王》（`games/dragon-king-shrimp/`），依家長要求由雲端 Claude 製作，家長在私人試玩頁玩過，說手感剛好，同意放進清單。霓虹燈室內釣蝦場裡，小蝦竿勾到龍王，三關拔河：水底對拉、踩著板子被拖過淹水夜市、龍王抬頭。模型、貼圖和聲音都由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。`sw.js` 不用改，也還沒接排行榜。任務卡 `coord/tasks/dragon-king-shrimp.json`，測試怎麼跑見 `coord/tasks/specs/dragon-king-shrimp.md`。
+
 ## 還沒做或沒確認
+
+- 《釣蝦場釣到龍王》我們只用 node 跑遊戲程式、真的畫出畫面、模擬觸控測過（320×568 到 1180×820，直橫都有），還沒在真的瀏覽器開過。真手機的順暢度、斷網重開和聲音都沒有測試紀錄。
 
 - 《呷呷開台囉！》只在雲端 Chrome 用程式觸控測過（320×568 到 412×800，和橫放），沒有真手機的順暢度、iPhone Safari 和真人聽聲音的測試紀錄。家長試玩時糖葫蘆串不上竹籤，已修好，修好的版本家長還沒回覆。
 
