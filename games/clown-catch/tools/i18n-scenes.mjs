@@ -36,7 +36,7 @@ export async function setup(page) {
 
 // i18n-check runs the original, current and pseudo pages in that order for each viewport.
 let original;
-export async function play(page, shot) {
+export async function play(page, shot, { before }) {
   const tick = n => page.evaluate(n => advance(n), n);
   const state = () => page.evaluate(() => inspectGame());
   async function click(id) {
@@ -102,7 +102,7 @@ export async function play(page, shot) {
   await click('d:egg');
   await shot('collection');
   const save = (await state()).save;
-  if (!await page.evaluate(() => !!document.querySelector('title[data-i18n]'))) {
+  if (before) {
     original = {save, storage: await page.context().storageState()};
   } else {
     assert.deepEqual(save, original.save);

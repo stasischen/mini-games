@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('breakout') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('breakout') || MGI18N.boardLabels !== 'breakout' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('breakout')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('breakout') || MGI18N.boardLabels !== 'breakout') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
   document.addEventListener('DOMContentLoaded', startBreakout, { once: true });
   return;
 }
@@ -648,7 +648,7 @@ function toResult() {
   const w = G.why === 'win', id = G.st.id, py = Math.max(0, G.py), sky = !!G.st.loop; R = { si: G.si, n: G.st.n, win: w, why: G.why, t: G.rt, py, miss: G.miss, chain: G.best, own: G.own, got: G.got, red: G.red, pig: G.pig, tank: G.tank, heat: G.heat, sky, lvl: G.lvl, list: Object.entries(G.kills).sort((a, b) => b[1] - a[1]).map(a => a[0]), say: line1(STATE), st: 0 };
   const [, rankId, rankKey] = RANK.find(q => q[0](R)); R.rank = tr(rankKey); R.v = pick(VERD[w ? 'win' : sky && Math.random() < .5 ? 'sky' : G.why]); R.pay = G.miss * 38600; R.rec = py > 0 && (sky || w) && (sky ? py > (SV.best[id] || 0) : !SV.win[id] || G.rt < SV.win[id]); if (sky) SV.best[id] = Math.max(SV.best[id] || 0, py); else if (w) SV.win[id] = SV.win[id] ? Math.min(SV.win[id], +G.rt.toFixed(1)) : +G.rt.toFixed(1); SV.best[id + 'p'] = Math.max(SV.best[id + 'p'] || 0, py); R.newT = !SV.ttl[rankId]; SV.ttl[rankId] = 1; R.open = w && G.si === SV.open && SV.open < 3 ? STAGES[G.si + 1].n : ''; if (w && SV.open === G.si && SV.open < 3) SV.open++; if (w) SV.sel = Math.min(3, G.si + 1); else SV.sel = G.si; SV.tut = Math.max(SV.tut, w || G.rt > 30 ? 2 : 1); SV.save(); mode = 'result'; resT = 0; G.says = []; FX.p = []; FX.f = [];
   try {
-    if (py > 0 && (sky || w)) window.GameCabinet?.submit('breakout', sky ? py : Math.round(Number(G.rt.toFixed(1)) * 10), { board: ({ apt: 'main', row: 'lv2', bridge: 'lv3', sky: 'hell' })[G.st.id] });
+    if (id === 'apt' && w && py > 0) window.GameCabinet?.submit('breakout', Math.round(Number(G.rt.toFixed(1)) * 10), { board: 'main' });
   } catch {}
 }
 
@@ -790,7 +790,7 @@ function resultDraw(dt) {
   resT += dt; const t = resT, w = Math.min(VW - 18, 374), x0 = CX - w / 2, wide = VW > 700; bgDraw(R.si); dim(.3); if (wide) { digT(CX - 330, VH - 30, 1.7); const [ox, oy] = tower(CX + 370, VH - 30, 6, 1.2, clock); titleOwner(ox, oy, 1.3, clock); }
   const y0 = 80, bot = VH - 138, h = bot - y0, z = clamp((h - 480) / 150, 0, 1); // 文件上面又蓋起來了
   const bk = Math.min(1, Math.max(0, (t - .5) / 1.1)); ctx.save(); ctx.translate(CX + 50, y0 + 3); scafMini(bk); ctx.restore(); titleOwner(CX - 6, y0 + 2, .86, clock);
-  panel(x0, y0, w, h, { fill: '#ff9d6b', r: 4 }); rr(x0 + 7, y0 + 7, w - 14, h - 14, 2); ink(null, 2, '#a3301c'); ctx.save(); ctx.globalAlpha = .1; T(tr('result.watermark'), CX, y0 + h * .5, 230, { fill: '#a3301c' }); ctx.restore(); const D = '#7a1a10', L = x0 + 18, Rr = x0 + w - 18; T(tr('result.notice'), CX, y0 + 30, 28, { fill: D }); T(tr('result.number', { id: String(SV.runs).padStart(4, '0') }), CX, y0 + 53, 12, { fill: D, w: 700 });
+  panel(x0, y0, w, h, { fill: '#ff9d6b', r: 4 }); rr(x0 + 7, y0 + 7, w - 14, h - 14, 2); ink(null, 2, '#a3301c'); ctx.save(); ctx.globalAlpha = .1; T(tr('result.watermark'), CX, y0 + h * .5, 230, { fill: '#a3301c' }); ctx.restore(); const D = '#7a1a10', L = x0 + 18, Rr = x0 + w - 18; T(tr('result.notice'), CX, y0 + 30, 28, { fill: D }); T(R.si ? tr('board.note', { id: String(SV.runs).padStart(4, '0') }) : tr('result.number', { id: String(SV.runs).padStart(4, '0') }), CX, y0 + 53, 12, { fill: D, w: 700 });
   let y = y0 + 74 + z * 4; const g = 23 + z * 5; const row = (a, b, big) => { T(a, L, y, 14 + z, { al: 'left', fill: D, w: 700 }); T(b, Rr, y, big || 15.5 + z, { al: 'right', fill: INK, max: w * .66 }); y += g; line([[L, y - g / 2 - .5], [Rr, y - g / 2 - .5]], 1, 'rgba(122,26,16,.35)'); };
   row(tr('result.location'), R.sky ? tr('result.sky', { floor: R.lvl }) : tr('result.address', { name: R.n })); y += 5; T(tr('result.area'), L, y, 14 + z, { al: 'left', fill: D, w: 700 }); T(tr('area', { value: Math.round(R.py * ease(t / .7)) }), Rr, y, 30, { al: 'right', fill: '#fff6d0', st: D, lw: 7 }); if (R.rec) { ctx.save(); ctx.translate(CX + 14, y); ctx.rotate(-.07); rr(-35, -11, 70, 22, 4); ink('#ffd23f', 2.2); T(tr('result.record'), 0, .5, 15, { fill: INK }); ctx.restore(); } y += g + 5; line([[L, y - g / 2 - 1], [Rr, y - g / 2 - 1]], 1, 'rgba(122,26,16,.35)');
   const elapsed = Number(R.t.toFixed(1));

@@ -1,4 +1,5 @@
 MGI18N.add('clown-catch', 'zh-Hant', {
+  "board.note": "這餐不列入排行",
   "title": "阿嬤覺得你餓｜你說飽了，她說再一碗",
   "description": "阿嬤一直夾菜，你捧著碗左右接，飯塔越疊越高，穿過天花板、樓上鄰居、屋頂。說吃飽了沒有用，阿嬤聽到的是再來一碗。",
   "siteName": "巷口電動間",
@@ -451,3 +452,4 @@ MGI18N.add('clown-catch', 'zh-Hant', {
   "onUI.format.2": "再集 {count} 道菜就有",
   "calendar.day": "22"
 });
+MGI18N.boardLabels = 'clown-catch';

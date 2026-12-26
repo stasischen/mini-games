@@ -19,8 +19,11 @@ for (const [slug,boards] of Object.entries(all)) {
   }
 }
 
-export const single=JSON.parse(readFileSync('coord/score-boards/one-board-a.json'));
-assert.equal(Object.keys(single).length,7);
+export const batchA=JSON.parse(readFileSync('coord/score-boards/one-board-a.json'));
+export const batchB=JSON.parse(readFileSync('coord/score-boards/one-board-b.json'));
+assert.equal(Object.keys(batchA).length,7);
+assert.equal(Object.keys(batchB).length,13);
+export const single={...batchA,...batchB};
 for(const [slug,rule] of Object.entries(single)) {
   assert.deepEqual(Object.keys(all[slug]).filter(id=>!all[slug][id].hidden),[rule.public]);
   assert.deepEqual(rule.hidden,Object.keys(all[slug]).filter(id=>id!==rule.public));
@@ -30,7 +33,7 @@ export const active=Object.fromEntries(Object.entries(all).map(([slug,boards])=>
   return [slug,id?{[id]:boards[id]}:boards];
 }));
 
-// Install the seven changes in the temporary copy. Keep the service's other visibility settings.
+// Install the changes in the temporary copy. Keep the service's other visibility settings.
 export function configure(file, slugs) {
   const rules=JSON.parse(readFileSync(file));
   for(const slug of Object.keys(single)) rules.games[slug]=all[slug];

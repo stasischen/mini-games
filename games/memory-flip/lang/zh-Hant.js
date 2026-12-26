@@ -1,4 +1,5 @@
 MGI18N.add('memory-flip', 'zh-Hant', {
+  "board.note": "第 {no} 次・這攤不列入排行",
   "title": "大獎呢？｜戳戳樂從來沒有人戳到大獎",
   "description": "放學後的戳戳樂，從來沒有人戳到大獎。記住位置，盯緊老闆的手，他偷藏大獎的時候，當場抓住他。",
   "siteName": "巷口電動間",
@@ -326,3 +327,4 @@ MGI18N.add('memory-flip', 'zh-Hant', {
   "calendar.day": "22",
   "book.hidden": "？"
 });
+MGI18N.boardLabels = 'memory-flip';

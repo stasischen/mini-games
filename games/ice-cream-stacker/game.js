@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('ice-cream-stacker') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('ice-cream-stacker') || MGI18N.boardLabels !== 'ice-cream-stacker' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('ice-cream-stacker')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('ice-cream-stacker') || MGI18N.boardLabels !== 'ice-cream-stacker') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
   document.addEventListener('DOMContentLoaded', startIceCreamStacker, { once: true });
   return;
 }
@@ -633,7 +633,7 @@ function finish(win) {
   R.medal = !win ? 0 : G.stars >= 4.5 ? 3 : G.stars >= 3 ? 2 : 1; R.rank = RANKS.find(q => q[1](R))[0]; if (G.L.hell) R.medal = G.cups >= 26 ? 3 : G.cups >= 16 ? 2 : G.cups >= 8 ? 1 : 0; if (R.rec) SV.best[id] = G.cash; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rev = shuffle(G.rev).slice(0, 3); const p = shuffle(REVIEWS.slice()), who = shuffle(words('finish').slice()); while (R.rev.length < 3) R.rev.push({ n: who.pop(), s: p.pop() }); R.at = clock; mode = 'result'; sfx(win ? 'win' : 'lose');
   try {
-    if (!G.tutorial) window.GameCabinet?.submit('ice-cream-stacker', R.cash, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+    if (G.li === 0 && !G.tutorial) window.GameCabinet?.submit('ice-cream-stacker', R.cash, { board: 'main' });
   } catch {}
 }
 
@@ -758,7 +758,7 @@ function result(dt) {
   resT += dt; const id = LEVELS[R.li].id, t = clock - R.at, w = 312, x = CX - w / 2, yo = Math.max(0, VH - 740) * .25, y = 62 + yo, h = 366; ringsBg(R.win ? '#6fbf86' : '#8f7a78', R.win ? '#82cc97' : '#a18c89'); if (R.win) rain(VW > 560 ? 26 : 10, 120, VH, 0, VW);
   // 杯子本人
   ctx.save(); const k = back(t / .3), cw = Math.min(190, VW / 2 + 6); ctx.translate(CX, yo); line([[60, 40], [84, -60]], 26, INK); line([[60, 40], [84, -60]], 19, '#ff5f8f'); poly([[-cw, 34], [cw, 34], [cw - 26, 580], [-cw + 26, 580]]); ink('rgba(255,255,255,.55)', 5); poly([[-cw + 7, 120], [cw - 7, 120], [cw - 29, 576], [-cw + 29, 576]]); ctx.fillStyle = R.win ? '#d9a566' : '#a98a6a'; ctx.fill(); for (let i = 0; i < 26; i++) { const px = -cw + 44 + hs(i) * (cw * 2 - 88), py = 560 - hs(i + 40) * 100; icon(i % 5 ? 'pearl' : 'sugar', px, py, 1.7); } rr(-cw - 8, 20, cw * 2 + 16, 20, 7); ink('#ffd23f', 4); ctx.restore();
-  ctx.save(); ctx.translate(CX, y + h / 2); ctx.rotate((1 - Math.min(1, t * 4)) * .3 - .012); ctx.scale(k, k); ctx.translate(-CX, -y - h / 2); rr(x + 3, y + 5, w, h, 9); ctx.fillStyle = 'rgba(30,12,6,.35)'; ctx.fill(); rr(x, y, w, h, 9); ink('#fffefa', 3); const LX = x + 16, RX = x + w - 16; T(msg('result'), LX, y + 19, 13, { al: 'left', fill: '#6b5a50' }); T(msg('result.format', { no: R.no }), RX, y + 19, 13, { al: 'right', fill: '#6b5a50' }); line([[LX, y + 32], [RX, y + 32]], 2, INK); T(LEVELS[R.li].n, LX, y + 53, 24, { al: 'left', fill: INK, max: 152 }); T(R.win ? msg('result.2') : LEVELS[R.li].hell ? msg('result.format.2', { count: Math.floor(R.t / 60), total: Math.floor(R.t % 60) }) : msg('result.3'), RX, y + 53, 16, { al: 'right', max: 118, fill: R.win ? '#2f7d4f' : '#c8352a' });
+  ctx.save(); ctx.translate(CX, y + h / 2); ctx.rotate((1 - Math.min(1, t * 4)) * .3 - .012); ctx.scale(k, k); ctx.translate(-CX, -y - h / 2); rr(x + 3, y + 5, w, h, 9); ctx.fillStyle = 'rgba(30,12,6,.35)'; ctx.fill(); rr(x, y, w, h, 9); ink('#fffefa', 3); const LX = x + 16, RX = x + w - 16; T(R.li ? msg('board.note') : msg('result'), LX, y + 19, 13, { al: 'left', fill: '#6b5a50' }); T(msg('result.format', { no: R.no }), RX, y + 19, 13, { al: 'right', fill: '#6b5a50' }); line([[LX, y + 32], [RX, y + 32]], 2, INK); T(LEVELS[R.li].n, LX, y + 53, 24, { al: 'left', fill: INK, max: 152 }); T(R.win ? msg('result.2') : LEVELS[R.li].hell ? msg('result.format.2', { count: Math.floor(R.t / 60), total: Math.floor(R.t % 60) }) : msg('result.3'), RX, y + 53, 16, { al: 'right', max: 118, fill: R.win ? '#2f7d4f' : '#c8352a' });
   const sug = R.pr >= .9 ? msg('result.4') : R.pr >= .65 ? msg('result.5') : R.pr >= .4 ? msg('result.6') : msg('result.7'), ic = R.gone ? msg('result.format.3', { gone: R.gone }) : msg('result.8'); T(sug, LX, y + 82, 20, { al: 'left', fill: INK, max: 150 }); T(ic, RX, y + 82, 17, { al: 'right', fill: '#3a78a8', max: 134 }); for (let i = 0; i < 26; i++) line([[LX + i * 11, y + 98], [LX + i * 11 + 6, y + 98]], 1.6, '#b8a98a');
   const rows = [[msg('result.9'), (R.rec ? msg('result.format.4', { cash: R.cash }) : msg('result.cash', { cash: R.cash })), R.rec ? '#d9302a' : INK], [msg('result.10'), msg('result.format.5', { perf: R.perf, cups: R.cups }), INK], [msg('result.11'), msg('result.format.6', { bad: R.bad }), INK], [msg('result.12'), msg('result.format.7', { dump: R.dump }), INK]]; rows.forEach(([a, b, c], i) => { const Yy = y + 117 + i * 22; if (t < .25 + i * .12) return; T(a, LX, Yy, 15, { al: 'left', fill: '#6b5a50' }); T(b, RX, Yy, 16, { al: 'right', fill: c, max: 190 }); });
   if (t > .75) { const q = back((t - .75) / .25); ctx.save(); ctx.translate(CX, y + 222); ctx.scale(q, q); ctx.rotate(-.02); rr(-w / 2 + 14, -22, w - 28, 44, 8); ink(R.win ? '#ffd23f' : '#ffd9ce', 2.6); T(msg('result.13'), -w / 2 + 38, 0, 13, { fill: '#6f4410' }); T(R.rank, 14, 1, 21, { fill: '#a82f1f', max: w - 92 }); ctx.restore(); } const s = R.sayT[0].length ? R.sayT[0] : R.sayT; const l1 = Array.isArray(s) ? s[0] : s, l2 = Array.isArray(s) ? s[1] : R.sayT[1]; T(l1, CX, y + (l2 ? 259 : 266), 14.5, { fill: INK, max: w - 24 }); if (l2) T(l2, CX, y + 279, 14.5, { fill: INK, max: w - 24 });

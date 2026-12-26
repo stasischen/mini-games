@@ -1,4 +1,5 @@
 MGI18N.add('garden', 'zh-Hant', {
+  "board.note": "第 {no} 號・本期不列入排行",
   "title": "颱風前一天｜平常十塊，今天三百",
   "description": "阿嬤的頂樓有十二箱菜。颱風要來了，菜價一路衝，箱子一箱一箱飛。你要現在賣，還是再等一下？",
   "siteName": "巷口電動間",
@@ -306,3 +307,4 @@ MGI18N.add('garden', 'zh-Hant', {
   "money.profit": "+${amount}",
   "money.rent": "-${amount}"
 });
+MGI18N.boardLabels = 'garden';

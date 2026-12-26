@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('clown-catch') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('clown-catch') || MGI18N.boardLabels !== 'clown-catch' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('clown-catch')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('clown-catch') || MGI18N.boardLabels !== 'clown-catch') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
   document.addEventListener('DOMContentLoaded', startClownCatch, { once: true });
   return;
 }
@@ -601,7 +601,7 @@ function finish(win) {
   const id = G.L.id; R = { win, li: G.li, t: G.t, cm: G.maxcm, ate: G.ate, drop: G.drop, got: G.got, fed: G.fed, caught: G.caught, fulls: G.fulls, right: G.right, wrong: G.wrong, chokes: G.chokes, belts: G.beltN, perf: G.perf, maxc: G.maxc, eaten: G.eaten, list: G.list, served: G.served, newDex: G.newDex, end: G.st.length, rec: G.maxcm > (SV.best[id] || 0), rx: pick(RX), left: pick(LEFT), cmt: pick(CMT), at: clock }; R.kg = (2.1 + G.ate * .31 + G.beltN * .8 + G.got * .04).toFixed(1); R.mark = [...MARKS].reverse().find(m => m[0] <= R.cm) || [0, null, '', msg('finish')]; R.rank = RANKS.find(q => q[1](R))[0];
   R.medal = G.L.hell ? (G.served >= 60 ? 3 : G.served >= 40 ? 2 : G.served >= 22 ? 1 : 0) : !win ? 0 : 1 + (G.maxcm >= G.L.stars[0] ? 1 : 0) + (G.maxcm >= G.L.stars[1] ? 1 : 0); if (R.rec) SV.best[id] = G.maxcm; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save(); mode = 'result'; sfx(win ? 'win' : 'weigh');
   try {
-    window.GameCabinet?.submit('clown-catch', R.cm, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+    if (G.li === 0) window.GameCabinet?.submit('clown-catch', R.cm, { board: 'main' });
   } catch {}
 }
 
@@ -749,7 +749,7 @@ function resultDraw(dt) {
   // 體重計
   const cy = 74, kg = +R.kg, q = Math.min(1, t / .8), a = -Math.PI * .5 + (Math.sin(t * 9) * Math.exp(-t * 2.4) * .5 + ease(q)) * Math.min(2.2, kg * .16); rr(CX - 112, 6, 224, 106, 20); ink('#ff9fbd', 3.6); rr(CX - 100, 16, 200, 86, 14); ink('#ffc4d6', 2.4); for (let i = 0; i < 9; i++) line([[CX - 88 + i * 6, 88], [CX - 88 + i * 6, 96]], 2, '#e07a9c'); ctx.save(); ctx.beginPath(); ctx.rect(CX - 80, 8, 160, 74); ctx.clip(); el(CX, cy + 24, 66, 66); ink('#fff', 3); for (let i = -6; i < 7; i++) { const b = -Math.PI / 2 + i * .24; line([[CX + Math.cos(b) * 60, cy + 24 + Math.sin(b) * 60], [CX + Math.cos(b) * (i % 3 ? 54 : 49), cy + 24 + Math.sin(b) * (i % 3 ? 54 : 49)]], 2, INK); } line([[CX, cy + 26], [CX + Math.cos(a) * 50, cy + 26 + Math.sin(a) * 50]], 4, '#e2352b'); ctx.restore(); rr(CX - 62, 79, 124, 28, 8); ink('#3a2a28', 2.8); T(msg('resultDraw.format', { count: (kg * ease(q)).toFixed(1) }), CX, 93.5, 19, { fill: '#ffd23f' });
   // 檢查表
-  const y0 = 122, bot = VH - 140, h = bot - y0; panel(x0, y0, w, h, { fill: '#fffbea', r: 6 }); ctx.save(); rr(x0, y0, w, h, 6); ctx.clip(); ctx.fillStyle = '#e2352b'; ctx.fillRect(x0, y0, w, 30); ctx.strokeStyle = 'rgba(80,130,190,.18)'; ctx.lineWidth = 1; ctx.restore(); T(msg('resultDraw'), x0 + 12, y0 + 16, 17, { al: 'left' }); T(R.win ? msg('resultDraw.2', { level: LEVELS[R.li].n }) : msg('resultDraw.format.2', { level: LEVELS[R.li].n, minutes: R.t / 60 | 0, seconds: Math.floor(R.t % 60) }), x0 + w - 12, y0 + 16, 13, { al: 'right', max: 170, fill: '#ffe9a8' });
+  const y0 = 122, bot = VH - 140, h = bot - y0; panel(x0, y0, w, h, { fill: '#fffbea', r: 6 }); ctx.save(); rr(x0, y0, w, h, 6); ctx.clip(); ctx.fillStyle = '#e2352b'; ctx.fillRect(x0, y0, w, 30); ctx.strokeStyle = 'rgba(80,130,190,.18)'; ctx.lineWidth = 1; ctx.restore(); T(R.li ? msg('board.note') : msg('resultDraw'), x0 + 12, y0 + 16, 17, { al: 'left' }); T(R.win ? msg('resultDraw.2', { level: LEVELS[R.li].n }) : msg('resultDraw.format.2', { level: LEVELS[R.li].n, minutes: R.t / 60 | 0, seconds: Math.floor(R.t % 60) }), x0 + w - 12, y0 + 16, 13, { al: 'right', max: 170, fill: '#ffe9a8' });
   const x2 = clamp((h - 300) / 200, 0, 1.45), g = 21 + x2 * 5, z = 14 + Math.min(1, x2) * 1.8; let y = y0 + 47 + x2 * 2; T(msg('resultDraw.3'), x0 + 14, y + 4, 16, { al: 'left', fill: INK }); T(msg('resultDraw.format.3', { cm: R.cm }), x0 + w - 14, y + 3, 25, { al: 'right', fill: '#a3201c' }); y += 21 + x2 * 2; T(msg('resultDraw.format.4', { count: R.mark[3] }), x0 + 14, y, 13, { al: 'left', fill: '#8a6a4a' }); if (R.rec) { ctx.save(); ctx.translate(x0 + w - 48, y + 2); ctx.rotate(-.06); rr(-36, -9, 72, 18, 4); ink('#ffd23f', 2); T(msg('resultDraw.4'), 0, .5, 13, { fill: INK }); ctx.restore(); } else T(msg('resultDraw.format.5', { count: SV.best[LEVELS[R.li].id] || 0 }), x0 + w - 14, y, 13, { al: 'right', fill: '#8a6a4a' }); y += g + 1;
   const rows = [[msg('resultDraw.5'), msg('resultDraw.format.6', { ate: R.ate })], [msg('resultDraw.6'), R.drop ? msg('resultDraw.format.7', { drop: R.drop }) : msg('resultDraw.7')], [msg('resultDraw.8'), R.fulls ? msg('resultDraw.format.8', { fulls: R.fulls }) : msg('resultDraw.9')]]; rows.forEach(([l, v]) => { T(l, x0 + 14, y, z, { al: 'left', fill: '#6b4a3a' }); T(v, x0 + w - 14, y, z, { al: 'right', fill: INK, max: w * .62 }); line([[x0 + 12, y + g * .5], [x0 + w - 12, y + g * .5]], 1, 'rgba(120,90,50,.28)'); y += g; });
   // 今天吃了什麼：畫面高就分兩排

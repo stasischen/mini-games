@@ -1,4 +1,5 @@
 MGI18N.add('breakout', 'zh-Hant', {
+  "board.note": "頂拆字第 {id} 號・本案不列入排行",
   "title": "頂樓不能加蓋｜你一邊拆，他一邊蓋",
   "siteName": "巷口電動間",
   "description": "公寓只有四樓，阿伯蓋到九樓。開怪手接鐵球，把頂樓加蓋一間一間拆下來，裡面的人還在打麻將。",
@@ -366,3 +367,4 @@ MGI18N.add('breakout', 'zh-Hant', {
   "pause.resume": "繼續拆",
   "result.quote": "「{message}」"
 });
+MGI18N.boardLabels = 'breakout';

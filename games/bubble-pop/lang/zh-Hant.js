@@ -1,4 +1,5 @@
 MGI18N.add('bubble-pop', 'zh-Hant', {
+  "board.note": "這攤不列入排行",
   "title": "老闆你這槍歪的｜夜市射氣球",
   "description": "夜市射氣球，每一把槍都是歪的，老闆說沒有。看彈痕猜它往哪裡歪，反過來瞄，或是當場抗議。",
   "siteName": "巷口電動間",
@@ -293,3 +294,4 @@ MGI18N.add('bubble-pop', 'zh-Hant', {
   "frame": "先放下槍",
   "frame.2": "老闆趁現在擦板子"
 });
+MGI18N.boardLabels = 'bubble-pop';

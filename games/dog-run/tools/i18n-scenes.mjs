@@ -13,7 +13,7 @@ export async function ready(page) {
   await page.addStyleTag({ content: '* { transition: none !important; animation: none !important } #hud, #mute, #dash { will-change: transform }' });
 }
 
-export async function play(page, shot) {
+export async function play(page, shot, { before }) {
   await page.keyboard.press('Enter');
   await page.evaluate(() => document.getElementById('mute').click());
   // Use the game's own fixed-step update, rendering only the captured frames.
@@ -38,16 +38,16 @@ export async function play(page, shot) {
   await page.evaluate(() => { for (let i = 0; i < 220; i++) __game.update(.04); __game.render(); });
   await page.locator('#result').waitFor();
   await shot('result');
-  await checkSave(page, 'wangwang');
+  await checkSave(page, before, 'wangwang');
 }
 
 // Verify the game reads the previous version’s best and route on reload.
 let original;
-async function checkSave(page, prefix) {
+async function checkSave(page, before, prefix) {
   const values = await page.evaluate(prefix => Object.fromEntries(
     Object.entries(localStorage).filter(([key]) => key.startsWith(prefix))), prefix);
   assert(Object.keys(values).length);
-  if (!await page.evaluate(() => window.MGI18N?.has('dog-run'))) { original = values; return; }
+  if (before) { original = values; return; }
   assert.deepEqual(values, original);
   if (page.url().includes('qps')) return;
   await page.addInitScript(saved => {

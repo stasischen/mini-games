@@ -1,3 +1,4 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-batch-c-test.mjs
@@ -166,6 +167,8 @@ async function round({p,slug,index},style='good') {
   const board=Object.keys(active[slug])[index];
   const calls=await p.evaluate(()=>calls.splice(0));
   if(!board || style==='fine') {
+    if(['garden','clown-catch','memory-flip'].includes(slug))
+      return checkUnranked(p,slug,Object.keys(boards[slug])[index],calls,text);
     if(style==='fine') assert.ok(win && fine>0,text);
     if(slug==='racing') assert.match(text,/週一零罰款打卡才會上榜/);
     assert.deepEqual(calls,[]);
