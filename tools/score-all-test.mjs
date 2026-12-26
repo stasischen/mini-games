@@ -1,4 +1,5 @@
 // Run from the repository root. Optional arguments select suites for a retry.
+import './test-lock.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
