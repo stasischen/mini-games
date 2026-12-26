@@ -1,0 +1,5 @@
+// 只看 3D：node tools/look.js 場地 秒數 寬 高 輸出檔 [title|play]
+const [v = 0, sec = 20, w = 390, h = 844, out = '/tmp/look.jpg', mode = 'play', seed = 3, dpr = 1.5] = process.argv.slice(2); const S = require('./stage.js'), st = S.boot(+w, +h, { dpr: +dpr }); st.load('audio'); const G = globalThis.G;
+const view = new G.View(document.getElementById('view')); view.quality(0); const sim = new G.Sim(+v, 'normal', +seed, { auto: { bite: 1, care: 1.2, react: 0.12, greed: 1 }, time: 999 }); view.resize(+w, +h); view.setSim(sim); view.mode = mode; view.k = 1; const t0 = Date.now(); let bad = 0;
+const n = Math.round(+sec * 60); for (let i = 0; i < n; i++) { sim.step(1 / 60); for (const e of sim.ev) view.on(e); sim.ev.length = 0; view.update(1 / 60, 1); if (i === n - 1) view.render(); } const e = st.gl.getError(); if (e) console.log('GL', e);
+st.shot(out, true); const I = view.r.info.render; console.log(out, 'calls', I.calls, 'tris', I.triangles, 'tables', view.tb.count, 'crack', view.crack.count, 'cpu/frame', ((Date.now() - t0) / n).toFixed(1), 'errs', st.errs.length);
