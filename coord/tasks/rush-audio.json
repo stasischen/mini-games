@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "rush-audio",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "狂飆福爾摩沙：修復途中沒聲音與氮氣爆音",
+  "state": "peer_review",
+  "branch": "codex/rush-audio-20261227",
+  "pr": null,
+  "brief": "coord/tasks/specs/rush-audio.md",
+  "next": "Dot 審過就合併，再確認線上版本與聲音。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T16:42:44Z",
+  "updatedBy": "claude",
+  "version": "20261227a",
+  "allowedFiles": [
+    "games/formosa-rush/js/audio.js",
+    "games/formosa-rush/SOURCE",
+    "sw.js",
+    "games/survivor/**",
+    "coord/tasks/rush-audio.json",
+    "coord/tasks/specs/rush-audio.md"
+  ]
+}
