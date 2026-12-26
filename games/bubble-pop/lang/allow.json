@@ -1,8 +1,4 @@
 [
-  {"file":"index.html","text":"老闆你這槍歪的｜夜市射氣球","reason":"HTML 預設值"},
-  {"file":"index.html","text":"夜市射氣球，每一把槍都是歪的，老闆說沒有。看彈痕猜它往哪裡歪，反過來瞄，或是當場抗議。","reason":"HTML 預設值"},
-  {"file":"index.html","text":"巷口電動間","reason":"HTML 預設值"},
-  {"file":"index.html","text":"老闆你這槍歪的，夜市射氣球小遊戲。拖曳瞄準、放開發射，看彈痕判斷槍往哪裡歪，再反過來利用，或是跟老闆抗議","reason":"HTML 預設值"},
   {"file":"game.js","text":"牠","reason":"字型探測"},
   {"file":"game.js","text":"的","reason":"字型探測"},
   {"file":"game.js","text":"偏左","reason":"抗議答案比對值"},
