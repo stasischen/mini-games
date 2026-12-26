@@ -1,0 +1,122 @@
+[
+  {
+    "file": "game.js",
+    "text": "牠",
+    "reason": "字型探測"
+  },
+  {
+    "file": "game.js",
+    "text": "的",
+    "reason": "字型探測"
+  },
+  {
+    "file": "game.js",
+    "text": "帥哥",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "美女",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "同學",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "老闆",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "美女",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "同學",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "帥哥",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "帥哥",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "帥哥",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "同學",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "美女",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "老闆",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "同學",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "美女",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "老闆",
+    "reason": "稱呼比對"
+  },
+  {
+    "file": "game.js",
+    "text": "丁",
+    "reason": "存檔與成績排序"
+  },
+  {
+    "file": "game.js",
+    "text": "甲",
+    "reason": "存檔與成績排序"
+  },
+  {
+    "file": "game.js",
+    "text": "乙",
+    "reason": "存檔與成績排序"
+  },
+  {
+    "file": "game.js",
+    "text": "丙",
+    "reason": "存檔與成績排序"
+  },
+  {
+    "file": "game.js",
+    "text": "甲乙丙丁",
+    "reason": "存檔與成績排序"
+  },
+  {
+    "file": "game.js",
+    "text": "甲乙丙丁",
+    "reason": "存檔與成績排序"
+  },
+  {
+    "file": "game.js",
+    "text": "甲乙丙丁",
+    "reason": "成績比對"
+  }
+]
