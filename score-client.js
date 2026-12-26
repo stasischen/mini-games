@@ -1,5 +1,5 @@
 (() => {
-  const ENABLED = false;
+  const ENABLED = true;
   // 僅供自動測試。頁面和載入前指定的完整 API 網址都必須是本機 HTTP。
   const localHTTP = url => url.protocol === 'http:' &&
     ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
