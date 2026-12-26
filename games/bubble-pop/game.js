@@ -592,6 +592,9 @@ function finish(win, why = '') {
   const L = G.L, kick = why === 'kick', wall = G.w; if (win) G.tix += Math.floor(G.cash / 50) * 40; let tier = 0; if (!kick) { L.tier.forEach((q, i) => { if (G.tix >= q) tier = i; }); if (win && !L.hell) tier = Math.max(tier, G.li + 1); else if (!L.hell) tier = Math.max(0, tier - 1); if (L.hell) tier = Math.min(4, tier + 1); } let P = PK.filter(k => PRIZE[k].t === Math.min(4, tier)); const fresh = P.filter(k => !SV.got[k]); let k = rg(fresh.length ? fresh : P); if (L.hell && wall >= 6) k = 'dusty';
   R = { li: G.li, hell: !!L.hell, win, why, kick, wall, spent: G.spent, tix: Math.round(G.tix), extra: G.extra, acc: G.shotsN ? Math.min(1, G.hits / G.shotsN) : 0, shots: G.shotsN, hits: G.hits, pok: G.pok, pno: G.pno, butt: G.butt, chain: G.chain, lid: G.lid, cat: G.cat, jug: G.jug, time: G.time, prize: kick ? null : k, isNew: !kick && !SV.got[k], t: 0, no: SV.runs, fine: rg(FINE) };
   R.rank = RANKS.find(q => q[1](R))[0]; R.newT = !SV.titles[R.rank]; SV.titles[R.rank] = 1; R.note = rg(kick ? NOTE.kick : win ? NOTE.win : L.hell ? NOTE.hell : why === 'broke' && Math.random() < .5 ? NOTE.broke : NOTE.lose); if (R.prize) SV.got[k] = 1; const s = L.hell ? wall : R.tix, id = L.id; R.rec = s > (SV.best[id] || 0) && s > 0; SV.best[id] = Math.max(SV.best[id] || 0, s); R.star = win ? (G.extra === 0 ? 3 : G.extra === 1 ? 2 : 1) : 0; SV.star[id] = Math.max(SV.star[id] || 0, R.star); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.openL = LEVELS[SV.open].n; } SV.save(); mode = 'result'; G.say = null; sfx(win || L.hell && wall > 2 ? 'great' : 'lose');
+  try {
+    if (s > 0) window.GameCabinet?.submit('bubble-pop', s, { board: L.id === 'school' ? 'main' : L.id });
+  } catch {}
 }
 
 // ---------- 畫面 ----------
