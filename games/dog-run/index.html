@@ -590,7 +590,7 @@ for(let i=0;i<PAD_COUNT;i++){
     seam.rotation.x=Math.PI/2; seam.position.y=.42; m.add(seam);
   }
   m.receiveShadow=m.castShadow=true;
-  const wake=potPiece(foamG,foamM,0,-.72,-d);
+  const wake=new THREE.Object3D(); wake.position.set(0,-.72,-d);
   wake.scale.set(1.95,1,hz*.91);
   const base=[0,-1.55,1.35,-.65,1.5,-1.6][i%6];
   pads.push({m,wake,d,kind,baseY,hz,base,difficulty:i/(PAD_COUNT-1)});
@@ -619,6 +619,33 @@ for(const batch of [onion,chili]) for(let i=0;i<batch.count;i++){
   garnishPose.rotation.set(1.35+fleck()*.44,fleck()*.6,fleck()*6);
   garnishPose.updateMatrix(); garnishes.push({batch,i,pose:garnishPose.matrix.clone()});
 }
+// 共用同款食物的幾何與材質，多零件模型保留各自的局部座標。
+function foodPool(parent,capacity){
+  const batches={};
+  for(const key of [...FOODM,'f_bento']){
+    const root=PROP[key]; batches[key]=[];
+    root.updateMatrixWorld(true);
+    const inverse=root.matrixWorld.clone().invert();
+    root.traverse(m=>{
+      if(!m.isMesh) return;
+      const mesh=new THREE.InstancedMesh(m.geometry,m.material,capacity);
+      mesh.frustumCulled=false; mesh.count=0; parent.add(mesh);
+      batches[key].push({mesh,local:inverse.clone().multiply(m.matrixWorld)});
+    });
+  }
+  const all=Object.values(batches).flat(), mat=new THREE.Matrix4();
+  return {
+    clear(){ for(const {mesh} of all) mesh.count=0; },
+    add(key,pose){
+      for(const {mesh,local} of batches[key]){
+        mesh.setMatrixAt(mesh.count++,mat.multiplyMatrices(pose,local));
+        mesh.instanceMatrix.needsUpdate=true;
+      }
+    }
+  };
+}
+const potFood=foodPool(pot,12);
+const wakes=garnish(foamG,foamM,6);
 const boilPose=new THREE.Matrix4();
 let scald=0, landings=0, splashes=0, streak=0, bestStreak=0, eggJump=false;
 function drift(){
@@ -648,16 +675,19 @@ function drift(){
     steam.setMatrixAt(i,boilPose.makeScale(r,r,r).setPosition((i%2?1:-1)*(5+9*Math.abs(Math.sin(i*13+t*.25))),t*6,-s+3-i*1.7));
   }
   steam.instanceMatrix.needsUpdate=true;
+  wakes.count=0;
   for(const p of pads){
     const age=time-p.landed;
     const drift=p.kind==='rice'?.65:.22;
     p.m.position.x=p.base+(drift+.42*p.difficulty)*Math.sin(time*(1.5+p.difficulty)+p.d);
     p.m.position.y=p.baseY-(p.used && p.kind==='ball'?Math.min(2,age*5):0);
-    p.m.visible=p.wake.visible=p.d-s<47 && p.d-s>-12;
+    p.m.visible=p.d-s<44 && p.d-s>-7;
     if(p.used && p.kind==='tofu' && age>.19) p.m.visible=false;
     p.wake.position.x=p.m.position.x;
     p.wake.scale.x=1.95+.12*Math.sin(time*5+p.d);
+    if(p.m.visible){ p.wake.updateMatrix(); wakes.setMatrixAt(wakes.count++,p.wake.matrix); }
   }
+  wakes.instanceMatrix.needsUpdate=true;
   for(const p of pads) for(const f of p.arc){
     if(f.on && (dash<=0 || f.s-s>=12)) f.o.position.x=f.x=lerp(p.m.position.x,p.next.m.position.x,f.u);
   }
@@ -731,7 +761,10 @@ function buildLevel() {
     for(const u of [0,.25,.5,.75]){
       const peak=p.kind==='egg'?3.35:1.68;
       food(p.d+PAD_STEP*u,p.base,1.05+4*u*(1-u)*peak);
-      const f=foods[foods.length-1]; f.u=u; p.arc.push(f);
+      const f=foods[foods.length-1];
+      // 鍋內保留落腳點陰影，省去小食物的陰影和背光。
+
+      f.u=u; p.arc.push(f);
     }
   }
   foods.sort((a, b) => a.s - b.s);   // update() 掃到太遠的就停，所以一定要照距離排好
@@ -760,6 +793,29 @@ function poopGeo(H) {   // 霜淇淋螺旋：越上面越細，最上面一個�
 /* 小粒子：屁、灰塵、彩帶 */
 const parts = []; { const g = new THREE.SphereGeometry(0.3, 8, 6); for (let i = 0; i < 180; i++) { const m = new THREE.Mesh(g, bas({ color: '#fff', transparent: true, depthWrite: false })); m.visible = false; S.add(m); parts.push({ m, life: 0, v: new THREE.Vector3(), g: 0 }); } }
 let pi = 0; function puff(x, y, z, col, vx, vy, vz, life, size, grav, alpha = 1) { const p = parts[pi = (pi + 1) % parts.length]; p.m.visible = true; p.m.position.set(x, y, z); p.m.material.color.set(col); p.v.set(vx, vy, vz); p.life = p.max = life; p.alpha = p.m.material.opacity = alpha; p.size = size; p.g = grav || 0; }
+
+// 鍋內的水花與碎屑合成一批，透明度各自衰減。
+const sprayMat=bas({transparent:true,depthWrite:false});
+sprayMat.onBeforeCompile=sh=>{
+  sh.vertexShader='attribute float fade; varying float opacityV;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n opacityV=fade;');
+  sh.fragmentShader='varying float opacityV;\n'+sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a*=opacityV;');
+};
+const spray=garnish(parts[0].m.geometry.clone(),sprayMat,parts.length);
+const fades=new THREE.InstancedBufferAttribute(new Float32Array(parts.length),1);
+spray.geometry.setAttribute('fade',fades);
+spray.setColorAt(0,new THREE.Color());
+function drawSpray(hot){
+  spray.count=0;
+  for(const {m,life} of parts){
+    m.visible=life>0 && !hot;
+    if(!hot || life<=0 || m.position.z+s>10) continue;
+    m.updateMatrix();
+    spray.setMatrixAt(spray.count,m.matrix);
+    spray.setColorAt(spray.count,m.material.color);
+    fades.setX(spray.count++,m.material.opacity);
+  }
+  if(hot) spray.instanceMatrix.needsUpdate=spray.instanceColor.needsUpdate=fades.needsUpdate=true;
+}
 
 /* ---------- 聲音 ---------- */
 let ac = null, muted = false, master = null, sfxBus = null, masterCtx = null;
@@ -1047,11 +1103,18 @@ function place(dt) {
   road.visible = walkL.visible = walkR.visible = ground.visible = mode === 0 || night; sunGlow.visible = mode === 0; tube.visible = pipe; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
   road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
   roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = 0; tubeTex.offset.y -= time * .43; uT.value = time; vortex.rotation.z = -time * 2.5;
-  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len && (hot ? inPot(-it.z) && dz>-46 : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z)); }
+  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len && (hot ? inPot(-it.z) && dz>-32 : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z)); }
+  if(hot) potFood.clear();
   for (const f of foods) { if (!f.on || f.s < s - 1.5) f.o.visible = false; else if (f.o.visible) {
     // 擦身而過的食物在追跑者前縮小，保留可吃到的判定。
     f.o.scale.setScalar(Math.abs(f.x-girlX)<1 && Math.abs(f.x-x)>1.25 ? clamp((f.s-s+1)/2,0,1) : 1);
-    f.o.userData.m.rotation.y = time * 2.6 + f.ph; const yy = f.y + Math.sin(time * 4 + f.ph) * 0.12; if (inPipe(f.s)) mapP(f.o, f.x, yy, -f.s); else f.o.position.y = yy; } }
+    f.o.userData.m.rotation.y = time * 2.6 + f.ph; const yy = f.y + Math.sin(time * 4 + f.ph) * 0.12; if (inPipe(f.s)) mapP(f.o, f.x, yy, -f.s); else f.o.position.y = yy;
+    if(hot){
+      f.o.updateMatrixWorld(true);
+      const m=f.o.userData.m;
+      potFood.add(m.name,m.matrixWorld); f.o.visible=false;
+    }
+  } }
   for (const o of obs) if (o.gone || (!o.fly && o.s < s - o.hz - 1)) o.o.visible = false;
   sun.target.position.set(0, 0, pz - 8); sun.position.copy(sun.target.position).add(SUNOFF); sun.target.updateMatrixWorld();
 
@@ -1176,6 +1239,7 @@ function place(dt) {
     camP.x=clamp(camP.x,tp[0]-slack,tp[0]+slack);
     camL.x=clamp(camL.x,tlk[0]-slack,tlk[0]+slack);
   }
+  drawSpray(hot);
   cam.position.copy(camP); if (shake > 0) { cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; } cam.lookAt(camL);
   if (run) cam.rotation.z += clamp((tx - x) * -0.012, -0.05, 0.05) + uBend.value.x * -40;
   const tf = (port ? 68 : 56) + (dash > 0 ? 10 : 0); if (Math.abs(cam.fov - tf) > 0.1) { cam.fov = lerp(cam.fov, tf, Math.min(1, dt * 5)); cam.updateProjectionMatrix(); }
