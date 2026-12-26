@@ -4,7 +4,7 @@
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 23 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 24 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261225g`。
 
@@ -36,7 +36,11 @@
 
 - 新增 3D 遊戲《巨貓逛大街》（`games/giant-cat/`），依家長要求由雲端 Claude 製作，家長在私人試玩頁玩過三版後說放進清單。十層樓高的橘貓走過十個路口，用揮、重踩、丟、甩尾四招撞倒擋路的立牌，最後在港口抓魚。沒有外部模型、圖片或音檔，全部由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。離線不用改 `sw.js`：執行要用的檔案都在頁面載入時就下載，打開一次就會存好。任務卡 `coord/tasks/giant-cat.json`。
 
+- 新增 3D 遊戲《辦桌搶地盤》（`games/banquet-turf/`），依家長要求由雲端 Claude 製作。拖著一長串鞭炮繞一圈，圈到的地方全部開桌；別人踩到鞭炮，火會一路燒過來。四個場地、三段難度，第一次玩會邊玩邊教。模型、貼圖和聲音都由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。`sw.js` 不用改。任務卡 `coord/tasks/banquet-turf.json`，測試怎麼跑見 `coord/tasks/specs/banquet-turf.md`。
+
 ## 還沒做或沒確認
+
+- 《辦桌搶地盤》只用 node 跑遊戲程式、模擬觸控測過（320×480 到 844×390），還沒在瀏覽器或真手機上開過，順暢度、斷網重開和聲音都沒有測試紀錄。
 
 - 《巨貓逛大街》只用程式觸控試玩（360×740、390×844、橫放），沒有真手機的順暢度、iPhone Safari 和真人聽聲音的測試紀錄。
 
