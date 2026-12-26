@@ -527,7 +527,7 @@ for(const sign of [-1,1]) for(let i=0;i<24;i++){
 const starsIn=()=>ease(SPACE0-8,SPACE0+31)*(1-ease(SPACE1-68,SPACE1));
 function launchClouds(){
   const orbit=inSpace(SPACE0);
-  spaceSpan(SPACE0,SPACE1);
+  spaceSpan(SPACE0,SPACE1-13);
   ribbon.visible &&=orbit;
   stars.material.transparent=true;
   stars.material.opacity=starsIn();
@@ -647,6 +647,8 @@ function liquid(material, tea){
 liquid(soup.material,false);
 soup.receiveShadow=true;
 const bamboo=std({color:'#bd6230'}), steel=std({color:'#8294ae',metalness:.78,roughness:.25,side:THREE.DoubleSide});
+const rimCut=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+steel.clippingPlanes=[rimCut];
 const sticks=[4,4.7].map(x=>potPiece(new THREE.BoxGeometry(.62,.55,70),bamboo,x,-.27,0));
 // 鏡頭始終靠近鍋中心，食材留在各自的世界座標。
 const wall=potPiece(new THREE.CylinderGeometry(22,19,7,64,1,true),steel,0,1,0);
@@ -757,7 +759,7 @@ const potFood=foodPool(pot,12);
 const wakes=garnish(foamG,foamM,6);
 const boilPose=new THREE.Matrix4();
 let scald=0, landings=0, splashes=0, streak=0, bestStreak=0, eggJump=false;
-function drift(){
+function drift(s){
   exitBoard.visible=exitStep.visible=POT1-s<38;
   wall.position.z=rim.position.z=ring.position.z=-s-18;
   for(let i=0;i<flames.count;i++){
@@ -802,7 +804,7 @@ function drift(){
   }
 }
 function potStep(){
-  drift();
+  drift(s);
   if(y>0 || dash>0 || s>=POT1-1) return;
   eggJump=false;
   const hit=pads.find(p=>Math.abs(s-p.d)<p.hz && Math.abs(x-p.m.position.x)<2.05-.5*p.difficulty && p.m.visible);
@@ -1440,7 +1442,7 @@ function place(dt) {
   else if (space) { const e = clamp(Math.min(s - SPACE0, SPACE1 - s) / 60, 0, 1); uBend.value.set(0.0016 * Math.sin((s - SPACE0) / 58) * e, (-0.0011 + 0.0013 * Math.sin((s - SPACE0) / 44)) * e); }
   else if (pipe) { const e = clamp(Math.min(s - PIPE0, PIPE1 - s) / 50, 0, 1); uBend.value.set(0.0013 * Math.sin((s - PIPE0) / 46) * e, 0.0009 * Math.sin((s - PIPE0) / 31 + 1) * e); }
   else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : s < SPACE0 ? Math.min(s - PIPE1, SPACE0 - s) / 12 : (s - POT1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
-  const potCut = mode !== wasPipe && (hot || wasPipe === 4);
+  const potCut = mode !== wasPipe && wasPipe === 4;
   const pipeMix=inPipe(PIPE0+1)?ease(PIPE0-9,PIPE0+14)*(1-ease(PIPE1-21,PIPE1)):0;
   if (mode !== wasPipe) { $('hud').classList.toggle('hot',hot); const from = wasPipe; wasPipe = mode;
     if(from===5 && run){
@@ -1454,7 +1456,15 @@ function place(dt) {
     else if (run && !night && from !== 3 && from!==5) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
   lightScene(mode);
   swallow(belly);
-  pot.visible=hot; chaseDepth.value=run?1:0;
+  const landing=run && inSpace(SPACE0) && s>POT0-118 && s<POT0;
+  const approach=ease(POT0-62,POT0);
+  pot.visible=hot || landing;
+  rimCut.constant=landing?-POT0+26-31*ease(POT0-65,POT0-24):-s-5;
+  pot.position.y=landing?-6*(1-approach):0;
+  if(landing) drift(POT0);
+  if(hot && s-POT0<2) for(const side of [-1,1])
+    puff(x+side*1.6,0,-s,'#ffb132',side*5,8,0,.48,.8,23);
+  chaseDepth.value=run?1:0;
   if(s<PIPE0+21) townSpan(-60,PIPE0+1);
   else if(s<SPACE0+21) townSpan(PIPE1-1,SPACE0);
   else townSpan(POT1,L+120);
@@ -1469,19 +1479,19 @@ function place(dt) {
     let show=dz<30+len && dz> -240-len;
     if(it.pipeOnly) show &&= inPipe(PIPE0+1) && s>PIPE0-128 && s<PIPE1+16;
     else if(it.sp) show &&=inSpace(SPACE0) && s>SPACE0-118 && s<SPACE1+16;
-    else if(inPot(-it.z)) show &&=hot && dz> -26;
+    else if(inPot(-it.z)) show &&=pot.visible && dz> -26;
     else if(inBelly(-it.z)) show &&=dz> -44 && s<bellyEnd;
     else if(inSpace(-it.z)) show &&=inSpace(SPACE0) && s>SPACE0-80;
     else if(inPipe(-it.z)) show &&=s>PIPE0-70;
     else if(-it.z>=PIPE1) show &&=s>PIPE1-105 && s<SPACE0+20 || s>POT1-98;
     it.o.visible=show;
   }
-  if(hot) potFood.clear();
+  if(pot.visible) potFood.clear();
   for (const f of foods) { if (!f.on || f.s < s - 1.5) f.o.visible = false; else if (f.o.visible) {
     // 擦身而過的食物在追跑者前縮小，保留可吃到的判定。
     f.o.scale.setScalar(Math.abs(f.x-girlX)<1 && Math.abs(f.x-x)>1.25 ? clamp((f.s-s+1)/2,0,1) : 1);
     f.o.userData.m.rotation.y = time * 2.6 + f.ph; const yy = f.y + Math.sin(time * 4 + f.ph) * 0.12; if (inPipe(f.s)) mapP(f.o, f.x, yy, -f.s); else f.o.position.y = yy;
-    if(hot){
+    if(inPot(f.s)){
       f.o.updateMatrixWorld(true);
       const m=f.o.userData.m;
       // 鍋內保留落腳點陰影，省去小食物的陰影和背光。
@@ -1502,7 +1512,7 @@ function place(dt) {
   if(raft.visible){
     const float=clamp(Math.min(-truck.position.z-POT0,POT1+truck.position.z)/14,0,1);
     truck.position.x-=float*5.7;
-    truck.position.y=float*(.12*Math.sin(time*5)-.34);
+    truck.position.y=pot.position.y+float*(.12*Math.sin(time*5)-.34);
     raft.scale.set(float,float,1.72*float);
   }
   if(run && inBoba(-truck.position.z)) truck.position.y=Math.max(0,river.position.y);
@@ -1548,6 +1558,9 @@ function place(dt) {
     const targetX=Math.min(7.95,x+room+lead);
     girlX=clamp(lerp(girlX,targetX,Math.min(1,dt*12)),x+1.8,Math.min(7.95,x+room+.45));
     girlLag = lerp(girlLag, (narrow ? .65 : -.25) + (dash>0 ? .7 : 0) - y*.64, Math.min(1,dt*9));
+    if(landing){
+      girlX=Math.max(x+1.8,lerp(targetX,4.35,approach)); girlLag*=1-approach;
+    }
     if(hot){ girlX=4.35; girlLag=0; }
     girl.position.set(title ? -1.7 : girlX, 0, pz + girlLag); girl.position.y = inBoba(s) ? Math.max(0,river.position.y) : 0; girlIn.rotation.set(0, title ? 0.35 : clamp((x - girlX) * -0.05, -0.3, 0.3), 0);
   } else if(st==='hop'){
@@ -1590,6 +1603,11 @@ function place(dt) {
   }
   girlBlob.visible = !pipe; dogBlob.visible = !onTop && st !== 'hop' && !pipe; dogBlob.position.set(x, 0.04, pz); dogBlob.scale.setScalar(clamp(1 - y * 0.13, 0.35, 1) * (1 + fat * 0.3)); girlBlob.position.set(girl.position.x, girl.position.y + .04, girl.position.z); girlBlob.scale.setScalar(0.75);
   // 出口噴流只抬高畫面，沿用原本的左右與跳躍。
+  if(landing){
+    const drop=Math.sin(Math.PI*ease(POT0-21,POT0));
+    dog.position.y+=2.4*drop; girl.position.y+=1.7*drop;
+    dogIn.rotation.x+=.45*drop;
+  }
   if(run && s>PIPE1-7 && s<PIPE1+19){
     const lift=3.25*Math.sin(Math.PI*ease(PIPE1-7,PIPE1+18));
     dog.position.y+=lift; girl.position.y+=lift;
@@ -1629,7 +1647,13 @@ function place(dt) {
     tp[2]=lerp(tp[2],pz+11,enter)-pull*1.45;
     tlk[1]=lerp(tlk[1],.6,enter);
   }
-  if(hot){ tp=[.65,11+y*.22,pz+(port?12:11)]; tlk=[.65,0,pz-10]; }
+  if(hot || landing){
+    const dive=landing?Math.sin(Math.PI*ease(POT0-92,POT0)):0;
+    const blend=landing?ease(POT0-92,POT0):1;
+    const center=lerp((x+girlX)/2,.65,blend);
+    tp=[center,lerp(tp[1],11+y*.22,blend)+dive*6,pz+lerp(tp[2]-pz,port?12:11,blend)];
+    tlk=[center,lerp(tlk[1],0,blend)-dive*2,pz-lerp(12,10,blend)];
+  }
   if(run && s>PIPE1-8 && s<PIPE1+18){
     const launch=Math.sin(Math.PI*ease(PIPE1-8,PIPE1+18));
     tp[1]+=launch*1.65; tlk[1]+=launch*2;
@@ -1640,13 +1664,14 @@ function place(dt) {
   const follow = run || st==='hop';
   camP.x = lerp(camP.x, tp[0], k); camP.y = lerp(camP.y, tp[1], k); camP.z = follow ? tp[2] : lerp(camP.z, tp[2], k);
   camL.x = lerp(camL.x, tlk[0], k); camL.y = lerp(camL.y, tlk[1], k); camL.z = follow ? tlk[2] : lerp(camL.z, tlk[2], k);
-  if(run && !pipe && !hot){
+  if(run && !pipe && !hot && !landing){
     const slack=port?.78:2.1;
     camP.x=clamp(camP.x,tp[0]-slack,tp[0]+slack);
     camL.x=clamp(camL.x,tlk[0]-slack,tlk[0]+slack);
   }
   drawSpray(hot);
   cam.position.copy(camP); if (shake > 0) { cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; } cam.lookAt(camL);
+  if(landing) cam.rotation.z+=.09*Math.sin(Math.PI*approach);
   if(cloudBank.visible) cam.rotation.z+=.095*Math.sin(Math.PI*ease(SPACE0-12,SPACE0+36));
   if(inPipe(PIPE0+1)) cam.rotation.z+=.28*Math.sin(Math.PI*ease(PIPE0-27,PIPE0+11));
   if(bellyStart===PIPE0) cam.rotation.z-=.12*Math.sin(Math.PI*ease(PIPE1-21,PIPE1+12));
