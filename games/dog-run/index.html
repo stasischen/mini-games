@@ -516,6 +516,32 @@ const paperTex = ctex(512,512,(c,w,h)=>{
   }
 },true); paperTex.repeat.set(1,30);
 const ribbon = flat(RW * 2, 420, 2, std({ map: paperTex, roughness: 0.95, side: THREE.DoubleSide })); ribbon.receiveShadow = true; ribbon.visible = false;
+const spaceSpan=segment([ribbon]);
+const cloudBank=new THREE.Group(); S.add(cloudBank);
+const cloudMat=std({color:'#f8faff',roughness:.96,emissive:'#7687ab'});
+const fluff=new THREE.SphereGeometry(1,12,10);
+for(const sign of [-1,1]) for(let i=0;i<24;i++){
+  const o=prop(cloudBank,fluff,cloudMat,sign*(15+3*Math.sin(i*4)),Math.sin(i*7)*2,-SPACE0-i*2);
+  o.scale.set(4+Math.sin(i),3+Math.cos(i),5);
+}
+const starsIn=()=>ease(SPACE0-8,SPACE0+31)*(1-ease(SPACE1-68,SPACE1));
+function launchClouds(){
+  const orbit=inSpace(SPACE0);
+  spaceSpan(SPACE0,SPACE1);
+  ribbon.visible &&=orbit;
+  stars.material.transparent=true;
+  stars.material.opacity=starsIn();
+  stars.visible=orbit && stars.material.opacity>0;
+  cloudBank.visible=orbit && s>SPACE0-140 && s<SPACE0+92;
+  if(!cloudBank.visible) return;
+  cloudBank.position.y=5-21*ease(SPACE0-5,SPACE0+56);
+  const u=ease(SPACE0-26,SPACE0);
+  const thrust=Math.sin(Math.PI*ease(SPACE0-4,SPACE0+31));
+  DB.belly.scale.multiplyScalar(1+.48*u*(1-ease(SPACE0,SPACE0+6)));
+  dogIn.scale.x*=1+.2*u*(1-ease(SPACE0,SPACE0+6));
+  dog.position.y+=2.6*thrust;
+  if(thrust>.01) for(const side of [-1,1]) puff(x+.2*side,dog.position.y+.3,-s+1,'#cfff62',side*(3+Math.sin(time*38)*2),-6,4,.34,.92,10);
+}
 const spaceBg = ctex(512, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0a0524'); g.addColorStop(0.5, '#1a0b3d'); g.addColorStop(1, '#05030f'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (const [x, y, r, col] of [[120, 150, 170, '120,60,200'], [400, 330, 190, '30,110,200'], [300, 80, 120, '220,70,140']]) { const n = c.createRadialGradient(x, y, 5, x, y, r); n.addColorStop(0, `rgba(${col},.35)`); n.addColorStop(1, `rgba(${col},0)`); c.fillStyle = n; c.fillRect(0, 0, w, h); } for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,${200 + Math.random() * 55 | 0},${0.3 + Math.random() * 0.7})`; const r = Math.random() < 0.08 ? 1.6 : 0.8; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, r, 0, 7); c.fill(); } });
 const stars = (() => { const n = 500, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 6.283, v = Math.acos(rnd(-1, 1)), r = rnd(90, 190); a[i * 3] = Math.sin(v) * Math.cos(u) * r; a[i * 3 + 1] = Math.cos(v) * r; a[i * 3 + 2] = Math.sin(v) * Math.sin(u) * r; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff7d6', size: 2.2, sizeAttenuation: false, fog: false })); m.frustumCulled = false; m.visible = false; S.add(m); return m; })();
 const spinners = [];
@@ -1434,7 +1460,7 @@ function place(dt) {
   else townSpan(POT1,L+120);
   tubeSpan(PIPE0,PIPE1);
   tube.visible &&= inPipe(PIPE0+1);
-  sunGlow.visible = sunGlow.material.opacity>0; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
+  sunGlow.visible = sunGlow.material.opacity>0; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
   road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
   roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = 0; tubeTex.offset.y -= time * .43; uT.value = time; vortex.rotation.z=-s*.055-9*ease(PIPE0-43,PIPE0+10);
   vortex.scale.setScalar(.48+.45*ease(PIPE0-66,PIPE0));
@@ -1442,10 +1468,10 @@ function place(dt) {
     const dz=it.z-pz,len=it.o.userData.len||0;
     let show=dz<30+len && dz> -240-len;
     if(it.pipeOnly) show &&= inPipe(PIPE0+1) && s>PIPE0-128 && s<PIPE1+16;
-    else if(it.sp) show &&= space;
+    else if(it.sp) show &&=inSpace(SPACE0) && s>SPACE0-118 && s<SPACE1+16;
     else if(inPot(-it.z)) show &&=hot && dz> -26;
     else if(inBelly(-it.z)) show &&=dz> -44 && s<bellyEnd;
-    else if(inSpace(-it.z)) show &&=space;
+    else if(inSpace(-it.z)) show &&=inSpace(SPACE0) && s>SPACE0-80;
     else if(inPipe(-it.z)) show &&=s>PIPE0-70;
     else if(-it.z>=PIPE1) show &&=s>PIPE1-105 && s<SPACE0+20 || s>POT1-98;
     it.o.visible=show;
@@ -1546,6 +1572,7 @@ function place(dt) {
 
   pour();
   openHatch();
+  launchClouds();
   if(inBoba(s)){
     footWater.value.set(x,y>.25?100:pz+.48,girl.position.x,girl.position.z+.28);
     // 前後腳換步時濺起，離地就停。
@@ -1590,6 +1617,11 @@ function place(dt) {
       curl(_o,mid,tlk[1],0,pipeMix); tlk[0]=_o.position.x; tlk[1]=_o.position.y;
     }else camUp=0;
   }
+  if(cloudBank.visible){
+    const thrust=Math.sin(Math.PI*ease(SPACE0-12,SPACE0+38));
+    tp[1]+=1.6*thrust;
+    tlk[1]+=thrust*3.1;
+  }
   if(mouth.visible || belly){
     const pull=Math.sin(Math.PI*ease(bellyStart-24,bellyStart+13));
     const enter=ease(bellyStart-14,bellyStart+18)*(1-ease(bellyEnd-22,bellyEnd));
@@ -1615,6 +1647,7 @@ function place(dt) {
   }
   drawSpray(hot);
   cam.position.copy(camP); if (shake > 0) { cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; } cam.lookAt(camL);
+  if(cloudBank.visible) cam.rotation.z+=.095*Math.sin(Math.PI*ease(SPACE0-12,SPACE0+36));
   if(inPipe(PIPE0+1)) cam.rotation.z+=.28*Math.sin(Math.PI*ease(PIPE0-27,PIPE0+11));
   if(bellyStart===PIPE0) cam.rotation.z-=.12*Math.sin(Math.PI*ease(PIPE1-21,PIPE1+12));
   if (run) cam.rotation.z += clamp((tx - x) * -0.012, -0.05, 0.05) + uBend.value.x * -40;
