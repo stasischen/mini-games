@@ -33,5 +33,30 @@ perl -pi -e 's/; $/;/' "$work/js/props.js" "$work/js/stage-taipei.js"
 printf '%s\n' "$rev" > "$work/SOURCE"
 # Check the generated fallback against the rewritten portal paths before publishing.
 (cd "$tmp" && node "$root/tools/i18n-check.mjs" formosa-rush --static)
+# Add portal-only scripts after checking the original fallback.
+test -s "$root/score-client.js" || { echo 'Missing score-client.js' >&2; exit 1; }
+mkdir -p "$tmp/lang/score"
+cp "$root/lang/score/zh-Hant.js" "$tmp/lang/score/"
+test "$(grep -Fxc '<script src="lang/zh-Hant.js"></script>' "$work/index.html")" = 1
+if grep -Fq 'score-client.js' "$work/index.html"; then
+  echo 'Unexpected score client in standalone page' >&2
+  exit 1
+fi
+sed 's|^<script src="lang/zh-Hant.js"></script>$|<script src="../../lang/score/zh-Hant.js"></script>\
+<script src="../../score-client.js" defer></script>\
+&|' "$work/index.html" > "$work/page"
+# Version portal assets and changed modules. Keep plain paths for CacheStorage lookups.
+v=${rev:0:12}
+sed -E "s#^(<script src|<link rel=\"stylesheet\" href)=\"([^\"]+\.(js|css))\"#\1=\"\2?v=$v\"#g; s#import\('\./js/main.js'\)#import('./js/main.js?v=$v')#" "$work/page" > "$work/index.html"
+rm "$work/page"
+grep -Fq "import('./js/main.js?v=$v')" "$work/index.html"
+perl -pi -e "s|\Qimport('./app.js')\E|import('./app.js?v=$v')|" "$work/js/main.js"
+perl -pi -e "s|\Qfrom './ui.js'\E|from './ui.js?v=$v'|" "$work/js/app.js"
+# Match the injected fault by pathname even when the portal adds a version.
+perl -pi -e 's/m\.location\(\)\.url\.endsWith/m.location().url.split("?")[0].endsWith/' "$work/tools/i18n-modules.mjs"
+grep -Fq "import('./app.js?v=$v')" "$work/js/main.js"
+grep -Fq "from './ui.js?v=$v'" "$work/js/app.js"
+(cd "$tmp" && node "$root/tools/i18n-check.mjs" formosa-rush --write-fallback &&
+  node "$root/tools/i18n-check.mjs" formosa-rush --static)
 mkdir -p "$dest"
 rsync -r --delete "$work/" "$dest/"

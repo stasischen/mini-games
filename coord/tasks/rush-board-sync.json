@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "rush-board-sync",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "狂飆福爾摩沙信義不夜城計時排行榜同步",
+  "state": "review",
+  "branch": "codex/rush-board-sync-20261227",
+  "pr": null,
+  "brief": "coord/tasks/specs/rush-board-sync.md",
+  "next": "本機已驗證，保留在工作分支供檢視。未授權推送或發布。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T22:20:46Z",
+  "updatedBy": "codex",
+  "allowedFiles": [
+    "games/formosa-rush/**",
+    "tools/sync-formosa-rush.sh",
+    "coord/score-boards/all.json",
+    "tools/score-config.mjs",
+    "tools/score-all-test.mjs",
+    "tools/score-rush-test.mjs",
+    "tools/score-offline-test.mjs",
+    "tools/i18n-mix-test.mjs",
+    "coord/tasks/rush-board-sync.json",
+    "coord/tasks/specs/rush-board-sync.md"
+  ]
+}
