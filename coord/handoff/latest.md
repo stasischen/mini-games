@@ -4,7 +4,7 @@
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 23 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 24 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261225g`。
 
@@ -36,7 +36,11 @@
 
 - 新增 3D 遊戲《巨貓逛大街》（`games/giant-cat/`），依家長要求由雲端 Claude 製作，家長在私人試玩頁玩過三版後說放進清單。十層樓高的橘貓走過十個路口，用揮、重踩、丟、甩尾四招撞倒擋路的立牌，最後在港口抓魚。沒有外部模型、圖片或音檔，全部由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。離線不用改 `sw.js`：執行要用的檔案都在頁面載入時就下載，打開一次就會存好。任務卡 `coord/tasks/giant-cat.json`。
 
+- 新增 3D 遊戲《呷呷開台囉！》（`games/xiaxia-live/`），依家長要求由雲端 Claude 製作，家長試玩後同意放進清單。穿山甲主播呷呷從三個觀眾播到十萬粉絲，七場直播、四種題材（糖葫蘆、手搖飲、電蚊子、洗石獅子），中間會遇到垃圾車、阿嬤、跳電和地震。模型、貼圖和聲音都由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。`sw.js` 不用改。任務卡 `coord/tasks/xiaxia-live.json`，玩法、檔案分工和測試怎麼跑見 `coord/tasks/specs/xiaxia-live.md`。
+
 ## 還沒做或沒確認
+
+- 《呷呷開台囉！》只在雲端 Chrome 用程式觸控測過（320×568 到 412×800，和橫放），沒有真手機的順暢度、iPhone Safari 和真人聽聲音的測試紀錄。家長試玩時糖葫蘆串不上竹籤，已修好，修好的版本家長還沒回覆。
 
 - 《巨貓逛大街》只用程式觸控試玩（360×740、390×844、橫放），沒有真手機的順暢度、iPhone Safari 和真人聽聲音的測試紀錄。
 
