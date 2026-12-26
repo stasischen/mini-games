@@ -21,7 +21,7 @@ async function checkSave(page) {
   const raw = await page.evaluate(() => localStorage.getItem('clock-in-v1'));
   assert(raw);
   const save = JSON.parse(raw);
-  if (!await page.evaluate(() => !!window.MGI18N)) {
+  if (!await page.evaluate(() => window.MGI18N?.has('racing'))) {
     original = { save, storage: await page.context().storageState() };
     return;
   }
