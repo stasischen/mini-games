@@ -62,7 +62,7 @@
     }
     // 一樓的店
     for (let k = 0; k < 4; k++) { const X = k * S, Y = S * 2; clip(X, Y, () => { x.fillStyle = '#3a322b'; x.fillRect(X, Y, S, S);
-      if (k === 0) { for (let j = 0; j < 40; j++) { x.fillStyle = hsl(150, 14, 44 + (j % 2) * 10); x.fillRect(X + 26, Y + 40 + j * 11.5, S - 52, 10); } x.fillStyle = 'rgba(200,40,40,.9)'; x.font = F(64); x.textAlign = 'center'; x.fillText('貓過馬路', X + S / 2, Y + 230); x.fillText('休息一天', X + S / 2, Y + 320); }
+      if (k === 0) { for (let j = 0; j < 40; j++) { x.fillStyle = hsl(150, 14, 44 + (j % 2) * 10); x.fillRect(X + 26, Y + 40 + j * 11.5, S - 52, 10); } x.fillStyle = 'rgba(200,40,40,.9)'; x.font = F(64); x.textAlign = 'center'; x.fillText(MGI18N.t('tex1'), X + S / 2, Y + 230); x.fillText(MGI18N.t('tex2'), X + S / 2, Y + 320); }
       else { const hue = [0, 42, 24, 330][k], q = y.createLinearGradient(0, Y, 0, Y + S); q.addColorStop(0, hsl(hue, 92, 74)); q.addColorStop(1, hsl(hue - 10, 80, 44)); y.fillStyle = q; y.fillRect(X + 24, Y + 30, S - 48, S - 40); x.fillStyle = hsl(hue, 50, 62); x.fillRect(X + 24, Y + 30, S - 48, S - 40); for (let j = 0; j < 4; j++) for (let i = 0; i < 14; i++) { const co = hsl(pick([0, 12, 45, 120, 200, 330]), 72, rr(36, 60)); for (const b of [x, y]) { b.fillStyle = co; b.fillRect(X + 40 + i * 31, Y + 96 + j * 82, 22, rr(34, 56)); } } }
     }); }
     yield;
@@ -79,8 +79,8 @@
   };
 
   // 招牌圖集。左半十二個直的（128×512 一格，兩排），右半橫的看板
-  T.SIGN_V = ['阿嬤麵店', '睡醒再剪', '好像診所', '差不多行', '老闆不在', '慢慢來行', '有夠冰室', '借過便當', '貓不理餅', '半價理髮', '隔壁旅社', '再來一碗', '修不好行', '有開就吃', '鐵牛五金', '包你考過'];
-  T.BOARD = [['本店貓咪止步', '#e53a24', '#fff3cf'], ['還我清靜', '#f2c230', '#7a1510'], ['虱目魚節', '#1d78b8', '#fff6d8'], ['這塊看板很貴', '#f7efe0', '#c8281c'], ['招租　視野佳', '#17805e', '#fff'], ['牙齒矯正隨便', '#f07fa8', '#fff'], ['恐龍來過都說好', '#ef7a1e', '#fff6d8'], ['里長關心您', '#3a4fae', '#ffe778']];
+  T.SIGN_V = [MGI18N.t('tex3'), MGI18N.t('tex4'), MGI18N.t('tex5'), MGI18N.t('tex6'), MGI18N.t('tex7'), MGI18N.t('tex8'), MGI18N.t('tex9'), MGI18N.t('tex10'), MGI18N.t('tex11'), MGI18N.t('tex12'), MGI18N.t('tex13'), MGI18N.t('tex14'), MGI18N.t('tex15'), MGI18N.t('tex16'), MGI18N.t('tex17'), MGI18N.t('tex18')];
+  T.BOARD = [[MGI18N.t('tex19'), '#e53a24', '#fff3cf'], [MGI18N.t('tex20'), '#f2c230', '#7a1510'], [MGI18N.t('tex21'), '#1d78b8', '#fff6d8'], [MGI18N.t('tex22'), '#f7efe0', '#c8281c'], [MGI18N.t('tex23'), '#17805e', '#fff'], [MGI18N.t('tex24'), '#f07fa8', '#fff'], [MGI18N.t('tex25'), '#ef7a1e', '#fff6d8'], [MGI18N.t('tex26'), '#3a4fae', '#ffe778']];
   T.signs = () => {
     const [c, x] = cv(2048, 1024), pal = [['#e23b28', '#fff3cf'], ['#f4c531', '#8c1a10'], ['#168a63', '#ffffff'], ['#fbf4e2', '#d0281c'], ['#2a5fc4', '#fff27a'], ['#ef5f98', '#ffffff'], ['#f5852a', '#fffbe0'], ['#fffdf2', '#1b4f8a']]; x.textAlign = 'center'; x.textBaseline = 'middle';
     T.SIGN_V.forEach((s, i) => { const X = (i % 8) * 128, Y = ((i / 8) | 0) * 512, [b, f] = pal[(i * 5 + (i >> 3)) % 8]; x.fillStyle = b; x.fillRect(X, Y, 128, 512); x.strokeStyle = f; x.lineWidth = 7; x.strokeRect(X + 9, Y + 9, 110, 494); x.fillStyle = f; x.font = F(98); [...s].forEach((ch, j) => { x.save(); x.translate(X + 64, Y + 74 + 121 * j); x.scale(1, 1.12); x.fillText(ch, 0, 4); x.restore(); }); });
@@ -101,7 +101,7 @@
   // 路面上的貓腳印
   T.print = () => { const [c, x] = cv(256, 256); x.fillStyle = 'rgba(20,16,18,.85)'; const el = (a, b, r, s) => { x.beginPath(); x.ellipse(a, b, r, s, 0, 0, 7); x.fill(); }; el(128, 158, 52, 40); el(58, 102, 20, 27); el(102, 66, 21, 29); el(154, 66, 21, 29); el(198, 102, 20, 27); x.strokeStyle = 'rgba(20,16,18,.7)'; for (let i = 0; i < 18; i++) { let a = (i / 18) * 6.283 + rr(-0.1, 0.1), r = 70; x.lineWidth = rr(2, 5); x.beginPath(); x.moveTo(128 + Math.cos(a) * r, 130 + Math.sin(a) * r); for (let k = 0; k < 3; k++) { a += rr(-0.14, 0.14); r += rr(8, 18); x.lineTo(128 + Math.cos(a) * r, 130 + Math.sin(a) * r); } x.stroke(); } return tex(c); };
   // 屋頂居民舉的牌子
-  T.PLEA = ['拍我家', '看這邊', '隔壁先', '我家剛修好', '貓貓加油', '有保險', '先拍他家', '拜託左轉'];
+  T.PLEA = [MGI18N.t('tex27'), MGI18N.t('tex28'), MGI18N.t('tex29'), MGI18N.t('tex30'), MGI18N.t('tex31'), MGI18N.t('tex32'), MGI18N.t('tex33'), MGI18N.t('tex34')];
   // 里長立牌、宣傳車看板、瓦斯桶上的字。左上三格是三種里長
   T.PINW = [0.996, 0.001, 0.999, 0.004];
   T.pin = () => {
@@ -119,11 +119,11 @@
       line(0.13); if (i === 0) { x.fillStyle = '#ffcf9f'; x.beginPath(); x.roundRect(-0.85, 1.0, 1.7, 1.5, 0.4); x.fill(); x.stroke(); for (let k = 0; k < 4; k++) { x.beginPath(); x.roundRect(-0.85 + k * 0.43, 0.02 - (k === 1 || k === 2 ? 0.22 : 0), 0.4, 1.3, 0.2); x.fill(); x.stroke(); } x.beginPath(); x.roundRect(0.78, 1.1, 0.75, 0.42, 0.2); x.fill(); x.stroke(); }
       else if (i === 1) { for (const r of [0.75, -0.75]) { x.save(); x.translate(0, 1.2); x.rotate(r); x.fillStyle = '#ffcf9f'; x.beginPath(); x.roundRect(-0.4, -1.75, 0.8, 3.5, 0.4); x.fill(); x.stroke(); x.restore(); } }
       else { x.fillStyle = '#fffaf0'; x.beginPath(); x.moveTo(-0.5, 0.75); x.lineTo(1.7, -0.1); x.lineTo(1.7, 2.5); x.lineTo(-0.5, 1.65); x.closePath(); x.fill(); x.stroke(); el(1.7, 1.2, 0.35, 1.3, '#e24a36'); el(-0.55, 1.2, 0.5, 0.55, '#ffcf9f'); }
-      x.restore(); x.save(); x.translate(i * 320 + 160, 805); x.fillStyle = '#e02818'; x.fillRect(-160, -62, 320, 130); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.scale(1, 1.45); x.font = F(66); x.fillText(['此路不通', '貓勿進入', '回家吃飯'][i], 0, 4, 296); x.restore(); }
-    x.fillStyle = '#ffe45c'; x.fillRect(0, 940, 320, 84); x.fillStyle = '#d8321e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(160, 984); x.scale(1.9, 1); x.font = F(66); x.fillText('請回家', 0, 0, 158); x.restore(); x.fillStyle = '#fff6dc'; x.fillRect(640, 940, 260, 84); x.fillStyle = '#c42318'; x.save(); x.translate(768, 984); x.scale(1.35, 1); x.font = F(70); x.fillText('瓦斯', 0, 0, 170); x.restore(); x.fillStyle = '#fff'; x.fillRect(1010, 1000, 14, 24); const [d, y] = cv(512, 512); y.drawImage(c, 0, 0, 512, 512); y.fillStyle = '#000'; y.fillRect(0, 471, 512, 41); return [tex(c), tex(d)];
+      x.restore(); x.save(); x.translate(i * 320 + 160, 805); x.fillStyle = '#e02818'; x.fillRect(-160, -62, 320, 130); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.scale(1, 1.45); x.font = F(66); x.fillText([MGI18N.t('tex35'), MGI18N.t('tex36'), MGI18N.t('tex37')][i], 0, 4, 296); x.restore(); }
+    x.fillStyle = '#ffe45c'; x.fillRect(0, 940, 320, 84); x.fillStyle = '#d8321e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(160, 984); x.scale(1.9, 1); x.font = F(66); x.fillText(MGI18N.t('tex38'), 0, 0, 158); x.restore(); x.fillStyle = '#fff6dc'; x.fillRect(640, 940, 260, 84); x.fillStyle = '#c42318'; x.save(); x.translate(768, 984); x.scale(1.35, 1); x.font = F(70); x.fillText(MGI18N.t('tex39'), 0, 0, 170); x.restore(); x.fillStyle = '#fff'; x.fillRect(1010, 1000, 14, 24); const [d, y] = cv(512, 512); y.drawImage(c, 0, 0, 512, 512); y.fillStyle = '#000'; y.fillRect(0, 471, 512, 41); return [tex(c), tex(d)];
   };
   // 鐵皮屋屋頂上的牌子
-  T.SHED = ['違建', '暫時的', '有報備', '別踩我', '阿嬤家', '祖傳倉庫', '勿停車', '免拆通知'];
+  T.SHED = [MGI18N.t('tex40'), MGI18N.t('tex41'), MGI18N.t('tex42'), MGI18N.t('tex43'), MGI18N.t('tex44'), MGI18N.t('tex45'), MGI18N.t('tex46'), MGI18N.t('tex47')];
   T.shed = () => { const [c, x] = cv(1024, 256); x.textAlign = 'center'; x.textBaseline = 'middle'; T.SHED.forEach((s, i) => { const X = (i % 4) * 256, Y = ((i / 4) | 0) * 128; x.fillStyle = ['#fffbe8', '#ffe45c'][(i + ((i / 4) | 0)) % 2]; x.fillRect(X, Y, 256, 128); x.strokeStyle = '#8a2418'; x.lineWidth = 7; x.strokeRect(X + 8, Y + 8, 240, 112); x.fillStyle = '#c42318'; x.save(); x.translate(X + 128, Y + 68); x.font = F(s.length > 3 ? 58 : s.length > 2 ? 72 : 88); x.fillText(s, 0, 0, 220); x.restore(); }); x.fillStyle = '#fff'; x.fillRect(1018, 250, 6, 6); return tex(c); };
   T.pleas = () => { const [c, x] = cv(1024, 512); x.textAlign = 'center'; x.textBaseline = 'middle'; T.PLEA.forEach((s, i) => { const X = (i % 4) * 256, Y = ((i / 4) | 0) * 256; x.fillStyle = ['#fffbe8', '#ffe45c', '#ffd9d0', '#e6f6ff'][i % 4]; x.fillRect(X, Y, 256, 256); x.strokeStyle = '#3a2418'; x.lineWidth = 10; x.strokeRect(X + 6, Y + 6, 244, 244); x.fillStyle = i % 3 ? '#c42318' : '#2b1a12'; const a = [...s], n = a.length; if (n > 3) { x.font = F(92); const m = Math.ceil(n / 2); x.fillText(a.slice(0, m).join(''), X + 128, Y + 82, 226); x.fillText(a.slice(m).join(''), X + 128, Y + 180, 226); } else { x.font = F(84); x.fillText(s, X + 128, Y + 134, 226); } }); return tex(c); };
 })();

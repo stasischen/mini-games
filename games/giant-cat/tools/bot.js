@@ -41,6 +41,7 @@
   // 每個路口單獨試一次，不管前一個過了沒
   G.trial = (sim, n, name, R) => { sim.lives = 99; sim.zoom = 1; sim.enter(n); sim.bodies = []; sim.uses = {}; const b = G.bot(sim, name, R); let t = 0; while (t < 30 && sim.mode === 'aim') { sim.step1(1 / 120); b(1 / 120); t += 1 / 120; } sim.take(); return { ok: sim.mode === 'clear', t, uses: sim.uses, stuck: sim.mode === 'aim' }; };
   if (typeof process !== 'undefined' && process.argv && process.argv[1] && /bot\.js$/.test(process.argv[1])) {
+    require('./words.cjs')();
     const fs = require('fs'), path = require('path'); for (const f of ['config', 'sim']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js/' + f + '.js'), 'utf8')); const N = +process.argv[2] || 30, lv = process.argv[3] || 'normal', names = process.argv[4] ? process.argv[4].split(',') : Object.keys(G.BOTS), full = process.argv[5] !== '0';
     for (const name of names) { let runs = 0, tries = 0, fish = 0, time = 0, stuck = 0; const use = {}, st = G.STAGES.map(() => 0), M = G.BOTS[name].m, sim = new G.Sim(lv, 0, 1);
       for (let g = 0; g < N; g++) { const R = G.rng(g * 101 + 7);

@@ -168,7 +168,7 @@
       const k = K[e.k];
       if (this.can('swipe')) this.spend('swipe'); const sp = C.speed * (e.k === 'gas' ? 0.95 : 1); this.launch(e, ux * sp, e.k === 'truck' ? 4 : 2, us * sp); e.shot = 1; this.count(e); if (p) { p.fy = 0; p.end = 0.22; p.fx = e.x; p.fs = e.s; p.ux = ux; p.us = us; } this.say('fly', { e, ux, us });
     }
-    count(e) { const k = K[e.k]; if (k.cost && !e.paid) { e.paid = 1; this.bill[k.n] = (this.bill[k.n] || 0) + 1; this.cost += k.cost; } }
+    count(e) { const k = K[e.k]; if (k.cost && !e.paid) { e.paid = 1; this.bill[k.bill] = (this.bill[k.bill] || 0) + 1; this.cost += k.cost; } }
     launch(p, vx, vy, vs) { p.st = 1; p.vx = vx; p.vy = vy; p.vs = vs; p.life = 0; p.bn = 0; p.slow = 0; if (!p.q) p.q = [0, Math.sin(p.yaw / 2), 0, Math.cos(p.yaw / 2)]; const j = p.k === 'pin' ? 0.3 : 0.16; if (K[p.k].slide) p.w = [0, (this.R() < 0.5 ? -1 : 1) * 9, 0]; else p.w = [-vs * j * 0.7 + (this.R() - 0.5) * 2, (this.R() - 0.5) * 4, -vx * j * 0.7 + (this.R() - 0.5) * 2]; if (!this.bodies.includes(p)) this.bodies.push(p); }
     // 黃瓜：碰到就少一掌
     startle(p) { if (this.seenBad || this.mode !== 'aim') return; this.seenBad = true; this.paw = Math.max(0, this.paw - 1); this.say('startle', { p, left: this.paw }); this.y = 0.01; this.jt = 0; for (const w of this.paws) this.cancel(w.i); }
