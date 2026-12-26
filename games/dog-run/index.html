@@ -892,7 +892,7 @@ function swallow(belly){
   mouth.position.y=5*mouth.scale.y;
   uvula.scale.y=2.2+.36*Math.sin(time*5);
   uvula.position.x=.9*Math.sin(time*4);
-  gutSpan(bellyStart,bellyEnd);
+  gutSpan(bellyStart,bellyEnd===POT0?POT0-13:bellyEnd);
   if(belly) drawGut();
   else {
     leftovers.clear();
@@ -1451,17 +1451,22 @@ function place(dt) {
     }
     if(belly){
       $('gsay').classList.remove('on'); noise(.42,1100,90,.24);
-    } else if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
+    } else if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); if(from!==5) $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
     else if (run && from===4) pop('跳出鍋啦！');
     else if (run && !night && from !== 3 && from!==5) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
   lightScene(mode);
   swallow(belly);
-  const landing=run && inSpace(SPACE0) && s>POT0-118 && s<POT0;
+  const landing=run && s>POT0-118 && s<POT0;
   const approach=ease(POT0-62,POT0);
   pot.visible=hot || landing;
   rimCut.constant=landing?-POT0+26-31*ease(POT0-65,POT0-24):-s-5;
   pot.position.y=landing?-6*(1-approach):0;
   if(landing) drift(POT0);
+  if(bellyEnd===POT0 && landing){
+    const open=ease(POT0-109,POT0-36);
+    S.fog.far+=open*(1-approach)*69;
+    S.fog.near+=open*(1-approach)*19;
+  }
   if(hot && s-POT0<2) for(const side of [-1,1])
     puff(x+side*1.6,0,-s,'#ffb132',side*5,8,0,.48,.8,23);
   chaseDepth.value=run?1:0;
@@ -1605,7 +1610,7 @@ function place(dt) {
   // 出口噴流只抬高畫面，沿用原本的左右與跳躍。
   if(landing){
     const drop=Math.sin(Math.PI*ease(POT0-21,POT0));
-    dog.position.y+=2.4*drop; girl.position.y+=1.7*drop;
+    dog.position.y+=(belly?3.3:2.4)*drop; girl.position.y+=1.7*drop;
     dogIn.rotation.x+=.45*drop;
   }
   if(run && s>PIPE1-7 && s<PIPE1+19){
@@ -1648,8 +1653,8 @@ function place(dt) {
     tlk[1]=lerp(tlk[1],.6,enter);
   }
   if(hot || landing){
-    const dive=landing?Math.sin(Math.PI*ease(POT0-92,POT0)):0;
-    const blend=landing?ease(POT0-92,POT0):1;
+    const dive=landing?Math.sin(Math.PI*ease(POT0-92,POT0))*(belly?.22:1):0;
+    const blend=landing?ease(belly?POT0-45:POT0-92,POT0):1;
     const center=lerp((x+girlX)/2,.65,blend);
     tp=[center,lerp(tp[1],11+y*.22,blend)+dive*6,pz+lerp(tp[2]-pz,port?12:11,blend)];
     tlk=[center,lerp(tlk[1],0,blend)-dive*2,pz-lerp(12,10,blend)];
