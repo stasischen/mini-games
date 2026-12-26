@@ -2,6 +2,7 @@ MGI18N.add('mario-like', 'zh-Hant', {
   "title": "收衣服！｜要下雨了，衣服收了沒",
   "description": "媽媽打來問衣服收了沒，你還沒收。穿上夾腳拖跑過整排頂樓，在大雨追上來之前把衣服搶回家。",
   "siteName": "巷口電動間",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "canvasLabel": "收衣服！在頂樓奔跑、跳躍、撐傘，趕在下雨前收完衣服的跑酷遊戲",
   "pause.resume": "繼續",
   "pause.again": "重來",

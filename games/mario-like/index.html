@@ -18,9 +18,421 @@
 <body>
 <canvas id="game" role="img" aria-label="收衣服！在頂樓奔跑、跳躍、撐傘，趕在下雨前收完衣服的跑酷遊戲" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 <script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
 <script src="../../lang/score/zh-Hant.js"></script>
-<script src="lang/zh-Hant.js?v=1"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=2"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('mario-like')) {
+MGI18N.add('mario-like', 'zh-Hant', {
+  "title": "收衣服！｜要下雨了，衣服收了沒",
+  "description": "媽媽打來問衣服收了沒，你還沒收。穿上夾腳拖跑過整排頂樓，在大雨追上來之前把衣服搶回家。",
+  "siteName": "巷口電動間",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "canvasLabel": "收衣服！在頂樓奔跑、跳躍、撐傘，趕在下雨前收完衣服的跑酷遊戲",
+  "pause.resume": "繼續",
+  "pause.again": "重來",
+  "pause.soundOn": "聲音開",
+  "pause.soundOff": "聲音關",
+  "pause.quit": "回標題",
+  "stages.n": "自己家這排",
+  "stages.s": "自家",
+  "stages.sub": "她說整排頂樓都是我們家的",
+  "stages.n.2": "菜市場上空",
+  "stages.s.2": "市場",
+  "stages.sub.2": "底下在殺魚，千萬不要掉下去",
+  "stages.n.3": "夜市屋頂",
+  "stages.s.3": "夜市",
+  "stages.sub.3": "阿伯在打太極，你在打仗",
+  "stages.n.4": "颱風天",
+  "stages.s.4": "颱風",
+  "stages.sub.4": "沒有終點，因為媽媽還沒停",
+  "spec.x": "五年二班",
+  "spec.n": "國小運動服",
+  "spec.s": "現在當睡衣剛好",
+  "spec.x.2": "福",
+  "spec.n.2": "尾牙抽到的圍裙",
+  "spec.s.2": "特獎是電視，你沒有",
+  "spec.x.3": "里民",
+  "spec.n.3": "里民大會T恤",
+  "spec.s.3": "全家每人三件",
+  "spec.n.4": "爸爸的結婚西裝",
+  "spec.s.4": "他說洗過就縮水了",
+  "spec.n.5": "買菜送的花襯衫",
+  "spec.s.5": "買一把蔥，送一件",
+  "spec.x.4": "鮮魚",
+  "spec.n.6": "魚攤老闆的圍裙",
+  "spec.s.6": "洗了八次還是有魚",
+  "spec.n.7": "三雙一百的襪子",
+  "spec.s.7": "買六隻，剩五隻",
+  "spec.n.8": "阿嬤的豹紋外套",
+  "spec.s.8": "她說這叫低調",
+  "spec.n.9": "舞獅的下半身",
+  "spec.s.9": "上半身還在找",
+  "spec.x.5": "套中",
+  "spec.n.10": "套圈圈套到的帽T",
+  "spec.s.10": "成本一千二",
+  "spec.n.11": "阿伯的舊外套",
+  "spec.s.11": "口袋有一九八七年的糖",
+  "spec.x.6": "進香",
+  "spec.n.12": "進香團背心",
+  "spec.s.12": "走九天，腳程比你好",
+  "spec.n.13": "縮水的毛衣",
+  "spec.s.13": "烘一次，變狗的",
+  "spec.n.14": "前任留下的外套",
+  "spec.s.14": "早就叫你還了",
+  "spec.n.15": "找了三年的左腳襪",
+  "spec.s.15": "右腳上禮拜丟掉了",
+  "spec.n.16": "媽媽年輕時的舞衣",
+  "spec.s.16": "她說那時候沒有你",
+  "fits.n": "等下T恤",
+  "fits.o.txt": "等下",
+  "fits.n.2": "國小制服",
+  "fits.n.3": "市場風",
+  "fits.n.4": "阿公風",
+  "fits.n.5": "終於有雨衣",
+  "say.open": ["要下雨了，衣服收了沒？"],
+  "say.calm": ["你有沒有在聽？","你在家一整天都在幹嘛","天都黑了你沒看到喔","棉被也要收喔","先收阿公的，他只有三件","襪子要一雙一雙收","不要用丟的","收完順便把米洗一洗"],
+  "say.mid": ["我聽到雨聲了喔","你是用爬的嗎","隔壁阿霞早就收好了","我數到三喔","你最好是有在收","那個聲音是什麼聲音"],
+  "say.near": ["我就知道","講過幾次了！","等我回去你就知道","算了，我自己收","淋溼你自己洗","一！二！二點五！"],
+  "say.miss": ["又不接電話","手機買給你看的喔","我打了二十六通","不接是不是","你最好是沒聽到"],
+  "say.ok": ["收了啦","在收了在收了","等一下啦","快好了快好了","對對對","我在忙啦","好啦好啦"],
+  "say.aunt": ["啊你現在在哪裡上班？","有對象了沒？","你小時候我抱過你耶","一個月領多少？","什麼時候請吃喜酒？","我姪女人很好，認識一下","你媽說你都不講話","存款有沒有六位數？","房子買了沒？","你手機借我看一下","這件內褲在哪裡買的？"],
+  "say.bye": ["阿姨下次聊！","要下雨了啦阿姨！","我媽在叫我！","沒有啦還好啦！"],
+  "say.auntb": ["啊跑那麼快","我還沒講完耶","現在的年輕人喔"],
+  "say.tai": ["少年仔功夫不錯","有練過喔","踩穩一點","肩膀放鬆","再來一下，那邊很痠"],
+  "say.push": ["四兩撥千斤","急什麼呢","氣沉丹田"],
+  "say.wrong": ["那件是我的！","小偷！內褲小偷！","那件還沒乾耶！","放下我的豹紋！"],
+  "say.oops": ["拿錯了拿錯了","誤會！","我不是那種人"],
+  "say.pot": ["我的蘭花！","誰放這裡啦","那盆養了八年！"],
+  "say.ac": ["好燙！","冷氣也在上面喔"],
+  "say.tank": ["水塔！","我的膝蓋"],
+  "say.ant": ["沒訊號了啦！","我連續劇看一半！"],
+  "say.gas": ["瓦斯不要踢！","噹！"],
+  "say.radish": ["我的菜脯！","那個要曬三天的！","踩過更入味"],
+  "say.dog": ["汪！","汪汪汪！"],
+  "say.pig": ["咕！","咕咕咕！"],
+  "say.dad": ["放這邊就好","你媽在找你","我本來也要收","辛苦了，我看電視","不要說我在家","這麼多件喔"],
+  "say.fall": ["跌到三樓陽台","借過借過","遮雨棚救了我","樓下在煮飯，好香"],
+  "say.hole": ["不好意思，走錯樓","你們吃，不用招呼我","我修，我會修"],
+  "say.ledge": ["手很痠","拉我一把啦"],
+  "say.row": ["整排！","一件不留","收好收滿","手刀收","嘩啦啦"],
+  "say.tower": ["看不到路了","這件是誰的啊","再一件就好","脖子好痠"],
+  "say.wet": ["溼了溼了溼了","雨在我背後！","拖鞋進水了"],
+  "say.bust": ["開花了！","傘開花了！"],
+  "say.clip": ["夾住了，沒掉"],
+  "say.sheet": ["誰的床單啦","好香，看不到"],
+  "say.boxer": ["阿公的四角褲！"],
+  "say.bigq": ["最後一條棉被！"],
+  "say.wind": ["風來了！","抓緊！"],
+  "say.sign": ["招牌！","被削掉了"],
+  "say.first": ["媽要回來了！"],
+  "tips": ["被阿姨抓到就狂點，不要回答問題","雨很近的時候，先跑再收","衣服太高會被招牌削掉，先交給爸爸","踩阿伯的頭，他會稱讚你","鴿子飛起來的時候不要跳","菜脯會讓你滑很快，也會讓你飛出去","電話一定要接，她會更生氣","別人家的豹紋不要拿"],
+  "ttl": "媽媽的驕傲（今天）",
+  "ttl.2": "完全沒出錯",
+  "ttl.3": "摺衣服也給你",
+  "ttl.4": "比媽媽要的多收兩成半",
+  "ttl.5": "落湯雞",
+  "ttl.6": "人跟衣服一起溼",
+  "ttl.7": "內褲大盜",
+  "ttl.8": "拿錯兩件以上",
+  "ttl.9": "太極傳人",
+  "ttl.10": "踩阿伯三次以上",
+  "ttl.11": "阿姨的乾孩子",
+  "ttl.12": "被攔下兩次以上",
+  "ttl.13": "三樓的常客",
+  "ttl.14": "跌下去三次以上",
+  "ttl.15": "菜脯殺手",
+  "ttl.16": "踩爛兩盤菜脯",
+  "ttl.17": "已讀不回",
+  "ttl.18": "漏接兩通電話",
+  "ttl.19": "衣服山山主",
+  "ttl.20": "背上同時八十五件",
+  "ttl.21": "頂樓飛行員",
+  "ttl.22": "撐傘飛了十秒",
+  "ttl.23": "差一點先生",
+  "ttl.24": "差五件以內",
+  "ttl.25": "鴿子的敵人",
+  "ttl.26": "撞到鴿子兩次",
+  "ttl.27": "一排都不放過",
+  "ttl.28": "收滿二十四排",
+  "ttl.29": "颱風假取消",
+  "ttl.30": "颱風天跑五百公尺",
+  "ttl.31": "晴天娃娃本人",
+  "ttl.32": "颱風天跑一千公尺",
+  "ttl.33": "人形衣架",
+  "ttl.34": "有收就好",
+  "ttl.35": "等一下大師",
+  "ttl.36": "等到下雨了",
+  "sock": ["爸爸的左腳","阿公的右腳","妹妹的左腳","你自己的右腳","阿嬤的毛襪一隻","不知道誰的一隻"],
+  "clothArt": "〇二三",
+  "clothArt.2": "早安",
+  "prop.pot": "囍",
+  "prop.tank": "水",
+  "balloonDraw": ["福","春","新","特價"],
+  "winimg": "春",
+  "paint": ["抓漏","出租","專業通水管","房東直租","禁止停車","清水塔"],
+  "signs": "豆花",
+  "signs.2": "修皮鞋",
+  "signs.3": "麵線",
+  "signs.4": "改衣服",
+  "signs.5": "五金",
+  "signs.6": "挽面",
+  "signs.7": "肉圓",
+  "signs.8": "打鎖",
+  "signs.9": "冰果室",
+  "signs.10": "國術館",
+  "signs.11": "算命",
+  "signs.12": "土雞",
+  "hsign": "阿嬤的雞排",
+  "hsign.2": "三件一百",
+  "hsign.3": "今天有新鮮",
+  "hsign.4": "大腸包小腸",
+  "hsign.5": "全館最後一天",
+  "sec": "衣服跑過去就會收",
+  "sec.2": "點一下：跳",
+  "sec.3": "點一下：跳過去",
+  "sec.4": "按久一點：跳更高",
+  "sec.5": "跳起來，再按住：撐傘",
+  "hit": ["啊！","痛！","噢！"],
+  "collect": "別人家的！",
+  "collect.format": "連收 {combo} 件",
+  "phone": "雨慢下來了",
+  "run": "放開",
+  "run.2": "彈！",
+  "things": ["欸！是你喔！","過來過來！","好久不見！","欸欸欸，等一下！"],
+  "things.2": "踩！",
+  "things.format": "{tai} 連踩",
+  "things.3": "滑！",
+  "things.4": "蓬！",
+  "things.5": "叩！",
+  "things.6": "勾到了！",
+  "things.7": "咕！",
+  "things.8": "襪子我的！",
+  "things.format.2": "+{n} 件",
+  "things.9": "身體變輕了",
+  "things.10": "衣夾！擋一次",
+  "things.11": "啪！",
+  "die": "……媽。",
+  "finish": ["我就知道。早就叫你收了。","叫你收衣服，不是叫你洗澡。","衣服溼了可以再洗，你溼了自己吹。","講了三次你都說等一下。"],
+  "finish.2": ["才這幾件？剩下的是留給雨洗喔。","你是去收衣服還是去散步？","你阿公沒有內褲穿了。"],
+  "finish.3": "今天怎麼這麼乖，是不是要錢？",
+  "finish.4": ["早就叫你收了，不是很快嗎。","收是收了，你有沒有順便摺？","有乾就好。下次早一點。","隔壁阿姨說看到你，跑得很快。"],
+  "finish.5": ["冰箱有綠豆湯。","桌上有切好的水果。","電鍋裡面有滷肉。","晚上吃火鍋，早點回來。","擦乾再睡。"],
+  "heroNow": "淋溼",
+  "obDraw": "福",
+  "obDraw.2": "聊",
+  "obDraw.3": "晨運",
+  "obDraw.4": "！",
+  "obDraw.5": "油煙往上，撐傘",
+  "obDraw.6": "自家",
+  "obDraw.7": "晒",
+  "obDraw.8": "交給爸爸",
+  "obDraw.9": "阿公的",
+  "goalDraw": "最後一條！",
+  "goalDraw.2": "家",
+  "goalDraw.3": "……還有呢？",
+  "goalDraw.4": "就這樣？",
+  "goalDraw.5": ["快點！","跑起來！","棉被不要拖地！"],
+  "faceDraw": "看不到！",
+  "hud": "家",
+  "hud.2": "{count}件",
+  "hud.format": "{count}／{need} 件",
+  "hud.format.2": "{count} 公尺",
+  "hud.3": "背上",
+  "hud.format.3": "{length} 件",
+  "hud.4": "接電話",
+  "hud.5": "媽媽來電",
+  "hud.6": "狂點逃走！",
+  "hud.7": "狂點衝刺！",
+  "hud.8": "衣櫃新收藏",
+  "hud.9": "又撿到",
+  "hud.10": "跑到不能跑為止",
+  "hud.format.4": "媽媽說至少要 {need} 件",
+  "titleUI": ["衣服收了沒？","我數到三喔","你有沒有在聽？","我就知道"],
+  "titleUI.logo": "收衣服！",
+  "titleUI.2": "你說等一下，已經等到下雨了",
+  "titleUI.3": "收完",
+  "titleUI.format": "先把「{n}」收完",
+  "titleUI.format.2": "最遠跑了 {m} 公尺",
+  "titleUI.format.3": "最多收回 {n} 件，媽媽要 {need} 件",
+  "titleUI.4": "門鎖著",
+  "titleUI.5": "去收！",
+  "button.home": "回電動間",
+  "titleUI.format.4": "衣櫃 {sn}／16",
+  "titleUI.6": "聲音開",
+  "titleUI.7": "聲音關",
+  "closetUI": "衣櫃",
+  "closetUI.2": "？",
+  "closetUI.format": "在「{n}」發光的地方",
+  "closetUI.format.2": "同一排四件收齊，就多一套穿搭。稱號 {length}／{length1}",
+  "button.title": "關起來",
+  "resultUI": "給今天有收衣服的你：",
+  "resultUI.2": "給說「等一下」的你：",
+  "resultUI.format": "你跑了 {m} 公尺（最遠一次）",
+  "resultUI.format.2": "你跑了 {m} 公尺",
+  "resultUI.format.3": "順便收了 {dry} 件",
+  "resultUI.format.4": "乾的 {dry} 件，都在路上（新紀錄）",
+  "resultUI.format.5": "乾的 {dry} 件，都在路上",
+  "resultUI.format.6": "乾的 {dry} 件，夠了（新紀錄）",
+  "resultUI.format.7": "乾的 {dry} 件，夠了",
+  "resultUI.format.8": "乾的 {dry} 件，我說 {need} 件（新紀錄）",
+  "resultUI.format.9": "乾的 {dry} 件，我說 {need} 件",
+  "resultUI.format.10": "溼的 {wet} 件，你自己洗",
+  "resultUI.3": "溼的 0 件，算你運氣好",
+  "resultUI.format.11": "被阿姨攔 {aunts} 次，她都跟我說了",
+  "resultUI.4": "阿姨說你沒跟她打招呼",
+  "resultUI.format.12": "電話漏接 {miss} 通，有種",
+  "resultUI.5": "電話有接，還可以",
+  "resultUI.6": "電話都有接，不錯",
+  "resultUI.format.13": "從頂樓跌下去 {falls} 次，樓下來過了",
+  "resultUI.format.14": "襪子少一隻：{sock}",
+  "resultUI.format.15": "多了一件{n}？",
+  "resultUI.7": "床單忘記收，算了",
+  "resultUI.format.16": "{ps}　媽",
+  "resultUI.8": "新稱號",
+  "resultUI.9": "菜",
+  "resultUI.10": "飯",
+  "resultUI.format.17": "鐵門開了：{unlock}",
+  "resultUI.format.18": "新穿搭：{n}，衣櫃裡換",
+  "resultUI.11": "去新地方",
+  "resultUI.12": "再收一次",
+  "resultUI.13": "馬上重收",
+  "button.title.2": "回標題",
+  "frame": "等一下",
+  "frame.2": "這句話媽媽聽過很多次",
+  "closet.item": "{name}：{detail}",
+  "hazard": "！"
+});
+}
+</script>
 <script>MGI18N.apply()</script>
-<script src="game.js?v=7"></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=8" onerror="showLoadError()"></script>
 </body>
 </html>
