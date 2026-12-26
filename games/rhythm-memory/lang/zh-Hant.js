@@ -1,4 +1,5 @@
 MGI18N.add('rhythm-memory', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "跟昨天一樣｜早餐店代班記",
   "description": "阿姨請假一個禮拜，你來代班。每個常客都說老樣子，你最好記得老樣子是什麼樣子。",
   "appTitle": "巷口電動間",
