@@ -5,7 +5,7 @@ import { configure } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -15,7 +15,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const tmp = mkdtempSync(join(tmpdir(),'score-new-'));
 const apiDir = join(tmp,'api'), config = join(apiDir,'games.json');
 cpSync(process.env.SCORE_API_DIR || join(homedir(),'Dev/ops/games-site-social-20261226/work/api'),apiDir,{recursive:true});
-const games=configure(config,['banquet-turf','xiaxia-live']);
+const games=configure(config,['banquet-turf','xiaxia-live','dragon-king-shrimp']);
 console.log('Evidence',tmp);
 
 async function serve(env) {
@@ -81,6 +81,82 @@ function broadcastInPage([n,free]) {
   G.view.frame(.001);
   return G.api.live().fans;
 }
+// Reuse the game's touch player with browser events and an accelerated frame clock.
+async function installDragon(page) {
+  const source=readFileSync('games/dragon-king-shrimp/tools/play.js','utf8');
+  const controls=source.slice(source.indexOf('const bot ='),source.indexOf('// FLASH='));
+  assert.ok(controls.includes('function good(dt)'));
+  await page.addScriptTag({content:`window.fish=mode=>{
+    const W=innerWidth,H=innerHeight,how='good',process={env:{}};
+    let clock=performance.now();
+    const R={now:clock,touch:(type,x,y)=>document.querySelector('#view').dispatchEvent(
+      new PointerEvent('pointer'+type,{pointerId:1,clientX:x,clientY:y,bubbles:true,pointerType:'touch'}))};
+    ${controls}
+    window.fast=true;
+    const render=G.view.frame,draw=G.hud.draw;
+    G.view.frame=G.hud.draw=()=>{};
+    performance.now=()=>clock;
+    try {
+      for(let i=0;i<12000 && G.api.state==='play';i++){
+        const s=G.api.sim;
+        if(mode==='tutorial' && s.stage===2 && s.round===0 && s.s>30 && s.s<90) return 'tutorial';
+        if(mode==='lose' && s.mode!=='cast') dn(cx,cy);
+        else good(1/30);
+        gameFrame(clock+=STEP);
+      }
+      return G.api.state;
+    } finally {
+      up();delete performance.now;G.view.frame=render;G.hud.draw=draw;
+    }
+  }`});
+}
+async function dragonRound(page,index) {
+  if(await page.evaluate(()=>G.api.state==='result')) await page.locator('#r2').tap();
+  if(await page.evaluate(()=>G.api.state==='title')){
+    await page.locator('#lv button').nth([1,0,2][index]).tap();
+    await page.locator('#start').tap();
+  }
+  assert.equal(await page.evaluate(()=>fish()),'result');
+  const receipt=await page.locator('#rd dd').first().innerText();
+  const [,min,sec]=receipt.match(/^(\d+) 分 (\d+) 秒/);
+  return Number(min)*60+Number(sec);
+}
+async function exclusions({page,slug,posts,errors}) {
+  const quiet=async label=>{
+    assert.deepEqual(await page.evaluate(()=>({calls,prompt:!!document.querySelector('[data-game]')})),{calls:[],prompt:false});
+    assert.deepEqual([...posts,...errors],[]);
+    console.log('PASS',slug,label,'no submit or prompt');
+  };
+  await page.locator('#start').tap();
+  assert.equal(await page.evaluate(()=>fish('tutorial')),'tutorial');
+  assert.ok(await page.evaluate(()=>G.api.sim.rowN>0));
+  await page.locator('#pause').tap();
+  await page.locator('#m3').tap();
+  await quiet('quit in stage 2 tutorial');
+  for(const stage of [1,3]){
+    assert.equal(await page.evaluate(n=>{G.api.begin(n);return fish()},stage),'result');
+    await quiet('debug start '+stage);
+    await page.locator('#r2').tap();
+  }
+  await page.locator('#start').tap();
+  assert.equal(await page.evaluate(()=>fish('lose')),'over');
+  await page.locator('#m1').tap();
+  assert.equal(await page.evaluate(()=>fish()),'result');
+  assert.match(await page.locator('#rd').innerText(),/重來/);
+  await quiet('retry after loss');
+  await page.evaluate(()=>{window.G_RIG=true});
+  await dragonRound(page,0);
+  await quiet('test rig');
+  await page.evaluate(()=>{delete window.G_RIG});
+  await page.locator('#r2').tap();
+  await page.locator('#start').tap();
+  assert.equal(await page.evaluate(()=>{G.api.sim.enter(3);return fish()}),'result');
+  await quiet('skip to final stage');
+  await page.context().setOffline(true);
+  await dragonRound(page,0);
+  await quiet('offline finish');
+  await page.context().setOffline(false);
+}
 async function open(slug,on) {
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await guard(page.context(),!on);
@@ -95,14 +171,17 @@ async function open(slug,on) {
   });
   await page.addInitScript(({slug,api})=>{
     if(api)window.__CABINET_TEST_API__=api;
-    const save=slug==='banquet-turf'? (api ? {} : {'bt-taught':true,'bt-best':{},'bt-sound':false,'bt-q':2}):
+    const save=slug==='dragon-king-shrimp' ? {'dk-sound':false,'dk-q':2,'dk-level':'normal','dk-best-normal':1} :
+      slug==='banquet-turf'? (api ? {} : {'bt-taught':true,'bt-best':{},'bt-sound':false,'bt-q':2}):
       {'xiaxia-live-1':{sound:false,music:false,tier:3}};
     for(const [k,v] of Object.entries(save))localStorage.setItem(k,JSON.stringify(v));
     window.keysBefore=Object.keys(localStorage).sort();
   },{slug,api:on?api:null});
   await page.route('**/js/main.js*',async route=>{
     const res=await route.fetch(), source=await res.text();
-    const body=slug==='banquet-turf'
+    const body=slug==='dragon-king-shrimp'
+      ? source.replace('function frame(now) {','window.gameFrame=frame;function frame(now) { if(!window.fast)')
+      : slug==='banquet-turf'
       ? source.replace('function frame(now) {',
           'window.runMatch=replay=>{if(!replay)start();go()};window.gameFrame=frame;function frame(now) { if(!window.fast)')
       : source.replace('for (const v of V.load()) await bar(v);',`
@@ -113,7 +192,10 @@ async function open(slug,on) {
     await route.fulfill({response:res,body});
   });
   await page.goto(web.url+'/games/'+slug+'/');
-  await page.waitForFunction(()=>window.G?.dbg?.state==='title'||window.G?.ready===1 && G.api?.on()==='title',null,{timeout:90000});
+  if(slug==='dragon-king-shrimp'){
+    await page.waitForFunction(()=>window.G?.api?.state==='title' && document.querySelector('#load').hidden);
+    await installDragon(page);
+  } else await page.waitForFunction(()=>window.G?.dbg?.state==='title'||window.G?.ready===1 && G.api?.on()==='title',null,{timeout:90000});
   if(slug==='xiaxia-live'){
     assert.ok(await page.evaluate(()=>window.earlyResize && G.view.w===innerWidth && G.view.h===innerHeight));
     await page.addScriptTag({path:'games/xiaxia-live/tools/bots.js'});
@@ -130,6 +212,7 @@ async function round({page,slug},index,mode) {
   if(slug==='banquet-turf'){
     return page.evaluate(banquetInPage,[index,mode]);
   }
+  if(slug==='dragon-king-shrimp') return dragonRound(page,index);
   const n=await page.evaluate(broadcastInPage,[index,mode==='free']);
   await page.waitForFunction(n=>document.querySelector('#rn')?.textContent==='+'+n.toLocaleString('en-US'),n);
   return Number((await page.locator('#rn').innerText()).replaceAll(',',''));
@@ -142,6 +225,7 @@ async function check(slug) {
   await off.page.close();
   console.log('PASS',slug,'off',score,'no external requests/UI/new keys/errors');
   const ctx=await open(slug,true),{page,posts,errors}=ctx;
+  if(slug==='dragon-king-shrimp') await exclusions(ctx);
   const expected=[];
   const rows=()=>JSON.parse(execFileSync('sqlite3',['-json',db,'SELECT slug,board,score FROM scores ORDER BY id'])||'[]');
   if(slug==='banquet-turf'){
@@ -155,8 +239,8 @@ async function check(slug) {
   }
   for(const [i,board] of Object.keys(games[slug]).entries()) {
     const score=await round(ctx,i,slug==='banquet-turf' && i===0?'replay':undefined);
-    await page.locator('input').tap();
-    await page.locator('input').fill('Tester');
+    await page.locator('[data-game] input').tap();
+    await page.locator('[data-game] input').fill('Tester');
     await page.getByText('送出分數').tap();
     await page.evaluate(()=>pending);
     assert.deepEqual(await page.evaluate(()=>calls),[[slug,score,{board}]]);
@@ -175,12 +259,15 @@ async function check(slug) {
   for(const width of [390,844]){
     await page.setViewportSize({width,height:width===390?844:390});
     await round(ctx,0);
-    await page.locator('input').tap({trial:true});
+    await page.locator('[data-game] input').tap({trial:true});
     await page.screenshot({path:join(tmp,slug+'-'+width+'.png')});
     if(slug==='banquet-turf'){
       const b=await page.evaluate(()=>G.dbg.hud.btn.find(b=>b.id==='again'));
       await page.touchscreen.tap(b.x+b.w/2,b.y+b.h/2);
       await page.waitForFunction(()=>G.dbg.state==='play');
+    }else if(slug==='dragon-king-shrimp'){
+      await page.locator('#r1').tap();
+      assert.equal(await page.evaluate(()=>G.api.state),'play');
     }else{
       await page.getByText('再播一次',{exact:true}).tap();
       await page.waitForFunction(()=>G.api.on()==='count');

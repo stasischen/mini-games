@@ -38,8 +38,9 @@
 <div id="err" hidden></div>
 <script>
   // 不管哪裡出錯，都說清楚，不留一片空白
-  window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = '遊戲出了點問題，重新整理通常就好。（' + String(e.message || '檔案沒有載入').slice(0, 120) + '）'; }, true);
+  window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon|score-client/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = '遊戲出了點問題，重新整理通常就好。（' + String(e.message || '檔案沒有載入').slice(0, 120) + '）'; }, true);
 </script>
+<script src="../../score-client.js" defer></script>
 <script src="lib/three.min.js" defer></script>
 <script src="js/config.js" defer></script><script src="js/gest.js" defer></script><script src="js/sim.js" defer></script><script src="js/meshes.js" defer></script><script src="js/geo.js" defer></script><script src="js/tex.js" defer></script><script src="js/fx.js" defer></script><script src="js/dragon.js" defer></script><script src="js/water.js" defer></script><script src="js/world.js" defer></script><script src="js/view.js" defer></script><script src="js/audio.js" defer></script><script src="js/words.js" defer></script><script src="js/hud.js" defer></script><script src="js/main.js" defer></script>
 <script src="../../register-sw.js" defer></script>

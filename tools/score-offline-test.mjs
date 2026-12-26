@@ -52,6 +52,7 @@ try {
         .some(c=>c.clientWidth>0 && c.clientHeight>0 && c.width && c.height));
       // The canvas can already exist while the 3D loading screen is still up.
       await page.waitForFunction(game=>{
+        if(game==='dragon-king-shrimp') return window.G?.api?.state==='title' && document.querySelector('#load').hidden;
         if(game==='banquet-turf') return window.G?.dbg?.state==='title';
         if(game==='xiaxia-live') return window.G?.ready && G.api.on()==='title';
         if(game==='giant-cat') return window.G?.api?.on()==='title' && document.querySelector('#load').hidden;

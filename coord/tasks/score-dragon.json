@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "score-dragon",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "釣蝦場釣到龍王接入遊戲櫃排行榜",
+  "state": "review",
+  "branch": "codex/score-dragon-20261226",
+  "pr": null,
+  "brief": "coord/tasks/specs/score-all.md#釣蝦場釣到龍王",
+  "next": "本機驗證完成，停在工作分支。後續若要上線，先確認後端已合入三榜設定，再安排送審。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T13:46:12Z",
+  "updatedBy": "codex",
+  "base": "fdb83d538c871987b86afae86851a46a4061cf3c",
+  "version": "20261226d",
+  "allowedFiles": [
+    "games/dragon-king-shrimp/index.html",
+    "games/dragon-king-shrimp/js/main.js",
+    "coord/score-boards/all.json",
+    "coord/tasks/score-dragon.json",
+    "coord/tasks/specs/score-all.md",
+    "tools/score-config.mjs",
+    "tools/score-new-test.mjs",
+    "tools/score-offline-test.mjs",
+    "games/survivor/version.json",
+    "games/survivor/index.html",
+    "sw.js",
+    "games/survivor/preview.html",
+    "games/survivor/preview.js",
+    "games/survivor/practice.html",
+    "games/survivor/practice-host.js"
+  ]
+}

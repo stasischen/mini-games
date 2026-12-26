@@ -34,7 +34,10 @@
 
   // ── 流程
   function put(stage, extra = 0) { later.length = 0; sim = G.sim = new G.Sim(opt.level, stage, rnd, extra); view.reset(); view.setStage(stage); hud.hush(); hud.ck = ''; drop(); slow = 0; ts = 1; endT = 0; quiet = 0; talkT = 3; folkT = 5; for (const e of sim.take()) if (e.type !== 'stage') view.on(e, sim); }
-  function begin(stage = 1, retry) { if (!retry) { run = { snap: 0, hit: 0, sweet: 0, shrimp: 0, time: 0, tries: 0, fail: 0 }; hud.seen = {}; } const help = opt.level !== 'hard' && run.fail >= 2 ? Math.min(3, run.fail - 1) : 0; put(stage, help); state = 'play'; last = 0; for (const k of ['title', 'menu', 'result']) show(k, false); show('pause', true); intro(stage); if (help) hud.tell('help', 4); }
+  // 只有選單開的新局能上榜。續關和 G.api.begin 試玩都會取消資格。
+  let rankedStage = 0;
+  function startRun() { begin(); if (!globalThis.G_RIG) rankedStage = 1; }
+  function begin(stage = 1, retry) { rankedStage = 0; if (!retry) { run = { snap: 0, hit: 0, sweet: 0, shrimp: 0, time: 0, tries: 0, fail: 0 }; hud.seen = {}; } const help = opt.level !== 'hard' && run.fail >= 2 ? Math.min(3, run.fail - 1) : 0; put(stage, help); state = 'play'; last = 0; for (const k of ['title', 'menu', 'result']) show(k, false); show('pause', true); intro(stage); if (help) hud.tell('help', 4); }
   function intro(n) { hud.banner(`第 ${n} 關，${G.STAGE_NAME[n]}`, G.STAGE_GOAL[n], n === 1 ? 2.2 : 2.4); if (n === 1) after(0.5, () => say('boss', 'start', true)); }
   function toTitle() { put(1); state = 'title'; last = 0; for (const k of ['menu', 'result', 'pause']) show(k, false); show('title', true); }
   function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = '先喝口茶'; $('mp').textContent = ''; $('m1').textContent = '繼續'; show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
@@ -49,9 +52,16 @@
     state = 'result'; hud.hush(); show('pause', false); show('result', true); const n = run.snap + run.hit, g = G.GRADES[run.tries === 0 ? (n <= 1 ? 0 : 1) : run.tries <= 2 ? 2 : 3], k = 'best-' + opt.level, b = store.get(k, 0), rec = !run.tries && (!b || run.time < b); if (rec) store.set(k, Math.round(run.time * 10) / 10);
     $('rl').textContent = G.LEVELS[opt.level].name; $('rg').textContent = g.n; $('rp').textContent = g.p; const L = [['釣了多久', clock(run.time) + (rec && b ? '，新紀錄' : '')], ['斷掉的線', run.snap + ' 條'], ['被撞被咬', run.hit + ' 次'], ['放線放得剛好', run.sweet + ' 次'], ['路上撈到的蝦', run.shrimp + ' 隻']]; if (run.tries) L.push(['重來', run.tries + ' 次']);
     $('rd').innerHTML = L.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('') + `<dt class="sum">總共 ${300 + n * 50} 元</dt><dd class="sum">龍王付</dd>`; au.play('ding', 0.7);
+    const seconds = Math.floor(run.time);
+    if (rankedStage === 3 && !run.tries && sim.stage === 3 && sim.mode === 'end' &&
+        sim.wraps >= sim.L.wraps && sim.level === opt.level && !globalThis.G_RIG &&
+        navigator.onLine !== false && seconds >= 30 && seconds <= 1800) {
+      const board = sim.level === 'normal' ? 'main' : sim.level;
+      try { window.GameCabinet?.submit('dragon-king-shrimp', seconds, { board }); } catch {}
+    }
   }
   const press = (id, f) => { $(id).onclick = () => { au.unlock(); au.play('click', 0.7); f(); }; };
-  press('start', () => begin()); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); begin(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', () => begin()); press('r2', toTitle);
+  press('start', startRun); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); startRun(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', startRun); press('r2', toTitle);
   for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => { if (au && state !== 'pause') au.unlock(); }, { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (state === 'play') pause(); else au && au.pause(true); } else if (state !== 'pause') { au && au.pause(false); last = 0; } });
 
@@ -59,6 +69,10 @@
   let why = ''; const hold = (sec, to) => { slow = sec; slowTo = to; };
   function on(e) {
     view.on(e, sim); const P = (k, v, x) => au.play(k, v, x), pow = (k, y = 0.4, size = 66, col, x = 0.5) => hud.pop(line(G.POW[k], 'p' + k), view.w * x, view.h * y, size, col), t = e.type, side = (d) => 0.5 + d * (view.port ? 0.24 : 0.13);
+    // 每局第二關開頭都有教學障礙。兩次換關都要完成該關的上甩次數。
+    if (t === 'stage') {
+      rankedStage = e.n === rankedStage + 1 && sim.stat.lifts === (e.n === 2 ? 3 : 2) ? e.n : 0;
+    }
     if (t === 'stage') { if (e.n > 1) { bank(); sim.stat = { snap: 0, hit: 0, sweet: 0, shrimp: 0, early: 0, steal: 0, lifts: 0 }; sim.time = 0; run.fail = 0; hud.hush(); intro(e.n); talkT = 3; } P('gong', 0.6); if (e.n === 2) { P('splash', 1, { i: 2 }); after(3, () => say('boss', 'ski', true)); } if (e.n === 3) { P('roar', 1, { i: 0, at: au.later(1.2) }); after(2.5, () => say('dragon', 'rise', true)); after(1.2, () => say('boss', 'rise', true)); } }
     else if (t === 'mode') { const m = e.mode; if (m === 'tired' || m === 'grab') { hold(0.35, 0.35); buzz([20, 30, 20]); } if (m === 'over') { P('gong', 0.7, { rate: 0.7 }); endT = 1.9; after(0.9, () => say('dragon', 'over', true)); } if (m === 'dizzy') P('yelp', 0.5, { rate: 0.7 }); if (m === 'win') endT = 0; }
     else if (t === 'cast') { P('whoosh', 0.9); P('plop', 0.8, { at: au.later(0.55) }); buzz(15); }
