@@ -539,6 +539,9 @@ function nextRound() { G.round++; startRound(); }
 function finish(win) {
   const id = G.L.id; R = { win, li: G.li, round: G.round + (win ? 1 : 0), total: G.total, sold: G.sold, turn: G.turn, blown: G.blown, slap: G.slap, stolen: Math.max(0, G.stolen), fine: G.fine, high: G.high, low: G.low, left: G.left, max: G.maxP, maxSale: G.maxSale, combo: G.maxc, cat: G.cat, gma: G.gma, by: G.by, rent: G.rent, short: Math.max(0, G.rent - (G.pay ? G.pay.before : 0)), our: G.pay ? G.pay.our : OURS[0], ty: G.ty.n, at: clock, no: 1000 + Math.random() * 8999 | 0 };
   const k = RANKS.find(q => q[2](R)); R.rk = k[0]; R.head = k[1]; R.neu = !SV.clip[k[0]]; SV.clip[k[0]] = 1; R.rec = G.total > (SV.best[id] || 0); if (R.rec) SV.best[id] = G.total; if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.lv = G.li; SV.runs++; SV.save(); R.side = shuffle((win ? SIDE_W : SIDE_L).slice()).slice(0, 2); R.ad = shuffle(ADS.slice()).slice(0, 2); mode = 'result'; paused = false; FX.p = []; FX.f = []; FX.hs = 0; sfx(win ? 'win' : 'lose');
+  try {
+    window.GameCabinet?.submit('garden', R.total, { board: G.li === 0 ? 'main' : id });
+  } catch {}
 }
 
 // ---------- 畫面、操作 ----------
