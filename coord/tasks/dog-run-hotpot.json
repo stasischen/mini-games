@@ -5,17 +5,17 @@
   "repo": "mini-games",
   "risk": "low",
   "title": "汪汪衝馬桶：質感補強、新場景「大火鍋」",
-  "state": "in_progress",
+  "state": "peer_review",
   "branch": "claude/dog-run-hotpot-20261226",
-  "pr": null,
+  "pr": 57,
   "brief": "coord/tasks/specs/dog-run-hotpot.md",
-  "next": "第二輪本機完成。鍋段 336 公尺、四種料共 24 個落腳點、96 份弧線食物，補上連踩獎勵、奶茶水面、跑步和結算慶祝、急轉讓位。食物、音訊與存放庫含版面測試全過。Mac Chrome 即時自動試玩直式 390×780 為 80.8 秒，橫式 844×390 為 80.7 秒，兩局鍋段皆 17.4 秒、吃到 75/96，無頁面錯誤。截圖在本機 dogrun-shots 的 r2-pair 與 r2-live 系列。未測真手機，鍋內繪製量增加，請 Claude 實玩確認跳躍節奏與手機效能後再送 Dot 審。未推送或發布，合併前仍須家長看過並同意。",
+  "next": "PR 57 送 Dot 審（只審不合併）。Claude 已看過前後截圖並重跑兩個測試。合併會換掉公開版，須家長看過這一版並同意後才合併。未測真手機。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T03:53:33Z",
-  "updatedBy": "codex",
+  "updated": "2026-12-26T04:40:00Z",
+  "updatedBy": "claude",
   "dependsOn": [
     "dog-run-music"
   ]
