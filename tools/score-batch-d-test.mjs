@@ -122,7 +122,7 @@ function play(slug,level,invalid=false,seed=17) {
           else Object.assign(b,{x:195,y:FD.pad-50,vy:-420});
         }
       }
-      if(slug==='block-grid' && i%6===0) fridge();
+      if(slug==='block-grid' && i%6===0) { if(invalid && !level && i===60) boom(); else fridge(); }
       if(slug==='bubble-pop'){
         if(G.ph==='out') more();
         if(G.ph==='play' && !G.cd && !G.shots.length && !G.newgun){
@@ -140,7 +140,7 @@ function play(slug,level,invalid=false,seed=17) {
     clock+=3;
     // 讓結算動畫走完，再從實際繪製的文字讀值。
     for(let i=0;i<4;i++){ UI=[]; frame(.8); }
-    return {win:R.win,leak:R.leak,raw:slug==='tower-defense'?ticks*4:Math.round(G.t*100)};
+    return {win:R.win,leak:R.leak,raw:slug==='tower-defense'?ticks*4:Math.round((slug==='block-grid'?G.time:G.t)*100)};
   } finally {Math.random=random;}
 }
 
@@ -203,6 +203,18 @@ async function round(page,slug,level=0,invalid=false){
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({...result,text:lines}))));
   },[slug,level,invalid,seed]);
   assert.equal(await page.evaluate(()=>state()),'result');
+  if(slug==='block-grid'){
+    const time=text.join('|').match(/(\d+\.\d{2}) 秒/);
+    assert.ok(time,text.join('|'));
+    assert.equal(Math.round(Number(time[1])*100),raw);
+    if(level || invalid || text.includes('教學局不上榜')){
+      if(invalid) assert.ok(!win);
+      if(level || invalid) assert.ok(text.includes('平日晚上通關才上榜'));
+      assert.equal(await page.locator('[data-game]').count(),0);
+      assert.deepEqual(await page.evaluate(()=>calls),[]);
+    }else assert.ok(win);
+    return raw;
+  }
   if(single[slug]){
     const sea=slug==='sea-survivor';
     if(level || invalid) {

@@ -1,4 +1,4 @@
-"""Check the seven visibility changes against a disposable local ranking database."""
+"""Check the visibility changes against a disposable local ranking database."""
 import importlib.util
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 root = Path('coord/score-boards')
 boards = json.loads((root / 'all.json').read_text())
 changes = json.loads((root / 'one-board-a.json').read_text())
+changes.update(json.loads((root / 'one-board-c.json').read_text()))
 api = Path(os.getenv('SCORE_API_DIR', Path.home() / 'Dev/ops/games-site-social-20261226/work/api'))
 
 with tempfile.TemporaryDirectory() as tmp:

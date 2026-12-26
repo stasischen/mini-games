@@ -1,4 +1,8 @@
 MGI18N.add('night-shift', 'zh-Hant', {
+  "board.value": "戰鬥 {time} 秒",
+  "board.rule": "普通下班才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.retry": "續關不上榜",
   "guests.micro.name.1": "微波哥",
   "guests.micro.say.1": "這個便當幫我微波，但是不要熱的。",
   "guests.micro.r.1": "好的，幫您微波零秒。",
@@ -597,3 +601,4 @@ MGI18N.add('night-shift', 'zh-Hant', {
   "pickup": "{item}！",
   "album.quote": "「{line}」"
 });
+MGI18N.boardLabels = 'night-shift';

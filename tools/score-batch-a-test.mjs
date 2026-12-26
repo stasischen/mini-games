@@ -1,7 +1,8 @@
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API=/path/to/api node tools/score-batch-a-test.mjs
-import { configure } from './score-config.mjs';
+import { shiftRun, catRun, checkPause } from './score-one-board-c.mjs';
+import { configure, active } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -50,24 +51,8 @@ for(const slug of selected){
     const file=join(site,'games',slug,'index.html'),src=readFileSync(file,'utf8');
     const body=slug===night?src.replace('resize(); bake(); reset();',`
       window.shiftTest={get game(){return S},get buttons(){return UI},
-        retry(){
-          retryWave();
-          for(let i=0;i<1000&&S.mode!=='result';i++){update(.03);hurtP(1000)}
-          render();
-        },
-        play(h,count){
-          start(h);E=[];S.ev=[[],[],[]];startFight();
-          for(let i=0;i<8000&&S.mode!=='result';i++){
-            update(.03);
-            if(S.st.ko>=count)hurtP(1000);
-            else if(S.mode==='fight'){
-              const enemy=E.find(e=>!e.ko&&e.hp>0);
-              if(enemy)hurtE(enemy,1,0,1,100,'charge');
-            }
-          }
-          for(let i=0;i<50;i++)update(.03);
-          render();
-        }, point(b){const r=cv.getBoundingClientRect();return [r.x+(b.x+b.w/2)*r.width/VW,r.y+(b.y+b.h/2)*r.height/VH]}
+        begin(){start();E=[];startFight()},get paused(){return paused},
+        play:${shiftRun}, point(b){const r=cv.getBoundingClientRect();return [r.x+(b.x+b.w/2)*r.width/VW,r.y+(b.y+b.h/2)*r.height/VH]}
       };
       resize(); bake(); reset();`):src.replace('function qv(r)',`
       q.drive=(index,worse,fail)=>{
@@ -141,36 +126,16 @@ async function open(slug,on,query='') {
   return {p,slug,errors,posts};
 }
 
-async function round({p,slug},board='main',worse=false,skip='') {
+async function round({p,slug},board=Object.keys(active[slug])[0],worse=false,skip='') {
   const index=({
     [delivery]:['main','lv2','lv3','lv4','lv5','hell'],
     [pigeon]:['main','lv2','lv3','lv4'],
-    [night]:['main','hell']
+    [night]:['best','hell']
   }[slug]||[]).indexOf(board);
   await p.evaluate(()=>{lines.length=0});
   let score;
   if(slug===cat){
-    await p.evaluate(({board,worse,skip})=>{
-      G.view.draw=()=>{};G.view.frame=()=>{};
-      G.opt.level=board==='main'?'normal':board;
-      G.api.begin(0);
-      const s=G.sim;
-      for(let i=0;i<20000;i++){
-        s.step1(G.DT);
-        if(s.mode==='aim'){
-          if(skip){s.lives=1;s.paw=0;continue}
-          if(worse)s.paw=0;
-          for(const e of s.items.filter(e=>e.goal))s.fell(e,s.items[0]);
-        }
-        if(s.mode==='ready'){s.leap();break}
-        if(s.mode==='over')break;
-      }
-      const now=performance.now();
-      for(let i=1;i<=150&&G.api.on()==='play';i++)G.advance(now+i*50,true);
-      if(G.api.on()==='play')throw Error([s.mode,s.n,s.paw,s.left]);
-    },{board,worse,skip});
-    await p.waitForFunction(end=>G.api.on()===end,skip?'over':'result');
-    if(!skip)score=parseInt(await p.locator('#rd dd.sum').innerText());
+    score=await p.evaluate(catRun,{board,worse,skip});
   }else if(slug===delivery){
     await p.evaluate(args=>__app.drive(...args),[index,worse,skip]);
     await p.waitForFunction(()=>__app.scr==='result'&&__app.rt>=2);
@@ -199,13 +164,14 @@ async function round({p,slug},board='main',worse=false,skip='') {
     }
   }else if(slug===night){
     const prior=await p.evaluate(k=>JSON.parse(localStorage.getItem('arcade-night-shift'))[k]||0,index?'hellKO':'normalKO');
-    await p.evaluate(args=>shiftTest.play(...args),[index,worse?0:index+2]);
+    score=await p.evaluate(args=>shiftTest.play(...args),[index,worse,skip]);
     const lines=await p.evaluate(()=>window.lines);
-    score=Number(lines[lines.lastIndexOf('位飛出去')-1]);
+    const ko=Number(lines[lines.lastIndexOf('位飛出去')-1]);
     const save=await p.evaluate(()=>JSON.parse(localStorage.getItem('arcade-night-shift')));
-    assert.equal(save.ko,77);
-    assert.equal(save[board==='hell'?'hellKO':'normalKO'],Math.max(prior,score));
-    assert.ok(lines.includes((index?'地獄':'普通')+'最佳'+(score>prior?'破紀錄':'')),lines.slice(-40).join('|'));
+    assert.equal(save.ko,Math.max(77,ko));
+    assert.equal(save[board==='hell'?'hellKO':'normalKO'],Math.max(prior,ko));
+    assert.ok(lines.includes((index?'地獄':'普通')+'最佳'+(ko>prior?'破紀錄':'')),lines.slice(-40).join('|'));
+    assert.ok(lines.some(t=>t.startsWith('戰鬥 '+(score/100).toFixed(2)+' 秒')),lines.slice(-40).join('|'));
   }else{
     const trial=boards[school][board].format==='seconds';
     const end=await p.evaluate(({board,trial,worse,skip})=>{
@@ -274,7 +240,20 @@ async function live(slug){
   api=backend.url+'/games/api/';
   const ctx=await open(slug,true), {p,errors,posts}=ctx;
   let count=0;
-  for(const board of Object.keys(boards[slug])){
+  if(slug===night || slug===cat){
+    if(slug===night)await checkPause(p);
+    for(const id of slug===night?['hell']:['easy','hard']){
+      await round(ctx,id,false,'other');
+      assert.equal(await input(p).count(),0);
+    }
+    await round(ctx,'best',false,'loss');
+    assert.equal(await input(p).count(),0);
+    const elapsed=await round(ctx,'best',false,'retry');
+    assert.equal(await input(p).count(),0);
+    assert.deepEqual(posts,[]);
+    pass(slug,'other difficulty, loss, retry no submission or prompt',elapsed);
+  }
+  for(const board of Object.keys(active[slug])){
     // 每個榜使用一個乾淨的測試裝置，兩局共用同一個身分。
     await p.evaluate(()=>{localStorage.removeItem('score:device');localStorage.removeItem('score:name')});
     const first=await round(ctx,board);
@@ -297,13 +276,7 @@ async function live(slug){
     assert.equal(posts.length,count);
     pass(slug,board,'screen = DB',first,second,'weekly best',first);
   }
-  if(slug===night){
-    await p.evaluate(()=>shiftTest.retry());
-    assert.equal(await p.evaluate(()=>shiftTest.game.mode),'result');
-    assert.deepEqual(await p.evaluate(()=>calls),[]);
-    assert.equal(posts.length,count);
-    pass(slug,'old save preserved, separate records, same night retry not submitted');
-  }else{
+  if(slug!==night && slug!==cat){
     await round(ctx,slug===school?'gatekeeper':'main',false,'loss');
     assert.equal(posts.length,count);
     pass(slug,'no submit',slug===pigeon?'free':'loss');
@@ -343,7 +316,7 @@ async function live(slug){
   await p.evaluate(()=>localStorage.removeItem('score:name'));
   for(const [width,height] of [[390,844],[844,390]]){
     await p.setViewportSize({width,height});
-    for(const board of slug===school?['main','gatekeeper']:['main']){
+    for(const board of slug===school?['main','gatekeeper']:[Object.keys(active[slug])[0]]){
       await round(ctx,board);
       await input(p).waitFor();
       await input(p).tap({trial:true});

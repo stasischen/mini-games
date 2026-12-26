@@ -1,4 +1,8 @@
 MGI18N.add('giant-cat', 'zh-Hant', {
+  "board.value": "本局用時 {time} 秒",
+  "board.rule": "普通難度通關才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.retry": "續關不上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'error.page': "遊戲出了點問題，重新整理通常就好。（{detail}）",
   'error.boot': "遊戲沒有開起來，重新整理再試一次。（{detail}）",
@@ -186,3 +190,4 @@ MGI18N.add('giant-cat', 'zh-Hant', {
   ],
   'LOSE': ['九條命用完了', '貓累了，先回家吃飯'],
 });
+MGI18N.boardLabels = 'giant-cat';

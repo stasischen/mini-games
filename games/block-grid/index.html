@@ -141,10 +141,14 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=2"></script>
+<script src="lang/zh-Hant.js?v=20261227c"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('block-grid')) {
+if (!MGI18N.has('block-grid') || MGI18N.boardLabels !== 'block-grid') {
 MGI18N.add('block-grid', 'zh-Hant', {
+  "board.value": "{time} 秒",
+  "board.rule": "平日晚上通關才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.practice": "教學局不上榜",
   "title": "媽媽的冰箱｜擠一下就有了",
   "description": "冰箱已經滿了，媽媽說擠一下就有了。把整條魚、一把蔥、阿嬤寄的箱子塞進去，排滿一排全家就吃掉。塞不下，門會爆開。",
   "siteName": "巷口電動間",
@@ -511,6 +515,7 @@ MGI18N.add('block-grid', 'zh-Hant', {
   "calendar.day": "22",
   "bag.silence": "……"
 });
+MGI18N.boardLabels = 'block-grid';
 }
 </script>
 <script>MGI18N.apply()</script>
@@ -524,6 +529,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=8" onerror="showLoadError()"></script>
+<script src="game.js?v=20261227c" onerror="showLoadError()"></script>
 </body>
 </html>

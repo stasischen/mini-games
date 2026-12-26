@@ -36,7 +36,8 @@
       "max": 30,
       "higher": true,
       "unit": "條",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "easy": {
       "name": "散步・小魚乾",
@@ -44,7 +45,8 @@
       "max": 30,
       "higher": true,
       "unit": "條",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hard": {
       "name": "暴走・小魚乾",
@@ -52,7 +54,16 @@
       "max": 30,
       "higher": true,
       "unit": "條",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
+    },
+    "best": {
+      "name": "普通通關時間",
+      "min": 1,
+      "max": 180000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
     }
   },
   "typhoon-delivery": {
@@ -146,7 +157,8 @@
       "max": 100000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "地獄・打飛人數",
@@ -154,7 +166,16 @@
       "max": 100000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
+    },
+    "best": {
+      "name": "普通下班戰鬥時間",
+      "min": 1,
+      "max": 360000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
     }
   },
   "survivor": {
@@ -922,7 +943,8 @@
       "max": 10000,
       "higher": false,
       "unit": "天",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv2": {
       "name": "拜拜完那天・通關天數",
@@ -930,7 +952,8 @@
       "max": 10000,
       "higher": false,
       "unit": "天",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "過年前三天・通關天數",
@@ -938,7 +961,8 @@
       "max": 10000,
       "higher": false,
       "unit": "天",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "颱風要來了・吃掉",
@@ -946,7 +970,16 @@
       "max": 100000000,
       "higher": true,
       "unit": "口",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
+    },
+    "best": {
+      "name": "平日晚上通關時間",
+      "min": 1,
+      "max": 360000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
     }
   },
   "bubble-pop": {
@@ -990,7 +1023,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv1-easy": {
       "name": "巷口空地・吃喜酒",
@@ -998,7 +1032,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv1-hard": {
       "name": "巷口空地・搶破頭",
@@ -1006,7 +1041,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv2": {
       "name": "廟埕・拚場",
@@ -1014,7 +1050,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv2-easy": {
       "name": "廟埕・吃喜酒",
@@ -1022,7 +1059,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv2-hard": {
       "name": "廟埕・搶破頭",
@@ -1030,7 +1068,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "西北雨・拚場",
@@ -1038,7 +1077,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3-easy": {
       "name": "西北雨・吃喜酒",
@@ -1046,7 +1086,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3-hard": {
       "name": "西北雨・搶破頭",
@@ -1054,7 +1095,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv4": {
       "name": "夜市口・拚場",
@@ -1062,7 +1104,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv4-easy": {
       "name": "夜市口・吃喜酒",
@@ -1070,7 +1113,8 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv4-hard": {
       "name": "夜市口・搶破頭",
@@ -1078,6 +1122,15 @@
       "max": 100000,
       "higher": true,
       "unit": "桌",
+      "format": "integer",
+      "hidden": true
+    },
+    "best": {
+      "name": "巷口空地拚場占地格數",
+      "min": 0,
+      "max": 7488,
+      "higher": true,
+      "unit": "格",
       "format": "integer"
     }
   },
@@ -1146,7 +1199,8 @@
       "max": 1800,
       "higher": false,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     },
     "easy": {
       "name": "輕鬆・通關時間",
@@ -1154,7 +1208,8 @@
       "max": 1800,
       "higher": false,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     },
     "hard": {
       "name": "硬拚・通關時間",
@@ -1162,7 +1217,16 @@
       "max": 1800,
       "higher": false,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
+    },
+    "best": {
+      "name": "普通三關通關時間",
+      "min": 3000,
+      "max": 180000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
     }
   }
 }

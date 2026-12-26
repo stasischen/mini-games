@@ -6,16 +6,22 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { active, single } from './score-config.mjs';
+import { active, single, batchC } from './score-config.mjs';
 
 const suites=['core','batch-a','batch-b','batch-c','batch-d','new','offline'];
-const batch=process.argv.length===3 && process.argv[2]==='one-board-a' ? {
+const which=process.argv.length===3 && process.argv[2];
+const batch=which==='one-board-c' ? {
+  'batch-a':['giant-cat','night-shift'],
+  'batch-d':['block-grid'],
+  new:['banquet-turf','dragon-king-shrimp'],
+  offline:Object.keys(batchC)
+} : which==='one-board-a' ? {
   'batch-b':['rhythm-memory','pet-care','piano'],
   'batch-c':['racing','neon-racer'],
   'batch-d':['sea-survivor','tower-defense'],
-  offline:Object.keys(single)
+  offline:Object.keys(single).filter(g=>!batchC[g])
 } : null;
-const all=batch ? Object.fromEntries(Object.keys(single).map(slug=>[slug,active[slug]])) : active;
+const all=batch ? Object.fromEntries(batch.offline.map(slug=>[slug,active[slug]])) : active;
 const selected=batch ? Object.keys(batch) : process.argv.length>2 ? process.argv.slice(2) : suites;
 assert.ok(selected.every(name=>suites.includes(name)),suites.join(', '));
 console.log('Games',Object.keys(all).length,'boards',Object.values(all).flatMap(Object.keys).length);
