@@ -9,13 +9,13 @@
   "branch": "claude/dog-run-belly-20261226",
   "pr": null,
   "brief": "coord/tasks/specs/dog-run-belly.md",
-  "next": "Codex 實作（由遊戲專案對話直接派，協調器不派工）。做完由 Claude 驗收，再送 Dot 審；家長 2026-12-26 已定 mini-games Dot 審過即可合併公開。",
+  "next": "Codex 已在本機完成火鍋減負、肚子追逐與三組輪替。食物和音訊測試通過，原有含版面測試 85 項均有通過紀錄。直橫式各三局到結算，未測真手機。火鍋直式 113 點平均繪製 74.2 降至 44.4 次。待 Claude 驗收及使用者看過畫面，再依指示送 Dot 審。尚未推送、開 PR、合併或部署。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T05:55:00Z",
-  "updatedBy": "claude",
+  "updated": "2026-12-26T06:05:19Z",
+  "updatedBy": "codex",
   "dependsOn": [
     "dog-run-hotpot"
   ]
