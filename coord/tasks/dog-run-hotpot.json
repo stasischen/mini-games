@@ -9,12 +9,12 @@
   "branch": "claude/dog-run-hotpot-20261226",
   "pr": null,
   "brief": "coord/tasks/specs/dog-run-hotpot.md",
-  "next": "本機已分項完成畫面補強、跑位與大火鍋。食物、音訊及存放庫完整測試（含版面）通過。Mac 無頭 Chrome 即時自動試玩 390×780、844×390 各一局到結算，分別 73.6、73.8 秒，鍋內各吃到 10/10，無頁面錯誤。未測真手機，急轉時角色可能短暫重疊。尚未推送或發布。接下來由 Claude 實際玩過驗收，再送 Dot 審。合併前仍須家長看過並同意。",
+  "next": "第二輪本機完成。鍋段 336 公尺、四種料共 24 個落腳點、96 份弧線食物，補上連踩獎勵、奶茶水面、跑步和結算慶祝、急轉讓位。食物、音訊與存放庫含版面測試全過。Mac Chrome 即時自動試玩直式 390×780 為 80.8 秒，橫式 844×390 為 80.7 秒，兩局鍋段皆 17.4 秒、吃到 75/96，無頁面錯誤。截圖在本機 dogrun-shots 的 r2-pair 與 r2-live 系列。未測真手機，鍋內繪製量增加，請 Claude 實玩確認跳躍節奏與手機效能後再送 Dot 審。未推送或發布，合併前仍須家長看過並同意。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-26T03:30:21Z",
+  "updated": "2026-12-26T03:53:33Z",
   "updatedBy": "codex",
   "dependsOn": [
     "dog-run-music"
