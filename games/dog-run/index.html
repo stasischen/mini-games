@@ -182,10 +182,17 @@ const bas = o => bend(new THREE.MeshBasicMaterial(o));
 /* ---------- 基本場景 ---------- */
 const RW = 7, SW = 4, LANES = [-4.6, -1.55, 1.55, 4.6];
 const BOBA0 = 520, BOBA1 = 860, PIPE0 = 1080, PIPE1 = 1420, PR = 7;
-const SPACE0 = 1450, SPACE1 = 1800, inSpace = s => false;
-const bellyStart=SPACE0, inBelly=s=>s>=bellyStart && s<SPACE1;
+const SPACE0 = 1450, SPACE1 = 1800;
+// 兩個長度相近的段落輪流換成肚子，第三局回到原路線。
+const routes=[[SPACE0,SPACE1],[PIPE0,PIPE1],[Infinity,Infinity]];
+let route=0;
+try { route=Number(localStorage.getItem('wangwang-belly-next')) || 0; } catch {}
+if(!Number.isInteger(route) || !routes[route]) route=0;
+let bellyStart,bellyEnd;
+const inBelly=s=>s>=bellyStart && s<bellyEnd;
+const inSpace=s=>bellyStart!==SPACE0 && s>=SPACE0 && s<SPACE1;
 const PAD_STEP=14, PAD_COUNT=24, POT0=SPACE1, POT1=POT0+PAD_STEP*PAD_COUNT, L=POT1+200, inPot = s => s >= POT0 && s < POT1;
-const inPipe = s => s > PIPE0 && s < PIPE1, inBoba = s => s > BOBA0 && s < BOBA1;
+const inPipe = s => bellyStart!==PIPE0 && s >= PIPE0 && s < PIPE1, inBoba = s => s > BOBA0 && s < BOBA1;
 function mapP(o, x, y, z) { const a = x / 4.6, r = PR - y; o.position.set(r * Math.sin(a), PR - r * Math.cos(a), z); o.rotation.z = a; }
 const uT = { value: 0 };
 const canvas = $('gl');
@@ -341,12 +348,14 @@ const tubeTex = ctex(512, 512, (c,w,h) => {
   for(let i=12;i<w;i+=64){ c.fillStyle='#061828'; c.fillRect(i,8,6,6); c.fillStyle='#8de6ea'; c.fillRect(i,8,6,2); }
 }, true); tubeTex.repeat.set(5, 26);
 const tube = (() => { const g = new THREE.CylinderGeometry(PR, PR, 420, 28, 70, true); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, std({ map: tubeTex, bumpMap: tubeTex, bumpScale: .18, side: THREE.BackSide, roughness: 0.22, emissive: 0x031725, emissiveIntensity: 0.25 })); m.frustumCulled = false; m.visible = false; S.add(m); return m; })();
+const pipeEntrance=items.length;
 const ringM = std({ color: '#135075', emissive: '#17718b', roughness: .19 });
 for (let s = PIPE0 + 20; s < PIPE1; s += 26) { const m = new THREE.Mesh(new THREE.TorusGeometry(PR - 0.2, 0.2, 6, 36), ringM); m.position.set(0, PR, -s); put(m, -s); }
 const vortexTex = ctex(256, 256, (c, w) => { c.fillStyle = '#0a6b86'; c.fillRect(0, 0, w, w); c.translate(128, 128); for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.strokeStyle = k % 2 ? '#e9ffff' : '#56d6e8'; c.lineWidth = 12; c.beginPath(); for (let a = 0; a < 7; a += 0.1) { const r = a * 18; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke(); } const g = c.createRadialGradient(0, 0, 2, 0, 0, 40); g.addColorStop(0, '#02222c'); g.addColorStop(1, 'rgba(2,34,44,0)'); c.fillStyle = g; c.fillRect(-128, -128, 256, 256); });
 const vortex = new THREE.Mesh(new THREE.CircleGeometry(9.6, 40), bas({ map: vortexTex, fog: false })); vortex.position.set(0, 7, -PIPE0); put(vortex, -PIPE0);
 { const seat = new THREE.Mesh(new THREE.TorusGeometry(10.2, 1.3, 14, 48), std({ color: '#ffffff', roughness: 0.12 })); seat.position.set(0, 7, -PIPE0 + 0.5); put(seat, -PIPE0);
   const out = new THREE.Mesh(new THREE.CircleGeometry(PR + 0.5, 32), bas({ color: '#ffffff', fog: false })); out.position.set(0, PR, -PIPE1); put(out, -PIPE1); }
+for(const it of items.slice(pipeEntrance)) it.pipeOnly=true;
 /* 路邊機車 */
 const scM = std({ map: T.th_scooter_a });
 for (const side of [-1, 1]) for (let s = -20; s < L; s += 34 + Math.random() * 30) for (let i = 0; i < 5; i++) { if ((s > BOBA0 - 10 && s < BOBA1 + 10) || (s > PIPE0 - 10 && s < POT1 + 10)) continue; const m = new THREE.Mesh(things.geo.scooter, scM); m.rotation.y = side * (Math.PI / 2 + 0.25); m.position.set(side * (RW + (side>0?2.65:1.1)), 0.12, -s - i * 1.05); put(m, m.position.z); }
@@ -851,7 +860,7 @@ function buildLevel() {
       const o2 = (c + 2) % 4; if (n % 2 === 0) ob(s + 9, LANES[o2], 'ice'); else { ob(s + 60, LANES[o2], 'pearl', 7); for (let i = 0; i < 3; i++) food(s + 6 + i * 3.2, LANES[(c + 3) % 4], 0.9); }
       c = nx; } }
   // 水管：食物沿著牆繞，鴨子和衛生紙擋路
-  for (let s = PIPE0 + 22, n = 0; s < PIPE1 - 24; s += 16, n++) {
+  if(inPipe(PIPE0+1)) for (let s = PIPE0 + 22, n = 0; s < PIPE1 - 24; s += 16, n++) {
     const cx = 5.2 * Math.sin((s - PIPE0) / 34);
     if (n % 5 === 4) { for (let i = -3; i <= 3; i++) food(s + 4, i * 1.75, 0.9, i === 0); }
     else for (let i = 0; i < 4; i++) food(s + i * 3.6, 5.2 * Math.sin((s + i * 3.6 - PIPE0) / 34), 0.9);
@@ -866,7 +875,7 @@ function buildLevel() {
       if (n % 3 === 2) ob(s + 70, LANES[(nx + 2) % 4], 'ball', 6);
       c = nx; } }
   for (let i = 0; i < 5; i++) for (const x of [-2, 2]) food(L - 62 + i * 3.4, x, 0.9);
-  for(let i=0;i<72;i++) food(bellyStart+14+i*4.4,3.6*Math.sin(i*.24),.9);
+  if(Number.isFinite(bellyStart)) for(let i=0;i<72;i++) food(bellyStart+14+i*4.4,3.6*Math.sin(i*.24),.9);
   for(const [i,p] of pads.entries()){
     p.used=false; p.landed=0; p.arc=[]; p.next=pads[i+1]||p;
     for(const u of [0,.25,.5,.75]){
@@ -877,6 +886,7 @@ function buildLevel() {
     }
   }
   foods.sort((a, b) => a.s - b.s);   // update() 掃到太遠的就停，所以一定要照距離排好
+  // 食物全吃共得 480 點屁氣，評級和便便高度也只看這條路線的總量。
   total = foods.reduce((a, f) => a + f.v, 0);
 }
 
@@ -1021,9 +1031,16 @@ const sfx = { jump: () => tone(420, 0.14, 'square', 0.05, 760), jump2: () => ton
 let st = 'load', s = 0, x = 0, tx = 0, y = 0, vy = 0, jumps = 0, v = 0, eaten = 0, combo = 0, comboT = 0, gasv = 0, dash = 0, inv = 0, tumble = 0, spin = 0, time = 0, runT = 0, ph = 0, pushed = 0, target = 1, hopT = 0, tEnd = 0, sec = -1, hintStep = 0, hintT = 0, best = 0;
 const _o = new THREE.Object3D(); let wasPipe = 0, camUp = 0; let hop0 = null, gapPen = 0, girlLag = 3.4, girlX = 2.6, chomp = 0, sayT = 3, sayI = 0; const SFIN = L + 10 - TOZ; const camP = new THREE.Vector3(0, 3, 8), camL = new THREE.Vector3();
 try { best = +localStorage.getItem('wangwang3d-best') || 0; } catch (e) {}
-const SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], [PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '憋不住了', '肚子越來越脹…'], [bellyStart, '汪汪的肚子裡', '跳過大食物，吃小的甩開屁氣！'], [POT0, '大火鍋', '瞄準漂動的料，落腳就跳！'], [POT1, '最後衝刺', '馬桶車就在前面']];
+let SECS;
+function selectRoute(replay){
+  if(replay) route=(route+1)%routes.length;
+  [bellyStart,bellyEnd]=routes[route];
+  const bellyCard=[bellyStart,'汪汪的肚子裡','跳過大食物，吃小的甩開屁氣！'];
+  SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], bellyStart===PIPE0?bellyCard:[PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '憋不住了', '肚子越來越脹…'], bellyStart===SPACE0?bellyCard:[SPACE0, '放屁上太空', '重力變小，跳起來會飄很久'], [POT0, '大火鍋', '瞄準漂動的料，落腳就跳！'], [POT1, '最後衝刺', '馬桶車就在前面']];
+}
 
 function reset(run) {
+  selectRoute(run);
   resetGut();
   $('salute').hidden=true; fwT=0;
   scald=landings=splashes=streak=bestStreak=0; eggJump=false; buildLevel();
@@ -1150,7 +1167,7 @@ function update(dt) {
       if (Math.abs(dz) < 1.5 && Math.abs(f.x - x) < 1.25 && Math.abs(f.y - (y + 0.9)) < 1.5) {
         meal.push({key:f.o.userData.m.name,value:f.v});
         if(inBelly(s)){boost=.24;gap=Math.min(5,gap+.21);}
-        f.on = false; f.o.visible = false; chomp = 0.22; eaten += f.v; combo++; comboT = 1; gasv = Math.min(100, gasv + (f.v > 1 ? 3 : 1)); sfx.eat(combo); bump();
+        f.on = false; f.o.visible = false; chomp = 0.22; eaten += f.v; combo++; comboT = 1; gasv = Math.min(100, gasv + f.v*480/total); sfx.eat(combo); bump();
         if (f.v > 1) pop('便當！＋3'); else if (combo % 8 === 0) pop(combo + ' 連吃！');
         for (let i = 0; i < 3; i++) puff(f.x, f.y, -s - 0.5, '#ffe9a8', rnd(-2, 2), rnd(1, 3), 4, 0.3, 0.45);
       }
@@ -1195,6 +1212,7 @@ function update(dt) {
       hopT += dt; if (hopT > 0.9) pushed = Math.min(target, pushed + target / 6 * dt);
       if (pushed >= target) {
         st = 'done'; tEnd = time; $('push').hidden = true; sfx.flush(); sfx.win();
+        try { localStorage.setItem('wangwang-belly-next',String((route+1)%routes.length)); } catch {}
         const pct = eaten / total, cols = ['#ff8fa3', '#ffd166', '#7bdff2', '#b2f7a1', '#c8a2ff'];
         for (let i = 0; i < 50; i++) puff(rnd(-1, 1), y + 1.5, -SFIN, cols[i % 5], rnd(-6, 6), rnd(4, 12), rnd(-3, 5), rnd(1.4, 2.4), 0.5, 12);
         const g = eaten === 0 ? '空空的…' : pct < 0.15 ? '小小一粒' : pct < 0.4 ? '健康香蕉' : pct < 0.6 ? '霜淇淋級' : pct < GOLD ? '便便高塔' : '傳說黃金便';
@@ -1233,7 +1251,7 @@ function place(dt) {
   road.visible = walkL.visible = walkR.visible = ground.visible = mode === 0 || night; sunGlow.visible = mode === 0; tube.visible = pipe; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
   road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
   roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = 0; tubeTex.offset.y -= time * .43; uT.value = time; vortex.rotation.z = -time * 2.5;
-  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = dz < 45 + len && dz > -290 - len && (belly ? !it.sp && inBelly(-it.z) && dz>-44 : hot ? inPot(-it.z) && dz>-32 : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z) && !inBelly(-it.z)); }
+  for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = !(it.pipeOnly && bellyStart===PIPE0) && dz < 45 + len && dz > -290 - len && (belly ? !it.sp && inBelly(-it.z) && dz>-44 : hot ? inPot(-it.z) && dz>-32 : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z) && !inBelly(-it.z)); }
   if(hot) potFood.clear();
   for (const f of foods) { if (!f.on || f.s < s - 1.5) f.o.visible = false; else if (f.o.visible) {
     // 擦身而過的食物在追跑者前縮小，保留可吃到的判定。
@@ -1391,7 +1409,7 @@ document.addEventListener('visibilitychange', () => { paused = document.hidden; 
 function frame(t) { if (!window.__manual) { const dt = Math.min(0.04, last ? (t - last) / 1000 : 0.016); last = t; if (!paused) { update(dt); R.render(S, cam); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__dbg = { R, S, sun, cam, road, dog, girl, THREE };
-window.__game = { get bellyStats(){return {gap,hits,catches,rolls:rolls.length}}, get bellyStart(){return bellyStart}, get girlX(){return girlX}, pads, get potStats(){return {landings,splashes,bestStreak}}, POT0,POT1, get audioState() { return { muted, music: !!mBus, ctx: ac ? ac.state : 'none', style: mCur }; }, audioPeak() { if (!ac) return 0; if (!window.__an || window.__an.context !== ac) { window.__an = ac.createAnalyser(); window.__an.fftSize = 2048; outNode(1).connect(window.__an); } const a = new Float32Array(2048); window.__an.getFloatTimeDomainData(a); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return m; }, get sections() { const o = {}; for (const f of foods) { const k = inBelly(f.s) ? 'belly' : inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : inPot(f.s) ? 'hotpot' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
+window.__game = { get route(){return route}, routeCount:routes.length, get runT(){return runT}, get bellyStats(){return {gap,hits,catches,rolls:rolls.length,models:rolls.map(r=>r.key)}}, get bellyStart(){return bellyStart}, get girlX(){return girlX}, pads, get potStats(){return {landings,splashes,bestStreak}}, POT0,POT1, get audioState() { return { muted, music: !!mBus, ctx: ac ? ac.state : 'none', style: mCur }; }, audioPeak() { if (!ac) return 0; if (!window.__an || window.__an.context !== ac) { window.__an = ac.createAnalyser(); window.__an.fftSize = 2048; outNode(1).connect(window.__an); } const a = new Float32Array(2048); window.__an.getFloatTimeDomainData(a); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return m; }, get sections() { const o = {}; for (const f of foods) { const k = inBelly(f.s) ? 'belly' : inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : inPot(f.s) ? 'hotpot' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
 </script>
 <script src="../../register-sw.js" defer></script>
 </body>
