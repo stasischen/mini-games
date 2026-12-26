@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const [, , slug, ...flags] = process.argv;
+if (!flags.includes('--static')) await import('./test-lock.mjs');
 assert(slug && /^[a-z0-9-]+$/.test(slug), 'Expected home or game slug');
 const home = slug === 'home', dir = home ? '.' : 'games/' + slug;
 const read = f => readFileSync(f, 'utf8');
