@@ -1,5 +1,6 @@
 // 所有聲音都是程式算出來的：線繃緊的嗡嗡聲、捲線器、水花、龍吼、鐵皮屋頂和配樂。沒有用任何錄音。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {});
   const SR = 44100, TAU = 6.28318530718, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
   const rn = (seed) => () => { seed = (seed * 48271) % 2147483647; return (seed / 2147483647) * 2 - 1; };

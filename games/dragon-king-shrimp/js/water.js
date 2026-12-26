@@ -1,5 +1,6 @@
 // 水面。一張會起伏的網子：龍王頂起來的鼓包、一圈圈的漣漪、打過來的大浪，倒影是真的再畫一次。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), NB = 8, NR = 8;
   G.Water = class {
     constructor() {

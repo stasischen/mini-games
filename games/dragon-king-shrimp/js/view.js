@@ -1,5 +1,6 @@
 // 把規則的狀態變成畫面：鏡頭、龍王的姿勢、釣蝦的人、水花、燈光。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, rnd = Math.random, rr = (a, b) => a + (b - a) * rnd(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
   const TIN = [0x6f98a8, 0x8ab0b8, 0x4f7480, 0xb05a30].map(lin), MIX = [0xe03a3a, 0xf0f0ea, 0x2f8fd8, 0xffc83c, 0xc8d4d8].map(lin), FOAM = [0xffffff, 0xf4f8f4].map(lin);
   G.View = class {

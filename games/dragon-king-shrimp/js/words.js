@@ -1,8 +1,22 @@
 // 所有會說出來的話。龍王、老闆、旁邊的釣客，和提示用的字。
 (function init() {
-  if (!globalThis.MGI18N?.has('dragon-king-shrimp')) {
+  if (globalThis.mgLoadBlocked) return;
+  // mg-recovery begin
+  function mgLoadFailed() {
+    if (window.mgLoadBlocked) return;
+    window.mgLoadBlocked = true;
+    const box = document.createElement('dialog');
+    box.id = 'mgLoadError';
+    box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+    box.oncancel = e => e.preventDefault();
+    (document.body || document.documentElement).append(box);
+    box.showModal();
+    window.addEventListener('online', () => location.reload(), {once:true});
+  }
+  // mg-recovery end
+  if (!globalThis.MGI18N?.has('dragon-king-shrimp') || !MGI18N.has('score')) {
     if (!window.gameReady) {
-      window.gameReady = import('./legacy.js');
+      window.gameReady = import('./legacy.js').catch(mgLoadFailed);
       // Old main consumes View.load() one step at a time. Hold its first
       // texture step until the dictionary and all queued initializers finish.
       document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {

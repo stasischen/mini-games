@@ -1,5 +1,6 @@
 // 手指的動作翻成「往哪邊拉、有沒有按著、往上甩、畫了幾圈」。不碰畫面，測試也用這一份。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   G.Gest = class {
     constructor(on) { this.on = on; this.size(390, 844); this.f = null; this.lean = 0; this.touch = false; this.down = 0; this.drag = 0; }

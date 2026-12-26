@@ -1,5 +1,6 @@
 // 水花、霧、碎片、雨、皇冠一樣的大浪和最後的調色。粒子的飛行都在顯示卡上算，這裡只負責「發射」。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), V3 = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) });
   G.U = { uTime: { value: 0 }, uNoise: { value: null }, uKey: V3(1.2, 1.5, 1.5), uAmb: V3(0.3, 0.42, 0.5), uFogC: V3(0.03, 0.07, 0.09), uFogK: { value: 0.02 }, uPink: V3(1.5, 0.3, 0.8), uCyan: V3(0.2, 1.0, 1.2) };
   const FOG = 'uniform vec3 uFogC; uniform float uFogK; vec3 fogx(vec3 c,vec3 v){ float d=length(v); return mix(c,uFogC,1.-exp(-uFogK*uFogK*d*d)); }'; G.FOGX = FOG;

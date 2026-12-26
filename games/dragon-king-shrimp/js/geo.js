@@ -1,5 +1,6 @@
 // 網格：把 meshes.js 解開，還有把很多小零件併成一塊的工具。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {});
   const bytes = (b) => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
   // 解開：位置、法線、顏色、遮蔽和光滑度。左右對稱的只存一半
