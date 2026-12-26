@@ -1,5 +1,6 @@
 // 聲音全部即時合成：喀滋、嘶、波、啪滋、說話聲、背景音樂、垃圾車音樂。沒有任何錄音檔。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), { rr, clamp } = G;
   let C = null, out, fx, mus, rev, NB, on = true, mon = true; const LP = {};
   const S = (G.snd = {

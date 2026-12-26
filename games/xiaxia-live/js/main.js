@@ -1,7 +1,21 @@
 // 遊戲流程：開場 → 選題材 → 直播 → 結算 → 拆包裹 → 下一場
 (function start() {
+  if (globalThis.mgLoadBlocked) return;
   // An old page may already have a score client loading its own copy.
-  if (!globalThis.MGI18N?.has('xiaxia-live')) {
+  // mg-recovery begin
+  function mgLoadFailed() {
+    if (window.mgLoadBlocked) return;
+    window.mgLoadBlocked = true;
+    const box = document.createElement('dialog');
+    box.id = 'mgLoadError';
+    box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+    box.oncancel = e => e.preventDefault();
+    (document.body || document.documentElement).append(box);
+    box.showModal();
+    window.addEventListener('online', () => location.reload(), {once:true});
+  }
+  // mg-recovery end
+  if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')) {
     if (document.readyState !== 'complete') {
       window.addEventListener('load', start, { once: true });
       return;
@@ -15,11 +29,12 @@
     });
     (async () => {
       if (!window.MGI18N) await load('../../i18n.js');
-      if (!MGI18N.has('score')) await load('../../lang/score/zh-Hant.js');
-      await load('lang/zh-Hant.js');
-      if (!MGI18N.has('xiaxia-live')) throw Error('Missing xiaxia-live dictionary');
+      if (!window.MGI18N?.has('score')) await load('../../lang/score/zh-Hant.js');
+      if (!window.MGI18N?.has('xiaxia-live')) await load('lang/zh-Hant.js');
+    })().then(() => {
+      if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')) return mgLoadFailed();
       start();
-    })();
+    }, mgLoadFailed);
     return;
   }
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { clamp, mix, pick, rr, ease } = G, U = G.ui, E = U.E, mk = U.mk, $ = (i) => document.getElementById(i);
