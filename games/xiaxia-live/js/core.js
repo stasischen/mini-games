@@ -14,7 +14,7 @@
   const T = THREE, gB = {};
   G.geo = { box: new T.BoxGeometry(1, 1, 1), ball: new T.SphereGeometry(1, 24, 16), lo: new T.SphereGeometry(1, 12, 8), hi: new T.SphereGeometry(1, 40, 28), cyl: new T.CylinderGeometry(1, 1, 1, 20), cone: new T.ConeGeometry(1, 1, 18), tor: (r = 0.2, a = 6.2832) => gB[r + ',' + a] || (gB[r + ',' + a] = new T.TorusGeometry(1, r, 10, 28, a)) };
   // 圓角方塊：把方塊頂點往圓角擠
-  G.rbox = (w, h, d, r = 0.12, n = 5) => { const g = new T.BoxGeometry(w, h, d, n, n, n), p = g.attributes.position, q = g.attributes.normal, v = new T.Vector3(), c = new T.Vector3(), H = [w / 2 - r, h / 2 - r, d / 2 - r]; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(clamp(v.x, -H[0], H[0]), clamp(v.y, -H[1], H[1]), clamp(v.z, -H[2], H[2])); 
+  G.rbox = (w, h, d, r = 0.12, n = 5) => { const g = new T.BoxGeometry(w, h, d, n, n, n), p = g.attributes.position, q = g.attributes.normal, v = new T.Vector3(), c = new T.Vector3(), H = [w / 2 - r, h / 2 - r, d / 2 - r]; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(clamp(v.x, -H[0], H[0]), clamp(v.y, -H[1], H[1]), clamp(v.z, -H[2], H[2]));
     // 讓邊邊的那排頂點落在圓角上
     v.sub(c); const l = v.length(); if (l > 1e-5) { v.multiplyScalar(1 / l); q.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(r); } v.add(c); p.setXYZ(i, v.x, v.y, v.z); } return g; };
   G.lathe = (pts, seg = 32) => new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), seg);

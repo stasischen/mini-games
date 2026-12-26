@@ -13,7 +13,7 @@ for f in sorted(glob.glob(W+'/package/files/*-900-normal.woff2')):
     if not u: continue
     o=subset.Options(); o.layout_features=[]; o.hinting=False; s=subset.Subsetter(o); s.populate(unicodes=u); s.subset(F); F.flavor=None; [F.__delitem__(q) for q in ('vmtx','vhea','VORG') if q in F]; p=f'{W}/p{len(parts)}.ttf'; F.save(p); parts.append(p); need-={chr(x) for x in u}
 print(len(S),'字，',len(parts),'塊，缺',''.join(sorted(need)))
-M=Merger().merge(parts); M.save(W+'/m.ttf'); M=TTFont(W+'/m.ttf',lazy=False); import copy; gf=M['glyf']; cm=M.getBestCmap(); hx=dict(M['hmtx'].metrics); 
+M=Merger().merge(parts); M.save(W+'/m.ttf'); M=TTFont(W+'/m.ttf',lazy=False); import copy; gf=M['glyf']; cm=M.getBestCmap(); hx=dict(M['hmtx'].metrics);
 for a,b,w in [('！','!',640),('？','?',760),('，',',',620),('：',':',560),('；',';',560),('（','(',560),('）',')',560),('＋','+',760)]:
     if ord(a) in cm or ord(b) not in cm: continue
     n='fw%04X'%ord(a); g=copy.deepcopy(gf[cm[ord(b)]]); adv,lsb=hx[cm[ord(b)]]; d=0 if b in ',;:!)' else (w-adv)//2; d+=30 if b in ',;:!' else 0
