@@ -5,13 +5,13 @@
   "repo": "mini-games",
   "risk": "low",
   "title": "汪汪衝馬桶：跟跑的主人改為成年人造型",
-  "state": "doing",
+  "state": "review",
   "branch": "codex/dog-run-adult-20261227",
-  "pr": null,
+  "pr": 77,
   "brief": "coord/tasks/specs/dog-run-adult.md",
-  "next": "重製角色，檢查動作與手機直式畫面。",
+  "next": "PR 77 保留草稿，待家長看圖驗收。三條路線、音訊和全套版面測試通過，未測實體手機。",
   "reviewers": [],
   "waitingFor": null,
-  "updated": "2026-12-26T18:14:53Z",
+  "updated": "2026-12-26T18:21:51Z",
   "updatedBy": "codex"
 }
