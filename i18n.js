@@ -7,7 +7,7 @@
   const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
   const tables = new Map();
   let page, available = [base], active = base;
-  const used = new Set(), drawn = new Set();
+  const used = new Set(), drawn = new Set(), missing = new Set();
   const pseudo = requested === 'qps';
   function choose(codes) {
     if (pseudo) return 'qps';
@@ -30,13 +30,21 @@
   function get(key, scope = page) {
     if (pseudo) used.add(scope + '.' + key);
     const dict = tables.get(scope);
-    const value = dict?.get(api.lang)?.[key] ?? dict?.get(base)?.[key];
-    if (value === undefined) throw Error('Missing translation: ' + scope + '.' + key);
-    return value;
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
   }
   function t(key, args = {}, scope) {
     const value = get(key, scope);
-    if (!value.includes('{')) return value;
+    if (typeof value !== 'string' || !value.includes('{')) return value;
     return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
   }
   const api = window.MGI18N = {
