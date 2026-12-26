@@ -445,7 +445,7 @@ function addSec(q, li, t0, x = {}) {
   for (const e of M) S.mel.push({ t: e.t, f: e.f, d: e.dt, on: e.on }); for (let i = 0; i < len; i++) S.steps.push({ t: t0 + i * u, u, i: i % per, bar: Math.floor(i / per), c: q.ch[Math.floor(i / per) % q.ch.length], b: q.back || L.back }); S.notes.sort((a, b) => a.t - b.t); S.beat.push({ t: t0, b: u * (per === 6 ? 2 : 2) }); return t0 + len * u;
 }
 function newRun(li, diff = SV.diff) {
-  const L = TRACKS[li]; if (L.hell) diff = 1; S = { li, L, diff, D: DIFF[diff], t: -1.1, an: null, notes: [], mel: [], steps: [], beat: [], ni: 0, si: 0, mi: 0, end: 0, hp: 100, sc: 0, mx: 0, combo: 0, maxc: 0, p: 0, g: 0, miss: 0, ghost: 0, cry: 0, drop: 0, fev: 0, full: 0, offs: 0, offN: 0, rd: rng(77 + li * 131 + diff), band: L.band.slice(), bandAt: [],
+  const L = TRACKS[li]; if (L.hell) diff = 1; S = { li, L, tutorial: L.id === 'elise' && SV.tut < 3, diff, D: DIFF[diff], t: -1.1, an: null, notes: [], mel: [], steps: [], beat: [], ni: 0, si: 0, mi: 0, end: 0, hp: 100, sc: 0, mx: 0, combo: 0, maxc: 0, p: 0, g: 0, miss: 0, ghost: 0, cry: 0, drop: 0, fev: 0, full: 0, offs: 0, offN: 0, rd: rng(77 + li * 131 + diff), band: L.band.slice(), bandAt: [],
     lane: [0, 1, 2, 3].map(i => ({ x: i, pos: i, a: 0, dn: 0, hold: null, j: null, mad: 0, gl: 0 })), app: L.app * DIFF[diff].app, app0: L.app * DIFF[diff].app, apT: 0, join: 0, joinS: 0, crowd: [], gath: .25, say: [], sayT: 3, ev: L.ev.map(e => ({ t: e[0], k: e[1] })), oc: [], shakeT: 0, dark: 0, cast: null, castT: 13, over: 0, win: 0, frz: null, ban: null, mgr: 0, lit: 1, bolt: 0, pulse: 0, ks: 0, sp: 1, blind: 0 };
   let t = 0; for (const q of L.secs) t = addSec(q, li, t); S.end = t; if (L.hell) while (S.end < 12) extend(); S.total = S.notes.filter(n => n.k !== 'baby').length; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; resume = 0; mode = 'play'; SV.li = li; SV.runs++; SV.save(); crowdInit(); banner(L.n, L.hell ? L.tip : L.id === 'elise' && !SV.tut ? '' : L.tip, 2.4);
 }
@@ -522,7 +522,7 @@ function finish(win) {
   r.star = L.hell ? (t >= 120 ? 3 : t >= 70 ? 2 : t >= 35 ? 1 : 0) : win ? 1 + (r.acc >= .78) + (r.acc >= .92) : 0; r.rank = TITLES.find(q => q.f(r)).n; r.newT = SV.ttl[r.rank] ? 0 : 1; SV.ttl[r.rank] = 1; const v = L.hell ? t : win ? r.db : 0; r.rec = v > (SV.best[key] || 0) && v > 0; if (r.rec) SV.best[key] = +v.toFixed(1); SV.star[key] = Math.max(SV.star[key] || 0, r.star); if (win && S.li === SV.open && SV.open < 5) { SV.open++; r.open = TRACKS[SV.open].n; }
   r.say = pick(L.hell ? DOC.hell : !win ? DOC.fail : r.star === 3 ? DOC.good : DOC.win); r.slip = shuffle(DOC.slip[L.id].slice()).slice(0, 2); SV.save(); R = r; mode = 'result'; paused = false; FX.p = []; FX.f = []; sfx('paper');
   try {
-    if (L.hell || win) {
+    if (!S.tutorial && (L.hell || win)) {
       const board = L.hell ? 'hell' : r.li === 0 && r.diff === 1 ? 'main' : L.id + '-' + ['easy', 'normal', 'hard'][r.diff];
       // seconds 以百分位儲存，搭配單位顯示一位小數。先按結算畫面取位。
       const score = Math.round(Number(v.toFixed(1)) * (L.hell ? 10 : 100));

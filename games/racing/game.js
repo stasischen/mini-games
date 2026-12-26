@@ -664,7 +664,7 @@ function finish(win) {
   const ph = G.tix.length ? G.tix[G.tix.length - 1] : G.phase === 'dogfail' ? 'dog' : G.shots.length ? G.shots[G.shots.length - 1] : 'speed';
   R = { win, si: G.si, t: 0, fine, net, tix: G.tix.slice(), time: win ? G.punchT : G.phase === 'dogfail' ? G.gt : limit(), dog: G.phase === 'dogfail', caught: G.caught, ti, nt, rec, unlock, food: G.food, near: G.near, maxC: G.maxC, hits: G.hits, lights: G.lights, moves: G.moves, km: G.km, ph, kick: G.kick, domino: G.domino, thr: G.thr, tip: pick(TIPS), pr: prog() }; if (win && !G.fine && G.shots.length === 0) R.ph = null; mode = 'result'; sfx(win ? 'win' : 'lose'); FX.p = []; FX.f = [];
   try {
-    if (win || s.loop) {
+    if (!G.tut && (win || s.loop)) {
       const score = s.loop ? Math.round(Number(R.km.toFixed(2)) * 1000) : fine;
       window.GameCabinet?.submit('racing', score, { board: ['main', 'lv2', 'lv3', 'hell'][G.si] });
     }

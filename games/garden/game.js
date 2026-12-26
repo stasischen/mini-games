@@ -421,7 +421,7 @@ const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ','), wan = n
 function fl(s, x, y, col = '#fff', size = 20, o = {}) { const w = String(s).length * size * .5 + 8; x = clamp(x, w * .75, VW - w * .75); for (let q = 0; q < 7; q++) { const h = FX.f.find(f => Math.abs(f.x - x) < w + String(f.s).length * f.size * .5 && Math.abs(f.y - y) < (f.size + size) * .56); if (!h) break; y = h.y - (h.size + size) * .6; } y = Math.max(y, Q.bd + Q.bh + 14); pop(s, x, y, col, size, { vy: -26, ...o }); }
 
 const newBox = () => ({ c: null, g: 0, w: 0, re: 0, gone: 0, lift: 0, imm: 0, glow: 0, e: null, poop: 0, wob: 0, tug: 0, spr: 0, rp: 0, late: 0 });
-function newRun(li) { const L = LEVELS[li]; G = { li, L, round: 0, cash: 0, up: {}, sel: L.crops[0], sold: 0, total: 0, maxP: 0, maxSale: 0, slap: 0, stolen: 0, fine: 0, blown: 0, high: 0, low: 0, turn: 0, combo: 0, maxc: 0, gma: 0, cat: 0, left: 0, egg: 0, by: {}, used: [], pay: null }; R = null; paused = false; startRound(); }
+function newRun(li) { const L = LEVELS[li]; G = { li, L, tutorial: !li && !SV.tut, round: 0, cash: 0, up: {}, sel: L.crops[0], sold: 0, total: 0, maxP: 0, maxSale: 0, slap: 0, stolen: 0, fine: 0, blown: 0, high: 0, low: 0, turn: 0, combo: 0, maxc: 0, gma: 0, cat: 0, left: 0, egg: 0, by: {}, used: [], pay: null }; R = null; paused = false; startRound(); }
 const rentOf = (L, r) => L.hell ? Math.round(L.rent[0] * Math.pow(1.75, r) / 500) * 500 : L.rent[r];
 function pickTy(L, r) { const a = (L.ty[r] || L.ty[L.ty.length - 1]).filter(k => !G.used.includes(k)), p = a.length ? a : L.ty[L.ty.length - 1]; const k = pick(p); G.used.push(k); if (G.used.length > 4) G.used.shift(); return k; }
 function startRound() {
@@ -540,7 +540,7 @@ function finish(win) {
   const id = G.L.id; R = { win, li: G.li, round: G.round + (win ? 1 : 0), total: G.total, sold: G.sold, turn: G.turn, blown: G.blown, slap: G.slap, stolen: Math.max(0, G.stolen), fine: G.fine, high: G.high, low: G.low, left: G.left, max: G.maxP, maxSale: G.maxSale, combo: G.maxc, cat: G.cat, gma: G.gma, by: G.by, rent: G.rent, short: Math.max(0, G.rent - (G.pay ? G.pay.before : 0)), our: G.pay ? G.pay.our : OURS[0], ty: G.ty.n, at: clock, no: 1000 + Math.random() * 8999 | 0 };
   const k = RANKS.find(q => q[2](R)); R.rk = k[0]; R.head = k[1]; R.neu = !SV.clip[k[0]]; SV.clip[k[0]] = 1; R.rec = G.total > (SV.best[id] || 0); if (R.rec) SV.best[id] = G.total; if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.lv = G.li; SV.runs++; SV.save(); R.side = shuffle((win ? SIDE_W : SIDE_L).slice()).slice(0, 2); R.ad = shuffle(ADS.slice()).slice(0, 2); mode = 'result'; paused = false; FX.p = []; FX.f = []; FX.hs = 0; sfx(win ? 'win' : 'lose');
   try {
-    window.GameCabinet?.submit('garden', R.total, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+    if (!G.tutorial) window.GameCabinet?.submit('garden', R.total, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
   } catch {}
 }
 

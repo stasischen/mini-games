@@ -455,7 +455,7 @@ const mouth = c => c.big ? 37 : 28.5;
 
 function newRun(li) {
   const L = LEVELS[li], n = L.types.length, a = n <= 4 ? 54 : 48, b = 390 - a;
-  G = { li, L, t: 0, time: 0, stars: 5, cash: 0, cups: 0, perf: 0, combo: 0, maxc: 0, dump: 0, fake: 0, gone: 0, sUp: 0, iUp: 0, odd: 0, foam: 0, foamN: 0, done: {}, rev: [], hist: [], used: {},
+  G = { li, L, tutorial: li === 0 && SV.tut < 2, t: 0, time: 0, stars: 5, cash: 0, cups: 0, perf: 0, combo: 0, maxc: 0, dump: 0, fake: 0, gone: 0, sUp: 0, iUp: 0, odd: 0, foam: 0, foamN: 0, done: {}, rev: [], hist: [], used: {},
     noz: L.types.map((k, i) => ({ k, bx: lerp(a, b, n > 1 ? i / (n - 1) : .5), x: 0, on: 1, cyc: rnd(1.2, 2.6), t: rnd(.4), st: 'ok', stT: 0, spray: 0, kick: 0, tox: 0 })), it: [], fly: [], cs: [], cur: null, n: 0, spawnT: .3, ph: 'catch', pt: 0, cup: newCup(195), tx: 195, sx: 0, x0: 195,
     evI: 0, evL: 0, help: null, dark: 0, sway: 0, swT: 0, rush: 0, grp: null, grpN: 0, grpAt: L.hell ? 62 : L.T, ban: null, me: null, bs: null, chat: null, over: 0, win: 0, slow: 0, peek: 0, bossT: rnd(6, 10), meT: 5, red: 0, glow: 0, dir: 0, shk: 0, big: 0, rate: 1, mess: [] };
   for (const z of G.noz) z.x = z.bx; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; mode = 'play'; SV.lv = li; if (li || SV.tut > 1) banner(L.n, L.sub, 2.2);
@@ -609,7 +609,7 @@ function finish(win) {
   R.medal = !win ? 0 : G.stars >= 4.5 ? 3 : G.stars >= 3 ? 2 : 1; R.rank = RANKS.find(q => q[1](R))[0]; if (G.L.hell) R.medal = G.cups >= 26 ? 3 : G.cups >= 16 ? 2 : G.cups >= 8 ? 1 : 0; if (R.rec) SV.best[id] = G.cash; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rev = shuffle(G.rev).slice(0, 3); const p = shuffle(REVIEWS.slice()), who = shuffle(['在地嚮導', '匿名用戶', '附近住戶', '路過的陳小姐', '喝遍全台灣', '不喝甜的人']); while (R.rev.length < 3) R.rev.push({ n: who.pop(), s: p.pop() }); R.at = clock; mode = 'result'; sfx(win ? 'win' : 'lose');
   try {
-    window.GameCabinet?.submit('ice-cream-stacker', R.cash, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+    if (!G.tutorial) window.GameCabinet?.submit('ice-cream-stacker', R.cash, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
   } catch {}
 }
 

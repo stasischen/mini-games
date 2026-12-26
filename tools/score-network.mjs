@@ -5,7 +5,7 @@ import { all } from './score-config.mjs';
 const source=readFileSync('score-client.js','utf8');
 assert.match(source,/const ENABLED = true;/);
 export const disabledSource=source.replace('const ENABLED = true;', 'const ENABLED = false;');
-export const localArgs=['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
+export const localArgs=['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
 const official=r=>new URL(r.url()).hostname==='microphonetw.duckdns.org';
 const requests=new Set(), intercepted=new Set(), accepted=new Set();
 let checked=0, unexpected=0;

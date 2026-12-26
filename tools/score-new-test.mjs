@@ -34,22 +34,27 @@ async function serve(env) {
 }
 
 // Use the game's auto player and advance its own frame loop. Keep the real end event and HUD.
-function banquetInPage(index) {
+function banquetInPage([index,mode]) {
   const venue=Math.floor(index/3),level=['normal','easy','hard'][index%3];
   const {hud,view,o}=G.dbg;
-  o.venue=venue; o.level=level;
+  if(mode==='replay'){
+    if(o.venue!==venue || o.level!==level) throw Error('changed venue or level');
+  } else { o.venue=venue; o.level=level; }
   window.fast=true;
   const render=Object.getPrototypeOf(view).render, play=hud.play, txt=hud.txt;
   view.render=hud.play=()=>{};
-  runMatch();
+  runMatch(mode==='replay');
   const tick=()=>gameFrame(clock+=50);
   let clock=performance.now();
   tick();
   const sim=G.dbg.sim;
+  if (!!o.tut !== (mode==='tutorial') || !!sim.o.free !== !!o.tut)
+    throw Error('unexpected lesson state: '+mode);
   sim.o.auto={bite:1.1,care:1.2,react:0.15,greed:1.05};
   for(let i=0;i<6000 && G.dbg.state==='play';i++) tick();
   if(G.dbg.state!=='result') throw Error('no result');
   for(let i=0;i<35;i++) tick();
+  if(mode==='tutorial' && (!o.taught || sim.o.free)) throw Error('lesson not completed');
   const lines=[];
   hud.txt=function(s,...args){lines.push(String(s));return txt.call(this,s,...args)};
   view.render=render;hud.play=play;
@@ -90,7 +95,7 @@ async function open(slug,on) {
   });
   await page.addInitScript(({slug,api})=>{
     if(api)window.__CABINET_TEST_API__=api;
-    const save=slug==='banquet-turf'?{'bt-taught':true,'bt-best':{},'bt-sound':false,'bt-q':2}:
+    const save=slug==='banquet-turf'? (api ? {} : {'bt-taught':true,'bt-best':{},'bt-sound':false,'bt-q':2}):
       {'xiaxia-live-1':{sound:false,music:false,tier:3}};
     for(const [k,v] of Object.entries(save))localStorage.setItem(k,JSON.stringify(v));
     window.keysBefore=Object.keys(localStorage).sort();
@@ -99,7 +104,7 @@ async function open(slug,on) {
     const res=await route.fetch(), source=await res.text();
     const body=slug==='banquet-turf'
       ? source.replace('function frame(now) {',
-          'window.runMatch=()=>{start();go()};window.gameFrame=frame;function frame(now) { if(!window.fast)')
+          'window.runMatch=replay=>{if(!replay)start();go()};window.gameFrame=frame;function frame(now) { if(!window.fast)')
       : source.replace('for (const v of V.load()) await bar(v);',`
           for (const v of V.load()) {
             if (!V.bd) { window.earlyResize=true; dispatchEvent(new Event('resize')); }
@@ -120,12 +125,12 @@ async function open(slug,on) {
   });
   return {page,slug,errors,posts};
 }
-async function round({page,slug},index,free=false) {
+async function round({page,slug},index,mode) {
   await page.evaluate(()=>{calls.length=0;localStorage.removeItem('score:device');localStorage.removeItem('score:name')});
   if(slug==='banquet-turf'){
-    return page.evaluate(banquetInPage,index);
+    return page.evaluate(banquetInPage,[index,mode]);
   }
-  const n=await page.evaluate(broadcastInPage,[index,free]);
+  const n=await page.evaluate(broadcastInPage,[index,mode==='free']);
   await page.waitForFunction(n=>document.querySelector('#rn')?.textContent==='+'+n.toLocaleString('en-US'),n);
   return Number((await page.locator('#rn').innerText()).replaceAll(',',''));
 }
@@ -139,8 +144,17 @@ async function check(slug) {
   const ctx=await open(slug,true),{page,posts,errors}=ctx;
   const expected=[];
   const rows=()=>JSON.parse(execFileSync('sqlite3',['-json',db,'SELECT slug,board,score FROM scores ORDER BY id'])||'[]');
+  if(slug==='banquet-turf'){
+    assert.deepEqual(await page.evaluate(()=>keysBefore),[]);
+    const tables=await round(ctx,0,'tutorial');
+    assert.deepEqual(await page.evaluate(()=>({calls,prompt:!!document.querySelector('[data-game]')})),{calls:[],prompt:false});
+    assert.deepEqual([...posts,...errors],[]);
+    console.log('PASS',slug,'fresh tutorial',tables,'tables, no submit or prompt');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>G.dbg.state==='play' && !G.dbg.o.tut);
+  }
   for(const [i,board] of Object.keys(games[slug]).entries()) {
-    const score=await round(ctx,i);
+    const score=await round(ctx,i,slug==='banquet-turf' && i===0?'replay':undefined);
     await page.locator('input').tap();
     await page.locator('input').fill('Tester');
     await page.getByText('送出分數').tap();
@@ -154,7 +168,7 @@ async function check(slug) {
     console.log('PASS',slug,board,'screen = DB',score);
   }
   if(slug==='xiaxia-live'){
-    await round(ctx,2,true);
+    await round(ctx,2,'free');
     assert.deepEqual(await page.evaluate(()=>calls),[]);
     console.log('PASS',slug,'free no submission');
   }

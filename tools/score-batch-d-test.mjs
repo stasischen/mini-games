@@ -108,7 +108,7 @@ function play(slug,level,invalid=false,seed=17) {
 }
 
 const web=await serve(), browser=await chromium.launch({args:localArgs});
-async function open(slug,api,width=390){
+async function open(slug,api,width=390,tutorial=false){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
   await guard(page.context(),!api);
   page.setDefaultTimeout(5000);
@@ -119,14 +119,14 @@ async function open(slug,api,width=390){
     if(new URL(r.url()).origin!==web.url)outside.push(r.url());
     if(r.method()==='POST')posts.push(r.postDataJSON());
   });
-  await page.addInitScript(([api,key])=>{
+  await page.addInitScript(([api,key,tutorial])=>{
     if(api)window.__CABINET_TEST_API__=api;
     // 先放比實測更好的舊紀錄，誤送歷史最佳會與畫面不符。
     const old={
       'it-flies-v1':{best:{flat:{k:800,t:500}}},
       'night-stall-v1':{best:{alley:100000}},
       'demolition-v1':{win:{apt:10}},
-      'moms-fridge-v1':{best:{week:30}},
+      'moms-fridge-v1':{tut:{drag:!tutorial},best:{week:30}},
       'crooked-gun-v1':{best:{school:900}}
     };
     localStorage.setItem(key,JSON.stringify(old[key]));
@@ -136,7 +136,7 @@ async function open(slug,api,width=390){
       if(this.canvas.id==='game') lines.push(String(s));
       return draw.call(this,s,...args);
     };
-  },[api,saves[Object.keys(games).indexOf(slug)]]);
+  },[api,saves[Object.keys(games).indexOf(slug)],tutorial]);
   await page.route('**/game.js*',async route=>{
     const res=await route.fetch();
     const hook=`window.play=${play}; window.state=()=>mode;
@@ -205,6 +205,15 @@ async function check(slug){
     assert.equal(await off.page.locator('[data-game]').count(),0);
     assert.deepEqual(off.outside,[]);assert.deepEqual(off.errors,[]);
     await off.page.close();pass(slug,'off: external=0 prompt=0 newKeys=0 errors=0');
+    if(slug==='block-grid'){
+      const {page,posts,errors}=await open(slug,api,390,true);
+      await round(page,slug);
+      assert.deepEqual(await page.evaluate(()=>calls),[]);
+      assert.equal(await page.locator('[data-game]').count(),0);
+      assert.deepEqual([...errors,...posts],[]);
+      await page.close();
+      pass(slug,'tutorial no submission');
+    }
     const expected=[];
     for(const [level,board] of Object.keys(games[slug]).entries()){
       const {page,posts,errors}=await open(slug,api);

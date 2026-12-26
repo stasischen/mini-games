@@ -101,7 +101,7 @@ function play(slug,style) {
 const keys={garden:'onion-king-v1','clown-catch':'grandma-feast-v1',racing:'clock-in-v1',
   'memory-flip':'poke-box-v1','neon-racer':'cabbage-truck-v1'};
 let web,backend,browser,api;
-async function open(slug,on,index=0,width=390) {
+async function open(slug,on,index=0,width=390,tutorial=false) {
   const p=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},isMobile:true,hasTouch:true});
   await guard(p.context(),!on);
   p.setDefaultTimeout(8000);
@@ -121,15 +121,15 @@ async function open(slug,on,index=0,width=390) {
     const body=(await res.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();');
     await route.fulfill({response:res,body});
   });
-  await p.addInitScript(({api,key})=>{
+  await p.addInitScript(({api,key,tutorial})=>{
     if(api) window.__CABINET_TEST_API__=api;
-    localStorage.setItem(key,JSON.stringify({open:key==='cabbage-truck-v1'?5:3,stage:3,sound:0,tut:key==='poke-box-v1'?{}:1}));
+    localStorage.setItem(key,JSON.stringify({open:key==='cabbage-truck-v1'?5:3,stage:3,sound:0,tut:key==='poke-box-v1'?{steal:!tutorial}:Number(!tutorial)}));
     window.RIG=true;
     let seed=41;
     window.resetSeed=value=>{ seed=value; };
     for(const type of ['keydown','pointerup']) addEventListener(type,()=>resetSeed(41),true);
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
-  },{api:on?api:null,key:keys[slug]});
+  },{api:on?api:null,key:keys[slug],tutorial});
   await p.goto(web.url+'/games/'+slug+'/');
   await p.waitForFunction(()=>window.buttons?.().length);
   await p.evaluate(()=>{
@@ -194,6 +194,16 @@ async function check(slug) {
   assert.deepEqual(await off.p.evaluate(()=>Object.keys(localStorage)),[keys[slug]]);
   await close(off);
   pass(slug,'off',score,'no external requests, prompt, new keys or errors');
+  if(['garden','racing','memory-flip'].includes(slug)){
+    const game=await open(slug,true,0,390,true);
+    const result=await game.p.evaluate(slug=>window.play(slug,'good'),slug);
+    assert.equal(result.level,0);
+    if(slug==='racing') assert.ok(result.win);
+    assert.deepEqual(await game.p.evaluate(()=>calls),[]);
+    assert.equal(await game.input.count(),0);
+    await close(game);
+    pass(slug,'tutorial no submission');
+  }
   const expected=[];
   for(const [index,board] of Object.keys(boards[slug]).entries()) {
     const game=await open(slug,true,index), {p,input}=game;

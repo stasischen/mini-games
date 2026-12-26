@@ -11,11 +11,12 @@
   // ── 開一場
   function attract() { state = 'title'; o.over = o.wait = false; o.tut = null; sim = new G.Sim(o.venue, 'normal', (rnd() * 1e6) | 0, { auto: { bite: 1, care: 1.2, react: 0.12, greed: 1 }, time: 110 }); while (sim.t < 24) sim.step(STEP); sim.ev = []; view.setSim(sim); view.mode = 'title'; view.calm = o.calm; hud.t = 0; hud.toast = []; hud.fly = []; hud.bub = []; acc = 0; ts = 1; slow = 0; pace.skip = 40; tell('辦桌搶地盤。選場地和難度，按開桌。'); }
   function start() {
-    const learn = o.venue === 0 && !o.taught; sim = new G.Sim(o.venue, o.level, (rnd() * 1e6) | 0, learn ? { free: true, shy: true } : {}); view.setSim(sim); view.mode = 'play'; view.k = 0; view.wide = 13; view.calm = o.calm; state = 'play'; o.over = false; o.wait = true; o.tut = learn ? { k: 'go', t: 0, hand: true } : null; stats = { big: 0 }; res = null; ptr = null; o.stick = null; acc = 0; ts = 1; slow = 0; sayT = 3; sec = 99; hud.toast = []; hud.fly = []; hud.bub = []; hud.rows = []; hud.num = hud.numV = 0; hud.edge = 0; pace.skip = 40; tell(learn ? G.TUT.go.join('，') : '開桌囉，拖一下開始跑');
+    const learn = o.venue === 0 && !o.taught; sim = new G.Sim(o.venue, o.level, (rnd() * 1e6) | 0, learn ? { tutorial: true, free: true, shy: true } : {}); view.setSim(sim); view.mode = 'play'; view.k = 0; view.wide = 13; view.calm = o.calm; state = 'play'; o.over = false; o.wait = true; o.tut = learn ? { k: 'go', t: 0, hand: true } : null; stats = { big: 0 }; res = null; ptr = null; o.stick = null; acc = 0; ts = 1; slow = 0; sayT = 3; sec = 99; hud.toast = []; hud.fly = []; hud.bub = []; hud.rows = []; hud.num = hud.numV = 0; hud.edge = 0; pace.skip = 40; tell(learn ? G.TUT.go.join('，') : '開桌囉，拖一下開始跑');
   }
   const pause = (on) => { if (on && state === 'play') { state = 'pause'; pt = 0; drop(); tell('暫停'); } else if (!on && state === 'pause') { state = 'play'; last = 0; } };
   function finish() { const R = sim.rank(), id = sim.v.id + o.level, b = o.best[id], n = sim.tables[1], rank = sim.done.rank, fresh = !b || rank < b.rank || (rank === b.rank && n > b.n); res = { rank, n, full: sim.done.full, rows: R.map((r) => ({ name: r.F.name, n: sim.tables[r.id], c: r.F.c, me: !r.j })), big: stats.big, kills: sim.me.kills, falls: sim.me.falls, fresh: fresh && !!b }; if (fresh) { o.best[id] = { rank, n }; store.set('best', o.best); }
-    try {
+    // 教學提示和不限時狀態會在局中清除，送榜只看開局時的規則。
+    if (!sim.o.tutorial) try {
       const level = 'lv' + (o.venue + 1);
       const board = o.level === 'normal' ? (o.venue ? level : 'main') : level + '-' + o.level;
       window.GameCabinet?.submit('banquet-turf', n, { board });

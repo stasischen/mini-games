@@ -442,7 +442,7 @@ function prepDay(d) { // 昨天吃了什麼：存檔有就用，星期四以後�
 function openDay(d) { const y = prepDay(d); G = null; NOTE = { d, y }; if (DAYS[d].note) { mode = 'note'; noteT = DAYS[d].note; noteFly = 0; A.play(SONGS.title); } else start(d, y); }
 let NOTE = null;
 function start(d, y) {
-  const D = DAYS[d]; G = { d, D, t: 0, real: 0, slots: [null, null, null], pans: [null, null, null, null], tray: [], hearts: 3, money: 0, combo: 0, best: 0, soul: 0, soulT: 0, next: 1.1, n: 0, sinceStr: 1, bag: d === 0 ? ['ol', 'twin', 'gym', 'late'] : null, seen: {}, last: {}, yest: y || prepDay(d), prev: null, ev: 0, loop: 0, jam: 0, gas: 0, gos: [], paper: null, relay: null, force: [], walk: [], milk: [], wc: 0, call: null, ban: null, over: 0, overT: 0, tut: d === 0 && !SV.tut ? 1 : 0, bibs: {}, served: 0, foods: {}, spat: null, tip: null, shy: 0, st: { ask: 0, wrong: 0, lost: 0, perf: 0, burn: 0, eat: 0, callOk: 0, callNo: 0, milk: 0, gos: 0, served: 0, asked: {}, good: {} } };
+  const D = DAYS[d]; const tutorial = d === 0 && !SV.tut; G = { d, D, tutorial, t: 0, real: 0, slots: [null, null, null], pans: [null, null, null, null], tray: [], hearts: 3, money: 0, combo: 0, best: 0, soul: 0, soulT: 0, next: 1.1, n: 0, sinceStr: 1, bag: d === 0 ? ['ol', 'twin', 'gym', 'late'] : null, seen: {}, last: {}, yest: y || prepDay(d), prev: null, ev: 0, loop: 0, jam: 0, gas: 0, gos: [], paper: null, relay: null, force: [], walk: [], milk: [], wc: 0, call: null, ban: null, over: 0, overT: 0, tut: tutorial ? 1 : 0, bibs: {}, served: 0, foods: {}, spat: null, tip: null, shy: 0, st: { ask: 0, wrong: 0, lost: 0, perf: 0, burn: 0, eat: 0, callOk: 0, callNo: 0, milk: 0, gos: 0, served: 0, asked: {}, good: {} } };
   if (D.sport) { const nos = shuffle([...Array(40)].map((_, i) => i + 1)); REG_IDS.forEach((id, i) => { G.bibs[id] = nos[i]; }); } if (!G.bag) G.bag = refill(true); mode = 'play'; paused = false; FX.p = []; FX.f = []; SV.runs++; banner(D.n, D.sub, 2.4); A.play(D.hell ? SONGS.hell : D.sport ? SONGS.sport : d >= 3 ? SONGS.busy : SONGS.day);
 }
 const banner = (s, sub = '', t = 2, c = '#ffd23f') => { if (G) G.ban = { s, sub, t, T: t, c }; };
@@ -542,7 +542,7 @@ function finish() {
   R = { d: G.d, win: G.win, hell: D.hell, money: G.money, nb, pb, gr, title: tt, rv: [...b1.slice(0, 1), ...g1].slice(0, 2), foods: G.foods, served: G.served, s, t: 0, best: G.best, time: G.t, news, line: pick(G.win ? WINL : LOSEL) }; SV.save(); mode = 'result'; if (!G.win) sfx('lose'); A.play(SONGS.title);
   try {
     const board = ['main', 'lv2', 'lv3', 'lv4', 'lv5', 'lv6', 'hell'][G.d];
-    window.GameCabinet?.submit('rhythm-memory', D.hell ? Math.floor(R.time) : R.money, { board });
+    if (!G.tutorial) window.GameCabinet?.submit('rhythm-memory', D.hell ? Math.floor(R.time) : R.money, { board });
   } catch {}
 }
 

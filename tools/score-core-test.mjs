@@ -366,7 +366,7 @@ try {
   // Mac 上使用 Metal，避免三款 3D 遊戲和其他測試爭用 CPU 繪圖。
   const args=process.platform==='darwin' ? ['--enable-gpu','--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
   // 即使攔截設定退化，也不解析任何外站主機。
-  args.push('--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1');
+  args.push('--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1');
   browser=await chromium.launch({args});
   await overrides();
   for(const slug of selected) {

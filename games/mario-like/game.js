@@ -651,7 +651,7 @@ function finish(home) {
   const fitN = [0, 1, 2, 3].filter(i => [0, 1, 2, 3].every(j => SV.spec[SPEC[i * 4 + j].n]) && !SV['f' + i]); for (const i of fitN) SV['f' + i] = 1;
   SV.save(); R = { win, home, dry, wet, m, rec, unlock, ti, nt, no, t: 0, sc, si: G.si, need: st.need, aunts: G.aunts, miss: G.miss, falls: G.falls, sock: pick(SOCK), ps: pick(['冰箱有綠豆湯。', '桌上有切好的水果。', '電鍋裡面有滷肉。', '晚上吃火鍋，早點回來。', '擦乾再睡。']), got: G.got.slice(), fit: fitN.length ? fitN[0] + 1 : 0, sec: Math.floor(G.t) }; mode = 'result'; sfx('note'); if (win) sfx('cheer');
   try {
-    if (home || st.loop) window.GameCabinet?.submit('mario-like', sc, { board: ['main', 'lv2', 'lv3', 'hell'][G.si] });
+    if (!G.tut && (home || st.loop)) window.GameCabinet?.submit('mario-like', sc, { board: ['main', 'lv2', 'lv3', 'hell'][G.si] });
   } catch {}
 }
 

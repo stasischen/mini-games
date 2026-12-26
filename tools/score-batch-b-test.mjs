@@ -105,7 +105,7 @@ function rig(slug) {
 const keys={'ice-cream-stacker':'half-sugar-v1','mario-like':'laundry-v1','rhythm-memory':'breakfast-v1',
   'pet-care':'shop-cat-v1',piano:'alley-band-v1'};
 let browser,web,backend,api;
-async function open(slug,on,width=390) {
+async function open(slug,on,width=390,tutorial=false) {
   const p=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
   await guard(p.context(),!on);
   p.setDefaultTimeout(6000);
@@ -116,11 +116,11 @@ async function open(slug,on,width=390) {
     if(!r.url().startsWith(web.url+'/') && !(on && r.url()===api+'score')) errors.push(r.url());
     if(r.method()==='POST') posts.push(r.url());
   });
-  await p.addInitScript(({api,key})=>{
+  await p.addInitScript(({api,key,tutorial})=>{
     if(api) window.__CABINET_TEST_API__=api;
-    localStorage.setItem(key,JSON.stringify({tut:3,open:5,stage:3,day:6,wins:1,sound:0,snd:0}));
+    if(!tutorial) localStorage.setItem(key,JSON.stringify({tut:3,open:5,stage:3,day:6,wins:1,sound:0,snd:0}));
     window.before=Object.keys(localStorage);
-  },{api:on?api:null,key:keys[slug]});
+  },{api:on?api:null,key:keys[slug],tutorial});
   await p.route('**/game.js*',async route=>{
     const response=await route.fetch(),s=await response.text();
     const i=s.lastIndexOf('})();');
@@ -179,6 +179,17 @@ async function startBackend() {
 }
 
 async function enabled(slug) {
+  if(slug!=='pet-care'){
+    const {p,errors,posts}=await open(slug,true,390,true);
+    const result=await p.evaluate(()=>round({level:0,diff:1,style:'fast'}));
+    if(slug==='piano') assert.ok(result.win);
+    if(slug==='mario-like') assert.ok(result.home);
+    assert.deepEqual(await p.evaluate(()=>calls),[]);
+    assert.equal(await p.locator('[data-game]').count(),0);
+    assert.deepEqual([...errors,...posts],[]);
+    await p.context().close();
+    pass(slug,'tutorial no submission');
+  }
   // Fresh device per board, same player for both attempts. Separate server per game for IP limits.
   const expected=[];
   for(const board of Object.keys(games[slug])) {
