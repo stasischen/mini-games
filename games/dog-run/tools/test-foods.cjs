@@ -3,12 +3,15 @@
 const { run } = require('./chrome.cjs');
 // 在頁面裡跑：追最近的食物、高的就跳、閃開不會彈的障礙、有屁氣就衝
 const BOT = `(async () => {
-  const g = window.__game; g.start(); let n = 0, tgt = 0; const dt = 1 / 60;
+  const g = window.__game; g.start(); let n = 0, tgt = 0, potFrames = 0, minGap = Infinity; const dt = 1 / 60;
   while (g.st === 'run' && n < 15000) { n++;
+    if (n > 1) minGap = Math.min(minGap, g.girlX - g.x);
     if (g.s >= g.POT0 && g.s < g.POT1) {
-      const next = g.foods.find(f => f.s > g.s + (g.y <= 0 ? 4 : 0) && f.s < g.POT1);
-      if (next) g.steer(next.x);
-      if (g.y <= 0 && (!next || next.s - g.s <= 22)) g.jump();
+      potFrames++;
+      // 追落腳點，跳到頂時仍可左右修正。蛋餃會自動彈起。
+      const next = g.pads.find(p => p.d > g.s + (g.y <= 0 ? 3 : 0));
+      if (next) g.steer(next.m.position.x);
+      if (g.y <= 0 && (!next || next.d - g.s <= 14)) g.jump();
       g.update(dt); continue;
     }
     let best = null; for (const f of g.foods) { if (!f.on) continue; const d = f.s - g.s; if (d < 4) continue; if (d > 22) break; if (!best || Math.abs(f.x - g.x) < Math.abs(best.x - g.x)) best = f; }
@@ -19,7 +22,11 @@ const BOT = `(async () => {
     if (g.gas >= 50 && (g.s < g.POT0 - 200 || g.s > g.POT1)) g.doDash();
     g.update(dt); }
   let k = 0; while (g.st !== 'done' && k < 4000) { if (g.st === 'push' && k % 5 === 0) g.tapPush(); g.update(dt); k++; }
-  return JSON.stringify({ st: g.st, eaten: g.eaten, total: g.total, sections: g.sections, pot: g.potStats, sorted: g.foods.every((f,i,a) => !i || a[i-1].s <= f.s) });
+  return JSON.stringify({ st: g.st, eaten: g.eaten, total: g.total, sections: g.sections, pot: g.potStats,
+    length: g.POT1-g.POT0, duration: potFrames*dt, minGap,
+    pads: g.pads.length, types: [...new Set(g.pads.map(p => p.kind))].sort(),
+    arcs: g.pads.every(p => p.arc.length === 4 && p.arc[2].y > p.arc[1].y && p.arc[1].y > p.arc[0].y && p.arc[2].y > p.arc[3].y),
+    sorted: g.foods.every((f,i,a) => !i || a[i-1].s <= f.s) });
 })()`;
 run(async ({ evaluate, check }) => {
   const r = JSON.parse(await evaluate(BOT));
@@ -30,7 +37,13 @@ run(async ({ evaluate, check }) => {
     check(s[0] >= s[1] * 0.2, `${name}吃到 ${s[0]} / ${s[1]}（至少要兩成）`);
   }
   check(r.sorted, '食物依距離排列');
-  check(r.pot.landings >= 2, '踩中浮料 ' + r.pot.landings + ' 次');
+  check(r.length === 336 && r.pads === 24, '大火鍋 336 公尺、24 個落腳點');
+  check(r.duration >= 15 && r.duration <= 20, '大火鍋跑了 ' + r.duration.toFixed(1) + ' 秒');
+  check(r.types.join() === 'ball,egg,rice,tofu', '貢丸、蛋餃、米血、豆腐都有出現');
+  check(r.arcs && r.sections.hotpot[1] === 96, '每跳四份弧線食物，合計 96 份');
+  check(r.pot.landings >= 12 && r.pot.bestStreak >= 3,
+    `踩中 ${r.pot.landings} 次，最多連踩 ${r.pot.bestStreak} 次`);
+  check(r.minGap >= 1.799, '全程跑步維持橫向間距');
   const miss = JSON.parse(await evaluate(`(() => {
     const g = __game; g.reset(true); g.steer(-2.9);
     for(let i=0; i<9000 && g.s<=g.POT1; i++) g.update(1/60);
