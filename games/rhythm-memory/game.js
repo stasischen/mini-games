@@ -540,6 +540,10 @@ function finish() {
   const clean = G.served ? 1 - (s.ask + s.wrong + s.lost * 2) / (G.served + s.lost) : 0, gr = !G.win && !D.hell ? '丁' : clean > .9 ? '甲' : clean > .65 ? '乙' : '丙'; if (G.win) { for (const id in G.last) if (G.last[id].length) SV.yest[id] = G.last[id]; if (SV.day < 6 && G.d === SV.day) { SV.day++; } if (!SV.grade[G.d] || '甲乙丙丁'.indexOf(gr) < '甲乙丙丁'.indexOf(SV.grade[G.d])) SV.grade[G.d] = gr; }
   const news = REG_IDS.filter(id => aff(id) >= 10 && !SV.sec[id]); for (const id of news) SV.sec[id] = 1; const tt = TITLES.find(q => q[2](s)); const rv = []; for (const id of shuffle(Object.keys(G.seen))) { if (s.asked[id]) rv.unshift({ id, s: REGS[id].bad, bad: 1 }); else if (s.good[id]) rv.push({ id, s: REGS[id].good }); } const g1 = rv.filter(q => !q.bad), b1 = rv.filter(q => q.bad);
   R = { d: G.d, win: G.win, hell: D.hell, money: G.money, nb, pb, gr, title: tt, rv: [...b1.slice(0, 1), ...g1].slice(0, 2), foods: G.foods, served: G.served, s, t: 0, best: G.best, time: G.t, news, line: pick(G.win ? WINL : LOSEL) }; SV.save(); mode = 'result'; if (!G.win) sfx('lose'); A.play(SONGS.title);
+  try {
+    const board = ['main', 'tue', 'wed', 'thu', 'fri', 'sat', 'hell'][G.d];
+    window.GameCabinet?.submit('rhythm-memory', D.hell ? Math.floor(R.time) : R.money, { board });
+  } catch {}
 }
 
 // ---------- 畫面 ----------

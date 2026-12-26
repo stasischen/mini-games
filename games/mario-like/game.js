@@ -650,6 +650,9 @@ function finish(home) {
   const no = !home ? pick(['我就知道。早就叫你收了。', '叫你收衣服，不是叫你洗澡。', '衣服溼了可以再洗，你溼了自己吹。', '講了三次你都說等一下。']) : !win ? pick(['才這幾件？剩下的是留給雨洗喔。', '你是去收衣服還是去散步？', '你阿公沒有內褲穿了。']) : G.hits === 0 ? '今天怎麼這麼乖，是不是要錢？' : pick(['早就叫你收了，不是很快嗎。', '收是收了，你有沒有順便摺？', '有乾就好。下次早一點。', '隔壁阿姨說看到你，跑得很快。']);
   const fitN = [0, 1, 2, 3].filter(i => [0, 1, 2, 3].every(j => SV.spec[SPEC[i * 4 + j].n]) && !SV['f' + i]); for (const i of fitN) SV['f' + i] = 1;
   SV.save(); R = { win, home, dry, wet, m, rec, unlock, ti, nt, no, t: 0, sc, si: G.si, need: st.need, aunts: G.aunts, miss: G.miss, falls: G.falls, sock: pick(SOCK), ps: pick(['冰箱有綠豆湯。', '桌上有切好的水果。', '電鍋裡面有滷肉。', '晚上吃火鍋，早點回來。', '擦乾再睡。']), got: G.got.slice(), fit: fitN.length ? fitN[0] + 1 : 0, sec: Math.floor(G.t) }; mode = 'result'; sfx('note'); if (win) sfx('cheer');
+  try {
+    if (home || st.loop) window.GameCabinet?.submit('mario-like', sc, { board: G.si === 0 ? 'main' : st.id });
+  } catch {}
 }
 
 // ---------- 畫面 ----------

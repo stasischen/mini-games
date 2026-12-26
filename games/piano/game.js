@@ -521,6 +521,14 @@ function finish(win) {
   const L = S.L, n = S.p + S.g + S.miss, key = L.id + (L.hell ? '' : S.diff), t = Math.max(0, S.t), r = { li: S.li, diff: S.diff, win, hell: L.hell, t, prog: L.hell ? 0 : t / S.end, acc: accOf(), pf: n ? S.p / n : 0, p: S.p, g: S.g, miss: S.miss, ghost: S.ghost, cry: S.cry, drop: S.drop, maxc: S.maxc, hp: S.hp, fev: S.fev, off: S.offN > 12 ? S.offs / S.offN : 0, db: dB(), join: Math.max(4, 4 + Math.min(44, Math.round(S.maxc * .9))), at: clock, no: Math.floor(rnd(100, 999)), right: S.right };
   r.star = L.hell ? (t >= 120 ? 3 : t >= 70 ? 2 : t >= 35 ? 1 : 0) : win ? 1 + (r.acc >= .78) + (r.acc >= .92) : 0; r.rank = TITLES.find(q => q.f(r)).n; r.newT = SV.ttl[r.rank] ? 0 : 1; SV.ttl[r.rank] = 1; const v = L.hell ? t : win ? r.db : 0; r.rec = v > (SV.best[key] || 0) && v > 0; if (r.rec) SV.best[key] = +v.toFixed(1); SV.star[key] = Math.max(SV.star[key] || 0, r.star); if (win && S.li === SV.open && SV.open < 5) { SV.open++; r.open = TRACKS[SV.open].n; }
   r.say = pick(L.hell ? DOC.hell : !win ? DOC.fail : r.star === 3 ? DOC.good : DOC.win); r.slip = shuffle(DOC.slip[L.id].slice()).slice(0, 2); SV.save(); R = r; mode = 'result'; paused = false; FX.p = []; FX.f = []; sfx('paper');
+  try {
+    if (L.hell || win) {
+      const board = L.hell ? 'hell' : r.li === 0 && r.diff === 1 ? 'main' : L.id + '-' + ['easy', 'normal', 'hard'][r.diff];
+      // seconds 以百分位儲存，搭配單位顯示一位小數。先按結算畫面取位。
+      const score = Math.round(Number(v.toFixed(1)) * (L.hell ? 10 : 100));
+      window.GameCabinet?.submit('piano', score, { board });
+    }
+  } catch {}
 }
 // ---------- 自由吵：八扇窗，一個音階，可以疊 ----------
 const FQ = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], DO = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do'], FL = 4; let F0 = null;

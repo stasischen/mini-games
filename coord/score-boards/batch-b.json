@@ -1,0 +1,292 @@
+{
+  "ice-cream-stacker": {
+    "main": {
+      "name": "平日下午業績",
+      "min": 0,
+      "max": 200000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "school": {
+      "name": "放學時間業績",
+      "min": 0,
+      "max": 200000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "group": {
+      "name": "團購日業績",
+      "min": 0,
+      "max": 200000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "hell": {
+      "name": "週年慶買一送一業績",
+      "min": 0,
+      "max": 100000000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    }
+  },
+  "mario-like": {
+    "main": {
+      "name": "自己家這排乾衣",
+      "min": 0,
+      "max": 5000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    },
+    "market": {
+      "name": "菜市場上空乾衣",
+      "min": 0,
+      "max": 5000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    },
+    "night": {
+      "name": "夜市屋頂乾衣",
+      "min": 0,
+      "max": 5000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    },
+    "typhoon": {
+      "name": "颱風天距離",
+      "min": 0,
+      "max": 10000000,
+      "higher": true,
+      "unit": "公尺",
+      "format": "integer"
+    }
+  },
+  "rhythm-memory": {
+    "main": {
+      "name": "星期一收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "tue": {
+      "name": "星期二收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "wed": {
+      "name": "星期三收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "thu": {
+      "name": "星期四收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "fri": {
+      "name": "星期五收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "sat": {
+      "name": "星期六收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "hell": {
+      "name": "開學日存活時間",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "",
+      "format": "time"
+    }
+  },
+  "pet-care": {
+    "main": {
+      "name": "平日下午損失",
+      "min": 0,
+      "max": 100000000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "night": {
+      "name": "晚上八點檔損失",
+      "min": 0,
+      "max": 100000000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "ghost": {
+      "name": "中元普渡損失",
+      "min": 0,
+      "max": 100000000,
+      "higher": true,
+      "unit": "",
+      "format": "money"
+    },
+    "hell": {
+      "name": "除夕夜存活時間",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "",
+      "format": "time"
+    }
+  },
+  "piano": {
+    "main": {
+      "name": "給愛麗絲・正常吵",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "elise-easy": {
+      "name": "給愛麗絲・小聲點",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "elise-hard": {
+      "name": "給愛麗絲・吵到報警",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "nakasi-normal": {
+      "name": "夜市那卡西・正常吵",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "nakasi-easy": {
+      "name": "夜市那卡西・小聲點",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "nakasi-hard": {
+      "name": "夜市那卡西・吵到報警",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "crossing-normal": {
+      "name": "平交道進行曲・正常吵",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "crossing-easy": {
+      "name": "平交道進行曲・小聲點",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "crossing-hard": {
+      "name": "平交道進行曲・吵到報警",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "rain-normal": {
+      "name": "午後收衫歌・正常吵",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "rain-easy": {
+      "name": "午後收衫歌・小聲點",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "rain-hard": {
+      "name": "午後收衫歌・吵到報警",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "piano-normal": {
+      "name": "練到第一百遍・正常吵",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "piano-easy": {
+      "name": "練到第一百遍・小聲點",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "piano-hard": {
+      "name": "練到第一百遍・吵到報警",
+      "min": 4000,
+      "max": 13000,
+      "higher": true,
+      "unit": "分貝",
+      "format": "seconds"
+    },
+    "hell": {
+      "name": "里長廣播存活時間",
+      "min": 0,
+      "max": 10000000,
+      "higher": true,
+      "unit": "",
+      "format": "tenths"
+    }
+  }
+}
