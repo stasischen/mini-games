@@ -64,6 +64,8 @@ THE SOFTWARE.
   #banner.on { transform: none; }
   #banner b { display: block; font-size: 24px; line-height: 1.15; } #banner span { font-size: 13px; }
   #pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, 0) scale(0); background: #fff; border: 3px solid #2a1410; border-radius: 14px; padding: 4px 14px; font-size: 17px; white-space: nowrap; }
+  #hud.hot #pop { top: auto; bottom: 14%; }
+  @media (orientation: landscape) { #hud.hot #pop { bottom: 4%; } }
   #pop.on { animation: pop .9s both; }
   #gsay { position: absolute; left: 72%; bottom: 150px; transform: translate(-50%, 0) scale(0); background: #fff; border: 3px solid #2a1410; border-radius: 16px 16px 16px 4px; padding: 5px 13px; font-size: 16px; white-space: nowrap; color: #c8102e; }
   #gsay.on { animation: pop 1.9s both; }
@@ -1036,7 +1038,7 @@ function place(dt) {
   else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : s < SPACE0 ? Math.min(s - PIPE1, SPACE0 - s) / 12 : (s - POT1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
   const potCut = mode !== wasPipe && (hot || wasPipe === 4);
   const pipeCut = mode !== wasPipe && (pipe || wasPipe === 1);
-  if (mode !== wasPipe) { const from = wasPipe; wasPipe = mode; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  if (mode !== wasPipe) { $('hud').classList.toggle('hot',hot); const from = wasPipe; wasPipe = mode; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     S.background = pipe ? pipeBg : space ? spaceBg : night || hot ? dusk : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : space ? '#140a30' : hot ? '#ffb576' : night ? '#924767' : FOG); S.fog.near = pipe ? 40 : space ? 70 : hot ? 42 : 46; S.fog.far = pipe ? 200 : space ? 330 : hot ? 110 : 250; sun.intensity = pipe ? 0 : space ? 3.4 : night ? .68 : 4.2; S.environmentIntensity = night ? .14 : .35; hemi.color.set(night ? 0x999bff : 0xdfeaff); hemi.intensity = pipe ? 1.5 : space ? 1.25 : 1.0;
     if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
     else if (run && from===4) pop('跳出鍋啦！');
