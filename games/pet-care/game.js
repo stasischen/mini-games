@@ -765,6 +765,10 @@ function finish() {
   const st = G.st, si = G.si, loss = Math.round(G.loss), win = st.hell ? G.t > 90 : loss >= st.goal; R = { si, win, caught: G.end === 'caught', loss, t: G.t, stars: st.hell ? (G.t > 60) + (G.t > 100) + (G.t > 150) : win ? 1 + (loss >= st.goal * 1.25) + (loss >= st.goal * 1.5) : 0, k: 0 };
   const val = st.hell ? Math.round(G.t) : loss; R.best = Math.max(SV.best[si] || 0, val); R.rec = val > (SV.best[si] || 0) && val > 0; SV.best[si] = R.best; SV.star[si] = Math.max(SV.star[si] || 0, R.stars); if (win && !st.hell && SV.stage < si + 1) { SV.stage = si + 1; R.unlock = STAGES[si + 1].n; } const t0 = SV.total; SV.total += loss; R.cat = CATS.find(c => c.need > t0 && c.need <= SV.total); const rk = RANKS.find(r => r[3](R, G)); R.rank = rk; R.rnew = !SV.ranks[rk[0]]; SV.ranks[rk[0]] = 1;
   const w = R.caught ? pick(WHO.caught) : G.n.taboo ? '好兄弟' : G.n.ag ? pick(WHO.agong) : G.n.dark && Math.random() < .5 ? '停電' : G.n.bang && Math.random() < .5 ? '鞭炮' : pick(WHO.ok); R.who = tx(w); R.note = pick(R.caught ? NOTE.caught : win ? NOTE.win : NOTE.lose); const m = {}; for (const [id, v] of G.log) { m[id] = m[id] || { id, n: 0, v: 0 }; m[id].n++; m[id].v += v; } R.rows = Object.values(m).sort((a, b) => b.v - a.v); SV.save(); mode = 'result'; sfx(win ? 'win' : 'lose'); music(null);
+  try {
+    const board = ['main', 'lv2', 'lv3', 'hell'][si];
+    window.GameCabinet?.submit('pet-care', st.hell ? Math.floor(R.t) : R.loss, { board });
+  } catch {}
 }
 
 // ---------- 畫面 ----------

@@ -66,6 +66,7 @@
   const money = (n) => Math.round(n).toLocaleString('en-US');
   function result() {
     state = 'result'; hush(); show('hud', false); show('result', true); const g = G.GRADES[sim.grade()], k = 'fish-' + opt.level, b = store.get(k, 0), f = sim.fishes, rec = f > b; if (rec) store.set(k, f);
+    try { window.GameCabinet?.submit('giant-cat', f, { board: opt.level === 'normal' ? 'main' : opt.level }); } catch {}
     $('rg').textContent = g.n; $('rp').textContent = g.p; const L = [['里長立牌', (sim.bill['里長立牌'] || 0) + ' 張'], ['大水塔', (sim.bill['大水塔'] || 0) + ' 座'], ['一招最多撞倒', sim.best + ' 個'], ['最愛用', MN[G.MOVES.slice().sort((a, b) => (sim.uses[b] || 0) - (sim.uses[a] || 0))[0]]]]; if (sim.tries) L.push(['重來', sim.tries + ' 次']); L.push(['修理費', money(sim.cost) + ' 萬']);
     $('rd').innerHTML = L.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('') + `<dt class="sum">小魚乾${rec && b ? '，新紀錄' : ''}</dt><dd class="sum">${f} / ${G.STAGES.length * 3}</dd>`; au.play('ding', 0.7);
   }

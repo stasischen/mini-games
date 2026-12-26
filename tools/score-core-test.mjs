@@ -1,3 +1,5 @@
+import { configure } from './score-config.mjs';
+import { guard, markMock, disabledSource } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-core-test.mjs
 import { chromium } from 'playwright';
@@ -14,7 +16,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'score-core-')), db = join(tmp,'scores.db
 const server = process.env.SCORE_SERVER || join(homedir(),'Dev/ops/games-site-social-20261226/work/api/server.py');
 const source=readFileSync(new URL('../score-client.js',import.meta.url),'utf8');
 assert.match(source,/const ENABLED = true;/);
-const disabledSource=source.replace('const ENABLED = true;', 'const ENABLED = false;');
+
 const published='https://stasischen.github.io', publicRoot=published+'/mini-games/';
 const official='https://microphonetw.duckdns.org/games/api/score';
 const games = ['dog-run','garbage-truck','dinosaur-judge'];
@@ -133,7 +135,7 @@ async function again(p,slug) {
 }
 
 const rows=slug=>JSON.parse(execFileSync('sqlite3',['-json',db,
-  `SELECT score FROM scores WHERE slug='${slug}' ORDER BY id`],{encoding:'utf8'})||'[]').map(r=>r.score);
+  `SELECT board,score FROM scores WHERE slug='${slug}' ORDER BY id`],{encoding:'utf8'})||'[]').map(r=>{assert.equal(r.board,'main');return r.score});
 let browser,web,backend,api;
 // 保留真實頁面來源，僅以本機程式和攔截回應測試，不連外。
 async function overrides() {
@@ -148,6 +150,7 @@ async function overrides() {
   for(const [origin,value,allowed] of cases) {
     for(const enabled of allowed ? [false] : [false,true]) {
       const page=await browser.newPage({serviceWorkers:'block'});
+      await guard(page.context());
       const base=origin+'/mini-games/', requests=[], errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(v=>{window.__CABINET_TEST_API__=v},value);
@@ -157,6 +160,7 @@ async function overrides() {
           body:'<!doctype html><meta charset="utf-8"><body><script src="score-client.js"></script>'});
         if(req.url()===base+'score-client.js') return route.fulfill({contentType:'text/javascript',
           body:enabled ? source : disabledSource});
+        markMock(req);
         requests.push([req.method(),req.url()]);
         return route.fulfill({json:{week:1},headers:{'Access-Control-Allow-Origin':'*'}});
       });
@@ -186,6 +190,7 @@ async function open(slug,mode) {
   const root=live ? publicRoot : web.url+'/';
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
     serviceWorkers:mode==='off'?'allow':'block'});
+  await guard(ctx);
   const p=await ctx.newPage();
   p.setDefaultTimeout(45000);
   const errors=[],posts=[], intercepted=[], mock={reply:'skip'};
@@ -219,6 +224,7 @@ async function open(slug,mode) {
   });
   if(live) await ctx.route('https://microphonetw.duckdns.org/games/api/**',route=>{
     const req=route.request();
+    markMock(req);
     intercepted.push([req.method(),req.url(),req.postData()]);
     if(mock.reply==='timeout') { mock.held=route; return; }
     const headers={'Access-Control-Allow-Origin':published};
@@ -354,12 +360,13 @@ try {
   web=await serve(['-m','http.server','','--bind','127.0.0.1']);
   const copy=join(tmp,'api');
   cpSync(dirname(server),copy,{recursive:true});
+  configure(join(copy,'games.json'),games);
   backend=await serve([join(copy,basename(server))],{ALLOWED_ORIGINS:web.url,DB_PATH:db});
   api=backend.url+'/games/api/';
   // Mac 上使用 Metal，避免三款 3D 遊戲和其他測試爭用 CPU 繪圖。
   const args=process.platform==='darwin' ? ['--enable-gpu','--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
   // 即使攔截設定退化，也不解析任何外站主機。
-  args.push('--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1');
+  args.push('--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1');
   browser=await chromium.launch({args});
   await overrides();
   for(const slug of selected) {

@@ -474,7 +474,7 @@ const gotN = () => Object.keys(SV.got).length, line1 = (a, b) => pick(Array.isAr
 const cw = () => 352 / G.L.cols, ch = () => (Y.gb - Y.g) / G.rows, slotXY = i => [19 + (i % G.L.cols + .5) * cw(), Y.g + ((i / G.L.cols | 0) + .5) * ch()];
 
 function newRun(li) {
-  const L = LEVELS[li]; G = { li, L, b: L.boss === undefined ? li : L.boss, rows: L.rows, r: -1, coin: L.coin, score: 0, time: 0, cells: [], ph: 'intro', pt: 0, q: [], mv: null, st: null, stolen: 0, hidT: 0, H: [], say: null, kid: [null, null], ks: [{ m: 'ok', t: 0 }, { m: 'ok', t: 0 }], lolly: [1, 0], tip: [], chain: 0, last: null, press: null, cam: null, camY: 0, dark: 0, block: null, rot: 0, imp: 0, impW: 0, wig: 0, mood: 'smug', moodT: 0, spent: 0, poke: 0, blank: 0, bust: 0, search: 0, wrong: 0, set: 0, bite: 0, oar: 0, dodge: 0, lied: 0, hit: 0, first: 0, loot: [], shots: [], wet: 0, over: 0, cardT: 0, newN: 0, cur: 0, curOn: 0, ban: null, wrongT: 0, gt: 0, bail: 0, rh: 0, wigF: 0, jseq: shuffle(JK.slice()) };
+  const L = LEVELS[li]; G = { li, L, tutorial: li === 0 && !SV.tut.steal, b: L.boss === undefined ? li : L.boss, rows: L.rows, r: -1, coin: L.coin, score: 0, time: 0, cells: [], ph: 'intro', pt: 0, q: [], mv: null, st: null, stolen: 0, hidT: 0, H: [], say: null, kid: [null, null], ks: [{ m: 'ok', t: 0 }, { m: 'ok', t: 0 }], lolly: [1, 0], tip: [], chain: 0, last: null, press: null, cam: null, camY: 0, dark: 0, block: null, rot: 0, imp: 0, impW: 0, wig: 0, mood: 'smug', moodT: 0, spent: 0, poke: 0, blank: 0, bust: 0, search: 0, wrong: 0, set: 0, bite: 0, oar: 0, dodge: 0, lied: 0, hit: 0, first: 0, loot: [], shots: [], wet: 0, over: 0, cardT: 0, newN: 0, cur: 0, curOn: 0, ban: null, wrongT: 0, gt: 0, bail: 0, rh: 0, wigF: 0, jseq: shuffle(JK.slice()) };
   for (let k = 0; k < 4; k++) G.H.push({ x: 0, y: 0, pose: 'open', on: k < 2 || li > 1 }); FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; mode = 'play'; SV.lv = li; heat = 0; nextRound(1); for (const h of G.H) h.x = undefined; hands(1);
 }
 const bsay = (s, t = 2.1) => { G.say = { s, t, T: t }; sfx('boss' + G.b); }, ksay = (k, s, t = 1.9) => { G.kid[k] = { s, t, T: t }; sfx('kid', k ? 1.2 : 1); }, mood = (m, t = 1.4) => { G.mood = m; G.moodT = t; }, banner = (s, sub = '', c = '#ffd21f', t = 1.5) => { G.ban = { s, sub, c, t, T: t }; };
@@ -609,6 +609,9 @@ function finish(win) {
   const id = G.L.id; G.left = Math.max(0, G.coin); if (win) G.score += G.left * 20; R = { win, li: G.li, hell: G.L.hell, round: G.r + (win ? 0 : 0), score: G.score, left: win ? G.left : 0, spent: G.spent, loot: G.loot, no: SV.runs + 1 }; for (const k of ['poke', 'blank', 'bust', 'search', 'wrong', 'set', 'bite', 'oar', 'dodge', 'lied', 'hit', 'first', 'newN']) R[k] = G[k];
   R.rec = G.score > (SV.best[id] || 0) && G.score > 0; R.medal = G.L.hell ? (R.round >= 12 ? 3 : R.round >= 7 ? 2 : R.round >= 3 ? 1 : 0) : !win ? 0 : G.left >= 9 ? 3 : G.left >= 5 ? 2 : 1; if (R.rec) SV.best[id] = G.score; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (G.L.hell) SV.far = Math.max(SV.far || 0, R.round); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rank = RANKS.find(q => q[1](R))[0]; R.teach = pick(R.wrong >= 3 ? TEACH.wrong : R.hell ? (Math.random() < .5 ? TEACH.hell : TEACH.lose) : win ? TEACH.win : TEACH.lose); R.par = pick(PARENT); R.at = clock; R.jack = G.jack; mode = 'result'; hot(0); sfx(win ? 'win' : 'paper');
+  try {
+    if (!G.tutorial && R.score > 0) window.GameCabinet?.submit('memory-flip', R.score, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+  } catch {}
 }
 const L_red = () => G.L.red === undefined ? 2 : G.L.red;
 

@@ -11,10 +11,18 @@
   // ── 開一場
   function attract() { state = 'title'; o.over = o.wait = false; o.tut = null; sim = new G.Sim(o.venue, 'normal', (rnd() * 1e6) | 0, { auto: { bite: 1, care: 1.2, react: 0.12, greed: 1 }, time: 110 }); while (sim.t < 24) sim.step(STEP); sim.ev = []; view.setSim(sim); view.mode = 'title'; view.calm = o.calm; hud.t = 0; hud.toast = []; hud.fly = []; hud.bub = []; acc = 0; ts = 1; slow = 0; pace.skip = 40; tell('辦桌搶地盤。選場地和難度，按開桌。'); }
   function start() {
-    const learn = o.venue === 0 && !o.taught; sim = new G.Sim(o.venue, o.level, (rnd() * 1e6) | 0, learn ? { free: true, shy: true } : {}); view.setSim(sim); view.mode = 'play'; view.k = 0; view.wide = 13; view.calm = o.calm; state = 'play'; o.over = false; o.wait = true; o.tut = learn ? { k: 'go', t: 0, hand: true } : null; stats = { big: 0 }; res = null; ptr = null; o.stick = null; acc = 0; ts = 1; slow = 0; sayT = 3; sec = 99; hud.toast = []; hud.fly = []; hud.bub = []; hud.rows = []; hud.num = hud.numV = 0; hud.edge = 0; pace.skip = 40; tell(learn ? G.TUT.go.join('，') : '開桌囉，拖一下開始跑');
+    const learn = o.venue === 0 && !o.taught; sim = new G.Sim(o.venue, o.level, (rnd() * 1e6) | 0, learn ? { tutorial: true, free: true, shy: true } : {}); view.setSim(sim); view.mode = 'play'; view.k = 0; view.wide = 13; view.calm = o.calm; state = 'play'; o.over = false; o.wait = true; o.tut = learn ? { k: 'go', t: 0, hand: true } : null; stats = { big: 0 }; res = null; ptr = null; o.stick = null; acc = 0; ts = 1; slow = 0; sayT = 3; sec = 99; hud.toast = []; hud.fly = []; hud.bub = []; hud.rows = []; hud.num = hud.numV = 0; hud.edge = 0; pace.skip = 40; tell(learn ? G.TUT.go.join('，') : '開桌囉，拖一下開始跑');
   }
   const pause = (on) => { if (on && state === 'play') { state = 'pause'; pt = 0; drop(); tell('暫停'); } else if (!on && state === 'pause') { state = 'play'; last = 0; } };
-  function finish() { const R = sim.rank(), id = sim.v.id + o.level, b = o.best[id], n = sim.tables[1], rank = sim.done.rank, fresh = !b || rank < b.rank || (rank === b.rank && n > b.n); res = { rank, n, full: sim.done.full, rows: R.map((r) => ({ name: r.F.name, n: sim.tables[r.id], c: r.F.c, me: !r.j })), big: stats.big, kills: sim.me.kills, falls: sim.me.falls, fresh: fresh && !!b }; if (fresh) { o.best[id] = { rank, n }; store.set('best', o.best); } tell(`時間到。第${rank}名，${n}桌。按再來一場，或換場地。`); }
+  function finish() { const R = sim.rank(), id = sim.v.id + o.level, b = o.best[id], n = sim.tables[1], rank = sim.done.rank, fresh = !b || rank < b.rank || (rank === b.rank && n > b.n); res = { rank, n, full: sim.done.full, rows: R.map((r) => ({ name: r.F.name, n: sim.tables[r.id], c: r.F.c, me: !r.j })), big: stats.big, kills: sim.me.kills, falls: sim.me.falls, fresh: fresh && !!b }; if (fresh) { o.best[id] = { rank, n }; store.set('best', o.best); }
+    // 教學提示和不限時狀態會在局中清除，送榜只看開局時的規則。
+    if (!sim.o.tutorial) try {
+      const level = 'lv' + (o.venue + 1);
+      const board = o.level === 'normal' ? (o.venue ? level : 'main') : level + '-' + o.level;
+      window.GameCabinet?.submit('banquet-turf', n, { board });
+    } catch {}
+    tell(`時間到。第${rank}名，${n}桌。按再來一場，或換場地。`);
+  }
 
   // ── 手指：按下去的地方就是搖桿中心，往哪拖就往哪跑；放開會一直往前
   function drop() { ptr = null; o.stick = null; }
@@ -27,7 +35,7 @@
   // 手指有很多種用法：拖、甩一下就放、點一下、按著不動。每一種都要會跑，不能只認「拖」
   const pt2 = (e) => { let r = null; try { r = cv.getBoundingClientRect(); } catch (x) {} return r && r.width > 1 && r.height > 1 ? { x: ((e.clientX - r.left) * hud.w) / r.width, y: ((e.clientY - r.top) * hud.h) / r.height } : { x: e.clientX, y: e.clientY }; };
   const toward = (x, y) => { if (state !== 'play' || o.over || !sim) return; const p = view.project(view.me.x, 0.8, view.me.z), dx = x - p.x, dy = y - p.y; if (Math.hypot(dx, dy) < 26 * hud.u) return; sim.me.want = Math.atan2(dy, dx); go(); };
-  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button) return; au && au.unlock(); if (state === 'load' || state === 'dead') return; const q = pt2(e), id = hud.hit(q.x, q.y, 0); if (id) { hud.press = id; hud.pid = e.pointerId; return; } if (state === 'play' && !o.over && (!ptr || e.isPrimary !== false)) { ptr = { id: e.pointerId, ox: q.x, oy: q.y, x: q.x, y: q.y, t: performance.now(), far: false }; o.stick = ptr; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } });
+  addEventListener('pointerdown', (e) => { if (e.target.closest?.('[data-game]')) return; if (e.pointerType === 'mouse' && e.button) return; au && au.unlock(); if (state === 'load' || state === 'dead') return; const q = pt2(e), id = hud.hit(q.x, q.y, 0); if (id) { hud.press = id; hud.pid = e.pointerId; return; } if (state === 'play' && !o.over && (!ptr || e.isPrimary !== false)) { ptr = { id: e.pointerId, ox: q.x, oy: q.y, x: q.x, y: q.y, t: performance.now(), far: false }; o.stick = ptr; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } });
   addEventListener('pointermove', (e) => { if (!hud) return; const q = pt2(e); if (hud.press && e.pointerId === hud.pid && hud.hit(q.x, q.y, 14 * hud.u, hud.press) !== hud.press) hud.press = null; if (!ptr || e.pointerId !== ptr.id) return; ptr.x = q.x; ptr.y = q.y; const dx = ptr.x - ptr.ox, dy = ptr.y - ptr.oy, d = Math.hypot(dx, dy), m = 62 * hud.u; if (d > 7) { ptr.far = true; sim.me.want = Math.atan2(dy, dx); go(); } if (d > m) { ptr.ox += (dx / d) * (d - m); ptr.oy += (dy / d) * (d - m); } });
   const up = (e) => { if (hud && hud.press && e.pointerId === hud.pid) { const q = pt2(e), id = hud.press; hud.press = null; if (e.type === 'pointerup' && hud.hit(q.x, q.y, 14 * hud.u, id) === id) { au.unlock(); act(id); } } if (ptr && e.pointerId === ptr.id) { if (e.type === 'pointerup' && !ptr.far) toward(ptr.x, ptr.y); drop(); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);

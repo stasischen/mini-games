@@ -574,7 +574,15 @@ function finish(win) {
   const st = G.st, c = st.cg, rn = win ? runners() : 0, n = bed() + rn, p = price(), left = st.T - G.gt, km = (G.tr.x - G.dist0) / 4000; const egg = G.C.filter(o => o.k === 'egg' && o.st === 'bed').length; let gross = Math.round(n * c.val * (win ? p : .35)); if (st.hell) gross = Math.round(km * 520);
   const L = []; if (rn) L.push([`自己跑進市場的雞 ${rn} 隻`, 0]); if (egg && win) L.push(['現下的蛋 ' + egg + ' 顆', egg * 45]); if (st.id === 'gon' && win) L.push(['阿公給的紅包', Math.round(G.pat * 6)]); if (st.id === 'fst' && win) L.push(['湯還有 ' + Math.round(G.soup) + '%', Math.round(G.soup * 7)]); if (G.ktv) L.push(['音響點歌金', G.ktv]); if (G.bon) L.push(['飛車表演費', G.bon]); const km10 = Math.max(1, Math.round(km * 10)); L.push(['油錢', -(40 + km10 * 6)]); if (G.fine) L.push(['臨檢沒停', -G.fine]); if (G.corn) L.push(['玉米', -G.corn]); if (G.horns >= 4) L.push(['賠隔壁的雞（被叭醒）', -Math.min(300, G.horns * 12)]); if (G.bl) L.push(['香油錢', -G.bl * 20]); if (G.flips) L.push(['阿伯扶車，一人一瓶涼水', -G.flips * 75]);
   const net = Math.max(win ? 60 : 30, gross + L.reduce((a, b) => a + b[1], 0)); R = { win: win || st.hell && km >= 3, si: G.si, hell: st.hell, why: win ? '' : G.why, n, N: G.N, lost: G.lost, left, p, km, gross, L, net, air: G.air, flips: G.flips, beats: G.beats, stolen: G.stolen, dogs: G.dogs, bless: G.bl, horns: G.horns, fine: G.fine, t: 0, kg: n * c.kg, gt: G.gt };
+  // 倒車退到起點後方時，巡行里程以零計，保留原本的收入與存檔算法。
+  if (st.hell) R.km = Math.max(0, km);
   const rk = RANKS.find(q => q[3](R)); R.rk = rk[0]; R.ttl = rk[1]; R.newT = !SV.ttl[rk[0]]; SV.ttl[rk[0]] = 1; const key = st.id, b = SV.best[key]; const sc = st.hell ? Math.round(km * 100) / 100 : net; R.rec = (win || st.hell) && (b === undefined || sc > b); if (R.rec) SV.best[key] = sc; if (win && !st.hell && SV.open < G.si + 1) { SV.open = Math.min(5, G.si + 1); R.unlock = 1; } SV.cash += net; SV.tut = 1; R.cm = pick1(win ? n >= G.N ? COMMENT.full : COMMENT.win : st.hell ? COMMENT.hell : COMMENT[G.why] || COMMENT.lose); SV.save(); mode = 'result';
+  try {
+    if (win || st.hell) {
+      const score = st.hell ? Math.round(Number(R.km.toFixed(2)) * 1000) : net;
+      window.GameCabinet?.submit('neon-racer', score, { board: ['main', 'lv2', 'lv3', 'lv4', 'lv5', 'hell'][G.si] });
+    }
+  } catch {}
 }
 // ---------- 掉在地上的、會跑回來的 ----------
 function goods(dt) {

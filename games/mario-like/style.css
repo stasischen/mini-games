@@ -4,3 +4,7 @@
 html,body{height:100%;margin:0;background:#5a4a7a;overflow:hidden;overscroll-behavior:none}
 body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none;outline:none}
+/* 寬螢幕把暱稱表單留在結算單右邊。 */
+@media (min-aspect-ratio: 2/1) and (min-width: 800px){
+  body > [data-game]{max-width:calc(50vw - 31vh - 12px)}
+}

@@ -20,7 +20,9 @@ canvas{display:block;touch-action:none;outline:none}
 #portal[hidden],#turn[hidden]{display:none}
 #turn{display:none;position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));top:50%;white-space:nowrap;padding:10px 12px;transform:translateY(-50%);border:3px solid #10222b;border-radius:16px;background:#ffd35a;color:#10222b;font:900 16px/1.45 NightShift,sans-serif;text-align:center}
 @media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{display:block}}
+@media (orientation:landscape){[data-game="night-shift"]{max-width:min(48vw,max(280px,50vw - 31vh - 12px))}}
 </style>
+<script defer src="../../score-client.js"></script>
 </head>
 <body>
 <a id="portal" href="../../">回電動間</a>
@@ -594,7 +596,7 @@ let S, P, E, PR, HZ, PT, POP, SH, UI = [], down = null, hs = 0, slow = 1, slowT 
 const keys = {};
 // 只存在這台手機的收集紀錄；不能存就只記這一次
 const SVK = 'arcade-night-shift';
-const SV = { g: {}, r: {}, runs: 0, clear: 0, hell: 0, ko: 0, max: 0, le: [], lb: '' };
+const SV = { normalKO: 0, hellKO: 0, g: {}, r: {}, runs: 0, clear: 0, hell: 0, ko: 0, max: 0, le: [], lb: '' };
 // 改名前的紀錄（四個字母開頭）搬過來一次，之後只用新名字
 try { if (localStorage.getItem(SVK) === null) { const o = Object.keys(localStorage).find(k => /^[a-z]{4}-night-shift$/.test(k)); if (o) localStorage.setItem(SVK, localStorage.getItem(o)); } } catch (e) { }
 try { const v = JSON.parse(localStorage.getItem(SVK) || 'null'); if (v && typeof v === 'object') for (const k in SV) if (typeof v[k] === typeof SV[k] && v[k] !== null) SV[k] = v[k]; } catch (e) { }
@@ -822,8 +824,14 @@ function updEv(dt) {
 function toFinish() { setMode('finish'); A.music(''); HZ = []; PR = []; P.st = 'idle'; P.chg = 0; P.hold = 0; slowmo(.25, .7); flash = 1; A.sfx('big', .7); E.forEach(q => { if (!q.boss && q.st !== 'splat') { q.hp = 0; launch(q, Math.sign(q.x - S.boss.x) || 1, -.2, 1.1, true); } }); }
 function result() {
   setMode('result'); A.music(''); A.hell = 0; A.sfx('print'); S.rank = rank(); S.pay = payslip(); S.news = pick(NEWS.slice(0, -1).filter(n => n[0](S.st)).slice(0, 5).concat(S.lost ? [] : NEWS.slice(-1)))[1](S.st); if (S.lost) S.news = NEWS.find(n => n[0](S.st))[1](S.st);
-  if (!S.night.run) { S.night.run = 1; SV.runs++; } // 重打還是同一晚，班數只算一次
-  if (!S.lost) { S.first = !SV.clear; SV.clear++; if (S.hell) SV.hell = Math.max(SV.hell, S.hell); } const q = S.st; S.rec = SV.runs > 1 ? [q.ko > SV.ko, q.max > SV.max] : []; SV.ko = Math.max(SV.ko, q.ko); SV.max = Math.max(SV.max, q.max); save();
+  const key = S.hell ? 'hellKO' : 'normalKO';
+  S.newKO = S.st.ko > SV[key];
+  SV[key] = Math.max(SV[key], S.st.ko);
+  if (!S.night.run) {
+    S.night.run = 1; SV.runs++;
+    try { window.GameCabinet?.submit('night-shift', S.st.ko, { board: S.hell ? 'hell' : 'main' }); } catch {}
+  } // 重打還是同一晚，班數只算一次
+  if (!S.lost) { S.first = !SV.clear; SV.clear++; if (S.hell) SV.hell = Math.max(SV.hell, S.hell); } const q = S.st; S.rec = [false, SV.runs > 1 && q.max > SV.max]; SV.ko = Math.max(SV.ko, q.ko); SV.max = Math.max(SV.max, q.max); save();
 }
 function payslip() {
   const q = S.st, r = [['夜班薪水' + (S.hell ? '（地獄加給）' : ''), S.hell ? 1568 + 444 * S.hell : 1568], ['打破商品 ' + q.items + ' 件', -q.broke], ['客訴 ' + S.comp + ' 件', -S.comp * 50]]; if (q.fine) r.push(['稽查罰單 ' + q.fine + ' 張', -q.fine * 600]);
@@ -1262,7 +1270,7 @@ function resultCard() {
   const ph = 118 + f * 26; g.save(); rr(g, x + 14, cy + 11, w - 28, ph, 12); g.fillStyle = BUTTER; g.fill(); g.clip(); rays(g, x + 70, cy + ph * .6, 400, 12, 'rgba(255,255,255,.4)', .1); g.translate(x + 72, cy + ph + 84 + f * 6); g.scale(1.55 + f * .15, 1.55 + f * .15); person(g, CLERK, { t: clock, mood: S.lost ? 'ko' : 'smug', armR: 2.3, armL: .5 }); g.save(); g.translate(20, -74); g.rotate(-.1); ladle(g, .8); g.restore(); g.restore(); rr(g, x + 14, cy + 11, w - 28, ph, 12); ink(g, null, 3);
   const di = S.rank[0].lastIndexOf('的') + 1, ls = di > 2 && di < 7 && S.rank[0].length - di < 7 && S.rank[0].length > 6 ? [S.rank[0].slice(0, di), S.rank[0].slice(di)] : wrap(g, S.rank[0], 27, 178, 900); let ty = cy + 11 + ph / 2 - (ls.length * 32 + 40) / 2 + 27; ls.forEach((l, i) => txt(g, l, x + 146, ty + i * 32, 27, INK)); wrap(g, S.rank[1], 15, 176).forEach((l, i) => txt(g, l, x + 146, ty + ls.length * 32 - 5 + i * 20, 15, INK, { w: 700 })); cy += ph + 11;
   // 大數字
-  const cols = [[q.ko, '位飛出去'], [q.max, '最高連擊'], [q.splat, '個黏螢幕']]; cy += 45 + f * 6; cols.forEach((c, i) => { const cx = x + 14 + (w - 28) * (i + .5) / 3; txt(g, String(c[0]), cx, cy, 42, i ? INK : CORAL, { a: 'center' }); if (S.rec[i]) { const nx = cx + wide(g, String(c[0]), 42) / 2 + 2; box(g, nx, cy - 38, 22, 20, 6, CORAL, 2); txt(g, '新', nx + 11, cy - 22.5, 14, '#fff', { a: 'center' }); } txt(g, c[1], cx, cy + 21, 15, INK, { a: 'center', w: 700 }); }); cy += 33; dash(cy);
+  const cols = [[q.ko, '位飛出去'], [q.max, '最高連擊'], [q.splat, '個黏螢幕'], [S.hell ? SV.hellKO : SV.normalKO, (S.hell ? '地獄' : '普通') + '最佳' + (S.newKO ? '破紀錄' : '')]]; cy += 45 + f * 6; cols.forEach((c, i) => { const cx = x + 14 + (w - 28) * (i + .5) / 4; txt(g, String(c[0]), cx, cy, 36, i ? INK : CORAL, { a: 'center' }); if (S.rec[i]) { const nx = cx + wide(g, String(c[0]), 36) / 2 + 2; box(g, nx, cy - 38, 22, 20, 6, CORAL, 2); txt(g, '新', nx + 11, cy - 22.5, 14, '#fff', { a: 'center' }); } fit(c[1], cx, cy + 21, 15, (w - 28) / 4 - 2, i === 3 && S.newKO ? '#c12d31' : INK, { a: 'center', w: 700 }); }); cy += 33; dash(cy);
   // 飛出去排行
   const top = Object.entries(q.by).sort((a, b) => b[1] - a[1]).slice(0, 4); cy += 9; top.forEach(([id, n], i) => { const cx = x + 14 + (w - 28) * (i + .5) / 4; g.save(); g.beginPath(); g.rect(cx - 45, cy - 9, 90, 66); g.clip(); g.translate(cx, cy + 31); g.scale(.86, .86); head(g, GUESTS[id].look, { t: 1, mood: 'ko' }); g.restore(); fit(GUESTS[id].name, cx, cy + 70, 14, 76, INK, { a: 'center', w: 700 }); box(g, cx + 9, cy + 38, 28, 19, 9, CORAL, 2.2); txt(g, '×' + n, cx + 23, cy + 52.5, 13.5, '#fff', { a: 'center' }); }); cy += 80; dash(cy);
   // 薪資

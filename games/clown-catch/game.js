@@ -577,6 +577,9 @@ function camStep(dt) { const t = topOf().y, want = Math.max(0, t - (Y.base - Y.h
 function finish(win) {
   const id = G.L.id; R = { win, li: G.li, t: G.t, cm: G.maxcm, ate: G.ate, drop: G.drop, got: G.got, fed: G.fed, caught: G.caught, fulls: G.fulls, right: G.right, wrong: G.wrong, chokes: G.chokes, belts: G.beltN, perf: G.perf, maxc: G.maxc, eaten: G.eaten, list: G.list, served: G.served, newDex: G.newDex, end: G.st.length, rec: G.maxcm > (SV.best[id] || 0), rx: pick(RX), left: pick(LEFT), cmt: pick(CMT), at: clock }; R.kg = (2.1 + G.ate * .31 + G.beltN * .8 + G.got * .04).toFixed(1); R.mark = [...MARKS].reverse().find(m => m[0] <= R.cm) || [0, '碗', '']; R.rank = RANKS.find(q => q[1](R))[0];
   R.medal = G.L.hell ? (G.served >= 60 ? 3 : G.served >= 40 ? 2 : G.served >= 22 ? 1 : 0) : !win ? 0 : 1 + (G.maxcm >= G.L.stars[0] ? 1 : 0) + (G.maxcm >= G.L.stars[1] ? 1 : 0); if (R.rec) SV.best[id] = G.maxcm; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save(); mode = 'result'; sfx(win ? 'win' : 'weigh');
+  try {
+    window.GameCabinet?.submit('clown-catch', R.cm, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+  } catch {}
 }
 
 // ---------- 畫面、操作 ----------

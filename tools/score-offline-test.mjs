@@ -1,0 +1,72 @@
+import { guard, localArgs } from './score-network.mjs';
+// Visit each game directly in a fresh profile. Reload its real page without network.
+import { chromium } from 'playwright';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import assert from 'node:assert/strict';
+import { all } from './score-config.mjs';
+
+const tmp=mkdtempSync(join(tmpdir(),'score-offline-'));
+console.log('Evidence',tmp);
+const selected=process.argv.length>2 ? process.argv.slice(2) : Object.keys(all);
+const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','ignore']});
+let browser;
+try {
+  const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit')]);
+  const origin='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1];
+  const args=process.platform==='darwin' ? ['--enable-gpu','--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
+  browser=await chromium.launch({args:[...localArgs,...args]});
+  for (const slug of selected) {
+    assert.ok(Object.hasOwn(all,slug));
+    const url=origin+'/games/'+slug+'/';
+    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    await guard(page.context());
+    const errors=[];
+    page.on('console',m=>{if(m.type()==='error') errors.push(m.location().url+' '+m.text())});
+    page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure().errorText));
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',r=>{
+      if(/^https?:/.test(r.url()) && new URL(r.url()).origin!==origin) errors.push(r.url());
+    });
+    try {
+      await page.goto(url,{waitUntil:'networkidle'});
+      await page.waitForFunction(async()=>{
+        if(!navigator.serviceWorker.controller) return false;
+        const files=[location.href,...performance.getEntriesByType('resource').map(r=>r.name)];
+        for(const file of files) {
+          const u=new URL(file);
+          if(u.origin===location.origin && !(await caches.match(u.origin+u.pathname))) return false;
+        }
+        return !!await caches.match('/score-client.js');
+      });
+      await page.context().setOffline(true);
+      const cached=[];
+      page.on('response',r=>{if(r.fromServiceWorker() && r.ok()) cached.push(new URL(r.url()).pathname)});
+      await page.reload({waitUntil:'networkidle'});
+      assert.equal(page.url(),url);
+      assert.ok(cached.includes(new URL(url).pathname) && cached.includes('/score-client.js'),cached.join(','));
+      await page.waitForFunction(()=>window.GameCabinet?.submit && [...document.querySelectorAll('canvas')]
+        .some(c=>c.clientWidth>0 && c.clientHeight>0 && c.width && c.height));
+      // The canvas can already exist while the 3D loading screen is still up.
+      await page.waitForFunction(game=>{
+        if(game==='banquet-turf') return window.G?.dbg?.state==='title';
+        if(game==='xiaxia-live') return window.G?.ready && G.api.on()==='title';
+        if(game==='giant-cat') return window.G?.api?.on()==='title' && document.querySelector('#load').hidden;
+        if(game==='pigeon-street' || game==='typhoon-delivery') return window.__app?.scr==='title' && document.querySelector('#l').style.display==='none';
+        if(game==='dog-run') return window.__game?.st==='title';
+        if(game==='garbage-truck' || game==='dinosaur-judge') return window.__g?.mode==='title';
+        return true;
+      },slug);
+      await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      await page.screenshot({path:join(tmp,slug+'.png')});
+      assert.deepEqual(errors,[]);
+      console.log('PASS',slug,'offline page + cached client',await page.title());
+    } catch(e) {
+      console.error('FAIL',slug,e,errors);
+      process.exitCode=1;
+    } finally { await page.context().close(); }
+  }
+} finally { server.kill(); await browser?.close(); }

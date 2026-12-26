@@ -499,6 +499,9 @@ function finish(win) {
   const pay = Math.round(G.coins * .22 + (win ? 80 + G.si * 50 : 0)), prize = inv.reduce((a, q) => a + q.m, 0); SV.cash += pay + prize; SV.runs++; save();
   let rk = RANKS[0][1]; for (const q of RANKS) if (score >= q[0]) rk = q[1]; const top = Object.entries(G.dmgBy).sort((a, c) => c[1] - a[1])[0], bad = Object.entries(G.hurtBy).sort((a, c) => c[1] - a[1])[0];
   R = { win, sec, score, rk, rec, unlock, nums, inv, pay, prize, t: 0, lose: pick(LOSE), top: top && top[0], bad: bad && bad[0], si: G.si }; mode = 'result'; sfx(win ? 'win' : 'sad');
+  try {
+    window.GameCabinet?.submit('sea-survivor', s.loop ? sec : G.kills, { board: ({ flat: 'main', roof: 'lv2', home: 'lv3', hell: 'hell' })[s.id] });
+  } catch {}
 }
 
 // ---------- 圖：全部用程式畫 ----------
