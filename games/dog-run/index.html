@@ -723,6 +723,14 @@ const steam=garnish(new THREE.PlaneGeometry(5,8),bas({map:mist,transparent:true,
 const onion=garnish(new THREE.TorusGeometry(.34,.105,5,12),std({color:'#75b934'}),24);
 const chili=garnish(new THREE.ConeGeometry(.38,2.5,8),std({color:'#b00011',roughness:.26}),12);
 const bubble=garnish(new THREE.SphereGeometry(1,9,6),std({color:'#ffae35',roughness:.12}),110);
+// 在鍋邊截斷湯面和配料，讓街道接到出口踏板。
+const potEnd=new THREE.Plane(new THREE.Vector3(0,0,1),POT1);
+for(const mesh of [soup,...sticks,steam,flames,bubble,chili,onion,wall,ring,rim]){
+  const mat=mesh.material;
+  if(!mat.clippingPlanes?.includes(potEnd)) mat.clippingPlanes=[...(mat.clippingPlanes||[]),potEnd];
+}
+const launchBubble=potPiece(new THREE.SphereGeometry(1,24,18),
+  std({color:'#ff9e18',roughness:.12,transparent:true,opacity:.68}),0,-1,-POT1+3);
 const garnishPose=new THREE.Object3D();
 const garnishes=[];
 for(const batch of [onion,chili]) for(let i=0;i<batch.count;i++){
@@ -760,7 +768,10 @@ const wakes=garnish(foamG,foamM,6);
 const boilPose=new THREE.Matrix4();
 let scald=0, landings=0, splashes=0, streak=0, bestStreak=0, eggJump=false;
 function drift(s){
-  exitBoard.visible=exitStep.visible=POT1-s<38;
+  exitBoard.visible=exitStep.visible=POT1-s<70;
+  exitBoard.position.set(-6.9,4.2,-POT1-6);
+  exitBoard.rotation.y=.38;
+  exitBoard.scale.setScalar(.77);
   wall.position.z=rim.position.z=ring.position.z=-s-18;
   for(let i=0;i<flames.count;i++){
     const a=(i-12)*.122;
@@ -901,6 +912,7 @@ function swallow(belly){
   acid.visible=gasCloud.visible=belly;
   acid.scale.y=ease(0,12,d);
   gasCloud.scale.y=ease(0,12,d)*(1-ease(bellyEnd-21,bellyEnd));
+  gasCloud.position.y=-3*(1-gasCloud.scale.y);
   acid.scale.y*=1-ease(bellyEnd-26,bellyEnd);
   if(s>bellyEnd-24 && s<bellyEnd+6){
     const u=ease(bellyEnd-24,bellyEnd+6);
@@ -1404,7 +1416,7 @@ const climates=[
   [bgTex,FOG,46,250,4.2,1], [pipeBg,new THREE.Color('#0a3c4a'),40,200,0,1.5],
   [spaceBg,new THREE.Color('#140a30'),70,330,3.4,1.25],
   [dusk,new THREE.Color('#924767'),46,250,.68,1],
-  [dusk,new THREE.Color('#ffb576'),42,110,4.2,1], [pink,pink,12,64,2.45,1]
+  [dusk,new THREE.Color('#ffb576'),36,74,4.2,1], [pink,pink,12,64,2.45,1]
 ];
 const twilight=new THREE.Color(0x999bff);
 function lightScene(mode){
@@ -1442,7 +1454,7 @@ function place(dt) {
   else if (space) { const e = clamp(Math.min(s - SPACE0, SPACE1 - s) / 60, 0, 1); uBend.value.set(0.0016 * Math.sin((s - SPACE0) / 58) * e, (-0.0011 + 0.0013 * Math.sin((s - SPACE0) / 44)) * e); }
   else if (pipe) { const e = clamp(Math.min(s - PIPE0, PIPE1 - s) / 50, 0, 1); uBend.value.set(0.0013 * Math.sin((s - PIPE0) / 46) * e, 0.0009 * Math.sin((s - PIPE0) / 31 + 1) * e); }
   else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : s < SPACE0 ? Math.min(s - PIPE1, SPACE0 - s) / 12 : (s - POT1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
-  const potCut = mode !== wasPipe && wasPipe === 4;
+  const leaving=run && s>POT1-42 && s<POT1+21;
   const pipeMix=inPipe(PIPE0+1)?ease(PIPE0-9,PIPE0+14)*(1-ease(PIPE1-21,PIPE1)):0;
   if (mode !== wasPipe) { $('hud').classList.toggle('hot',hot); const from = wasPipe; wasPipe = mode;
     if(from===5 && run){
@@ -1452,13 +1464,19 @@ function place(dt) {
     if(belly){
       $('gsay').classList.remove('on'); noise(.42,1100,90,.24);
     } else if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); if(from!==5) $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
-    else if (run && from===4) pop('跳出鍋啦！');
+    else if (run && from===4) { sfx.boing(); pop('跳出鍋啦！'); }
     else if (run && !night && from !== 3 && from!==5) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
   lightScene(mode);
   swallow(belly);
   const landing=run && s>POT0-118 && s<POT0;
   const approach=ease(POT0-62,POT0);
-  pot.visible=hot || landing;
+  pot.visible=hot || landing || leaving;
+  if(leaving && !hot) drift(POT1);
+  const toss=Math.sin(Math.PI*ease(POT1-10,POT1+16));
+  launchBubble.visible=leaving && s<POT1+12;
+  launchBubble.position.set(0,-1,-POT1+3);
+  const swell=ease(POT1-42,POT1-10)*(1-ease(POT1+1,POT1+11));
+  launchBubble.scale.set(4.1,1.4+3.4*toss,4.8).multiplyScalar(swell);
   rimCut.constant=landing?-POT0+26-31*ease(POT0-65,POT0-24):-s-5;
   pot.position.y=landing?-6*(1-approach):0;
   if(landing) drift(POT0);
@@ -1488,7 +1506,7 @@ function place(dt) {
     else if(inBelly(-it.z)) show &&=dz> -44 && s<bellyEnd;
     else if(inSpace(-it.z)) show &&=inSpace(SPACE0) && s>SPACE0-80;
     else if(inPipe(-it.z)) show &&=s>PIPE0-70;
-    else if(-it.z>=PIPE1) show &&=s>PIPE1-105 && s<SPACE0+20 || s>POT1-98;
+    else if(-it.z>=PIPE1) show &&=s>PIPE1-105 && s<SPACE0+20 || s>POT1-128;
     it.o.visible=show;
   }
   if(pot.visible) potFood.clear();
@@ -1520,6 +1538,7 @@ function place(dt) {
     truck.position.y=pot.position.y+float*(.12*Math.sin(time*5)-.34);
     raft.scale.set(float,float,1.72*float);
   }
+  if(run) truck.position.y+=2.2*Math.sin(Math.PI*ease(POT1-10,POT1+12,-truck.position.z));
   if(run && inBoba(-truck.position.z)) truck.position.y=Math.max(0,river.position.y);
   truck.scale.setScalar(run ? 1+.24*(1-pr) : 1);
   truckIn.position.y = moving ? Math.abs(Math.sin(time * 11)) * 0.05 : 0; truckIn.rotation.z = moving ? Math.sin(time * 7) * 0.012 : 0;
@@ -1566,7 +1585,10 @@ function place(dt) {
     if(landing){
       girlX=Math.max(x+1.8,lerp(targetX,4.35,approach)); girlLag*=1-approach;
     }
-    if(hot){ girlX=4.35; girlLag=0; }
+    if(hot || leaving){
+      const release=ease(POT1-7,POT1+19);
+      girlX=Math.max(x+1.8,lerp(4.35,targetX,release)); girlLag*=release;
+    }
     girl.position.set(title ? -1.7 : girlX, 0, pz + girlLag); girl.position.y = inBoba(s) ? Math.max(0,river.position.y) : 0; girlIn.rotation.set(0, title ? 0.35 : clamp((x - girlX) * -0.05, -0.3, 0.3), 0);
   } else if(st==='hop'){
     girl.position.set(lerp(girlX,cam.aspect<1?2.5:3.4,hopT),0,pz+lerp(girlLag,2.2,hopT));
@@ -1613,6 +1635,10 @@ function place(dt) {
     dog.position.y+=(belly?3.3:2.4)*drop; girl.position.y+=1.7*drop;
     dogIn.rotation.x+=.45*drop;
   }
+  if(leaving){
+    dog.position.y+=4*toss; girl.position.y+=2.5*toss;
+
+  }
   if(run && s>PIPE1-7 && s<PIPE1+19){
     const lift=3.25*Math.sin(Math.PI*ease(PIPE1-7,PIPE1+18));
     dog.position.y+=lift; girl.position.y+=lift;
@@ -1652,12 +1678,13 @@ function place(dt) {
     tp[2]=lerp(tp[2],pz+11,enter)-pull*1.45;
     tlk[1]=lerp(tlk[1],.6,enter);
   }
-  if(hot || landing){
+  if(hot || landing || leaving){
     const dive=landing?Math.sin(Math.PI*ease(POT0-92,POT0))*(belly?.22:1):0;
-    const blend=landing?ease(belly?POT0-45:POT0-92,POT0):1;
+    const blend=landing?ease(belly?POT0-45:POT0-92,POT0):1-ease(POT1-26,POT1+18);
     const center=lerp((x+girlX)/2,.65,blend);
     tp=[center,lerp(tp[1],11+y*.22,blend)+dive*6,pz+lerp(tp[2]-pz,port?12:11,blend)];
     tlk=[center,lerp(tlk[1],0,blend)-dive*2,pz-lerp(12,10,blend)];
+    tp[1]+=toss*2; tlk[1]+=toss*2.8;
   }
   if(run && s>PIPE1-8 && s<PIPE1+18){
     const launch=Math.sin(Math.PI*ease(PIPE1-8,PIPE1+18));
@@ -1665,11 +1692,11 @@ function place(dt) {
   }
   cam.up.set(-Math.sin(camUp), Math.cos(camUp), 0);
 
-  const k = title || pipe || potCut || (run && runT<=dt) ? 1 : Math.min(1,dt*(run ? 9 : st==='hop' ? 5 : 2.6));
+  const k = title || pipe || (run && runT<=dt) ? 1 : Math.min(1,dt*(run ? 9 : st==='hop' ? 5 : 2.6));
   const follow = run || st==='hop';
   camP.x = lerp(camP.x, tp[0], k); camP.y = lerp(camP.y, tp[1], k); camP.z = follow ? tp[2] : lerp(camP.z, tp[2], k);
   camL.x = lerp(camL.x, tlk[0], k); camL.y = lerp(camL.y, tlk[1], k); camL.z = follow ? tlk[2] : lerp(camL.z, tlk[2], k);
-  if(run && !pipe && !hot && !landing){
+  if(run && !pipe && !hot && !landing && !leaving){
     const slack=port?.78:2.1;
     camP.x=clamp(camP.x,tp[0]-slack,tp[0]+slack);
     camL.x=clamp(camL.x,tlk[0]-slack,tlk[0]+slack);
