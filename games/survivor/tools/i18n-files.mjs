@@ -68,7 +68,21 @@ try {
       }
       if (file) assert(requested.has(root+file),file);
       if (drop) assert(requested.has(drop),drop);
-      if (drop && !drop.includes('zh-Hant') && drop!=='i18n.js') {
+      if (drop && file===frame+'.html') {
+        // Only the child has a cached legacy page. Its parent has the new inline backup.
+        const dialog=target.locator('#mgLoadError');
+        assert(await dialog.isVisible());
+        assert.equal(await dialog.innerText(),await page.evaluate(()=>MGI18N.t('loadError')));
+        assert(await target.evaluate(()=>window.mgLoadBlocked && !window.SURVIVOR_DEFAULTS &&
+          !window.SurvivorData && !window.Survivor && !window.updatePracticeData && !window.setPreviewVisible));
+        await page.context().setOffline(true);
+        await target.waitForFunction(()=>!navigator.onLine);
+        fault=null;
+        const reload=target.waitForNavigation({timeout:10000});
+        await page.context().setOffline(false);
+        await reload;
+        assert(!await dialog.count());
+      } else if (drop && !drop.includes('zh-Hant') && drop!=='i18n.js') {
         const dialog=target.locator('#loadError');
         assert(await dialog.isVisible());
         assert.equal(await dialog.innerText(),await target.evaluate(()=>MGI18N.t('loadError')));
@@ -100,6 +114,8 @@ try {
     await run(null,false,root+file);
   for (const frame of ['practice','preview']) {
     await run('data/load.js',true,null,frame);
+    for (const drop of ['i18n.js','lang/score/zh-Hant.js',root+'lang/zh-Hant.js'])
+      await run(frame+'.html',false,drop,frame);
     for (const drop of ['i18n.js',root+'lang/zh-Hant.js']) await run(null,false,drop,frame);
   }
   console.log(files.length,'scripts in both directions PASS');

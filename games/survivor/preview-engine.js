@@ -3,16 +3,16 @@ const previewSpec = globalThis.SURVIVOR_PREVIEW.spec;
 let previewTime = 0, previewFired = false, previewRequest = null, previewLast = 0;
 let previewVisible = frameElement._previewVisible !== false;
 const previewLevel = previewSpec.previewLevel ?? previewSpec.level ?? 1;
-const previewCard = UPGRADES.find(c=>c.id===previewSpec.id);
+const previewCard = !globalThis.mgLoadBlocked && UPGRADES.find(c=>c.id===previewSpec.id);
 if(previewCard && previewSpec.kind==='effect') previewCard.effects=[previewCard.effects[previewSpec.index]];
-gameSettings.music = false; gameSettings.sound = false; gameSettings.vibration = false;
+if (!globalThis.mgLoadBlocked) gameSettings.music = gameSettings.sound = gameSettings.vibration = false;
 // 所有入口共用 1.35 倍基準；大範圍效果仍依邊界拉遠。
 // 主角圖寬 40 格；假怪至少留三個主角寬，水球飛行和命中都有空間。
 const PREVIEW_COMPOSITION = { scale: 1.35, padding: 12, targetDistances: [125,165,200], minDistance: 120, originX: 80 };
 const previewFeatures = previewCard ? previewCard.effects.map(e=>e.feature).filter(Boolean) : [];
-const previewMove = previewSpec.kind === 'move' && BOSS_MOVES.find(m=>m.id===previewSpec.id);
+const previewMove = !globalThis.mgLoadBlocked && previewSpec.kind === 'move' && BOSS_MOVES.find(m=>m.id===previewSpec.id);
 const previewDash = previewFeatures.some(id=>/dash|fusion-storm/.test(id)) || (previewCard && (previewCard.slot === 'dash' || previewCard.effects.some(e=>!e.feature && e.trigger==='dash')));
-const previewRadii = {'water-skill':gameSettings.bombRadius,'thunder-skill':gameSettings.bombRadius,'thunder-counter':BUILD_TUNING.counterRadius,'fusion-puddle':gameSettings.bombRadius,'wind-ultimate':BUILD_TUNING.tornadoRadius+50};
+const previewRadii = globalThis.mgLoadBlocked ? {} : {'water-skill':gameSettings.bombRadius,'thunder-skill':gameSettings.bombRadius,'thunder-counter':BUILD_TUNING.counterRadius,'fusion-puddle':gameSettings.bombRadius,'wind-ultimate':BUILD_TUNING.tornadoRadius+50};
 const previewRadius = Math.max(0,...previewFeatures.map(id=>previewRadii[id]||0),...(previewCard ? previewCard.effects.filter(e=>!e.feature).map(e=>e.radius||0) : []), previewMove && ['ring','cage'].includes(previewMove.kind) ? previewMove.radius : 0);
 let previewOrigin = {x:0,y:0};
 // Compare the same formation and framing, using the proposed level in both views.
@@ -42,12 +42,14 @@ function sizePreview() {
   ctx.setTransform(3,0,0,3,0,0); ctx.imageSmoothingEnabled = false;
 }
 // 展示用固定鏡頭：假怪從第一格就在命中位置，無須先走到定位。
+if (!globalThis.mgLoadBlocked) {
 updateCamera = function () {
   state.cameraX = previewOrigin.x - state.width/2;
   state.cameraY = previewOrigin.y - state.height/2;
 };
 sizePreview();
 window.addEventListener('resize',()=>{sizePreview();resetPreview();paintPreview();});
+}
 function resetPreview() {
   resetGame(); state.mode = 'playing'; settingsPanel.hidden = true;
   state.spawnTimer = 999; state.shotTimer = 999;
@@ -187,6 +189,7 @@ function previewFrame(now) {
   if(now-previewLast >= 1000/30) {stepPreview(Math.min(.05,(now-previewLast)/1000));previewLast=now;}
   previewRequest = requestAnimationFrame(previewFrame);
 }
+if (!globalThis.mgLoadBlocked) {
 window.setPreviewVisible = visible => {
   previewVisible = visible; previewLast = 0;
   if (previewRequest !== null) cancelAnimationFrame(previewRequest);
@@ -201,3 +204,4 @@ document.addEventListener('visibilitychange',()=>{state.mode='playing';window.se
   }
 resetPreview(); SurvivorDebugTools.mount(); paintPreview(); window.setPreviewVisible(previewVisible);
 })();
+}

@@ -1,9 +1,10 @@
 // 獨立 iframe 的平台接合層：正式 tick、碰撞、攻擊與繪圖照用，僅隔離生成／傷害／結算。
-const practiceRules=SurvivorPracticeRules;
+const practiceRules=globalThis.SurvivorPracticeRules;
 let practiceId=frameElement._practiceId||'water-ball',practiceConfig,practiceEnemy=null,practiceHome,practiceClock=0,practiceHold=0;
 let practiceRequest=null,practiceLast=0,practiceVisible=true,practicePaused=false;
 let practiceStats={dodged:0,hit:0,streak:0},practiceRound=0,practiceWasHit=false,practiceResolved=false,practiceFast=false,practiceToast=0,practiceDashProtected=false,practiceBasicFired=false;
 const practiceMini=!!frameElement._practiceMini;
+if (!globalThis.mgLoadBlocked) {
 if(practiceMini) document.body.classList.add('mini');
 function practiceHit() {
   if(practiceWasHit||practiceResolved||practiceDashProtected) return;
@@ -251,3 +252,4 @@ window.setPracticeActive=function(active){practiceVisibility(active);if(active&&
 const practiceTrials=document.getElementById('practiceTrials');
 practiceTrials.innerHTML=SurvivorIcons.html('boss');
 practiceTrials.onclick=()=>{if(window.parent && window.parent.openSurvivorTrials){const open=window.parent.openSurvivorTrials;if(frameElement._practiceClose)frameElement._practiceClose();open(globalThis.SURVIVOR_PREVIEW.data);}};
+}

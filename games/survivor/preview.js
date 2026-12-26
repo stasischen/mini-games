@@ -1,3 +1,4 @@
+if (!globalThis.mgLoadBlocked) {
 if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
   document.write('<script src="startup.js"><\/script>');
 // 展示共用入口：同時只保留一個沙盒；文字從目前作品的積木與數值產生。
@@ -140,3 +141,4 @@ if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('su
   const base = new URL('.', document.currentScript.src).href;
   globalThis.SurvivorPreview = {mount,stop,refresh,describe,effectDescription,base};
 })();
+}

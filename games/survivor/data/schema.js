@@ -1,4 +1,5 @@
 (function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
   if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
     globalThis.resumeSurvivor = initSurvivorFile;
     document.write('<script src="startup.js"><\/script>');
