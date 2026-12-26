@@ -1,0 +1,99 @@
+{
+  "dog-run": {
+    "public": "main",
+    "hidden": []
+  },
+  "garbage-truck": {
+    "public": "main",
+    "hidden": []
+  },
+  "dinosaur-judge": {
+    "public": "main",
+    "hidden": []
+  },
+  "typhoon-delivery": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "lv4",
+      "lv5",
+      "hell"
+    ]
+  },
+  "pigeon-street": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "lv4"
+    ]
+  },
+  "ice-cream-stacker": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "mario-like": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "garden": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "clown-catch": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "memory-flip": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "breakout": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "bubble-pop": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "xiaxia-live": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "lv4",
+      "lv5",
+      "lv6",
+      "lv7"
+    ]
+  }
+}

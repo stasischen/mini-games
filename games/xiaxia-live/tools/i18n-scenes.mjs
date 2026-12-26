@@ -42,7 +42,7 @@ export async function ready(page) {
   });
 }
 
-export async function play(page, shot) {
+export async function play(page, shot, { before }) {
   const tap = (index, selector = '#scr button') => page.evaluate(([i, sel]) => {
     const b = [...document.querySelectorAll(sel)].at(i);
     if (!b) throw Error(G.api.on() + ' missing ' + sel);
@@ -91,16 +91,16 @@ export async function play(page, shot) {
   await tap(-1);
   await page.evaluate(() => runLive(4));
   await shot('tea');
-  await checkSave(page, 'xiaxia-live-');
+  await checkSave(page, before, 'xiaxia-live-');
 }
 
 // Restore the original campaign and settings on the new page.
 let original;
-async function checkSave(page, prefix) {
+async function checkSave(page, before, prefix) {
   const values = await page.evaluate(prefix => Object.fromEntries(
     Object.entries(localStorage).filter(([key]) => key.startsWith(prefix))), prefix);
   assert(Object.keys(values).length);
-  if (!await page.evaluate(() => window.MGI18N?.has('xiaxia-live'))) { original = values; return; }
+  if (before) { original = values; return; }
   assert.deepEqual(values, original);
   if (page.url().includes('qps')) return;
   await page.addInitScript(saved => {

@@ -1,3 +1,4 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 import { configure, single, active } from './score-config.mjs';
 // node tools/score-batch-b-test.mjs [slug ...]  (Playwright 1.65.2)
@@ -145,12 +146,14 @@ async function play({p,slug},board=single[slug]?.public || 'main',style='fast') 
   const {lines,home,win,raw}=await p.evaluate(o=>round(o),{level,diff,style});
   const calls=await p.evaluate(()=>window.calls.splice(0));
   if(single[slug]?.hidden.includes(board)) {
+    if(slug==='ice-cream-stacker' || slug==='mario-like')
+      return checkUnranked(p,slug,board,calls,lines.join('|'));
     assert.deepEqual(calls,[]);
     assert.equal(await p.locator('[data-game]').count(),0);
     return;
   }
   if(style==='fail') {
-    assert.equal(await p.locator('[data-game]').count(),0);
+    assert.equal(await p.locator('[data-game] input').count(),0);
     assert.ok(slug==='piano'?!win:!home);
     assert.deepEqual(calls,[]);
     return;

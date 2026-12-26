@@ -1,4 +1,5 @@
 MGI18N.add('typhoon-delivery', 'zh-Hant', {
+  "board.note": "這單不上榜",
   "delivery.name.1": "鹽酥雞",
   "delivery.unit.1": "酥度",
   "delivery.cust.1": "三樓王先生",
@@ -338,3 +339,4 @@ MGI18N.add('typhoon-delivery', 'zh-Hant', {
   "result.both": "{order}。加班單開放了，天亮前送不完",
   "result.number": "No.{number}"
 });
+MGI18N.boardLabels = 'typhoon-delivery';

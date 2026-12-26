@@ -1,4 +1,4 @@
-"""Check the seven visibility changes against a disposable local ranking database."""
+"""Check visibility changes against a disposable local ranking database."""
 import importlib.util
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 root = Path('coord/score-boards')
 boards = json.loads((root / 'all.json').read_text())
 changes = json.loads((root / 'one-board-a.json').read_text())
+changes.update(json.loads((root / 'one-board-b.json').read_text()))
 api = Path(os.getenv('SCORE_API_DIR', Path.home() / 'Dev/ops/games-site-social-20261226/work/api'))
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -34,12 +35,15 @@ with tempfile.TemporaryDirectory() as tmp:
     for slug, rule in changes.items():
         key = rule['public']
         board = boards[slug][key]
-        # A previous score remains stored even when the board becomes hidden.
-        with db:
-            db.execute("INSERT INTO scores(slug,board,device,name,score,ts) VALUES(?,?,?,?,?,?)",
-                       (slug, 'main', 'local-check-0002', 'Earlier', boards[slug]['main']['max'], now))
+        # Each hidden board must retain its existing row and ignore new submissions.
         for hidden in rule['hidden']:
-            assert send(hidden, boards[slug][hidden]['min']) == {'ignored': True}
+            value = boards[slug][hidden]['min']
+            with db:
+                db.execute("INSERT INTO scores(slug,board,device,name,score,ts) VALUES(?,?,?,?,?,?)",
+                           (slug, hidden, 'local-check-0002', 'Earlier', value, now))
+            assert send(hidden, value) == {'ignored': True}
+            assert db.execute("SELECT score FROM scores WHERE slug=? AND board=? AND name='Earlier'",
+                              (slug, hidden)).fetchone()[0] == value
         for value in (board['min'], board['max']):
             assert send(key, value)['format'] == board['format']
         for value in (board['min'] - 1, board['max'] + 1):
@@ -49,7 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert e.args == (400, 'score')
             else:
                 raise AssertionError((slug, value))
-        assert db.execute('SELECT count(*) FROM scores WHERE slug=?', (slug,)).fetchone()[0] == 3
+        assert db.execute('SELECT count(*) FROM scores WHERE slug=?', (slug,)).fetchone()[0] == 2 + len(rule['hidden'])
         row = service.summary(db, now)['games'][slug]
         assert row['boards'] == {key: board['name']}
         assert row['first']['score'] == board['max' if board['higher'] else 'min']

@@ -336,6 +336,7 @@ async function enabled(slug) {
   if(slug==='garbage-truck') for(const style of ['D','W']) {
     await again(p,slug); await round(p,slug,style);
     assert.deepEqual(await p.evaluate(()=>calls),[]);
+    assert.equal(await input.count(),0);
     pass(slug,style,'no submit');
   }
   await p.evaluate(()=>localStorage.removeItem('score:name'));

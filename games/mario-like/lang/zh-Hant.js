@@ -1,4 +1,5 @@
 MGI18N.add('mario-like', 'zh-Hant', {
+  "board.note": "衣服照收，這關不列入排行喔！",
   "title": "收衣服！｜要下雨了，衣服收了沒",
   "description": "媽媽打來問衣服收了沒，你還沒收。穿上夾腳拖跑過整排頂樓，在大雨追上來之前把衣服搶回家。",
   "siteName": "巷口電動間",
@@ -278,3 +279,4 @@ MGI18N.add('mario-like', 'zh-Hant', {
   "closet.item": "{name}：{detail}",
   "hazard": "！"
 });
+MGI18N.boardLabels = 'mario-like';
