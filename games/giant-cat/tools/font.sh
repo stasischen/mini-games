@@ -5,7 +5,7 @@ import sys,glob,re,json,subprocess
 from fontTools.ttLib import TTFont
 from fontTools.merge import Merger
 from fontTools import subset
-W=sys.argv[1]; t=''.join(open(f,encoding='utf8').read() for f in ['index.html']+glob.glob('js/*.js'))
+W=sys.argv[1]; t=''.join(open(f,encoding='utf8').read() for f in ['index.html']+glob.glob('js/*.js')+glob.glob('lang/*.js'))
 S={c for c in t if ord(c)>0x2e7f or 32<=ord(c)<127 or c in '…×'}|set('，。！？「」、：（）0123456789')
 need=set(S); parts=[]
 for f in sorted(glob.glob(W+'/package/files/*-900-normal.woff2')):

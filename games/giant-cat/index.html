@@ -2,17 +2,334 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>巨貓逛大街</title>
-<meta name="description" content="十層樓高的橘貓逛老街的手機小遊戲：揮掌、重踩、抓起來丟、甩尾巴，四招撞倒擋路的里長立牌，一路走到港口抓虱目魚氣球">
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=20261226c"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('giant-cat')) {
+MGI18N.add('giant-cat', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  'error.page': "遊戲出了點問題，重新整理通常就好。（{detail}）",
+  'error.boot': "遊戲沒有開起來，重新整理再試一次。（{detail}）",
+  'times': "{count} 次",
+  'fish': "小魚乾",
+  'fish.record': "小魚乾，新紀錄",
+  'crossing': "第 {number} 個路口，{place}",
+  'tied': "魚被綁住了",
+  'blocked': "路被擋住了",
+  'left.winches': "絞盤還有<b>{count}</b>個",
+  'left.obstacles': "擋路的還有<b>{count}</b>個",
+  'release': "{move}，放手！",
+  'boards': "{count} 張",
+  'statues': "{count} 座",
+  'objects': "{count} 個",
+  'cost': "{count} 萬",
+  'combo': "{count} 連倒",
+  'title': "巨貓逛大街",
+  'description': "十層樓高的橘貓逛老街的手機小遊戲：揮掌、重踩、抓起來丟、甩尾巴，四招撞倒擋路的里長立牌，一路走到港口抓虱目魚氣球",
+  'canvasLabel': "遊戲畫面",
+  'route': "路程：十個路口，終點是港口的魚",
+  'pause': "暫停",
+  'learned': "學會的打法",
+  'paws': "剩下幾掌",
+  'jump': "往上滑，跳！",
+  'intro': "揮、踩、丟、甩尾巴，一路撞去港口抓魚",
+  'difficulty': "難度",
+  'start': "出門散步",
+  'portal': "回電動間",
+  'calm': "減少閃光和搖晃",
+  'resting': "貓在舔毛",
+  'resume': "繼續",
+  'restart': "從頭開始",
+  'titleBack': "回到標題",
+  'sound': "聲音",
+  'quality': "畫面細緻度",
+  'receipt': "里辦公室修理單",
+  'back': "回標題",
+  'again': "再逛一次",
+  'loading': "貓正在起床",
+  'missingFile': "檔案沒有載入",
+  'kind.tower': "水塔",
+  'kind.shack': "鐵皮加蓋",
+  'kind.board': "大看板",
+  'kind.sign': "直招牌",
+  'kind.lantern': "燈籠",
+  'kind.wash': "曬衣架",
+  'kind.coop': "鴿舍",
+  'kind.stack': "磚煙囪",
+  'kind.crate': "貨櫃",
+  'kind.big': "大水塔",
+  'kind.truck': "小貨車",
+  'kind.shed': "鐵皮屋",
+  'kind.tea': "手搖飲大杯",
+  'kind.gas': "瓦斯桶",
+  'kind.pin': "里長立牌",
+  'kind.van': "宣傳車",
+  'kind.box': "大貨櫃",
+  'kind.cuke': "大黃瓜",
+  'kind.winch': "纜繩絞盤",
+  'kind.pearl': "珍珠",
+  'kind.arm': "柵欄",
+  'easy': "散步",
+  'normal': "普通",
+  'hard': "暴走",
+  'zone.street': "老街",
+  'zone.market': "戲院夜市",
+  'zone.port': "港邊",
+  'finest': "最細",
+  'high': "高",
+  'medium': "中",
+  'low': "低",
+  'lowest': "最省",
+  'swipe': "揮",
+  'slam': "重踩",
+  'toss': "丟",
+  'tail': "甩尾",
+  'auto': "自動",
+  'smoother': "順一點",
+  'stopped': "停在「{value}」，還有 {left} 個沒倒。\n換一招試試看。",
+  'retry': "從「{value}」再來",
+  'best': "一招最多撞倒",
+  'favorite': "最愛用",
+  'tries': "重來",
+  'repairs': "修理費",
+  'changing': "貓正在換一條街",
+  'ropes': "繩子全斷了",
+  'cleared': "一招清空",
+  'open': "路開了",
+  'danger': "別碰",
+  'unsupported': "這個瀏覽器畫不出立體畫面，請換 Chrome 或 Safari 再開一次。",
+  'stretch': "貓正在伸懶腰",
+  'contextLost': "畫面被手機收走了，重新整理就能再玩。",
+  'tex1': "貓過馬路",
+  'tex2': "休息一天",
+  'tex3': "阿嬤麵店",
+  'tex4': "睡醒再剪",
+  'tex5': "好像診所",
+  'tex6': "差不多行",
+  'tex7': "老闆不在",
+  'tex8': "慢慢來行",
+  'tex9': "有夠冰室",
+  'tex10': "借過便當",
+  'tex11': "貓不理餅",
+  'tex12': "半價理髮",
+  'tex13': "隔壁旅社",
+  'tex14': "再來一碗",
+  'tex15': "修不好行",
+  'tex16': "有開就吃",
+  'tex17': "鐵牛五金",
+  'tex18': "包你考過",
+  'tex19': "本店貓咪止步",
+  'tex20': "還我清靜",
+  'tex21': "虱目魚節",
+  'tex22': "這塊看板很貴",
+  'tex23': "招租　視野佳",
+  'tex24': "牙齒矯正隨便",
+  'tex25': "恐龍來過都說好",
+  'tex26': "里長關心您",
+  'tex27': "拍我家",
+  'tex28': "看這邊",
+  'tex29': "隔壁先",
+  'tex30': "我家剛修好",
+  'tex31': "貓貓加油",
+  'tex32': "有保險",
+  'tex33': "先拍他家",
+  'tex34': "拜託左轉",
+  'tex35': "此路不通",
+  'tex36': "貓勿進入",
+  'tex37': "回家吃飯",
+  'tex38': "請回家",
+  'tex39': "瓦斯",
+  'tex40': "違建",
+  'tex41': "暫時的",
+  'tex42': "有報備",
+  'tex43': "別踩我",
+  'tex44': "阿嬤家",
+  'tex45': "祖傳倉庫",
+  'tex46': "勿停車",
+  'tex47': "免拆通知",
+  'box.favorite': "貓貓最愛",
+  'box.up': "這面朝上　↑↑",
+  'TIPS': {
+    start: '往上劃過大水塔\n撞倒擋路的里長',
+    slam: '按住他們中間，再放手\n一腳踩下去',
+    toss: '貨櫃擋住了\n抓住水塔往下拉，丟過去',
+    tail: '畫一個圈\n尾巴全部掃掉',
+    gas: '瓦斯桶一撞就爆\n旁邊的全部飛走',
+    tea: '珍奶杯打到會破\n珍珠滾一地',
+    cuke: '大黃瓜別碰\n碰到少一掌',
+    van: '宣傳車會跑\n看準再出掌',
+    mix: '四招都用得上\n哪招最划算？',
+    dock: '撞倒四座絞盤\n魚就飛起來了',
+    far: '這個掌拍不到\n打近的東西去撞它',
+    tap: '用劃的，不是用點的',
+    tap2: '按久一點再放\n就會重踩',
+    down1: '往上劃\n把它打出去',
+    putback: '再往下拉一點',
+    clunk: '太重了\n尾巴掃不動',
+    retry: '掌用完了，再來一次',
+    more: '多給你一掌',
+  },
+  'STAGE_N': { start: '巷口', slam: '菜市場', toss: '貨運行', tail: '郵局前', gas: '瓦斯行', tea: '飲料店', cuke: '菜攤', van: '戲院口', mix: '活動中心', dock: '碼頭' },
+  'CAST': {
+    start: ['各位鄉親，貓又出來了，我用立牌擋牠', '里辦公室報告，今天的貓比昨天大'],
+    slam: ['我站在貨櫃中間，牠打不到我'], toss: ['貨櫃搬來了，這次牠推不動'], tail: ['大家散開站，不要讓牠一次打完'], gas: ['是誰把瓦斯桶放在路口的'], tea: ['夜市的朋友，手搖飲請收好'], cuke: ['聽說貓怕黃瓜，我買了最大的'], van: ['宣傳車出動，請大家支持本人'], mix: ['最後一道防線，全部給我擺上去'], dock: ['牠要那條魚，那條魚是吉祥物啊'],
+    clear: ['我的立牌！', '那張拍得最好看耶', '印刷廠，再來一百張', '路擋不住，我去擋媒體'],
+    one: ['一招？牠只用了一招？', '一次全倒，明年預算沒了'],
+    fail: ['有用，牠停下來了', '各位鄉親，立牌擋住了'],
+    boom: ['瓦斯行老闆，請到里辦公室'], cuke2: ['黃瓜有效，經費核准再買十根'], win: ['牠抱著魚飛走了，明年還辦嗎'],
+  },
+  'SAY': {
+    big: ['我家的水！', '今天停水喔', '水塔會飛耶'], tea: ['半糖去冰的雨', '珍珠滾過來了'], van: ['里長翻車了', '終於安靜了'], pin: ['里長倒了', '漂亮！', '拍得好', '真的那個沒事'], winch: ['繩子鬆了', '魚要飛了'],
+    slam: ['地震？', '是貓啦', '腳印好可愛'], crush: ['那間本來就要拆', '違建自己不見了', '省了拆除費'],
+    walk: ['牠踩到我的影子了', '好想摸喔', '橘的，難怪', '牠有洗澡嗎', '快拍照', '這隻有打晶片嗎'],
+    jump: ['嚇到貓了啦', '黃瓜有用耶'],
+  },
+  'CAT': { start: ['魚。'], fail: ['再來。', '剛剛是熱身', '我故意的'], one: ['哼。'], win: ['魚！'], cuke: ['喵！！'] },
+  'POW': { big: ['匡！', '噹！'], tea: ['啪！', '噗！'], gas: ['咚！'], pin: ['啪！', '砰！'], van: ['砰！'], winch: ['喀！'], boom: ['轟！'], cuke: ['喵！'], box: ['鏗！'], truck: ['砰！', '叭！'], slam: ['踩！', '咚！'], crash: ['砸！', '匡啷！'], tail: ['唰！'] },
+  'GRADES': [
+    { n: '乖乖家貓', p: '有到就好，里長鬆一口氣' },
+    { n: '巷口老大', p: '整條街都認得你的手勁' },
+    { n: '拆遷大隊長', p: '建設局想請你來上班' },
+    { n: '里長的惡夢', p: '他今晚夢到橘色的毛' },
+  ],
+  'LOSE': ['九條命用完了', '貓累了，先回家吃飯'],
+});
+}
+</script>
+<title data-i18n="title">巨貓逛大街</title>
+<meta name="description" content="十層樓高的橘貓逛老街的手機小遊戲：揮掌、重踩、抓起來丟、甩尾巴，四招撞倒擋路的里長立牌，一路走到港口抓虱目魚氣球" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3a1a22">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
 <link rel="preload" href="font/cat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=20261226b">
+<link rel="stylesheet" href="game.css?v=20261226c">
 <script defer src="../../score-client.js"></script>
 </head>
 <body>
-<canvas id="view" aria-label="遊戲畫面"></canvas>
+<canvas id="view" aria-label="遊戲畫面" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 
 <div id="hud" hidden>
   <div id="marks"></div>
@@ -21,8 +338,8 @@
   <div id="pows"></div>
   <div id="bubs"></div>
   <div id="top">
-    <div id="way" role="img" aria-label="路程：十個路口，終點是港口的魚"><u></u><b></b><q></q></div>
-    <button id="pause" aria-label="暫停"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+    <div id="way" role="img" data-i18n="route" data-i18n-attr="aria-label"><u></u><b></b><q></q></div>
+    <button id="pause" data-i18n="pause" data-i18n-attr="aria-label"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   </div>
   <div id="left"></div>
   <div id="life"><b></b><span></span></div>
@@ -32,36 +349,71 @@
   <div id="hand"><svg width="84" height="96" viewBox="0 0 84 96"><path d="M30 8q8 0 8 9v24q14-4 17 2 12-2 14 5 10 0 10 11v10q0 21-19 24H42q-9 0-15-9L8 58q-4-7 3-10 6-2 11 4V17q0-9 8-9z" fill="#fff8ea" stroke="#4a1d10" stroke-width="5" stroke-linejoin="round"/></svg></div>
   <div id="say" role="status"></div>
   <div id="read"></div>
-  <div id="moves" hidden aria-label="學會的打法"></div>
-  <div id="paws" aria-label="剩下幾掌"></div>
-  <div id="jump" hidden><svg width="90" height="150" viewBox="0 0 90 150" fill="none" stroke="#ffd35c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M14 52 45 20l31 32"/><path d="M14 94l31-32 31 32" opacity=".7"/><path d="M14 136l31-32 31 32" opacity=".4"/></svg><b>往上滑，跳！</b></div>
+  <div id="moves" hidden data-i18n="learned" data-i18n-attr="aria-label"></div>
+  <div id="paws" data-i18n="paws" data-i18n-attr="aria-label"></div>
+  <div id="jump" hidden><svg width="90" height="150" viewBox="0 0 90 150" fill="none" stroke="#ffd35c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M14 52 45 20l31 32"/><path d="M14 94l31-32 31 32" opacity=".7"/><path d="M14 136l31-32 31 32" opacity=".4"/></svg><b data-i18n="jump"></b></div>
 </div>
 
 <div id="title" hidden>
-  <div class="logo"><h1>巨貓逛大街</h1><p>揮、踩、丟、甩尾巴，一路撞去港口抓魚</p></div>
+  <div class="logo"><h1 data-i18n="title"></h1><p data-i18n="intro"></p></div>
   <div class="panel">
-    <div class="seg" id="lv" role="group" aria-label="難度"></div>
-    <button class="go" id="start">出門散步</button>
-    <div class="foot"><a class="portal" href="../../">回電動間</a><label class="tog"><b>減少閃光和搖晃</b><input type="checkbox" class="calm"></label></div>
+    <div class="seg" id="lv" role="group" data-i18n="difficulty" data-i18n-attr="aria-label"></div>
+    <button class="go" id="start" data-i18n="start"></button>
+    <div class="foot"><a class="portal" href="../../" data-i18n="portal"></a><label class="tog"><b data-i18n="calm"></b><input type="checkbox" class="calm"></label></div>
   </div>
 </div>
 
-<div id="menu" hidden><div class="card wide"><h2 id="mh">貓在舔毛</h2><p id="mp"></p>
-  <button class="go" id="m1">繼續</button>
-  <div class="two"><button class="btn" id="m2">從頭開始</button><button class="btn" id="m3">回到標題</button></div>
-  <div id="opts"><div class="two"><label class="tog"><b>聲音</b><input type="checkbox" id="snd" checked></label><label class="tog"><b>減少閃光和搖晃</b><input type="checkbox" class="calm"></label></div>
-  <p style="margin:6px 0">畫面細緻度</p><div class="seg" id="ql" role="group" aria-label="畫面細緻度" style="margin:0"></div></div>
+<div id="menu" hidden><div class="card wide"><h2 id="mh" data-i18n="resting"></h2><p id="mp"></p>
+  <button class="go" id="m1" data-i18n="resume"></button>
+  <div class="two"><button class="btn" id="m2" data-i18n="restart"></button><button class="btn" id="m3" data-i18n="titleBack"></button></div>
+  <div id="opts"><div class="two"><label class="tog"><b data-i18n="sound"></b><input type="checkbox" id="snd" checked></label><label class="tog"><b data-i18n="calm"></b><input type="checkbox" class="calm"></label></div>
+  <p style="margin:6px 0" data-i18n="quality"></p><div class="seg" id="ql" role="group" data-i18n="quality" data-i18n-attr="aria-label" style="margin:0"></div></div>
 </div></div>
 
-<div id="result" hidden><div id="slip"><div class="l"><div class="hd">里辦公室修理單</div><h2 id="rg"></h2><p id="rp"></p></div><dl id="rd"></dl><div class="pair"><button class="btn" id="r2">回標題</button><button class="go" id="r1">再逛一次</button></div></div></div>
+<div id="result" hidden><div id="slip"><div class="l"><div class="hd" data-i18n="receipt"></div><h2 id="rg"></h2><p id="rp"></p></div><dl id="rd"></dl><div class="pair"><button class="btn" id="r2" data-i18n="back"></button><button class="go" id="r1" data-i18n="again"></button></div></div></div>
 
-<div id="load"><h1>巨貓逛大街</h1><div id="bar"><i></i></div><p id="lt">貓正在起床</p></div>
+<div id="load"><h1 data-i18n="title"></h1><div id="bar"><i></i></div><p id="lt" data-i18n="loading"></p></div>
 <div id="err" hidden></div>
+<script>MGI18N.apply()</script>
 <script>
   // 不管哪裡出錯，都說清楚，不留一片空白
-  window.addEventListener('error', function (e) { var b = document.getElementById('err'); b.hidden = false; b.textContent = '遊戲出了點問題，重新整理通常就好。（' + String(e.message || '檔案沒有載入').slice(0, 120) + '）'; }, true);
+  window.addEventListener('error', function (e) { var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
 </script>
-<script src="lib/three.min.js" defer></script>
-<script src="js/config.js" defer></script><script src="js/sim.js" defer></script><script src="js/tex.js" defer></script><script src="js/town.js" defer></script><script src="js/cat.js" defer></script><script src="js/fx.js" defer></script><script src="js/view.js" defer></script><script src="js/audio.js" defer></script><script src="js/words.js" defer></script><script src="js/main.js?v=20261226b" defer></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<template id="gameScripts">
+<script src="lib/three.min.js"></script>
+<script src="js/config.js?v=20261226c"></script>
+<script src="js/sim.js?v=20261226c"></script>
+<script src="js/tex.js?v=20261226c"></script>
+<script src="js/town.js?v=20261226c"></script>
+<script src="js/cat.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/words.js?v=20261226c"></script>
+<script src="js/main.js?v=20261226c"></script>
+</template>
+<script>
+// An inert list keeps the original URLs and order. Stop at a missing dependency.
+(function next() {
+  const source = document.getElementById('gameScripts').content.querySelector('script');
+  if (!source) { return; }
+  const script = document.createElement('script');
+  script.src = source.getAttribute('src');
+  script.onload = next;
+  script.onerror = script.src.endsWith('/score-client.js') ? next : showLoadError;
+  source.remove();
+  document.head.append(script);
+})();
+</script>
 <script src="../../register-sw.js" defer></script>
 </body></html>

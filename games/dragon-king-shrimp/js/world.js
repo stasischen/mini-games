@@ -1,5 +1,6 @@
 // 場景：釣蝦場、淹水的夜市街、暴風雨的天。全部用小零件拼起來，一次畫完。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), R = G.rng(5), rr = (a, b) => a + (b - a) * R(), pk = (a) => a[(R() * a.length) | 0], PI = Math.PI;
   G.worldMat = (env, atlas, o = {}) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas, roughness: 0.55, metalness: 0, envMap: env, envMapIntensity: 0.5, side: THREE.DoubleSide, ...o }); m.onBeforeCompile = (s) => { s.uniforms.uTime = G.U.uTime; s.uniforms.uPow = G.POWER; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vG; varying float vYw; ' + (o.rip ? '' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n vG=aGlow; vYw=(modelMatrix*vec4(position,1.)).y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vG,vYw; uniform float uTime,uPow;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(.45,1.,smoothstep(-.1,1.4,vYw)); float fl=1.; if(vG>4.) fl=.75+.25*step(.12,fract(sin(floor(uTime*9.)+floor(vG*10.))*437.5)); outgoingLight+=diffuseColor.rgb*vG*fl*uPow;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'world'; return m; };
   G.POWER = { value: 1 };

@@ -2,6 +2,13 @@
 import re,sys,subprocess,os
 from weasyprint import HTML
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); html=open(R+'/index.html',encoding='utf8').read(); css=open(R+'/game.css',encoding='utf8').read()
+# WeasyPrint does not run the page's inline apply().
+import json
+from html import escape
+keys = re.findall(r'data-i18n="([^"]+)"', html)
+lookup = "require('./tools/words.cjs')(); console.log(JSON.stringify(process.argv.slice(1).map(k => MGI18N.t(k))))"
+words = dict(zip(keys, json.loads(subprocess.check_output(['node', '-e', lookup, *keys], cwd=R))))
+html = re.sub(r'(<[^>]+data-i18n="([^"]+)"[^>]*>)(?=</)', lambda m: m[1] + escape(words[m[2]]) if 'data-i18n-attr' not in m[1] else m[1], html)
 bg,out=sys.argv[1],sys.argv[2]
 land=re.search(r'@media \(orientation: landscape\).*?\{(.*)\n\}\n@media \(prefers',css,re.S); base=css.replace(land.group(0),'@media (prefers')
 def page(show,w,h,img,fill):

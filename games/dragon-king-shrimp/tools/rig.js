@@ -19,7 +19,14 @@ exports.rig = function (o = {}) {
   def('addEventListener', win.addEventListener.bind(win)); def('removeEventListener', win.removeEventListener.bind(win)); def('dispatchEvent', win.dispatchEvent.bind(win)); if (win.document.fonts === undefined) Object.defineProperty(win.document, 'fonts', { value: { load: async () => [], ready: Promise.resolve() } });
   win.HTMLElement.prototype.setPointerCapture = () => {}; const api = { win, doc: win.document, w, h, dpr, buzz: [], errs: [], get gl() { return gl; }, get now() { return now; } };
   win.HTMLElement.prototype.getBoundingClientRect = function () { return { left: 0, top: 0, width: w, height: h, right: w, bottom: h, x: 0, y: 0 }; };
-  api.load = (list) => { for (const f of list || [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1])) vm.runInThisContext(fs.readFileSync(root + '/' + f, 'utf8'), { filename: f }); };
+  api.load = (list) => {
+    require('./words.cjs')(root, win.document);
+    MGI18N.apply();
+    for (const f of list || [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1])) {
+      if (f.startsWith('..') || f.startsWith('lang/')) continue;
+      vm.runInThisContext(fs.readFileSync(root + '/' + f.split('?')[0], 'utf8'), { filename: f });
+    }
+  };
   // 跑一格
   api.tick = (ms = 16.667) => { now += ms; const q = raf.splice(0); for (const f of q) f(now); };
   api.touch = (type, x, y, id = 1) => { const e = new win.Event('pointer' + type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: id, clientX: x, clientY: y, pointerType: 'touch', button: 0, isPrimary: true }); (api.target || win.document.getElementById('view')).dispatchEvent(e); };

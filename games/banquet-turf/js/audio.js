@@ -1,5 +1,6 @@
 // 所有聲音都是程式算出來的：鞭炮、鑼鼓、嗩吶、碗盤、鵝叫、剉冰。沒有用任何錄音。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {});
   const SR = 44100, TAU = 6.28318530718, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rn = (seed) => () => { seed = (seed * 48271) % 2147483647; return (seed / 2147483647) * 2 - 1; };

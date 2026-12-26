@@ -1,5 +1,6 @@
 // 道具模型：糖葫蘆的料、鍋子、飲料杯、電蚊拍、石獅子、老機車、垃圾車……全部用程式捏出來。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { mix, clamp, ss, rr } = G, geo = G.geo;
   const lc = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), clamp(t)).getHexString();
   const ns = (x, y, z) => Math.sin(x * 7.1 + y * 3.3) * Math.sin(y * 6.7 - z * 4.1) * Math.sin(z * 7.9 + x * 2.7);

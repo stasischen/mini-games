@@ -42,6 +42,14 @@ const server=createServer((req,res)=>{
     return;
   }
   if(file==='/favicon.ico') return res.writeHead(204).end();
+  // Chrome's browser-process SW update check can bypass context.setOffline.
+  // Cut the connection before serving any data. Keep the served.size assertion.
+  if ((mode === 'offline' || mode === 'disconnected') && file === '/sw.js'
+      && req.headers['service-worker'] === 'script') {
+    console.log('Blocked offline SW update',mode);
+    req.socket.destroy();
+    return;
+  }
   const useOld=mode==='warm' || (mode==='old-html' && file===entry)
     || (mode==='old-js' && file.endsWith('.js') && existsSync(old+file))
     || (mode==='score-only' && file.startsWith(path))

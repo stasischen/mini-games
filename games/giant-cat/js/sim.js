@@ -1,6 +1,7 @@
 // 規則。不碰畫面，可以單獨用 node 跑。
 // 手指位置用「半個畫面高 = 1」的座標：x 往右、y 往上，中心是 0。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, K = G.KINDS;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (t) => t * t * (3 - 2 * t);
   const inGap = (s) => G.STAGES.some((q) => q.id !== 'dock' && s > q.s + 53 && s < q.s + 66); // 橫的那條路
@@ -168,7 +169,7 @@
       const k = K[e.k];
       if (this.can('swipe')) this.spend('swipe'); const sp = C.speed * (e.k === 'gas' ? 0.95 : 1); this.launch(e, ux * sp, e.k === 'truck' ? 4 : 2, us * sp); e.shot = 1; this.count(e); if (p) { p.fy = 0; p.end = 0.22; p.fx = e.x; p.fs = e.s; p.ux = ux; p.us = us; } this.say('fly', { e, ux, us });
     }
-    count(e) { const k = K[e.k]; if (k.cost && !e.paid) { e.paid = 1; this.bill[k.n] = (this.bill[k.n] || 0) + 1; this.cost += k.cost; } }
+    count(e) { const k = K[e.k]; if (k.cost && !e.paid) { e.paid = 1; const item = k.bill ?? k.n; this.bill[item] = (this.bill[item] || 0) + 1; this.cost += k.cost; } }
     launch(p, vx, vy, vs) { p.st = 1; p.vx = vx; p.vy = vy; p.vs = vs; p.life = 0; p.bn = 0; p.slow = 0; if (!p.q) p.q = [0, Math.sin(p.yaw / 2), 0, Math.cos(p.yaw / 2)]; const j = p.k === 'pin' ? 0.3 : 0.16; if (K[p.k].slide) p.w = [0, (this.R() < 0.5 ? -1 : 1) * 9, 0]; else p.w = [-vs * j * 0.7 + (this.R() - 0.5) * 2, (this.R() - 0.5) * 4, -vx * j * 0.7 + (this.R() - 0.5) * 2]; if (!this.bodies.includes(p)) this.bodies.push(p); }
     // 黃瓜：碰到就少一掌
     startle(p) { if (this.seenBad || this.mode !== 'aim') return; this.seenBad = true; this.paw = Math.max(0, this.paw - 1); this.say('startle', { p, left: this.paw }); this.y = 0.01; this.jt = 0; for (const w of this.paws) this.cancel(w.i); }
