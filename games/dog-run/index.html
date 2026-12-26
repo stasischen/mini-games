@@ -126,6 +126,7 @@ THE SOFTWARE.
 </div>
 <div id="flash"></div>
 <div id="push" class="ol" hidden>狂點！用力！</div>
+<canvas id="salute" hidden style="position:fixed;inset:0;pointer-events:none"></canvas>
 <div id="result" hidden><div class="card"><div id="grade"></div><div id="stats"></div><button id="again" class="ol">再衝一次</button><br><a class="portal" href="../../">回電動間</a></div></div>
 <div id="load"><div><b>汪汪衝馬桶</b>汪汪在聞味道…</div></div>
 
@@ -528,6 +529,7 @@ try { best = +localStorage.getItem('wangwang3d-best') || 0; } catch (e) {}
 const SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], [PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '憋不住了', '肚子越來越脹…'], [SPACE0, '放屁上太空', '重力變小，跳起來會飄很久'], [SPACE1, '最後衝刺', '馬桶車就在前面']];
 
 function reset(run) {
+  $('salute').hidden=true; fwT=0;
   buildLevel();
   s = 0; x = tx = 0; y = vy = 0; jumps = 0; v = 0; eaten = 0; combo = 0; gasv = 25; dash = 0; inv = 0; tumble = 0; spin = 0; runT = 0; pushed = 0; target = 1; sec = -1; hintStep = 0;
   dogIn.rotation.set(0, 0, 0); dog.rotation.set(0, 0, 0); poop.visible = false; poopH = -1; gapPen = 0; girlLag = 3.4;
@@ -586,13 +588,37 @@ $('again').addEventListener('click', () => { audio(); reset(true); });
 $('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) { killSfx(); killMusic(); } audio(); });
 
 /* ---------- 更新 ---------- */
+// 在結算卡下層畫煙火，避開塔和評級。
+function salute(t) {
+  const layer=$('salute'), w=innerWidth, h=innerHeight;
+  layer.hidden=t>=9;
+  if(layer.hidden) return;
+  if(layer.width!==w || layer.height!==h){ layer.width=w; layer.height=h; }
+  const c=layer.getContext('2d'), r=Math.min(w,h)*.26;
+  c.clearRect(0,0,w,h);
+  for(let j=0;j<3;j++){
+    const age=(t+j*.55)%1.65, k=age/1.65;
+    c.save();
+    c.translate(w*(w>h?[.56,.82,.75]:[.20,.78,.53])[j],h*(w>h?[.20,.36,.17]:[.26,.32,.15])[j]+r*k*k*.6);
+    c.globalAlpha=Math.min(1,3*(1-k)); c.lineCap='round';
+    for(let i=0;i<32;i++){
+      c.rotate(Math.PI/16);
+      const d=r*(1-(1-k)**3)*(i%2?.72:1);
+      c.beginPath(); c.moveTo(d*(.55+.4*k),0); c.lineTo(d,0);
+      c.strokeStyle=['#fb3065','#00a3de','#ff8811'][j]; c.lineWidth=6; c.stroke();
+      c.strokeStyle=i%2?'#fff':'#fff584'; c.lineWidth=2.6; c.stroke();
+      c.fillStyle='#fff'; c.fillRect(d,-2,4,4);
+    }
+    c.restore();
+  }
+}
 function update(dt) {
   time += dt; ph += dt * (4 + v * 0.75);
   for (const p of parts) { if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) { p.m.visible = false; continue; } p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt); const k = p.life / p.max; p.m.material.opacity = Math.min(1, k * 1.6); p.m.scale.setScalar(p.size * (1.4 - k * 0.6)); }
   if (squash > 0) squash = Math.max(0, squash - dt * 6);
   if (chomp > 0) chomp -= dt;
   if (shake > 0) shake = Math.max(0, shake - dt * 5);
-  if (st === 'done') { fwT -= dt; if (fwT <= 0 && time - tEnd < 9) { fwT = rnd(0.25, 0.55); const cx = rnd(-9, 9), cy = y + rnd(2, 8), cz = -SFIN - rnd(2, 10), col = ['#ff5a7a', '#ffd21e', '#6fe3ff', '#9dff8a', '#d59bff', '#ffffff'][(Math.random() * 6) | 0]; for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, b = Math.acos(rnd(-1, 1)), sp = rnd(5, 8); puff(cx, cy, cz, col, Math.cos(a) * Math.sin(b) * sp, Math.cos(b) * sp, Math.sin(a) * Math.sin(b) * sp, rnd(0.9, 1.5), 0.6, 5); } tone(rnd(500, 900), 0.25, 'triangle', 0.05, 120); noise(0.3, 1500, 200, 0.06, 0.05); } }
+  if (st === 'done') { salute(time-tEnd); fwT -= dt; if (fwT <= 0 && time - tEnd < 9) { fwT = rnd(0.25, 0.55); const cx = rnd(-9, 9), cy = y + rnd(2, 8), cz = -SFIN - rnd(2, 10), col = ['#ff5a7a', '#ffd21e', '#6fe3ff', '#9dff8a', '#d59bff', '#ffffff'][(Math.random() * 6) | 0]; for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, b = Math.acos(rnd(-1, 1)), sp = rnd(5, 8); puff(cx, cy, cz, col, Math.cos(a) * Math.sin(b) * sp, Math.cos(b) * sp, Math.sin(a) * Math.sin(b) * sp, rnd(0.9, 1.5), 0.6, 5); } tone(rnd(500, 900), 0.25, 'triangle', 0.05, 120); noise(0.3, 1500, 200, 0.06, 0.05); } }
 
   if (st === 'title') { v = 0; }
   if (st === 'run') {
