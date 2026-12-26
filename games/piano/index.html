@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>整條巷子都在吵｜晚上七點，噪音剛好在同一拍</title>
-<meta name="description" content="阿嬤剁肉、阿伯按叭噗、小孩吹直笛。按下每一戶的電鈴，讓整條巷子的噪音剛好湊成一首歌。">
+<title data-i18n="title">整條巷子都在吵｜晚上七點，噪音剛好在同一拍</title>
+<meta name="description" content="阿嬤剁肉、阿伯按叭噗、小孩吹直笛。按下每一戶的電鈴，讓整條巷子的噪音剛好湊成一首歌。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#2a2150">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="../../register-sw.js"></script>
 <script src="../../score-client.js" defer></script>
 </head>
 <body>
-<canvas id="game" role="img" aria-label="整條巷子都在吵，四個電鈴的節奏小遊戲。符號掉到雨遮上的時候，按下面那一戶的電鈴"></canvas>
-<script src="game.js?v=6"></script>
+<canvas id="game" role="img" aria-label="整條巷子都在吵，四個電鈴的節奏小遊戲。符號掉到雨遮上的時候，按下面那一戶的電鈴" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script>MGI18N.apply()</script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
