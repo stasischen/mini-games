@@ -20,7 +20,7 @@ async function checkSave(page) {
   const raw = await page.evaluate(() => localStorage.getItem('night-stall-v1'));
   assert(raw);
   const save = JSON.parse(raw);
-  if (!await page.evaluate(() => !!window.MGI18N)) {
+  if (!await page.evaluate(() => window.MGI18N?.has('tower-defense'))) {
     original = { save, storage: await page.context().storageState() };
     return;
   }
