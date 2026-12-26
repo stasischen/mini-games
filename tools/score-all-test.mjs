@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { active, single } from './score-config.mjs';
 
-const suites=['core','batch-a','batch-b','batch-c','batch-d','new','offline'];
+const suites=['core','batch-a','batch-b','batch-c','batch-d','new','rush','offline'];
 const batch=process.argv.length===3 && process.argv[2]==='one-board-a' ? {
   'batch-b':['rhythm-memory','pet-care','piano'],
   'batch-c':['racing','neon-racer'],

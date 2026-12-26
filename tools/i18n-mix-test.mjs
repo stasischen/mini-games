@@ -263,6 +263,8 @@ async function scenario(name, target=null) {
         } else await exercise(page,label);
         if(expected==='current') {
           assert(await page.evaluate(game=>window.MGI18N?.has(game),slug),'no dictionary');
+          if(slug==='formosa-rush' && step!=='old-js')
+            assert(await page.evaluate(()=>MGI18N.has('score') && !!window.GameCabinet?.submit),'no score UI');
           assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-i18n]')].filter(el=>
             (el.dataset.i18nAttr?el.getAttribute(el.dataset.i18nAttr):el.textContent)===el.dataset.i18n
           ).map(el=>el.dataset.i18n)),[]);
@@ -307,7 +309,7 @@ try {
   } else console.log('N/A mixed',slug,'no external localized entry in old HTML');
   for(const name of ['old-html','old-js',...(slug==='breakout'?['score-only']:[]),'fresh'])
     await scenario(name);
-  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,slug==='breakout' && '/lang/score/zh-Hant.js'].filter(Boolean))
+  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,['breakout','formosa-rush'].includes(slug) && '/lang/score/zh-Hant.js'].filter(Boolean))
     await scenario('warm',file);
 } finally {
   await browser?.close();
