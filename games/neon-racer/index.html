@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>高麗菜不要掉｜繩子應該有綁</title>
-<meta name="description" content="山上的高麗菜要在天亮前送到市場。路是山路，車是二十年的藍色小貨車，繩子阿嬤說有綁。掉下去的，後面有人在撿。">
+<title data-i18n="title">高麗菜不要掉｜繩子應該有綁</title>
+<meta name="description" content="山上的高麗菜要在天亮前送到市場。路是山路，車是二十年的藍色小貨車，繩子阿嬤說有綁。掉下去的，後面有人在撿。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1c5f78">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="高麗菜不要掉，側面視角的山路貨車駕駛遊戲。右邊按油門，左邊按煞車，把車斗上的貨送到市場"></canvas>
+<canvas id="game" role="img" aria-label="高麗菜不要掉，側面視角的山路貨車駕駛遊戲。右邊按油門，左邊按煞車，把車斗上的貨送到市場" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
