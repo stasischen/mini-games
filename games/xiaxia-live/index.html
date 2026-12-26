@@ -2,8 +2,11 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>呷呷開台囉！</title>
-<meta name="description" content="可愛的台灣味直播手機遊戲。你是穿山甲主播呷呷，從三個觀眾播到十萬粉絲：串糖葫蘆、搖手搖飲、電蚊子、洗石獅子">
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js?v=20261226d"></script>
+<title data-i18n="title">呷呷開台囉！</title>
+<meta name="description" content="可愛的台灣味直播手機遊戲。你是穿山甲主播呷呷，從三個觀眾播到十萬粉絲：串糖葫蘆、搖手搖飲、電蚊子、洗石獅子" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#d4232f">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
@@ -12,17 +15,18 @@
 <body>
 <canvas id="gl"></canvas>
 <div id="hud" hidden>
-  <div id="top"><div id="who"><canvas id="face" width="72" height="72"></canvas><div><b>呷呷</b><span id="eyes">3 人在看</span></div><i id="live">直播中</i></div><button id="pause" aria-label="暫停"></button></div>
-  <div id="goal"><div id="fill"></div><span id="fans">+0</span><span id="need">目標 +300</span><em id="time">75</em></div>
-  <div id="heat"><span>人氣</span><b id="hx">×1.0</b><div><i id="hf"></i></div></div>
+  <div id="top"><div id="who"><canvas id="face" width="72" height="72"></canvas><div><b data-i18n="host"></b><span id="eyes" data-i18n="initial.viewers"></span></div><i id="live" data-i18n="live"></i></div><button id="pause" data-i18n="pause" data-i18n-attr="aria-label"></button></div>
+  <div id="goal"><div id="fill"></div><span id="fans">+0</span><span id="need" data-i18n="initial.goal"></span><em id="time">75</em></div>
+  <div id="heat"><span data-i18n="heat"></span><b id="hx">×1.0</b><div><i id="hf"></i></div></div>
   <div id="order" hidden></div><div id="msgs"><div id="ask" hidden></div><div id="chat"></div></div>
   <div id="tip"></div><div id="big"></div>
 </div>
 <svg id="ring" viewBox="-110 -110 220 220" style="display:none"><circle r="92" class="bg"/><path id="rz"/><path id="rp"/><text id="rt" y="-112" text-anchor="middle"></text></svg>
 <div id="pops"></div><div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M24 34V12a5 5 0 0 1 10 0v16l14 4a7 7 0 0 1 5 8l-3 12a9 9 0 0 1-9 7H30a9 9 0 0 1-7-3L10 43a5 5 0 0 1 7-7z"/></svg><i></i></div>
-<div id="dark"></div><div id="flash"></div><div id="scr"></div><div id="load"><b>呷呷正在擦鏡頭</b><div><i id="lb"></i></div></div>
-<script src="lib/three.min.js"></script><script src="js/core.js"></script><script src="js/config.js"></script><script src="js/words.js"></script><script src="js/tex.js"></script><script src="js/host.js"></script><script src="js/models.js"></script><script src="js/view.js"></script><script src="js/audio.js"></script><script src="js/ui.js"></script><script src="js/candy.js"></script><script src="js/tea.js"></script><script src="js/zap.js"></script><script src="js/lion.js"></script><script src="js/events.js"></script><script src="../../score-client.js"></script>
-<script src="js/main.js?v=20261226c"></script>
+<div id="dark"></div><div id="flash"></div><div id="scr"></div><div id="load"><b data-i18n="loading"></b><div><i id="lb"></i></div></div>
+<script>MGI18N.apply()</script>
+<script src="lib/three.min.js"></script><script src="js/core.js"></script><script src="js/config.js?v=20261226d"></script><script src="js/words.js?v=20261226d"></script><script src="js/tex.js?v=20261226d"></script><script src="js/host.js"></script><script src="js/models.js"></script><script src="js/view.js?v=20261226d"></script><script src="js/audio.js"></script><script src="js/ui.js?v=20261226d"></script><script src="js/candy.js?v=20261226d"></script><script src="js/tea.js?v=20261226d"></script><script src="js/zap.js?v=20261226d"></script><script src="js/lion.js?v=20261226d"></script><script src="js/events.js?v=20261226d"></script><script src="../../score-client.js"></script>
+<script src="js/main.js?v=20261226d"></script>
 <script src="../../register-sw.js" defer></script>
 </body>
 </html>
