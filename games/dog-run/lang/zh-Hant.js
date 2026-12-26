@@ -1,4 +1,5 @@
 MGI18N.add('dog-run', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'hud.distance': "{distance} 公尺",
   'hud.food': "🍖 {count} 個",
   'hud.gas': "屁氣 {gas}",
