@@ -2,6 +2,7 @@ MGI18N.add('ice-cream-stacker', 'zh-Hant', {
   "title": "半糖去冰｜啊我不是說半糖？",
   "description": "手搖飲店第一天上班，機器壞了一直自己漏料。拖著杯子左右跑，糖幾顆、冰幾塊，剛剛好才交得出去。",
   "siteName": "巷口電動間",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "canvasLabel": "半糖去冰，手搖飲店接料的動作小遊戲。左右移動杯子接料，剛好就往上甩封膜，再左右搖",
   "pause.resume": "繼續",
   "pause.again": "重來",
