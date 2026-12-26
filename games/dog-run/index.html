@@ -416,12 +416,12 @@ const jet=prop(S,new THREE.SphereGeometry(1,32,12),std({color:'#55ceff',roughnes
 const lid=prop(S,new THREE.CylinderGeometry(5,5,.45,32),std({color:'#33405c',metalness:.55}),0,.32,-PIPE1);
 function openHatch(){
   const u=ease(PIPE1-24,PIPE1+6);
-  halo.visible=flare.visible=hatch.visible=lid.visible=jet.visible=s>PIPE1-135 && s<PIPE1+19;
+  halo.visible=flare.visible=hatch.visible=lid.visible=jet.visible=bellyStart!==PIPE0 && s>PIPE1-135 && s<PIPE1+19;
   flare.material.opacity=1-ease(PIPE1-31,PIPE1);
   lid.position.set(13*u,.32+8*Math.sin(u*Math.PI),-PIPE1-1);
   lid.rotation.z=-4*u;
   jet.scale.set(5.5,2.85*Math.sin(Math.PI*ease(PIPE1-7,PIPE1+12)),5.5);
-  if(jet.scale.y>.1){
+  if(jet.visible && jet.scale.y>.1){
     for(let i=0;i<2;i++) puff((i?1:-1)*4,jet.scale.y*.5,-PIPE1,rnd(0,1)<.5?'#c0f9ff':'#6be2ff',i?4:-4,9,-6,.48,1,28);
   }
 }
@@ -872,7 +872,12 @@ function swallow(belly){
   }
   acid.visible=gasCloud.visible=belly;
   acid.scale.y=ease(0,12,d);
-  gasCloud.scale.y=ease(0,12,d);
+  gasCloud.scale.y=ease(0,12,d)*(1-ease(bellyEnd-21,bellyEnd));
+  acid.scale.y*=1-ease(bellyEnd-26,bellyEnd);
+  if(s>bellyEnd-24 && s<bellyEnd+6){
+    const u=ease(bellyEnd-24,bellyEnd+6);
+    for(const sign of [-1,1]) puff(x+sign*(1+u*4),y+.4,-s+1,'#c7ff78',5*sign,6,6,.42,.9,16,.7);
+  }
 }
 const meal=[];
 let gap,boost,catches,hits,rolls,rumble;
@@ -912,7 +917,7 @@ function drawGut(){
     const {ahead,rx}=r;
     if(ahead>52 || ahead< -5) return;
     const side=i%2?1:-1;
-    const size=(r.cross?4.4:3.7)*ease(bellyStart,bellyStart+16);
+    const size=(r.cross?4.4:3.7)*ease(bellyStart,bellyStart+16)*(1-ease(bellyEnd-16,bellyEnd));
     pose.position.set(rx,(r.cross?1.35:.85)+Math.abs(Math.sin(time*4+i))*(r.cross?.5:3.2),-ahead);
     pose.scale.setScalar(size); pose.rotation.set(time*3,i,time*side*2);
     pose.updateMatrix(); leftovers.add(r.key,pose.matrix);
@@ -1412,11 +1417,15 @@ function place(dt) {
   const potCut = mode !== wasPipe && (hot || wasPipe === 4);
   const pipeMix=inPipe(PIPE0+1)?ease(PIPE0-9,PIPE0+14)*(1-ease(PIPE1-21,PIPE1)):0;
   if (mode !== wasPipe) { $('hud').classList.toggle('hot',hot); const from = wasPipe; wasPipe = mode;
+    if(from===5 && run){
+      tone(215,.38,'sawtooth',.08,54); tone(100,.2,'sine',.16,260,.11);
+      pop('嗝～噴出來啦！');
+    }
     if(belly){
       $('gsay').classList.remove('on'); noise(.42,1100,90,.24);
     } else if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
     else if (run && from===4) pop('跳出鍋啦！');
-    else if (run && !night && from !== 3) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
+    else if (run && !night && from !== 3 && from!==5) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
   lightScene(mode);
   swallow(belly);
   pot.visible=hot; chaseDepth.value=run?1:0;
@@ -1583,7 +1592,7 @@ function place(dt) {
   }
   if(mouth.visible || belly){
     const pull=Math.sin(Math.PI*ease(bellyStart-24,bellyStart+13));
-    const enter=ease(bellyStart-14,bellyStart+18);
+    const enter=ease(bellyStart-14,bellyStart+18)*(1-ease(bellyEnd-22,bellyEnd));
     tp[1]=lerp(tp[1],6+y*.35,enter)-pull*.65;
     tp[2]=lerp(tp[2],pz+11,enter)-pull*1.45;
     tlk[1]=lerp(tlk[1],.6,enter);
@@ -1607,6 +1616,7 @@ function place(dt) {
   drawSpray(hot);
   cam.position.copy(camP); if (shake > 0) { cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; } cam.lookAt(camL);
   if(inPipe(PIPE0+1)) cam.rotation.z+=.28*Math.sin(Math.PI*ease(PIPE0-27,PIPE0+11));
+  if(bellyStart===PIPE0) cam.rotation.z-=.12*Math.sin(Math.PI*ease(PIPE1-21,PIPE1+12));
   if (run) cam.rotation.z += clamp((tx - x) * -0.012, -0.05, 0.05) + uBend.value.x * -40;
   const tf = (port ? 68 : 56) + (dash > 0 ? 10 : 0); if (Math.abs(cam.fov - tf) > 0.1) { cam.fov = lerp(cam.fov, tf, Math.min(1, dt * 5)); cam.updateProjectionMatrix(); }
   if(run) keepTarget();
