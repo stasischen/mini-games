@@ -2,12 +2,18 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { all } from './score-config.mjs';
 
-const suites=['core','batch-a','batch-b','batch-c','batch-d','offline'];
+const suites=['core','batch-a','batch-b','batch-c','batch-d','new','offline'];
 const selected=process.argv.length>2 ? process.argv.slice(2) : suites;
 assert.ok(selected.every(name=>suites.includes(name)),suites.join(', '));
 console.log('Games',Object.keys(all).length,'boards',Object.values(all).flatMap(Object.keys).length);
+const tmp=mkdtempSync(join(tmpdir(),'score-reports-'));
+const boards=new Set();
+let requests=0,missed=0,checked=0;
 for (const suite of selected) {
   for (;;) {
     const uptime=execFileSync('uptime',{encoding:'utf8',env:{...process.env,LC_ALL:'C'}}).trim();
@@ -18,7 +24,20 @@ for (const suite of selected) {
     await sleep(30000);
   }
   console.log('Running',suite);
-  const result=spawnSync(process.execPath,['tools/score-'+suite+'-test.mjs'],{stdio:'inherit'});
+  const report=join(tmp,suite+'.json');
+  const result=spawnSync(process.execPath,['tools/score-'+suite+'-test.mjs'],{stdio:'inherit',env:{...process.env,SCORE_REPORT:report}});
   if(result.error) throw result.error;
   if(result.status!==0) process.exitCode=1;
+  const data=JSON.parse(readFileSync(report));
+  requests+=data.requests;
+  checked+=data.checked;
+  missed+=data.missed;
+  for(const board of data.accepted) boards.add(board);
+}
+
+console.log('Total official',requests,'unintercepted',missed,'validated',checked,'local boards',boards.size);
+assert.equal(missed,0);
+if(suites.every(name=>selected.includes(name))) {
+  const expected=Object.entries(all).flatMap(([slug,b])=>Object.keys(b).map(id=>slug+'/'+id));
+  assert.deepEqual([...boards].sort(),expected.sort());
 }

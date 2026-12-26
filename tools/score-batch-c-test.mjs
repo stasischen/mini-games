@@ -1,3 +1,4 @@
+import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-batch-c-test.mjs
 import { configure } from './score-config.mjs';
@@ -101,7 +102,8 @@ const keys={garden:'onion-king-v1','clown-catch':'grandma-feast-v1',racing:'cloc
   'memory-flip':'poke-box-v1','neon-racer':'cabbage-truck-v1'};
 let web,backend,browser,api;
 async function open(slug,on,index=0,width=390) {
-  const p=await browser.newPage({viewport:{width,height:width===390?844:390},isMobile:true,hasTouch:true});
+  const p=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},isMobile:true,hasTouch:true});
+  await guard(p.context(),!on);
   p.setDefaultTimeout(8000);
   const errors=[],posts=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -112,7 +114,7 @@ async function open(slug,on,index=0,width=390) {
     if(u.origin!==web.url && !(on && req.url()===api+'score')) {
       errors.push(req.url()); return route.abort();
     }
-    if(!u.pathname.endsWith('/game.js')) return route.continue();
+    if(!u.pathname.endsWith('/game.js')) return route.fallback();
     const res=await route.fetch();
     const hook=`window.play=${play}; window.state=()=>mode;
       window.buttons=()=>UI.map(b=>({id:b.id,x:(b.x+b.w/2)*SC,y:(b.y+b.h/2)*SC}));`;
@@ -243,7 +245,7 @@ async function check(slug) {
 }
 try {
   web=await serve(['-m','http.server','','--bind','127.0.0.1']);
-  browser=await chromium.launch();
+  browser=await chromium.launch({args:localArgs});
   for(const slug of selected) {
     // 分款啟停，避免加速多局觸發同 IP 每分鐘 30 次的限制。
     backend=await serve([join(copy,'server.py')],{ALLOWED_ORIGINS:web.url,DB_PATH:db});

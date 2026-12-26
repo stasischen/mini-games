@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "banquet-turf",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "新增遊戲：辦桌搶地盤",
+  "state": "peer_review",
+  "branch": "claude/banquet-turf",
+  "pr": 62,
+  "brief": "coord/tasks/specs/banquet-turf.md",
+  "next": "獨立審查：照 brief 的驗收跑 games/banquet-turf/tools 的觸控與流程測試，在瀏覽器直式、橫式各實際試玩一場，確認目錄卡片、回電動間和斷網重開；通過後合併並確認 Pages 上線。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-26T07:30:00Z",
+  "updatedBy": "claude"
+}

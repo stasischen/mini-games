@@ -1,3 +1,4 @@
+import { guard, localArgs } from './score-network.mjs';
 // Visit each game directly in a fresh profile. Reload its real page without network.
 import { chromium } from 'playwright';
 import { mkdtempSync } from 'node:fs';
@@ -17,11 +18,12 @@ try {
   const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit')]);
   const origin='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1];
   const args=process.platform==='darwin' ? ['--enable-gpu','--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
-  browser=await chromium.launch({args});
+  browser=await chromium.launch({args:[...localArgs,...args]});
   for (const slug of selected) {
     assert.ok(Object.hasOwn(all,slug));
     const url=origin+'/games/'+slug+'/';
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    await guard(page.context());
     const errors=[];
     page.on('console',m=>{if(m.type()==='error') errors.push(m.location().url+' '+m.text())});
     page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure().errorText));
@@ -50,6 +52,8 @@ try {
         .some(c=>c.clientWidth>0 && c.clientHeight>0 && c.width && c.height));
       // The canvas can already exist while the 3D loading screen is still up.
       await page.waitForFunction(game=>{
+        if(game==='banquet-turf') return window.G?.dbg?.state==='title';
+        if(game==='xiaxia-live') return window.G?.ready && G.api.on()==='title';
         if(game==='giant-cat') return window.G?.api?.on()==='title' && document.querySelector('#load').hidden;
         if(game==='pigeon-street' || game==='typhoon-delivery') return window.__app?.scr==='title' && document.querySelector('#l').style.display==='none';
         if(game==='dog-run') return window.__game?.st==='title';

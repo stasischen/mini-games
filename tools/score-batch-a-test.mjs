@@ -1,3 +1,4 @@
+import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API=/path/to/api node tools/score-batch-a-test.mjs
 import { configure } from './score-config.mjs';
@@ -97,6 +98,7 @@ let browser, web, api, backend;
 const input=p=>p.getByPlaceholder('暱稱（1–12 字）');
 async function open(slug,on,query='') {
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
+  await guard(p.context(),!on);
   p.setDefaultTimeout(60000);
   const errors=[],posts=[];
   p.on('pageerror',e=>{console.error(slug,e.message);errors.push(e.message)});
@@ -367,7 +369,7 @@ async function live(slug){
 
 try {
   web=await serve(['-m','http.server','','--bind','127.0.0.1','--directory',site]);
-  browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas','--use-angle=swiftshader']});
+  browser=await chromium.launch({args:[...localArgs,'--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas','--use-angle=swiftshader']});
   for(const slug of selected){
     try {await test(slug);await live(slug)}catch(e){
       backend?.proc.kill();console.error('FAIL',slug,e);process.exitCode=1;

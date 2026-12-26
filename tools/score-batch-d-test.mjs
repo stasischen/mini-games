@@ -1,3 +1,4 @@
+import { guard, localArgs, checkScore } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API_DIR=/path/to/api node tools/score-batch-d-test.mjs
 import { configure } from './score-config.mjs';
@@ -106,9 +107,10 @@ function play(slug,level,invalid=false,seed=17) {
   } finally {Math.random=random;}
 }
 
-const web=await serve(), browser=await chromium.launch();
+const web=await serve(), browser=await chromium.launch({args:localArgs});
 async function open(slug,api,width=390){
-  const page=await browser.newPage({viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
+  const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
+  await guard(page.context(),!api);
   page.setDefaultTimeout(5000);
   const errors=[],outside=[],posts=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -217,6 +219,7 @@ async function check(slug){
       assert.equal(posts.length,1);assert.deepEqual(errors,[]);
       expected.push([slug,board,score]);assert.deepEqual(rows(),expected);
       const worse=score+(games[slug][board].higher?-1:1);
+      checkScore({slug,board,score:worse});
       const res=await fetch(api+'score',{method:'POST',headers:{Origin:web.url,'Content-Type':'application/json'},
         body:JSON.stringify({...posts[0],score:worse})});
       assert.ok(res.ok,await res.text());

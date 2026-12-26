@@ -1,22 +1,25 @@
+import { configure } from './score-config.mjs';
+import { guard, markMock, disabledSource } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-core-test.mjs
-import { configure } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, cpSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, basename, join } from 'node:path';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const tmp = mkdtempSync(join(tmpdir(), 'score-core-')), db = join(tmp,'scores.db');
-const source = process.env.SCORE_SERVER || join(homedir(),'Dev/ops/games-site-social-20261226/work/api/server.py');
-const server=join(tmp,'api/server.py'), config=join(tmp,'api/games.json');
-cpSync(join(source,'..'),join(tmp,'api'),{recursive:true});
+const server = process.env.SCORE_SERVER || join(homedir(),'Dev/ops/games-site-social-20261226/work/api/server.py');
+const source=readFileSync(new URL('../score-client.js',import.meta.url),'utf8');
+assert.match(source,/const ENABLED = true;/);
+
+const published='https://stasischen.github.io', publicRoot=published+'/mini-games/';
+const official='https://microphonetw.duckdns.org/games/api/score';
 const games = ['dog-run','garbage-truck','dinosaur-judge'];
-configure(config,games);
 const selected=process.argv.length>2 ? process.argv.slice(2) : games;
 assert.ok(selected.every(g=>games.includes(g)));
 const pass = (...args) => console.log('PASS', ...args);
@@ -136,9 +139,7 @@ const rows=slug=>JSON.parse(execFileSync('sqlite3',['-json',db,
 let browser,web,backend,api;
 // 保留真實頁面來源，僅以本機程式和攔截回應測試，不連外。
 async function overrides() {
-  const source=readFileSync(new URL('../score-client.js',import.meta.url),'utf8');
-  const published='https://stasischen.github.io', remote='http://scores.invalid/api/';
-  const official='https://microphonetw.duckdns.org/games/api/score';
+  const remote='http://scores.invalid/api/';
   const cases=[
     [published,api], [published,remote], [web.url,remote],
     [web.url,'http://127.0.0.1.evil.com/'], [web.url,'http://localhost@evil.com/'],
@@ -148,16 +149,18 @@ async function overrides() {
   ];
   for(const [origin,value,allowed] of cases) {
     for(const enabled of allowed ? [false] : [false,true]) {
-      const page=await browser.newPage();
+      const page=await browser.newPage({serviceWorkers:'block'});
+      await guard(page.context());
       const base=origin+'/mini-games/', requests=[], errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(v=>{window.__CABINET_TEST_API__=v},value);
-      await page.route('**/*',route=>{
+      await page.context().route('**/*',route=>{
         const req=route.request();
         if(req.url()===base) return route.fulfill({contentType:'text/html',
           body:'<!doctype html><meta charset="utf-8"><body><script src="score-client.js"></script>'});
         if(req.url()===base+'score-client.js') return route.fulfill({contentType:'text/javascript',
-          body:enabled ? source.replace('const ENABLED = false','const ENABLED = true') : source});
+          body:enabled ? source : disabledSource});
+        markMock(req);
         requests.push([req.method(),req.url()]);
         return route.fulfill({json:{week:1},headers:{'Access-Control-Allow-Origin':'*'}});
       });
@@ -182,26 +185,62 @@ async function overrides() {
   }
 }
 
-async function open(slug,on) {
-  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+async function open(slug,mode) {
+  const live=mode==='official'||mode==='publicOverride';
+  const root=live ? publicRoot : web.url+'/';
+  const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
+    serviceWorkers:mode==='off'?'allow':'block'});
+  await guard(ctx);
+  const p=await ctx.newPage();
   p.setDefaultTimeout(45000);
-  const errors=[],posts=[];
-  p.on('pageerror',e=>errors.push(e.message));
-  p.on('console',m=>{if(m.type()==='error') errors.push(m.text())});
-  p.on('request',r=>{
-    if(/^https?:/.test(r.url()) && new URL(r.url()).origin!==web.url && !(on && r.url()===api+'score')) errors.push(r.url());
+  const errors=[],posts=[], intercepted=[], mock={reply:'skip'};
+  ctx.on('weberror',e=>errors.push(e.error().message));
+  p.on('console',m=>{
+    if(m.type()!=='error') return;
+    if(mock.reply==='500' && m.location().url===official && m.text().includes('500')) return;
+    errors.push(m.text());
+  });
+  ctx.on('request',r=>{
     if(r.method()==='POST') posts.push(r.url());
+    if(r.url().startsWith(root) && r.method()==='GET') return;
+    if(r.method()==='POST' && r.url()===(live?official:api+'score') && mode!=='off') return;
+    errors.push(r.method()+' '+r.url());
+  });
+  // 預設拒絕。只有本機靜態檔和本機測試後端可走網路。
+  await ctx.route('**/*',route=>{
+    const req=route.request(), url=req.url();
+    if(req.method()==='GET' && url.startsWith(root)) {
+      if(live) {
+        const path=new URL(url).pathname.slice('/mini-games/'.length);
+        return route.fulfill({path:join(process.cwd(),path,path.endsWith('/')?'index.html':'')});
+      }
+      if(mode==='off' && url===root+'score-client.js')
+        return route.fulfill({contentType:'text/javascript',body:disabledSource});
+      return route.continue();
+    }
+    if(mode==='local' && req.method()==='POST' && url===api+'score') return route.continue();
+    errors.push('blocked '+url);
+    return route.abort();
+  });
+  if(live) await ctx.route('https://microphonetw.duckdns.org/games/api/**',route=>{
+    const req=route.request();
+    markMock(req);
+    intercepted.push([req.method(),req.url(),req.postData()]);
+    if(mock.reply==='timeout') { mock.held=route; return; }
+    const headers={'Access-Control-Allow-Origin':published};
+    if(mock.reply==='invalid') return route.fulfill({headers,body:'not JSON'});
+    return route.fulfill({headers,status:mock.reply==='500'?500:200,json:{week:1}});
   });
   await p.addInitScript(({api,slug})=>{
     if(api) window.__CABINET_TEST_API__=api;
     // 保留遊戲既有存檔鍵，確認結算沒有增加其他鍵。
-    const keys={'dog-run':['wangwang3d-best'],'garbage-truck':['gtruck_best','gtruck_rank','gtruck_plays'],
+    const keys={'dog-run':['wangwang-belly-next','wangwang3d-best'],'garbage-truck':['gtruck_best','gtruck_rank','gtruck_plays'],
       'dinosaur-judge':['dinojudge_best','dinojudge_run']}[slug];
     for(const k of keys) localStorage.setItem(k,'');
     window.before=Object.keys(localStorage).sort();
     window.__manual=true;
-  },{api:on?api:null,slug});
-  await p.goto(web.url+'/games/'+slug+'/');
+  },{api:mode==='local'||mode==='publicOverride'?api:null,slug});
+  await p.goto(root+'games/'+slug+'/');
   await p.waitForFunction(()=>window.__game?.st==='title'||(window.__g && document.querySelector('#load.off')));
   await p.evaluate(()=>{
     window.calls=[];
@@ -210,11 +249,11 @@ async function open(slug,on) {
   });
   if(slug==='dog-run') await p.locator('#go').tap();
   else await p.keyboard.press('Enter');
-  return {p,errors,posts};
+  return {p,errors,posts,intercepted,mock};
 }
 
 async function disabled(slug) {
-  const {p,errors,posts}=await open(slug,false);
+  const {p,errors,posts}=await open(slug,'off');
   const score=await round(p,slug);
   assert.equal(await p.locator('[data-game]').count(),0);
   assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).sort()),await p.evaluate(()=>before));
@@ -232,12 +271,52 @@ async function disabled(slug) {
   await p.context().close();
 }
 
+async function shipping(slug,mode='official') {
+  const {p,errors,posts,intercepted,mock}=await open(slug,mode);
+  const override=mode==='publicOverride';
+  assert.equal(await p.evaluate(()=>window.__CABINET_TEST_API__),override?api:undefined);
+  const input=p.getByPlaceholder('暱稱（1–12 字）');
+  const expected=[];
+  for(const reply of override?['ok']:['skip','500','invalid','timeout','ok']) {
+    mock.reply=reply;
+    const score=await round(p,slug);
+    await input.waitFor();
+    assert.deepEqual(posts,expected);
+    if(reply==='skip') await p.getByText('不用了').tap();
+    else {
+      await input.fill('test');
+      await p.getByText('送出分數').tap();
+      expected.push(official);
+    }
+    // 逾時案例不回應，必須由出貨檔自己的 AbortController 結束送分。
+    await p.waitForFunction(async()=>{await window.pending;return true},null,{timeout:10000});
+    if(reply==='timeout') {
+      assert.ok(mock.held);
+      await mock.held.abort();
+    }
+    if(reply==='ok') await p.getByText('本週第 1 名').waitFor();
+    else assert.equal(await p.locator('[data-game]').count(),0);
+    if(reply!=='skip') {
+      const [method,url,data]=intercepted.at(-1);
+      assert.deepEqual([method,url],['POST',official]);
+      const body=JSON.parse(data);
+      assert.deepEqual([body.slug,body.score,body.name],[slug,score,'test']);
+    }
+    assert.ok(await p.evaluate(()=>window.__game ? __game.st==='done' : ['res','final'].includes(__g.mode)));
+    await again(p,slug);
+    assert.deepEqual(posts,expected);
+    assert.deepEqual(intercepted.map(r=>r[1]),expected);
+    assert.deepEqual(errors,[]);
+    pass(slug,mode,reply,score,'replay, intercepted/POST',intercepted.length+'/'+posts.length);
+  }
+  await p.context().close();
+}
+
 async function enabled(slug) {
-  const {p,errors,posts}=await open(slug,true);
+  const {p,errors,posts}=await open(slug,'local');
   const first=await round(p,slug);
   const input=p.getByPlaceholder('暱稱（1–12 字）');
   await input.waitFor();
-  await input.tap();
   await input.pressSequentially('m1 r');
   await input.press('Enter');
   await p.getByText('本週第 1 名').waitFor();
@@ -279,19 +358,26 @@ async function enabled(slug) {
 
 try {
   web=await serve(['-m','http.server','','--bind','127.0.0.1']);
-  backend=await serve([server],{ALLOWED_ORIGINS:web.url,DB_PATH:db});
+  const copy=join(tmp,'api');
+  cpSync(dirname(server),copy,{recursive:true});
+  configure(join(copy,'games.json'),games);
+  backend=await serve([join(copy,basename(server))],{ALLOWED_ORIGINS:web.url,DB_PATH:db});
   api=backend.url+'/games/api/';
   // Mac 上使用 Metal，避免三款 3D 遊戲和其他測試爭用 CPU 繪圖。
   const args=process.platform==='darwin' ? ['--enable-gpu','--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
+  // 即使攔截設定退化，也不解析任何外站主機。
+  args.push('--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1');
   browser=await chromium.launch({args});
   await overrides();
   for(const slug of selected) {
     await disabled(slug);
+    await shipping(slug);
+    await shipping(slug,'publicOverride');
     await enabled(slug);
   }
   backend.proc.kill(); await once(backend.proc,'exit');
   for(const slug of selected) {
-    const {p,errors}=await open(slug,true);
+    const {p,errors}=await open(slug,'local');
     await round(p,slug);
     await p.locator('input').fill('test');
     const failed=p.waitForEvent('requestfailed',r=>r.url()===api+'score');

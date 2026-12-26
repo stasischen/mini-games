@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>辦桌搶地盤</title>
+<meta name="description" content="台灣味圈地盤小遊戲：拖著一長串鞭炮繞一圈，圈起來的地方全部開桌辦桌，小心別人踩到你的鞭炮">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7a1016">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
+<link rel="preload" href="font/table.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Table";src:url(font/table.woff2) format("woff2");font-weight:900;font-display:block}
+html,body{margin:0;height:100%;overflow:hidden;background:#5c0c12;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{outline:none}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#fail{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#fff2d0;background:#5c0c12;font:900 20px/1.7 "Table","Noto Sans TC","PingFang TC",sans-serif}
+#fail[hidden],#portal[hidden]{display:none}
+#portal{position:fixed;left:10px;top:10px;display:flex;align-items:center;height:42px;padding:0 13px;border:2px solid #ffcf5a;border-radius:13px;background:rgba(109,11,19,.86);color:#fff2d0;text-decoration:none;font:900 16px/1 "Table","Noto Sans TC","PingFang TC",sans-serif;touch-action:manipulation}
+#portal:focus-visible{outline:3px solid #fff}
+</style>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<canvas id="hud" tabindex="0" role="application" aria-label="辦桌搶地盤，拖手指或按方向鍵跑"></canvas>
+<a id="portal" href="../../" hidden>回電動間</a>
+<div id="live" aria-live="polite"></div>
+<div id="fail" hidden><p>這支手機打不開 3D 畫面。<br>換一個瀏覽器，或把瀏覽器更新到最新版再試。<br><br><a href="../../" style="color:inherit">回電動間</a></p></div>
+<script src="lib/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/words.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/tex.js"></script>
+<script src="js/models.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hud.js"></script>
+<script src="../../score-client.js"></script>
+<script src="js/main.js?v=20261226c"></script>
+<script src="../../register-sw.js" defer></script>
+</body>
+</html>

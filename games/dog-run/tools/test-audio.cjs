@@ -29,7 +29,20 @@ run(async ({ evaluate, check, sleep }) => {
   await steps(60 * 30); check(await peak(1500) === 0, '靜音中換場景，輸出仍是零');
   await mute(); await sleep(1200); s = await state(); check(s.music && s.style !== 'title', `解除靜音後接上目前場景的配樂（${s.style}）`); check(await peak(1200) > 0.01, '解除靜音後有聲音');
 
+  const hide = h => evaluate(`(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => ${h} }); document.dispatchEvent(new Event('visibilitychange')); })()`);
   await mute();
+  await evaluate('for(let i=0;i<7000 && __game.s<__game.bellyStart+25;i++) __game.update(1/60)');
+  await mute(); await sleep(400); s=await state();
+  check(s.style==='belly' && await peak(900)>.01,'肚子裡有專屬配樂');
+  await steps(105);
+  await hide(true); await sleep(300); s=await state();
+  check(s.ctx==='suspended' && !s.music,'肚子裡進背景會停聲');
+  await hide(false); await sleep(400); s=await state();
+  check(s.style==='belly' && s.music && await peak(900)>.01,'回前景恢復肚子配樂');
+  await steps(100); await mute(); await sleep(200);
+  check(await peak(900)===0,'肚子裡靜音後配樂和咕嚕聲都歸零');
+  await hide(true); await sleep(250); await hide(false); await sleep(300);
+  check(await peak(800)===0,'肚子裡靜音進出背景無殘音');
   await evaluate('for(let i=0; i<7000 && __game.s < __game.POT0+30; i++) __game.update(1/60)');
   await mute(); await sleep(400); s = await state();
   check(s.style === 'hotpot' && await peak(900) > .01, '大火鍋有專屬配樂');
@@ -38,9 +51,21 @@ run(async ({ evaluate, check, sleep }) => {
   await mute(); await sleep(300);
 
   // 5. 進背景暫停，回來繼續；靜音狀態下進出背景仍是零
-  const hide = h => evaluate(`(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => ${h} }); document.dispatchEvent(new Event('visibilitychange')); })()`);
   await hide(true); await sleep(300); s = await state(); check(s.ctx === 'suspended' && !s.music, '進背景時聲音暫停');
   await hide(false); await sleep(400); s = await state(); check(s.ctx === 'running' && s.music && s.style === 'hotpot', '回前景時恢復'); check(await peak(1500) > 0.01, '回前景後配樂繼續');
   await mute(); await hide(true); await sleep(200); await hide(false); await sleep(300);
   check(await peak(2000) === 0, '靜音狀態下進出背景，輸出仍是零');
+
+  // 目前為靜音。跑遍所有排列，在每一個交界之後量實際輸出。
+  for(let i=0;i<3;i++){
+    const route=await evaluate('__game.reset(true); __game.route');
+    for(const d of [300,520,860,1080,1420,1450,1800,2136]){
+      const reached=await evaluate(`(() => {
+        const g=__game;
+        for(let n=0;n<3000 && g.s<${d}+5;n++) g.update(1/60);
+        return g.st==='run' && g.s>=${d} && g.audioState.muted && !g.audioState.music;
+      })()`);
+      check(reached && await peak(260)===0,`路線 ${route+1}，${d} 公尺轉場靜音無殘音`);
+    }
+  }
 });

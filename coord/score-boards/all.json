@@ -908,5 +908,161 @@
       "unit": "面",
       "format": "integer"
     }
+  },
+  "banquet-turf": {
+    "main": {
+      "name": "巷口空地・拚場",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv1-easy": {
+      "name": "巷口空地・吃喜酒",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv1-hard": {
+      "name": "巷口空地・搶破頭",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv2": {
+      "name": "廟埕・拚場",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv2-easy": {
+      "name": "廟埕・吃喜酒",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv2-hard": {
+      "name": "廟埕・搶破頭",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv3": {
+      "name": "西北雨・拚場",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv3-easy": {
+      "name": "西北雨・吃喜酒",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv3-hard": {
+      "name": "西北雨・搶破頭",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv4": {
+      "name": "夜市口・拚場",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv4-easy": {
+      "name": "夜市口・吃喜酒",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    },
+    "lv4-hard": {
+      "name": "夜市口・搶破頭",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "桌",
+      "format": "integer"
+    }
+  },
+  "xiaxia-live": {
+    "main": {
+      "name": "開台日・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "lv2": {
+      "name": "寒流・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "lv3": {
+      "name": "颱風夜・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "lv4": {
+      "name": "中秋烤肉・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "lv5": {
+      "name": "廟口大拜拜・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "lv6": {
+      "name": "元宵放天燈・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "lv7": {
+      "name": "跨年倒數・新增粉絲",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    }
   }
 }
