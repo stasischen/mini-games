@@ -1,12 +1,22 @@
 (() => {
   const ENABLED = false;
-  // 僅供自動測試。頁面須在本檔載入前指定完整 API 根網址，會強制開啟送分。
-  const testAPI = window.__CABINET_TEST_API__;
-  const testing = typeof testAPI === 'string' && !!testAPI;
-  const api = testing ? testAPI.replace(/\/?$/, '/') : document.currentScript?.dataset.api || 'https://microphonetw.duckdns.org/games/api/';
+  // 僅供自動測試。頁面和載入前指定的完整 API 網址都必須是本機 HTTP。
+  const localHTTP = url => url.protocol === 'http:' &&
+    ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  let testAPI;
+  if (localHTTP(location)) {
+    try {
+      const value = window.__CABINET_TEST_API__;
+      if (typeof value === 'string') {
+        const url = new URL(value);
+        if (localHTTP(url)) testAPI = url.href.replace(/\/?$/, '/');
+      }
+    } catch {} // 無效網址視為未指定。
+  }
+  const api = testAPI || 'https://microphonetw.duckdns.org/games/api/';
   let busy=false;
   async function submit(slug,score,options) {
-    if (!ENABLED && !testing) return;
+    if (!ENABLED && !testAPI) return;
     if (busy || typeof slug!=='string' || !/^[a-z0-9-]{1,40}$/.test(slug)
         || !Number.isSafeInteger(score) || score<0) return;
     busy=true;
