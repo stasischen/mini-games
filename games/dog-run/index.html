@@ -101,9 +101,6 @@ THE SOFTWARE.
     #gsay { bottom: 48%; left: 83% !important; font-size: 13px; }
     #pop { bottom: 15%; }
   }
-  #flash.dive.on { background: radial-gradient(circle,transparent 6%,#ff86a2 12%,#ac1947 24%); animation: dive .6s both; }
-  @keyframes dive { from { opacity:1; transform:scale(.1); } 35% { opacity:1; transform:scale(3); } to { opacity:0; transform:scale(12); } }
-  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; } #flash.on { animation: flash .55s; } @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
   #push { position: fixed; left: 0; right: 0; top: 15%; text-align: center; font-size: clamp(34px, 9vmin, 64px); color: #ffd21e; pointer-events: none; animation: throb .3s infinite; }
   #result { position: fixed; left: 0; right: 0; bottom: 5%; text-align: center; pointer-events: none; }
   #result .card { display: inline-block; background: #fff6e2; border: 4px solid #2a1410; border-radius: 22px; padding: 12px 26px 16px; box-shadow: 0 6px 0 #2a1410; pointer-events: auto; max-width: 86vw; }
@@ -143,7 +140,6 @@ THE SOFTWARE.
   <a class="portal" href="../../">回電動間</a>
   <button id="go" class="ol">衝！</button>
 </div>
-<div id="flash"></div>
 <div id="push" class="ol" hidden>狂點！用力！</div>
 <canvas id="salute" hidden style="position:fixed;inset:0;pointer-events:none"></canvas>
 <div id="result" hidden><div class="card"><div id="grade"></div><div id="stats"></div><button id="again" class="ol">再衝一次</button><br><a class="portal" href="../../">回電動間</a></div></div>
@@ -1005,6 +1001,7 @@ function musicStyle() { if (st === 'run') return inBelly(s) ? 'belly' : inBoba(s
 function killMusic() { if (!mBus) return; clearInterval(mTimer); for (const n of mNodes) { try { n.disconnect(); } catch (e) {} } mNodes = []; mBus = mLP = mSend = null; }
 function musicInit() {
   if (mBus || !ac || muted) return;
+  mCur=musicStyle();
   const S0 = STYLE[mCur], comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(outNode(1));
   mBus = ac.createGain(); mBus.gain.value = 0.44 * (S0.vol || 1); mLP = ac.createBiquadFilter(); mLP.type = 'lowpass'; mLP.frequency.value = S0.lp || 16000; mBus.connect(mLP).connect(comp);
   const dl = ac.createDelay(1), fb = ac.createGain(); dl.delayTime.value = 0.27; fb.gain.value = 0.32; mSend = ac.createGain(); mSend.gain.value = S0.echo || 0.2; mSend.connect(dl); dl.connect(fb).connect(dl); dl.connect(mBus); mNodes = [comp, mLP, mBus, dl, fb, mSend];
@@ -1050,7 +1047,11 @@ function musicStep(i, t, S, dur) {
 function musicTick() {
   if (!ac || !mBus) return; const now = ac.currentTime; if (mNext < now) mNext = now + 0.05;
   while (mNext < now + 0.4) {
-    const want = musicStyle(); if (want !== mCur && (mStep % 16 === 0 || want === 'push' || want === 'done' || want === 'belly' || mCur === 'belly' || want === 'hotpot' || mCur === 'hotpot' || mCur === 'title' || mCur === 'done') ) { mCur = want; if (mStep % 16) mStep += 16 - mStep % 16; const S = STYLE[mCur]; mLP.frequency.setTargetAtTime(S.lp || 16000, mNext, 0.15); mSend.gain.setTargetAtTime(S.echo || 0.2, mNext, 0.1); mBus.gain.setTargetAtTime(0.44 * (S.vol || 1), mNext, 0.1); }
+    // 沿用同一條十六分音符時間軸，在下一個四分音符換編曲。
+    const want=musicStyle();
+    if(want!==mCur && mStep%4===0){
+      mCur=want;
+      const S = STYLE[mCur]; mLP.frequency.setTargetAtTime(S.lp || 16000, mNext, 0.15); mSend.gain.setTargetAtTime(S.echo || 0.2, mNext, 0.1); mBus.gain.setTargetAtTime(0.44 * (S.vol || 1), mNext, 0.1); }
     const S = STYLE[mCur], dur = 60 / (S.bpm * (st === 'run' && dash > 0 ? 1.07 : 1)) / 4;
     musicStep(mStep, mNext, S, dur);
     mNext += dur; mStep++;
@@ -1062,10 +1063,13 @@ const sfx = { jump: () => tone(420, 0.14, 'square', 0.05, 760), jump2: () => ton
 let st = 'load', s = 0, x = 0, tx = 0, y = 0, vy = 0, jumps = 0, v = 0, eaten = 0, combo = 0, comboT = 0, gasv = 0, dash = 0, inv = 0, tumble = 0, spin = 0, time = 0, runT = 0, ph = 0, pushed = 0, target = 1, hopT = 0, tEnd = 0, sec = -1, hintStep = 0, hintT = 0, best = 0;
 const _o = new THREE.Object3D(); let wasPipe = 0, camUp = 0; let hop0 = null, gapPen = 0, girlLag = 3.4, girlX = 2.6, chomp = 0, sayT = 3, sayI = 0; const SFIN = L + 10 - TOZ; const camP = new THREE.Vector3(0, 3, 8), camL = new THREE.Vector3();
 try { best = +localStorage.getItem('wangwang3d-best') || 0; } catch (e) {}
-let SECS;
+let SECS,changes;
 function selectRoute(replay){
   if(replay) route=(route+1)%routes.length;
   [bellyStart,bellyEnd]=routes[route];
+  const first=bellyStart===PIPE0?5:1, second=bellyStart===SPACE0?5:2;
+  changes=[[300,0,3,78,20],[BOBA0,3,0,58,26],[PIPE0,0,first,52,15],
+    [PIPE1,first,0,64,7],[SPACE0,0,second,22,34],[POT0,second,4,68,12],[POT1,4,0,44,18]];
   const bellyCard=[bellyStart,'汪汪的肚子裡','跳過大食物，吃小的甩開屁氣！'];
   SECS = [[0, '巷口', '汪汪聞到香味了'], [300, '夜市', '什麼都想吃一口'], [BOBA0, '珍奶淹大水', '踩到珍珠會彈起來'], [BOBA1, '阿土伯娶媳婦', '辦桌辦在馬路上，借過一下'], bellyStart===PIPE0?bellyCard:[PIPE0, '馬桶水管', '被沖下去了！貼著牆左右滑'], [PIPE1, '憋不住了', '肚子越來越脹…'], bellyStart===SPACE0?bellyCard:[SPACE0, '放屁上太空', '重力變小，跳起來會飄很久'], [POT0, '大火鍋', '瞄準漂動的料，落腳就跳！'], [POT1, '最後衝刺', '馬桶車就在前面']];
 }
@@ -1258,6 +1262,36 @@ function update(dt) {
   place(dt);
 }
 
+const ease=(a,b,d=s)=>THREE.MathUtils.smoothstep(d,a,b);
+const sky=ctex(256,256,()=>{}), skyCtx=sky.image.getContext('2d');
+const climates=[
+  [bgTex,FOG,46,250,4.2,1], [pipeBg,new THREE.Color('#0a3c4a'),40,200,0,1.5],
+  [spaceBg,new THREE.Color('#140a30'),70,330,3.4,1.25],
+  [dusk,new THREE.Color('#924767'),46,250,.68,1],
+  [dusk,new THREE.Color('#ffb576'),42,110,4.2,1], [pink,pink,12,64,2.45,1]
+];
+const twilight=new THREE.Color(0x999bff);
+function lightScene(mode){
+  const edge=changes.find(([d,,,lead,tail])=>s>d-lead && s<d+tail);
+  const [d,from,to,lead,tail]=edge||[0,mode,mode,1,1];
+  const u=edge?ease(d-lead,d+tail):0, a=climates[from], b=climates[to];
+  if(edge){
+    for(const [source,amount] of [[a[0],1],[b[0],u]]){
+      skyCtx.globalAlpha=amount;
+      if(source.isTexture) skyCtx.drawImage(source.image,0,0,256,256);
+      else {skyCtx.fillStyle=source.getStyle();skyCtx.fillRect(0,0,256,256);}
+    }
+    sky.needsUpdate=true; S.background=sky;
+  }else S.background=a[0];
+  S.fog.color.lerpColors(a[1],b[1],u);
+  S.fog.near=lerp(a[2],b[2],u); S.fog.far=lerp(a[3],b[3],u);
+  sun.intensity=lerp(a[4],b[4],u); hemi.intensity=lerp(a[5],b[5],u);
+  const dark=lerp(+(from===3),+(to===3),u);
+  S.environmentIntensity=.35-.21*dark;
+  hemi.color.set(0xdfeaff).lerp(twilight,dark);
+  sunGlow.material.opacity=lerp(+(from===0),+(to===0),u);
+  lanternM.emissiveIntensity=.1+.82*dark; auraM.opacity=dark;
+}
 const SAY = ['汪汪——！', '等等我啦！', '不要亂吃！', '那不是你的馬桶！', '回來——！', '吃那麼多會拉肚子！'];
 function place(dt) {
   const pz = -s, onTop = st === 'push' || st === 'done', title = st === 'title', run = st === 'run';
@@ -1268,18 +1302,17 @@ function place(dt) {
   else { const fade = clamp((L - 60 - s) / 160, 0, 1) * (title ? 0.4 : 1) * clamp(s < PIPE0 ? (PIPE0 - s) / 90 : s < SPACE0 ? Math.min(s - PIPE1, SPACE0 - s) / 12 : (s - POT1) / 70, 0, 1); uBend.value.set((0.00055 * Math.sin(s / 140) + 0.00035 * Math.sin(s / 61 + 1)) * fade, (-0.00026 + 0.0003 * Math.sin(s / 97)) * fade); }
   const potCut = mode !== wasPipe && (hot || belly || wasPipe === 5 || wasPipe === 4);
   const pipeCut = mode !== wasPipe && (pipe || wasPipe === 1);
-  if (mode !== wasPipe) { $('hud').classList.toggle('hot',hot); const from = wasPipe; wasPipe = mode; const f = $('flash'); f.classList.toggle('dive',belly); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    S.background = pipe ? pipeBg : space ? spaceBg : night || hot ? dusk : bgTex; S.fog.color.set(pipe ? '#0a3c4a' : space ? '#140a30' : hot ? '#ffb576' : night ? '#924767' : FOG); S.fog.near = pipe ? 40 : space ? 70 : hot ? 42 : 46; S.fog.far = pipe ? 200 : space ? 330 : hot ? 110 : 250; sun.intensity = pipe ? 0 : space ? 3.4 : night ? .68 : 4.2; S.environmentIntensity = night ? .14 : .35; hemi.color.set(night ? 0x999bff : 0xdfeaff); hemi.intensity = pipe ? 1.5 : space ? 1.25 : 1.0;
+  if (mode !== wasPipe) { $('hud').classList.toggle('hot',hot); const from = wasPipe; wasPipe = mode;
     if(belly){
-      sun.intensity=2.45; S.background=pink; S.fog.color.copy(pink); S.fog.near=12; S.fog.far=64;
       $('gsay').classList.remove('on'); noise(.42,1100,90,.24);
     } else if (pipe) { noise(0.9, 2600, 300, 0.2); pop('被沖下去了！'); } else if (space) { sfx.fart(); pop('噗——！飛上太空了！'); } else if (hot) { noise(.6,2400,400,.16); $('pop').classList.remove('on'); $('gsay').classList.remove('on'); }
     else if (run && from===4) pop('跳出鍋啦！');
     else if (run && !night && from !== 3) pop(from === 2 ? '掉回地球了！' : '衝出來了！'); }
+  lightScene(mode);
   gut.visible=belly;
   if(belly) drawGut();
   pot.visible=hot; chaseDepth.value=run?1:0;
-  road.visible = walkL.visible = walkR.visible = ground.visible = mode === 0 || night; sunGlow.visible = mode === 0; tube.visible = pipe; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
+  road.visible = walkL.visible = walkR.visible = ground.visible = mode === 0 || night; sunGlow.visible = sunGlow.material.opacity>0; tube.visible = pipe; ribbon.visible = stars.visible = space; stars.position.copy(cam.position); sunGlow.position.set(-70, 62, pz - 330); sunGlow.lookAt(cam.position); ribbon.position.z = pz - 180; paperTex.offset.y = (s / 14) % 1; for (const [o, w] of spinners) o.rotation.y += w * dt;
   road.position.z = walkL.position.z = walkR.position.z = ground.position.z = tube.position.z = pz - 180; tube.position.y = PR;
   roadTex.offset.y = (s / 14) % 1; walkTex.offset.y = (s / 4) % 1; tubeTex.offset.y = -(s / (420 / 26)) % 1; tubeTex.offset.x = 0; tubeTex.offset.y -= time * .43; uT.value = time; vortex.rotation.z = -time * 2.5;
   for (const it of items) { const dz = it.z - pz, len = it.o.userData.len || 0; it.o.visible = !(it.pipeOnly && bellyStart===PIPE0) && dz < 45 + len && dz > -290 - len && (belly ? !it.sp && inBelly(-it.z) && dz>-44 : hot ? inPot(-it.z) && dz>-26 : space ? it.z < -SPACE0 + 6 && it.z > -SPACE1 : !it.sp && !inPot(-it.z) && !inBelly(-it.z)); }
