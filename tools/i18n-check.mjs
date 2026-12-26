@@ -78,9 +78,40 @@ function fallbacks(src, file) {
   }
   return clean;
 }
+// A cached document cannot provide the new HTML dialog or even the i18n API.
+function recovery(src, file) {
+  const marker = /^([ \t]*)\/\/ mg-recovery(?: begin\n[\s\S]*?^\1\/\/ mg-recovery end)?$/gm;
+  const output = src.replace(marker, (_, indent) => {
+    const message = dictionaries.get(slug).get('loadError')?.value;
+    assert(typeof message === 'string' && han.test(message), file+': missing zh-Hant loadError');
+    used.add(slug+'.loadError');
+    return [
+      '// mg-recovery begin',
+      'function mgLoadFailed() {',
+      '  if (window.mgLoadBlocked) return;',
+      '  window.mgLoadBlocked = true;',
+      "  const box = document.createElement('dialog');",
+      "  box.id = 'mgLoadError';",
+      '  box.textContent = '+JSON.stringify(message)+';',
+      '  box.oncancel = e => e.preventDefault();',
+      '  (document.body || document.documentElement).append(box);',
+      '  box.showModal();',
+      "  window.addEventListener('online', () => location.reload(), {once:true});",
+      '}',
+      '// mg-recovery end'
+    ].map(line=>indent+line).join('\n');
+  });
+  if (output !== src) {
+    if (flags.includes('--write-fallback')) writeFileSync(dir+'/'+file, output);
+    else fail(file,'Stale recovery code. Run node tools/i18n-check.mjs '+slug+' --write-fallback');
+  }
+  if (src.includes('mgLoadFailed(') && !marker.test(src)) fail(file,'Missing // mg-recovery');
+  return output.replace(marker, block => '\n'.repeat(block.split('\n').length-1));
+}
 for (const file of files) {
   const raw = read(dir + '/' + file);
-  const src = file.endsWith('.html') ? fallbacks(raw, file) : raw;
+  const src = file.endsWith('.html') ? fallbacks(raw, file) :
+    /\.[cm]?js$/.test(file) ? recovery(raw, file) : raw;
   const scope = file === 'score-client.js' ? 'score' : slug;
   function reference(key, line) {
     const id = scope+'.'+key;
