@@ -2,21 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>牠會飛！｜拿藍白拖打蟑螂</title>
-<meta name="description" content="半夜開燈，牠也看到你了。拿起藍白拖活下去，撐不住就叫媽媽。">
+<title data-i18n="title">牠會飛！｜拿藍白拖打蟑螂</title>
+<meta name="description" content="半夜開燈，牠也看到你了。拿起藍白拖活下去，撐不住就叫媽媽。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#2a1712">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="牠會飛！拿藍白拖打蟑螂的生存遊戲"></canvas>
+<canvas id="game" role="img" aria-label="牠會飛！拿藍白拖打蟑螂的生存遊戲" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
