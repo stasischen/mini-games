@@ -1,5 +1,6 @@
 function resetGame() {
-  state.trial=null;
+  state.trial=null; state.scoreSent=false;
+  overlay.classList.remove('score-space');
   if (typeof cancelManualAttack === "function") cancelManualAttack();
   state.specialCooldown=0; state.manualTiming=null; state.manualRecovery=0; state.manualDashUsed=false; state.manualLeap=null;
   state.trauma=0; state.inputBuffer=null; state.hitStop=0; state.hitShake=0; state.hitShakePixels=0; state.juiceClock=0;
@@ -63,7 +64,15 @@ function startGame() {
 }
 
 function finishRun(won) {
-  if(state.trial) {saveTrialRecord(state.trial.definition.id,state.trial.elapsed,won,state.trial.custom);trialMenu(won?"挑戰成功！":"再試一次！");return;}
+  if (state.trial) {
+    const { definition, elapsed, custom } = state.trial;
+    saveTrialRecord(definition.id, elapsed, won, custom);
+    const valid = won && Number.isFinite(elapsed) && elapsed > 0;
+    const score = Math.max(1, Math.round(elapsed * 100));
+    trialMenu(valid ? `挑戰成功！本次 ${(score / 100).toFixed(2)} 秒` : won ? "挑戰成功！" : "再試一次！");
+    if (valid && !custom) submitRun(definition.id, score);
+    return;
+  }
   if (won && !PREVIEW_MODE && state.stageIndex < STAGES.length - 1) {
     // 換場保留本局成長與血量，清空上一關的攻擊、警示、怪物與操作輸入。
     const progress = { survivalRoute:state.survivalRoute, abilities:state.abilities, skillCooldown:state.skillCooldown, loadout:state.loadout, weaponId: state.weaponId, swingCount: state.swingCount, stageIndex: state.stageIndex+1, elapsed: state.elapsed, level: state.level, xp: state.xp, upgrades: state.upgrades, schoolRun: state.schoolRun, schoolCombat: state.schoolCombat, neutral: state.neutral, rerolls:state.rerollsRemaining, health: state.player.health };
@@ -79,6 +88,17 @@ function finishRun(won) {
   playSound(won ? "win" : "over");
   if (MAKER_MODE && window.openSurvivorMaker) window.openSurvivorMaker(won ? "過關了！繼續設計或再試玩。" : "試玩結束！繼續設計或再試玩。");
   else showOverlay(won ? "won" : "over");
+  submitRun(state.survivalRoute === 'forest' ? 'main' : state.survivalRoute, Math.floor(state.elapsed));
+}
+
+function submitRun(board, score) {
+  if (MAKER_MODE || state.scoreSent) return;
+  state.scoreSent = true;
+  try {
+    window.GameCabinet?.submit('survivor', score, { board });
+    // 保留位置到下局，避免手指按下時表單消失，放開時按鈕已移位。
+    if (document.querySelector('[data-game="survivor"]')?.offsetHeight) overlay.classList.add('score-space');
+  } catch {}
 }
 
 

@@ -388,3 +388,17 @@ button { transition:background-color .15s, border-color .15s; }
 .game-shell[data-short~="compact"] .trial-panel { max-height:94%; padding-bottom:6px; }
 .game-shell[data-short~="compact"] .trial-choices { gap:8px 6px; margin:8px 0 4px; }
 .game-shell[data-short~="compact"] .trial-choice img { width:62px; height:62px; }
+
+/* 手機直放時遊戲旋轉，螢幕頂端是遊戲的左側。 */
+@media (orientation: portrait) {
+  .game-shell[data-short~="compact"] .overlay.score-space { padding-left:max(90px, var(--safe-left)); }
+}
+@media (orientation: landscape) {
+  .game-shell[data-short~="compact"] .overlay.score-space { padding-top:max(88px, var(--safe-top)); }
+  .game-shell[data-short~="compact"] .score-space .trial-panel h2 { font-size:19px; margin-bottom:4px; }
+  .game-shell[data-short~="compact"] .score-space .trial-choice img { width:48px; height:48px; }
+  .game-shell[data-short~="compact"] .score-space .message-card p { margin:3px 0; }
+  .game-shell[data-short~="compact"] .score-space .message-card .survival-route { margin:4px 0; }
+  .game-shell[data-short~="compact"] .score-space .message-card .survival-route small { display:none; }
+  .game-shell[data-short~="compact"] .score-space .trial-choices { margin-inline:36px; }
+}

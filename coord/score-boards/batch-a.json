@@ -1,0 +1,236 @@
+{
+  "giant-cat": {
+    "main": {
+      "name": "普通・小魚乾",
+      "min": 0,
+      "max": 30,
+      "higher": true,
+      "unit": "條",
+      "format": "integer"
+    },
+    "easy": {
+      "name": "散步・小魚乾",
+      "min": 0,
+      "max": 30,
+      "higher": true,
+      "unit": "條",
+      "format": "integer"
+    },
+    "hard": {
+      "name": "暴走・小魚乾",
+      "min": 0,
+      "max": 30,
+      "higher": true,
+      "unit": "條",
+      "format": "integer"
+    }
+  },
+  "typhoon-delivery": {
+    "main": {
+      "name": "鹽酥雞・收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "元",
+      "format": "money"
+    },
+    "tea": {
+      "name": "珍奶十二杯・收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "元",
+      "format": "money"
+    },
+    "cake": {
+      "name": "生日蛋糕・收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "元",
+      "format": "money"
+    },
+    "fan": {
+      "name": "電風扇・收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "元",
+      "format": "money"
+    },
+    "mattress": {
+      "name": "雙人床墊・收入",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "元",
+      "format": "money"
+    },
+    "endless": {
+      "name": "加班到天亮・距離",
+      "min": 0,
+      "max": 1000000000,
+      "higher": true,
+      "unit": "公尺",
+      "format": "integer"
+    }
+  },
+  "pigeon-street": {
+    "main": {
+      "name": "星期一・投訴",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    },
+    "day2": {
+      "name": "星期二・投訴",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    },
+    "day3": {
+      "name": "星期三・投訴",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    },
+    "day4": {
+      "name": "星期四・投訴",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "件",
+      "format": "integer"
+    }
+  },
+  "night-shift": {
+    "main": {
+      "name": "普通・打飛人數",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    },
+    "hell": {
+      "name": "地獄・打飛人數",
+      "min": 0,
+      "max": 100000,
+      "higher": true,
+      "unit": "人",
+      "format": "integer"
+    }
+  },
+  "survivor": {
+    "main": {
+      "name": "教室路線・存活時間",
+      "min": 0,
+      "max": 86400,
+      "higher": true,
+      "unit": "",
+      "format": "time"
+    },
+    "coast": {
+      "name": "福利社路線・存活時間",
+      "min": 0,
+      "max": 86400,
+      "higher": true,
+      "unit": "",
+      "format": "time"
+    },
+    "garden": {
+      "name": "走廊路線・存活時間",
+      "min": 0,
+      "max": 86400,
+      "higher": true,
+      "unit": "",
+      "format": "time"
+    },
+    "assassin": {
+      "name": "風紀股長・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "eye-cube": {
+      "name": "視聽室老電視・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "frostfire": {
+      "name": "營養午餐雙湯・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "frozen-lunch": {
+      "name": "忘記蒸的便當・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "gatekeeper": {
+      "name": "校門口警衛・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "mask-statue": {
+      "name": "校慶吉祥物・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "mimic-box": {
+      "name": "沒收箱・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "snow-cone": {
+      "name": "福利社剉冰・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "stone-hands": {
+      "name": "美術室石膏像・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    },
+    "winged": {
+      "name": "朝會校長・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
+    }
+  }
+}

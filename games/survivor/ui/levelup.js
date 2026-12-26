@@ -34,7 +34,7 @@ function showOverlay(mode) {
   overlay.classList.remove("hidden"); messageCard.hidden = false; if (messageCard.dataset) messageCard.dataset.mode = mode; upgradePanel.hidden = true; settingsPanel.hidden = true;
   if (mode === "paused") { SurvivorIcons.set(iconEl, "pause"); titleEl.textContent = "老師，我要上廁所"; textEl.textContent = "遊戲停在這裡等你，慢慢來。"; startButton.textContent = "繼續遊戲"; statusEl.textContent = "已暫停"; SurvivorIcons.set(pauseButton, "settings"); }
   else if (mode === "over") { SurvivorIcons.set(iconEl, "over"); titleEl.textContent = "被留下來罰寫了"; textEl.textContent = `值日生的血條用完了。這次撐了 ${Math.floor(state.elapsed)} 秒。${bestRecord ? ` 最佳紀錄：${bestRecord} 秒。` : ""}`; startButton.textContent = "重新開始"; statusEl.textContent = "本局結束"; SurvivorIcons.set(pauseButton, "settings"); }
-  else if (mode === "won") { SurvivorIcons.set(iconEl, "win"); titleEl.textContent = "打敗" + GAME_DATA.boss.name + "了！"; textEl.textContent = `${GAME_DATA.boss.name}的血條清空，抽屜裡的東西是你的了！${bestRecord ? ` 最佳紀錄：${bestRecord} 秒。` : ""}`; startButton.textContent = "再玩一次"; statusEl.textContent = "勝利！"; SurvivorIcons.set(pauseButton, "settings"); }
+  else if (mode === "won") { SurvivorIcons.set(iconEl, "win"); titleEl.textContent = "打敗" + GAME_DATA.boss.name + "了！"; textEl.textContent = `${GAME_DATA.boss.name}的血條清空，這次撐了 ${Math.floor(state.elapsed)} 秒。${bestRecord ? ` 最佳紀錄：${bestRecord} 秒。` : ""}`; startButton.textContent = "再玩一次"; statusEl.textContent = "勝利！"; SurvivorIcons.set(pauseButton, "settings"); }
   else { SurvivorIcons.set(iconEl, "monster"); titleEl.textContent = "學期末再來拿"; textEl.textContent = "老師的抽屜沒鎖，沒收的東西全跑出來了，今天剛好輪到你當值日生。"; startButton.textContent = "開始打掃"; statusEl.textContent = "準備開始"; }
 }
 
