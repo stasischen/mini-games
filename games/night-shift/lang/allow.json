@@ -1,0 +1,12 @@
+[
+  {
+    "file": "index.html",
+    "text": "的",
+    "reason": "稱號斷行比對"
+  },
+  {
+    "file": "index.html",
+    "text": "好累超商",
+    "reason": "字型探測"
+  }
+]
