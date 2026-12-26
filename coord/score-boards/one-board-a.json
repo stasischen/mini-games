@@ -1,0 +1,79 @@
+{
+  "neon-racer": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "lv4",
+      "lv5",
+      "hell"
+    ]
+  },
+  "pet-care": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "piano": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "elise-easy",
+      "elise-hard",
+      "nakasi-normal",
+      "nakasi-easy",
+      "nakasi-hard",
+      "crossing-normal",
+      "crossing-easy",
+      "crossing-hard",
+      "rain-normal",
+      "rain-easy",
+      "rain-hard",
+      "piano-normal",
+      "piano-easy",
+      "piano-hard",
+      "hell"
+    ]
+  },
+  "racing": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "rhythm-memory": {
+    "public": "main",
+    "hidden": [
+      "lv2",
+      "lv3",
+      "lv4",
+      "lv5",
+      "lv6",
+      "hell"
+    ]
+  },
+  "sea-survivor": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "tower-defense": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  }
+}

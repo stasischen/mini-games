@@ -1,5 +1,5 @@
 import { guard, localArgs } from './score-network.mjs';
-import { configure } from './score-config.mjs';
+import { configure, single, active } from './score-config.mjs';
 // node tools/score-batch-b-test.mjs [slug ...]  (Playwright 1.65.2)
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -97,7 +97,7 @@ function rig(slug) {
       try {
         for(let i=0;i<45;i++){ UI=[]; lines.length=0; frame(.05); }
       } finally {delete ctx.fillText}
-      return {lines,home:R.home,win:R.win};
+      return {lines,home:R.home,win:R.win,raw:slug==='piano'?S.sc:null};
     } finally {Math.random=random}
   };
 }
@@ -136,15 +136,21 @@ async function open(slug,on,width=390,tutorial=false) {
   return {p,errors,posts,slug,input:p.getByPlaceholder('暱稱（1–12 字）')};
 }
 
-async function play({p,slug},board='main',style='fast') {
+async function play({p,slug},board=single[slug]?.public || 'main',style='fast') {
   const spec=games[slug][board];
   const tracks=['elise','nakasi','crossing','rain','piano','hell'];
-  const [song,difficulty]=(board==='main'?'elise-normal':board).split('-');
+  const [song,difficulty]=(board==='best'?'elise-normal':board).split('-');
   const level=slug==='piano'?tracks.indexOf(song):Object.keys(games[slug]).indexOf(board);
   const diff=['easy','normal','hard'].indexOf(difficulty);
-  const {lines,home,win}=await p.evaluate(o=>round(o),{level,diff,style});
+  const {lines,home,win,raw}=await p.evaluate(o=>round(o),{level,diff,style});
   const calls=await p.evaluate(()=>window.calls.splice(0));
+  if(single[slug]?.hidden.includes(board)) {
+    assert.deepEqual(calls,[]);
+    assert.equal(await p.locator('[data-game]').count(),0);
+    return;
+  }
   if(style==='fail') {
+    assert.equal(await p.locator('[data-game]').count(),0);
     assert.ok(slug==='piano'?!win:!home);
     assert.deepEqual(calls,[]);
     return;
@@ -152,10 +158,15 @@ async function play({p,slug},board='main',style='fast') {
   const pattern=slug==='ice-cream-stacker'?/^\$(\d+)/:slug==='mario-like'?
     (level===3?/跑了 (\d+) 公尺/:/乾的 (\d+) 件/):spec.format==='time'?/撐了 (\d+) 秒/:
     slug==='rhythm-memory'?/合計 \$(\d+)/:slug==='pet-care'?/^([\d,]+) 元$/:
-    board==='hell'?/^([\d.]+) 秒/:/^([\d.]+) 分貝/;
+    /^演奏總分 (\d+) 分$/;
   const match=lines.map(s=>s.match(pattern)).filter(Boolean).at(-1);
   assert.ok(match,lines.join(' '));
   const score=Math.round(Number(match[1].replaceAll(',',''))*({seconds:100,tenths:10}[spec.format]||1));
+  if(slug==='piano') {
+    assert.ok(win);
+    assert.equal(score,Math.round(raw));
+    console.log('piano raw',raw);
+  }
   assert.deepEqual(calls,[[slug,score,{board}]]);
   return score;
 }
@@ -192,11 +203,18 @@ async function enabled(slug) {
   }
   // Fresh device per board, same player for both attempts. Separate server per game for IP limits.
   const expected=[];
-  for(const board of Object.keys(games[slug])) {
-    if(expected.length===16 && Object.keys(games[slug]).length>8) {
-      backend.proc.kill(); await once(backend.proc,'exit');
-      await startBackend();
+  if(single[slug]) {
+    const a=await open(slug,true);
+    for(const id of single[slug].hidden) {
+      if(slug==='piano' && id==='main') continue; // same song and difficulty as best
+      await play(a,id);
     }
+    if(slug==='piano') await play(a,'best','fail');
+    assert.deepEqual([...a.posts,...a.errors],[]);
+    await a.p.context().close();
+    pass(slug,'other stages and difficulties skipped');
+  }
+  for(const board of Object.keys(active[slug])) {
     const a=await open(slug,true),{p,errors,posts,input}=a;
     const first=await play(a,board);
     await input.tap();
@@ -215,7 +233,7 @@ async function enabled(slug) {
     const result=await (await fetch(api+'scores?period=week&slug='+slug+'&board='+board)).json();
     assert.deepEqual(result.scores.map(r=>r.score),[first]);
     pass(slug,board,'worse',second,'weekly best',first);
-    if(board==='main' && ['mario-like','piano'].includes(slug)) {
+    if(board==='main' && slug==='mario-like') {
       await play(a,board,'fail');
       assert.deepEqual(rows(slug),expected);
       pass(slug,'failed run skipped');
@@ -227,7 +245,7 @@ async function enabled(slug) {
   pass(slug,'no duplicates/errors');
 }
 
-async function replay(slug,width,down=false,board='main') {
+async function replay(slug,width,down=false,board=single[slug]?.public || 'main') {
   const a=await open(slug,true,width),{p,input,errors,posts}=a;
   await play(a,board);
   await input.waitFor();
@@ -268,7 +286,6 @@ try {
       await off(slug);
       await enabled(slug);
       for(const w of [390,844]) await replay(slug,w);
-      if(['pet-care','rhythm-memory'].includes(slug)) await replay(slug,844,false,'hell');
       backend.proc.kill(); await once(backend.proc,'exit');
       await replay(slug,390,true);
     } catch(e) {console.error('FAIL',slug,e);process.exitCode=1}
