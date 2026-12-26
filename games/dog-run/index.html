@@ -292,6 +292,7 @@ for(let z=310;z<BOBA0-20;z+=16){
 // 材質的亂數獨立，重畫貼圖不改變關卡。
 let grain = 731;
 const fleck = () => (grain = Math.imul(grain, 16807) >>> 0) / 4294967296;
+const footWater={value:new THREE.Vector4()};
 const riverTex = ctex(512, 512, (c,w,h) => {
   const img = c.createImageData(w,h);
   for (let j=0; j<h; j++) for (let i=0; i<w; i++) {
@@ -299,19 +300,15 @@ const riverTex = ctex(512, 512, (c,w,h) => {
     const swirl = a*4 + 1.3*Math.sin(b*2+Math.cos(a*5)) + .6*Math.sin(b*5+a*3);
     const milk = Math.sin(swirl)+.36*Math.sin(3*swirl+b)+.25*Math.cos(6*swirl+2*b);
     const bank = Math.min(1, Math.max(0,(Math.abs(i/w-.5)-.34)*9+.12*milk));
-    const f = milk*17 - 40*bank + (Math.sin(13*b+swirl)>.94 ? 23 : 0);
-    img.data.set([154+f,88+f,43+f*.8,255],k);
+    const f = milk*19 - 47*bank;
+    img.data.set([124+f,68+f,34+f*.7,255],k);
   }
   c.putImageData(img,0,0);
-  for(let i=0;i<850;i++){
-    const x=i<600 ? (i%2 ? 1 : 0)*w + (fleck()-.5)*125 : fleck()*w;
-    c.beginPath(); c.arc(x,fleck()*h,1+fleck()*3.5,0,7);
-    c.fillStyle='#ffe4b94a'; c.fill(); c.strokeStyle='#fff2ce88'; c.lineWidth=1.4; c.stroke();
-  }
 },true); riverTex.repeat.set(1, 17);
-{ const g = new THREE.PlaneGeometry(RW * 2 + SW * 2 + 2, BOBA1 - BOBA0 + 16, 20, 110); g.rotateX(-Math.PI / 2);
-  const m = new THREE.MeshStandardMaterial({ map: riverTex, bumpMap: riverTex, bumpScale: 0.16, roughness: 0.28, metalness: 0 });
-  m.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float fr = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 4.0); outgoingLight += vec3(1.0, 0.93, 0.8) * fr * 0.24;\n#include <opaque_fragment>'); sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv.y += uT * 0.21; vMapUv.x += sin(uT * 1.7 + position.z * 0.45 + position.x) * 0.016; vBumpMapUv = vMapUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y += sin(position.x * 0.7 + uT * 2.0) * 0.1 + sin(position.z * 0.45 + uT * 3.0) * 0.12;'); bendSh(sh); };
+{ const g = new THREE.PlaneGeometry(RW*2+SW*2+2, BOBA1-BOBA0+16, 24, 240);
+  g.rotateX(-Math.PI/2);
+  const m = std({map:riverTex,roughness:.235});
+  liquid(m,true);
   const r = new THREE.Mesh(g, m); r.position.set(0, 0.34, -(BOBA0 + BOBA1) / 2); r.receiveShadow = true; put(r, r.position.z); r.userData.len = (BOBA1 - BOBA0) / 2 + 10; }
 const strawM = std({ color: '#ff5f8a', roughness: 0.3 });
 for (let s = BOBA0 + 20, i = 0; s < BOBA1 - 10; s += 46, i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 20, 12), strawM); const sd = i % 2 ? 1 : -1; m.position.set(sd * 9.5, 6, -s); m.rotation.set(0.3, 0, sd * -0.45); put(m, -s); }
@@ -411,13 +408,23 @@ const duckM = std({ color: '#ffd21e', roughness: 0.35 }), beakM = std({ color: '
 const duckG = [new THREE.SphereGeometry(0.85, 18, 12), new THREE.SphereGeometry(0.52, 16, 12), new THREE.ConeGeometry(0.2, 0.42, 10), new THREE.SphereGeometry(0.07, 8, 6)];
 const rollG = new THREE.CylinderGeometry(0.75, 0.75, 1.5, 20); rollG.rotateZ(Math.PI / 2); rollG.translate(0, 0.75, 0);
 const ballM = std({ color: '#f1e6d2', roughness: 0.4 }), rockG = new THREE.DodecahedronGeometry(1.15, 0), rockM = std({ color: '#7b6a8e', roughness: 0.85, flatShading: true }); rockG.translate(0, 0.9, 0);
+const darkPearl=new THREE.SphereGeometry(1.15,20,14);
+darkPearl.translate(0,.43,0);
+const pearlShade=ctex(128,128,c=>{
+  const g=c.createRadialGradient(64,64,22,64,64,64);
+  g.addColorStop(0,'#250509ed'); g.addColorStop(.36,'#41180dba');
+  g.addColorStop(.43,'#ffe0a8'); g.addColorStop(.52,'#6b32146a'); g.addColorStop(1,'#6b321400');
+  c.fillStyle=g; c.fillRect(0,0,128,128);
+});
+const waterline=bas({map:pearlShade,transparent:true,depthWrite:false});
 const foamG = new THREE.RingGeometry(1.04,1.26,32);
 foamG.rotateX(-Math.PI/2);
 const foamM = bas({color:'#ffdaa0',transparent:true,opacity:.8});
 const OBX = {
   pearl: { d: [1.0, 1.0, 1.6], bounce: 1, make: () => {
-    const p = new THREE.Mesh(pearlG, pearlM), foam = new THREE.Mesh(foamG,foamM);
-    foam.position.y=.65; p.add(foam); p.scale.y=.85; return p;
+    const p=new THREE.Mesh(darkPearl,pearlM), shade=new THREE.Mesh(blobG,waterline);
+    shade.scale.set(1.9,1,2.1); shade.position.y=.59; p.add(shade);
+    p.scale.y=.85; return p;
   } },
   ice: { d: [0.95, 0.95, 1.9], make: () => { const m = new THREE.Mesh(iceG, iceM); m.rotation.y = Math.random(); return m; } },
   duck: { d: [0.85, 0.85, 1.5], bounce: 1, make: () => { const g = new THREE.Group(), b = new THREE.Mesh(duckG[0], duckM), h = new THREE.Mesh(duckG[1], duckM), k = new THREE.Mesh(duckG[2], beakM); b.position.y = 0.7; b.scale.set(1, 0.8, 1.15); h.position.set(0, 1.45, 0.5); k.position.set(0, 1.4, 1.05); k.rotation.x = Math.PI / 2; g.add(b, h, k); for (const sx of [-1, 1]) { const e = new THREE.Mesh(duckG[3], eyeM); e.position.set(sx * 0.22, 1.6, 0.92); g.add(e); } return g; } },
@@ -452,12 +459,21 @@ function liquid(material, tea){
   material.customProgramCacheKey=()=>tea?'milk':'oil';
   material.onBeforeCompile=sh=>{
     bendSh(sh); sh.uniforms.uT=uT;
+    if(tea) sh.uniforms.feet=footWater;
     const header='uniform float uT; varying vec2 surface;\n';
     sh.vertexShader=header+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       surface=position.xz+modelMatrix[3].xz;
       transformed.y+=.09*sin(surface.x*1.6+surface.y*.8+uT*3.)+.07*sin(surface.y*2.-uT*4.);
     `);
-    sh.fragmentShader=header+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    sh.fragmentShader=header+(tea?`uniform vec4 feet;
+      float wake(vec2 delta) {
+        delta.x+=.08*sin(delta.y*8.+uT*5.);
+        delta.y=delta.y*.75+.045*cos(delta.x*7.-uT*3.);
+        float d=length(delta);
+        float arc=cos(15.*d-uT*19.);
+        return smoothstep(.66,.99,arc)*(1.-smoothstep(.3,1.66,d))*(.65+.35*sin(delta.x*5.+delta.y*3.+uT*7.));
+      }
+    `:'')+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       vec2 q=surface;
       float a=sin(q.x*1.6+q.y*.8+uT*3.);
       float b=sin(q.y*3.1+uT*3.7+2.*sin(q.x*1.3-uT));
@@ -466,7 +482,13 @@ function liquid(material, tea){
     `).replace('#include <opaque_fragment>',`
       vec3 reflected=reflect(-normalize(vViewPosition),normal);
       float light=pow(max(0.,dot(reflected,normalize(vec3(-.23,.32,-1.)))),26.);
-      outgoingLight+=vec3(1.,.84,.55)*(light*light*${tea?2.5:.85}+smoothstep(.92,1.,b*.65+c*.35)*.42);
+      outgoingLight+=vec3(1.,.84,.55)*(light*light*${tea?1.7:.85}+smoothstep(.92,1.,b*.65+c*.35)*.42);
+      ${tea?`
+      float ripples=wake(surface-feet.xy)+wake(surface-feet.zw);
+      float sky=smoothstep(.12,.76,reflected.y+.19*c);
+      outgoingLight=mix(outgoingLight,vec3(.34,.47,.68),sky*.27);
+      outgoingLight+=vec3(1.,.8,.51)*ripples*1.42;
+      `:''}
       #include <opaque_fragment>`);
   };
 }
@@ -889,7 +911,7 @@ function update(dt) {
     if (tumble > 0) { tumble -= dt; vt *= 0.4; }
     if (inPipe(s)) vt *= 1.22;
     if (inSpace(s)) { vt *= 1.1; if (Math.random() < 0.6) puff(x + rnd(-0.25, 0.25), y + 0.7, -s + 1.1, Math.random() < 0.5 ? '#b8f27a' : '#e9f7a8', rnd(-0.8, 0.8), rnd(-0.3, 0.8), 3, .2, .4, 0, .56); }
-    if (inBoba(s) && y <= 0 && dash <= 0) { vt *= 0.8; if (Math.random() < 0.5) puff(x + rnd(-0.5, 0.5), 0.5, -s + 0.4, '#f1dcbb', rnd(-2, 2), rnd(2, 4.5), 3, 0.4, 0.45, 12); }
+    if (inBoba(s) && y <= 0 && dash <= 0) vt *= .8;
     if(inPot(s)) vt=dash>0?21.8:18.7+1.4*(s-POT0)/(POT1-POT0);
     if(scald>0){ scald-=dt; if(dash<=0) vt*=.85; }
     if (inv > 0) inv -= dt;
@@ -915,7 +937,7 @@ function update(dt) {
     for (const o of obs) {
       if (o.fly) { o.o.position.x += o.fly[0] * dt; o.o.position.y += o.fly[1] * dt; o.fly[1] -= 20 * dt; o.o.position.z -= (v + 16) * dt; o.o.rotation.x += dt * 9; o.o.rotation.z += dt * 6; if (o.o.position.y < -6) { o.fly = null; o.o.visible = false; o.gone = true; } continue; }
       if (!o.on) continue;
-      if (o.vz && o.s - s < 150) { o.s -= o.vz * dt; o.o.position.z = -o.s; o.it.z = -o.s; o.o.rotation.x += dt * o.vz * 0.8; }
+      if (o.vz && o.s - s < 150) { o.s -= o.vz * dt; o.o.position.z = -o.s; o.it.z = -o.s; if(o.k!=='pearl') o.o.rotation.x += dt * o.vz * 0.8; }
       if (o.sq > 0) { o.sq = Math.max(0, o.sq - dt * 4); o.o.scale.y = (o.k === 'pearl' ? .85 : 1) * (1 - Math.sin(o.sq * Math.PI) * .35); }
       const dz = o.s - s; if (dz > 30 || dz < -4) continue;
       if (o.bounce && Math.abs(dz) < o.hz + 0.9 && Math.abs(o.x - x) < o.hx + 0.75 && y < o.h + 0.6 && vy <= 0.5 && !o.nb) { const top = y >= o.h * 0.4; vy = top ? 12 : 9; y = Math.max(y, 0.3); jumps = 1; v += top ? 5 : 0; gasv = Math.min(100, gasv + (top ? 3 : 1)); o.sq = 1; o.nb = 1; setTimeout(() => { o.nb = 0; }, 500); sfx.boing(); if (top) pop(['彈！', '咚！', 'Q 彈！'][(Math.random() * 3) | 0]); continue; }
@@ -1034,7 +1056,7 @@ function place(dt) {
     girlX = lerp(girlX, x*.74 + (narrow ? 1.82 : 3.35), Math.min(1, dt*9));
     girlLag = lerp(girlLag, (narrow ? .65 : -.25) + (dash>0 ? .7 : 0) - y*.64, Math.min(1,dt*9));
     if(hot){ girlX=4.35; girlLag=0; } else if(potCut || pipeCut){ girlX=x*.74+(narrow?1.82:3.35); girlLag=-y*.64; }
-    girl.position.set(title ? -1.7 : girlX, 0, pz + girlLag); girl.position.y = inBoba(s) ? .54 : 0; girlIn.rotation.set(0, title ? 0.35 : clamp((x - girlX) * -0.05, -0.3, 0.3), 0);
+    girl.position.set(title ? -1.7 : girlX, 0, pz + girlLag); girl.position.y = inBoba(s) ? .33 : 0; girlIn.rotation.set(0, title ? 0.35 : clamp((x - girlX) * -0.05, -0.3, 0.3), 0);
   } else if(st==='hop'){
     girl.position.set(lerp(girlX,cam.aspect<1?2.5:3.4,hopT),0,pz+lerp(girlLag,2.2,hopT));
     girlIn.rotation.y=hopT*.9;
@@ -1055,6 +1077,22 @@ function place(dt) {
   rot(GB.pony1, Math.sin(gp * 2) * 0.35 * ga - 0.5 * ga * sp, 0, Math.sin(gp) * 0.4 * ga); rot(GB.pony2, Math.sin(gp * 2 - 1) * 0.4 * ga, 0, Math.sin(gp - 1) * 0.4 * ga);
   if (run && !hot) { sayT -= dt; if (sayT <= 0) { sayT = rnd(4.5, 7.5); const e = $('gsay'); e.textContent = SAY[sayI++ % SAY.length]; e.style.left = girlX > x ? '72%' : '28%'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
 
+  if(inBoba(s)){
+    riverTex.offset.y=time*.17;
+    footWater.value.set(x,y>.25?100:pz+.48,girl.position.x,girl.position.z+.28);
+    // 前後腳換步時濺起，離地就停。
+    if(Math.floor(time*10)!==Math.floor((time-dt)*10)){
+      const sign=Math.floor(time*10)%2?1:-1;
+      for(const actor of [dog,girl]){
+        if(actor===dog && y>.25) continue;
+        for(let i=0;i<6;i++){
+          const dir=i%2?1:-1;
+          puff(actor.position.x+sign*.24,.43,actor.position.z-.08,'#ffe5bc',
+            dir*(2+fleck()*3),3.2+fleck()*4,-3,.23,.15+fleck()*.23,29);
+        }
+      }
+    }
+  }
   girlBlob.visible = !pipe; dogBlob.visible = !onTop && st !== 'hop' && !pipe; dogBlob.position.set(x, 0.04, pz); dogBlob.scale.setScalar(clamp(1 - y * 0.13, 0.35, 1) * (1 + fat * 0.3)); girlBlob.position.set(girl.position.x, girl.position.y + .04, girl.position.z); girlBlob.scale.setScalar(0.75);
   // 便便
   const H = towerH();
