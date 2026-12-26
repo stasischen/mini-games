@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -130,6 +130,54 @@ async function again(p,slug) {
 const rows=slug=>JSON.parse(execFileSync('sqlite3',['-json',db,
   `SELECT score FROM scores WHERE slug='${slug}' ORDER BY id`],{encoding:'utf8'})||'[]').map(r=>r.score);
 let browser,web,backend,api;
+// 保留真實頁面來源，僅以本機程式和攔截回應測試，不連外。
+async function overrides() {
+  const source=readFileSync(new URL('../score-client.js',import.meta.url),'utf8');
+  const published='https://stasischen.github.io', remote='http://scores.invalid/api/';
+  const official='https://microphonetw.duckdns.org/games/api/score';
+  const cases=[
+    [published,api], [published,remote], [web.url,remote],
+    [web.url,'http://127.0.0.1.evil.com/'], [web.url,'http://localhost@evil.com/'],
+    [web.url,'not a URL'], [web.url,'https://localhost/'], ['https://localhost',api],
+    ['http://example.invalid',api], ['http://localhost','http://[::1]/api/',true],
+    ['http://[::1]','http://localhost/api/',true], [web.url,api,true]
+  ];
+  for(const [origin,value,allowed] of cases) {
+    for(const enabled of allowed ? [false] : [false,true]) {
+      const page=await browser.newPage();
+      const base=origin+'/mini-games/', requests=[], errors=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.addInitScript(v=>{window.__CABINET_TEST_API__=v},value);
+      await page.route('**/*',route=>{
+        const req=route.request();
+        if(req.url()===base) return route.fulfill({contentType:'text/html',
+          body:'<!doctype html><meta charset="utf-8"><body><script src="score-client.js"></script>'});
+        if(req.url()===base+'score-client.js') return route.fulfill({contentType:'text/javascript',
+          body:enabled ? source.replace('const ENABLED = false','const ENABLED = true') : source});
+        requests.push([req.method(),req.url()]);
+        return route.fulfill({json:{week:1},headers:{'Access-Control-Allow-Origin':'*'}});
+      });
+      await page.goto(base);
+      const expected=allowed ? value+'score' : enabled ? official : null;
+      await page.evaluate(()=>{window.pending=GameCabinet.submit('dog-run',42)});
+      assert.equal(await page.locator('form').count(),expected ? 1 : 0);
+      if(expected) {
+        await page.locator('input').fill('test');
+        await page.getByText('送出分數').click();
+      }
+      await page.evaluate(()=>window.pending);
+      if(!expected) {
+        assert.equal(await page.locator('[data-game]').count(),0);
+        assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),[]);
+      }
+      assert.deepEqual(errors,[]);
+      assert.deepEqual(requests,expected ? [['POST',expected]] : []);
+      await page.context().close();
+    }
+    pass('override',origin,value,allowed ? 'local POST' : 'off: no UI/keys/requests, on: official only');
+  }
+}
+
 async function open(slug,on) {
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   p.setDefaultTimeout(45000);
@@ -228,7 +276,10 @@ try {
   web=await serve(['-m','http.server','','--bind','127.0.0.1']);
   backend=await serve([server],{ALLOWED_ORIGINS:web.url,DB_PATH:db});
   api=backend.url+'/games/api/';
-  browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+  // Mac 上使用 Metal，避免三款 3D 遊戲和其他測試爭用 CPU 繪圖。
+  const args=process.platform==='darwin' ? ['--enable-gpu','--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
+  browser=await chromium.launch({args});
+  await overrides();
   for(const slug of selected) {
     await disabled(slug);
     await enabled(slug);
