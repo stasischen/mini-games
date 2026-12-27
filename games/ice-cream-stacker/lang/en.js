@@ -636,5 +636,17 @@ MGI18N.add('ice-cream-stacker', 'en', {
   "calendar.day": "22",
   "caught.unexpected": "{item}?",
   "gauge.hidden": "?",
+  "shift.title": "Rush shift",
+  "shift.cups": "Good cups {n}/{goal}",
+  "shift.perfect": "Perfect cups {n}/{goal}",
+  "shift.combo": "Perfect streak {n}/{goal}",
+  "shift.clock": "{n}s left",
+  "shift.clears": "Shifts cleared: {n}",
+  "shift.clear": "Shift cleared!",
+  "shift.fail": "Shift missed",
+  "shift.new": "New shift",
+  "shift.retry": "Try again",
   "income": "+${amount}"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['ice-cream-stacker.en'] = 'shifts-1';

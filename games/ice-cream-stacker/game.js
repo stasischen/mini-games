@@ -13,14 +13,19 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('ice-cream-stacker') || MGI18N.boardLabels !== 'ice-cream-stacker' || !MGI18N.has('score')) {
+const zhReady=()=>window.MGI18N?.contentVersions?.['ice-cream-stacker.zh-Hant']==='shifts-1';
+const enReady=()=>window.MGI18N?.lang!=='en'||MGI18N.contentVersions?.['ice-cream-stacker.en']==='shifts-1';
+if (!window.MGI18N?.has('ice-cream-stacker') || MGI18N.boardLabels !== 'ice-cream-stacker' || !MGI18N.has('score') || !zhReady() || !enReady()) {
   if (document.readyState !== 'loading') return mgLoadFailed();
+  window.shiftPending=true;
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('ice-cream-stacker') || MGI18N.boardLabels !== 'ice-cream-stacker') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
+  if (!window.MGI18N?.has('ice-cream-stacker') || MGI18N.boardLabels !== 'ice-cream-stacker' || !zhReady()) document.write('<script src="lang/zh-Hant.js?v=20261228y"><\/script>');
+  if(!enReady())document.write('<script src="lang/en.js?v=20261228y"><\/script>');
   document.addEventListener('DOMContentLoaded', startIceCreamStacker, { once: true });
   return;
 }
+window.shiftPending=false;window.drinkShifts=true;
 const { t: msg, get: words } = MGI18N;
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
@@ -514,7 +519,20 @@ const starP = (x, y, r, g = ctx) => { g.beginPath(); for (let i = 0; i < 10; i++
 function starsDraw(x, y, v, r, gap, n = 5) { for (let i = 0; i < n; i++) { const q = clamp(v - i, 0, 1), X = x + i * gap; starP(X, y, r); ink('#5b4a44', 2.6); if (q > 0) { ctx.save(); ctx.beginPath(); ctx.rect(X - r, y - r, r * 2 * q, r * 2); ctx.clip(); starP(X, y, r); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.restore(); starP(X, y, r); ink(null, 2.2); } } }
 
 // ---------- 遊戲規則（不碰畫面，測試機器人可以直接跑）。場地座標：寬 390，x=0 在場地左邊 ----------
-const SV = store('half-sugar-v1', { lv: 0, open: 0, best: {}, medal: {}, stamps: {}, skin: 0, sound: 1, tut: 0, runs: 0, seen: 0 });
+const campaignSave = store('half-sugar-v1', { lv: 0, open: 0, best: {}, medal: {}, stamps: {}, skin: 0, sound: 1, tut: 0, runs: 0, seen: 0 });
+let SV=campaignSave, shift=null, lastShift=-1;
+const shiftSave=store('half-sugar-shifts-v1',{clears:0});
+const shiftKinds=['cups','perfect','combo'];
+function shiftValue(){return shift.kind==='cups'?G.cups-(G.bad||0):shift.kind==='perfect'?G.perf:G.maxc;}
+function shiftLabel(){return msg('shift.'+shift.kind,{n:shiftValue(),goal:shift.goal});}
+function startShift(fresh){
+  if(fresh||!shift){const n=(lastShift+1+Math.floor(Math.random()*2))%3;lastShift=n;shift={kind:shiftKinds[n],goal:[4,2,2][n],seconds:[75,90,90][n],li:n===1?1:0};}
+  SV=JSON.parse(JSON.stringify(campaignSave));SV.save=()=>{};SV.tut=2;
+  const base=LEVELS[shift.li], events=shuffle(['jam','rider','help']);
+  newRun(shift.li,{...base,slots:1,pat:32,gap:[2,3],iv:.42,odd:0,T:shift.seconds,ev:events.map((event,i)=>[12+i*15,event])});
+  G.grpAt=Infinity;banner(msg('shift.title'),shiftLabel(),3);smp=[];
+}
+function endShift(){shift=null;SV=campaignSave;}
 let G = null, R = null, mode = 'title', paused = false, clock = 0; const CS = 1.18, Y = { ctr: 178, noz: 296, rim: 486, cup: 580, desk: 636, k: 1.16, tip: 120 };
 function layout() { const e = clamp((VH - 700) / 144, 0, 1.6); Y.k = 1.16 + e * .24; Y.ctr = 180 + e * 44; Y.tip = Y.ctr - 50 * Y.k - 2; Y.noz = Y.ctr + 118; Y.desk = VH - 64; Y.cup = Y.desk - 56; Y.rim = Y.cup - 80 * CS; }
 // 視窗大小變了：重算位置，舊尺寸的背景丟掉
@@ -523,8 +541,8 @@ const slotX = [66, 195, 324], KEYS = Object.keys(ITEM);
 const newCup = x => ({ x, n: {}, P: [], milk: 0, born: 0, foam: 0, big: 0, dry: 0, tilt: 0, wob: 0, vx: 0, sealed: 0, tea: '#d3bd4e' });
 const mouth = c => c.big ? 37 : 28.5;
 
-function newRun(li) {
-  const L = LEVELS[li], n = L.types.length, a = n <= 4 ? 54 : 48, b = 390 - a;
+function newRun(li,custom) {
+  const L = custom || LEVELS[li], n = L.types.length, a = n <= 4 ? 54 : 48, b = 390 - a;
   G = { li, L, tutorial: li === 0 && SV.tut < 2, t: 0, time: 0, stars: 5, cash: 0, cups: 0, perf: 0, combo: 0, maxc: 0, dump: 0, fake: 0, gone: 0, sUp: 0, iUp: 0, odd: 0, foam: 0, foamN: 0, done: {}, rev: [], hist: [], used: {},
     noz: L.types.map((k, i) => ({ k, bx: lerp(a, b, n > 1 ? i / (n - 1) : .5), x: 0, on: 1, cyc: rnd(1.2, 2.6), t: rnd(.4), st: 'ok', stT: 0, spray: 0, kick: 0, tox: 0 })), it: [], fly: [], cs: [], cur: null, n: 0, spawnT: .3, ph: 'catch', pt: 0, cup: newCup(195), tx: 195, sx: 0, x0: 195,
     evI: 0, evL: 0, help: null, dark: 0, sway: 0, swT: 0, rush: 0, grp: null, grpN: 0, grpAt: L.hell ? 62 : L.T, ban: null, me: null, bs: null, chat: null, over: 0, win: 0, slow: 0, peek: 0, bossT: rnd(6, 10), meT: 5, red: 0, glow: 0, dir: 0, shk: 0, big: 0, rate: 1, mess: [] };
@@ -536,14 +554,14 @@ const banner = (s, sub = '', t = 2, c = '#ffd23f') => { G.ban = { s, sub, t, T: 
 const lab = (v, M) => M[v] || null, sLab = o => o.sl || SW[o.s] || msg('slab.format', { s: o.s }), iLab = o => o.il || IC[o.i] || msg('ilab.format', { i: o.i });
 function mk(b, s, i, x = {}) { const m = MENU[b]; return { b, n: m.n, p: m.p, tea: m.tea, need: { ...m.need }, s, i, tol: 1, ...x }; }
 const menuOk = b => Object.keys(MENU[b].need).every(k => G.L.types.includes(k));
-function normal() { const li = G.li, bs = Object.keys(MENU).filter(menuOk), heavy = bs.filter(b => Object.keys(MENU[b].need).length); const b = Math.random() < .25 ? pick(['green', 'black', 'oolong']) : pick(heavy); return mk(b, pick(li ? [0, 3, 3, 5, 5, 5, 7, 7, 10] : [0, 3, 3, 5, 5, 7]), pick(li ? [0, 0, 2, 2, 4, 4, 6] : [0, 0, 2, 2, 4])); }
+function normal() { if(shift)return mk(pick(['milk','bobag','green']),pick([0,3]),pick([0,2]));const li = G.li, bs = Object.keys(MENU).filter(menuOk), heavy = bs.filter(b => Object.keys(MENU[b].need).length); const b = Math.random() < .25 ? pick(['green', 'black', 'oolong']) : pick(heavy); return mk(b, pick(li ? [0, 3, 3, 5, 5, 5, 7, 7, 10] : [0, 3, 3, 5, 5, 7]), pick(li ? [0, 0, 2, 2, 4, 4, 6] : [0, 0, 2, 2, 4])); }
 function oddOrder() {
   let L = ODD.filter(d => d.lv <= G.li && !G.used[d.id] && (!d.b || menuOk(d.b)) && !(d.same && G.hist.length < 2)); if (!L.length) { G.used = {}; return null; } const fresh = L.filter(d => !SV.stamps[d.id]); if (fresh.length && Math.random() < .65) L = fresh; const d = pick(L); G.used[d.id] = 1; let o;
   if (d.same) { const h = d.same === 2 ? G.hist[G.hist.length - 1] : G.hist[Math.random() * (G.hist.length - 1) | 0]; o = { ...h.o, need: { ...h.o.need } }; o.who = d.same === 1 ? h.f : null; o.tag = d.same === 1 ? msg('oddOrder') : msg('oddOrder.2'); o.hide = G.li >= 2 ? 1 : 0; } else { const q = normal(); o = d.b ? mk(d.b, q.s, q.i) : q; }
   for (const k of ['s', 'i', 'sl', 'il', 'tol', 'strike', 'any', 'dry', 'big', 'noshake', 'heart', 'free', 'exact', 'chg', 'straw']) if (d[k] !== undefined) o[k] = d[k]; if (d.need) o.need = { ...d.need }; if (d.exact) for (const k in d.exact) delete o.need[k]; if (d.any) o.tag = msg('oddOrder.3'); o.odd = d.id; o.say = d.say; o.okS = d.ok; if (d.who) o.who = { ...FOLKS[d.who], seed: rnd(9) }; return o;
 }
 function spawn(opt = {}) {
-  const free = [0, 1, 2].filter(i => i < 3 && !G.cs.some(c => c.slot === i)); if (!free.length) return null; const slot = G.L.slots === 2 && !opt.any && !G.grp ? free.filter(i => i !== 2)[0] : free[0]; if (slot === undefined) return null; const n = ++G.n, tut = G.li === 0 && n <= 2 && !G.grp;
+  const free = [0, 1, 2].filter(i => i < 3 && !G.cs.some(c => c.slot === i)); if (!free.length) return null; const slot = G.L.slots === 2 && !opt.any && !G.grp ? free.filter(i => i !== 2)[0] : free[0]; if (slot === undefined) return null; const n = ++G.n, tut = !shift && G.li === 0 && n <= 2 && !G.grp;
   let o = opt.o, f = opt.f, say = opt.say; if (tut) { o = n === 1 ? mk('green', 3, 0) : mk('boba', 5, 2); f = { ...FOLKS[n === 1 ? 'ama' : 'student'] }; say = n === 1 ? msg('spawn') : msg('spawn.2'); }
   let pk = 0; if (!o && Math.random() < G.L.odd) o = oddOrder(); if (!o) { o = normal(); if (G.li && Math.random() < .16) { o.tol = 0; pk = 1; } } if (o.odd) say = o.say; f = f || o.who || (G.rush > 0 && Math.random() < .8 ? { ...FOLKS[pick(['student', 'girl'])], skin: pick(['#f6cfa9', '#f2c39a', '#e6b183']), glasses: Math.random() < .3 ? 1 : 0 } : rndFolk(Math.random() * 999)); const sv = { s: SW[o.s] || msg('spawn.3'), i: IC[o.i] || msg('spawn.4'), n: o.n };
   if (!say) say = F(pick(pk ? SAY.picky : SAY.hello), sv); const L = G.L, ramp = L.hell ? Math.pow(.93, G.t / 30) : 1, pat = (opt.pat || L.pat) * Math.max(.5, ramp) * (o.s + o.i > 13 ? 1.15 : 1);
@@ -671,10 +689,16 @@ function director(dt) {
 }
 function step(dt) {
   if (mode !== 'play') return; G.time += dt; if (G.over) { G.over -= dt; items(dt); cupStep(dt); if (G.over <= 0) finish(false); return; } if (G.win) { G.win -= dt; items(dt); cupStep(dt); customers(dt); if (G.win <= 0) finish(true); return; }
+  if(shift&&(shiftValue()>=shift.goal||G.t>=shift.seconds)){finish(shiftValue()>=shift.goal);return;}
   G.t += dt; G.peek = Math.max(0, G.peek - dt); G.red = Math.max(0, G.red - dt); G.glow = Math.max(0, G.glow - dt); G.starT = Math.max(0, (G.starT || 0) - dt); G.chgFx = Math.max(0, (G.chgFx || 0) - dt); for (const k of ['ban', 'me', 'bs', 'chat', 'st']) if (G[k]) { G[k].t -= dt; if (G[k].t <= 0) G[k] = null; }
   G.bossT -= dt; if (G.bossT <= 0) bossSay(pick(SAY.boss)); G.meT -= dt; if (G.meT <= 0) meSay(pick(SAY.me)); director(dt); if (mode !== 'play') return; machine(dt); items(dt); customers(dt); flying(dt); cupStep(dt); if (!G.cur) pickCur();
 }
 function finish(win) {
+  if(shift){
+    if(win){shiftSave.clears++;shiftSave.save();}
+    R={win,at:clock,li:G.li,value:shiftValue(),time:Math.ceil(G.t)};
+    mode='result';sfx(win?'win':'lose');return;
+  }
   const id = G.L.id, pr = G.cups ? G.perf / G.cups : 0; R = { win, li: G.li, t: G.t, cash: G.cash, cups: G.cups, perf: G.perf, pr, dump: G.dump, fake: G.fake, gone: G.gone, sUp: G.sUp, iUp: G.iUp, odd: G.odd, bad: G.bad || 0, foam: G.foamN ? G.foam / G.foamN : 0, maxc: G.maxc, stars: G.stars, newSt: G.newSt || 0, rec: G.cash > (SV.best[id] || 0) && G.cash > 0, sayT: win ? [pick(DONE)] : pick(FIRED), no: 100 + Math.random() * 899 | 0 };
   R.medal = !win ? 0 : G.stars >= 4.5 ? 3 : G.stars >= 3 ? 2 : 1; R.rank = RANKS.find(q => q[1](R))[0]; if (G.L.hell) R.medal = G.cups >= 26 ? 3 : G.cups >= 16 ? 2 : G.cups >= 8 ? 1 : 0; if (R.rec) SV.best[id] = G.cash; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rev = shuffle(G.rev).slice(0, 3); const p = shuffle(REVIEWS.slice()), who = shuffle(words('finish').slice()); while (R.rev.length < 3) R.rev.push({ n: who.pop(), s: p.pop() }); R.at = clock; mode = 'result'; sfx(win ? 'win' : 'lose');
@@ -716,8 +740,8 @@ function sticker(c) {
 }
 // ---------- 紀錄列 ----------
 function hud() {
-  const L = G.L, h = L.c0 + (L.c1 - L.c0) * clamp(G.t / L.T, 0, 1), hh = Math.floor(h), mm = Math.floor((h - hh) * 60); if (L.hell) { rr(8, 10, 86, 24, 12); ink('#4a3630', 2.8); T(msg('hud.format', { count: G.cups + 1 }), 51, 22.5, 15, { fill: '#ffd23f', max: 76 }); } else bar(8, 10, 86, 24, G.t / L.T, G.grp ? '#ff7a2f' : '#5aa5c6', { label: `${hh}:${String(mm).padStart(2, '0')}` });
-  rr(100, 10, 82, 24, 12); ink('#4a3630', 2.8); T(msg('result.cash', { cash: G.cash }), 141, 22.5, 15.5, { fill: '#ffd23f', max: 72 }); const j = G.starT > 0 ? Math.sin(G.starT * 50) * 3 : 0; rr(188, 10, 146, 24, 12); ink(G.stars <= 1.5 && Math.sin(clock * 10) > 0 ? '#a3301f' : '#4a3630', 2.8); starsDraw(204 + j, 22, G.stars, 9.5, 22); T(G.stars.toFixed(1), 318 + j, 22.5, 14); if (G.combo > 1) tag(msg('hud.format.2', { combo: G.combo }), 141, 47, 12, { bg: '#2f7d4f', fill: '#eaffdf', lw: 2 }); scr(() => pauseBtn(OX + 344, 4));
+  const L = G.L, h = L.c0 + (L.c1 - L.c0) * clamp(G.t / L.T, 0, 1), hh = Math.floor(h), mm = Math.floor((h - hh) * 60); if(shift){rr(8,10,86,24,12);ink('#4a3630',2.8);T(msg('shift.clock',{n:Math.max(0,Math.ceil(shift.seconds-G.t))}),51,22.5,14,{fill:'#ffd23f',max:80});} else if (L.hell) { rr(8, 10, 86, 24, 12); ink('#4a3630', 2.8); T(msg('hud.format', { count: G.cups + 1 }), 51, 22.5, 15, { fill: '#ffd23f', max: 76 }); } else bar(8, 10, 86, 24, G.t / L.T, G.grp ? '#ff7a2f' : '#5aa5c6', { label: `${hh}:${String(mm).padStart(2, '0')}` });
+  rr(100, 10, 82, 24, 12); ink('#4a3630', 2.8); T(shift?shiftLabel():msg('result.cash', { cash: G.cash }), 141, 22.5, 15.5, { fill: '#ffd23f', max: 72 }); const j = G.starT > 0 ? Math.sin(G.starT * 50) * 3 : 0; rr(188, 10, 146, 24, 12); ink(G.stars <= 1.5 && Math.sin(clock * 10) > 0 ? '#a3301f' : '#4a3630', 2.8); starsDraw(204 + j, 22, G.stars, 9.5, 22); T(G.stars.toFixed(1), 318 + j, 22.5, 14); if (G.combo > 1) tag(msg('hud.format.2', { combo: G.combo }), 141, 47, 12, { bg: '#2f7d4f', fill: '#eaffdf', lw: 2 }); scr(() => pauseBtn(OX + 344, 4));
 }
 // ---------- 杯子旁邊的刻度 ----------
 function gauge(k, x, n, tot, lb, max, hid, any) {
@@ -793,7 +817,7 @@ function title(dt) {
   { const lines = msg('title.logo').split('\n'), two = lines.length > 1; lines.forEach((l, i) => logo(l, CX, two ? 46 + i * 56 : 74, two ? 58 : 82, titleT, { fill: '#ffd23f', mid: '#fffdf0', edge: '#1f4a30', max: Math.min(VW - 26, 420) })); } tag(msg('title.2'), CX, 143, 17, { bg: '#c8352a', fill: '#fff', lw: 2.6 });
   const y = VH - 226, w = 270; panel(CX - w / 2, y, w, 78, { fill: lk ? '#cfc8b8' : '#fff9e6' }); T(lk ? msg('locked') : L.n, CX, y + 21, 22, { fill: lk ? '#7a6f64' : INK, max: w - 20 }); T(lk ? msg('title.format', { n: LEVELS[selL - 1].n }) : L.sub, CX, y + 43, 13, { fill: '#6b5a50', w: 700, max: w - 20 }); if (!lk) { const m = SV.medal[L.id] || 0, b = SV.best[L.id]; T(b ? msg('title.format.2', { b }) : msg('title.3'), CX - 34, y + 63, 13, { fill: '#c8352a' }); for (let i = 0; i < 3; i++) { ctx.save(); ctx.globalAlpha = i < m ? 1 : .22; ctx.translate(CX + 40 + i * 20, y + 67); ctx.scale(.62, .62); miniCup(ctx, i < m ? '#d9ab78' : '#ccc', 1, 0); ctx.restore(); } }
   button('prev', CX - w / 2 - 48, y + 14, 44, 50, '◀', { fill: '#fff3d6', dk: '#b59a6a', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 4, y + 14, 44, 50, '▶', { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 3 });
-  button('go', CX - 116, VH - 138, 232, 58, L.hell && !lk ? msg('title.4') : msg('title.5'), { size: 27, off: lk, fill: L.hell ? '#e3362b' : '#ff7a2f', dk: L.hell ? '#8a1a14' : '#a33a12' }); const bw = 112; button('home', CX - 178, VH - 68, bw, 42, msg('button.home'), { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('card', CX - 56, VH - 68, bw, 42, msg('title.format.3', { count: stampN(), length: ODD.length }), { fill: '#c94a78', dk: '#7a2648', size: 15.5 }); button('sound', CX + 66, VH - 68, bw, 42, SV.sound ? msg('title.6') : msg('title.7'), { fill: '#4a90d9', dk: '#26578c', size: 15.5 });
+  button('go', CX - 174, VH - 138, 170, 58, L.hell && !lk ? msg('title.4') : msg('title.5'), { size: 27, off: lk, fill: L.hell ? '#e3362b' : '#ff7a2f', dk: L.hell ? '#8a1a14' : '#a33a12' }); button('shift', CX + 4, VH - 138, 170, 58, msg('shift.title'), {size:22,fill:'#2fae7a',dk:'#176044'}); const bw = 112; button('home', CX - 178, VH - 68, bw, 42, msg('button.home'), { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('card', CX - 56, VH - 68, bw, 42, msg('title.format.3', { count: stampN(), length: ODD.length }), { fill: '#c94a78', dk: '#7a2648', size: 15.5 }); button('sound', CX + 66, VH - 68, bw, 42, SV.sound ? msg('title.6') : msg('title.7'), { fill: '#4a90d9', dk: '#26578c', size: 15.5 });
 }
 function titleSides() { const b = VH * .93; for (let i = 0; i < 4; i++) { const x = CX - 262 - i * 92; if (x < -30) break; const f = [FOLKS.ama, FOLKS.office, FOLKS.rider, FOLKS.girl][i]; ctx.save(); ctx.translate(x, b + (i % 2) * 14); ctx.scale(2, 2); folk(ctx, { ...f, t: clock + i, mood: ['angry', 'shout', 'angry', 'ok'][i], armR: i === 1 ? -1.2 + Math.sin(clock * 9) * .2 : i === 0 ? -.5 : undefined, talk: Math.floor(clock / 2) % 4 === i ? 1 : 0, hold: i === 1 ? phone : undefined }); ctx.restore(); } const q = Math.floor(clock / 2) % 4, x = CX - 262 - q * 92; if (x > 0) bubble(words('titleSides')[q], x, b - 158 + (q % 2) * 14, { size: 16, k: (clock % 2) / .2 }); const X = CX + 300; if (X < VW) { ctx.save(); ctx.translate(X, b + 6); ctx.scale(-2.5, 2.5); folk(ctx, { ...FOLKS.boss, mood: 'smug', t: clock, armR: .1 + Math.sin(clock * 5) * .12, talk: Math.floor(clock / 3) % 2, hold: g => { for (let i = 0; i < 4; i++) { g.save(); g.translate(3 + i * 2, -3 - i * 3); cash(g); g.restore(); } } }); ctx.restore(); if (Math.floor(clock / 3) % 2) bubble(SAY.boss[Math.floor(clock / 6) % SAY.boss.length], X, b - 196, { size: 17 }); } }
 // ---------- 集點卡 ----------
@@ -806,6 +830,17 @@ function cardUI() {
 let cardSel = 0;
 // ---------- 結算：貼在杯子上的標籤 ----------
 function result(dt) {
+  if(shift){
+    ringsBg(R.win?'#6fbf86':'#8f7a78',R.win?'#82cc97':'#a18c89');
+    panel(CX-172,VH*.22,344,240,{fill:'#fffdf0'});
+    T(msg(R.win?'shift.clear':'shift.fail'),CX,VH*.22+38,33,{fill:R.win?'#176044':'#c8202f',max:310});
+    T(msg('shift.'+shift.kind,{n:R.value,goal:shift.goal}),CX,VH*.22+104,26,{fill:INK,max:310});
+    T(msg('shift.clock',{n:Math.max(0,shift.seconds-R.time)}),CX,VH*.22+154,20,{fill:INK});
+    T(msg('shift.clears',{n:shiftSave.clears}),CX,VH*.22+205,22,{fill:'#176044'});
+    button('again',CX-174,VH-155,170,58,msg('shift.retry'),{size:22});
+    button('shift',CX+4,VH-155,170,58,msg('shift.new'),{size:22,fill:'#2fae7a',dk:'#176044'});
+    button('title',CX-118,VH-84,236,52,msg('button.home'),{size:22,fill:'#7a5a8a',dk:'#4a3258'});return;
+  }
   resT += dt; const id = LEVELS[R.li].id, t = clock - R.at, w = 312, x = CX - w / 2, yo = Math.max(0, VH - 740) * .25, y = 62 + yo, h = 366; ringsBg(R.win ? '#6fbf86' : '#8f7a78', R.win ? '#82cc97' : '#a18c89'); if (R.win) rain(VW > 560 ? 26 : 10, 120, VH, 0, VW);
   // 杯子本人
   ctx.save(); const k = back(t / .3), cw = Math.min(190, VW / 2 + 6); ctx.translate(CX, yo); line([[60, 40], [84, -60]], 26, INK); line([[60, 40], [84, -60]], 19, '#ff5f8f'); poly([[-cw, 34], [cw, 34], [cw - 26, 580], [-cw + 26, 580]]); ink('rgba(255,255,255,.55)', 5); poly([[-cw + 7, 120], [cw - 7, 120], [cw - 29, 576], [-cw + 29, 576]]); ctx.fillStyle = R.win ? '#d9a566' : '#a98a6a'; ctx.fill(); for (let i = 0; i < 26; i++) { const px = -cw + 44 + hs(i) * (cw * 2 - 88), py = 560 - hs(i + 40) * 100; icon(i % 5 ? 'pearl' : 'sugar', px, py, 1.7); } rr(-cw - 8, 20, cw * 2 + 16, 20, 7); ink('#ffd23f', 4); ctx.restore();
@@ -828,9 +863,9 @@ function frame(dt) {
   }
 
   clock += dt; OX = CX - 195; const g = paused ? 0 : fxStep(dt); A.play(mode === 'play' ? (G.L.hell ? SONGS.hell : G.grp ? SONGS.group : SONGS.play) : SONGS.title); A.mute(!!SV.sound && !(paused && 0));
-  if (mode === 'play') { if (!paused) { if (G.ph === 'catch') { const v = (KEY.ArrowRight || KEY.d ? 1 : 0) - (KEY.ArrowLeft || KEY.a ? 1 : 0); if (v) G.tx += v * 520 * dt; } if (g > 0) step(g); } if (mode === 'play') playDraw(dt); else result(dt); if (paused) { pauseUI(msg('frame'), G.cur ? msg('frame.2') : msg('frame.3'), SV.sound); } } else if (mode === 'title') title(dt); else if (mode === 'card') cardUI(); else if (mode === 'result') { result(dt); fxDraw(); }
+  if (mode === 'play') { if (!paused) { if (G.ph === 'catch') { const v = (KEY.ArrowRight || KEY.d ? 1 : 0) - (KEY.ArrowLeft || KEY.a ? 1 : 0); if (v) G.tx += v * 520 * dt; } if (g > 0) step(g); } if (mode === 'play') playDraw(dt); else result(dt); if (paused) { pauseUI(shift?msg('shift.title'):msg('frame'), shift?shiftLabel():G.cur ? msg('frame.2') : msg('frame.3'), SV.sound); } } else if (mode === 'title') title(dt); else if (mode === 'card') cardUI(); else if (mode === 'result') { result(dt); fxDraw(); }
 }
-const start = i => { newRun(i); smp = []; sfx('ready'); };
+const start = i => { endShift();newRun(i); smp = []; sfx('ready'); };
 function onUI(id) {
   if (host && id === 'home') {
     if (mode === 'title') host.exit();
@@ -838,7 +873,7 @@ function onUI(id) {
   }
   if (id === 'card') covered = mode;
   if (id === 'send') { if (!send(false)) send(true); return; } if (id === 'dump') return dumpCup(); if (id === 'pause') { paused = true; sfx('click'); return; } sfx('click');
-  if (id === 'go') start(selL); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'card') { mode = 'card'; cardSel = SV.skin; } else if (id === 'back' || id === 'title' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; selL = Math.min(R && R.open ? SV.open : SV.lv, SV.open); FX.p = []; FX.f = []; } else if (id === 'sp') cardSel = (cardSel + SKINS.length - 1) % SKINS.length; else if (id === 'sn') cardSel = (cardSel + 1) % SKINS.length; else if (id === 'wear') { SV.skin = cardSel; SV.save(); sfx('stamp'); } else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false;
+  if (id === 'shift') startShift(true); else if (id === 'go') start(selL); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; campaignSave.sound=SV.sound;campaignSave.save(); } else if (id === 'card') { mode = 'card'; cardSel = SV.skin; } else if (id === 'back' || id === 'title' || id === 'quit') { endShift();mode = 'title'; paused = false; titleT = 0; selL = Math.min(R && R.open ? SV.open : SV.lv, SV.open); FX.p = []; FX.f = []; } else if (id === 'sp') cardSel = (cardSel + SKINS.length - 1) % SKINS.length; else if (id === 'sn') cardSel = (cardSel + 1) % SKINS.length; else if (id === 'wear') { SV.skin = cardSel; SV.save(); sfx('stamp'); } else if (id === 'again') {if(shift)startShift(false);else start(G.li);} else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false;
 }
 function onDown(x, y) {
   lastX = x; if (mode !== 'play' || paused) return; const f = x - OX; smp = [[clock, x, y]]; D0 = { x, y, t: clock };
@@ -851,7 +886,7 @@ function onUp(x, y) { if (mode !== 'play' || paused || !D0) return; const f = x 
 function onDown2(x, y) { if (mode === 'play' && !paused && G.rdy) send(false); }
 function onKey(k) {
   if (mode === 'title') { if (k === 'Enter' || k === ' ') { if (selL <= SV.open) onUI('go'); return true; } if (k === 'ArrowLeft') { onUI('prev'); return true; } if (k === 'ArrowRight') { onUI('next'); return true; } return false; }
-  if (mode === 'result') { if (clock - R.at > .5 && (k === 'Enter' || k === ' ')) { onUI(R.win && R.li < 3 ? 'nextL' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'card') { if (k === 'Escape' || k === 'Enter') { onUI('back'); return true; } return false; }
+  if (mode === 'result') { if (clock - R.at > .5 && (k === 'Enter' || k === ' ')) { onUI(!shift && R.win && R.li < 3 ? 'nextL' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'card') { if (k === 'Escape' || k === 'Enter') { onUI('back'); return true; } return false; }
   if (k === 'Escape' || k === 'p' || k === 'P') { paused = !paused; return true; } if (paused) return false; if (k === 'ArrowLeft' || k === 'a') { shakeMove(-68); return true; } if (k === 'ArrowRight' || k === 'd') { shakeMove(68); return true; } if (k === 'ArrowUp' || k === ' ' || k === 'w') { send(false); return true; } if (k === 'Enter') { send(true); return true; } if (k === 'ArrowDown' || k === 'x' || k === 's') { dumpCup(); return true; } const n = '123'.indexOf(k); if (n >= 0 && k) { onDown(OX + slotX[n], Y.ctr + 20); D0 = null; return true; } return false;
 }
 function onHide() { if (mode === 'play' && !G.over && !G.win) paused = true; }

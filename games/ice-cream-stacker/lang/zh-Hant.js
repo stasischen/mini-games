@@ -387,6 +387,18 @@ MGI18N.add('ice-cream-stacker', 'zh-Hant', {
   "calendar.day": "22",
   "caught.unexpected": "{item}？",
   "gauge.hidden": "？",
+  "shift.title": "臨時代班",
+  "shift.cups": "合格 {n}/{goal} 杯",
+  "shift.perfect": "完美 {n}/{goal} 杯",
+  "shift.combo": "連續完美 {n}/{goal}",
+  "shift.clock": "剩下 {n} 秒",
+  "shift.clears": "完成 {n} 次代班",
+  "shift.clear": "代班成功！",
+  "shift.fail": "代班未達標",
+  "shift.new": "換個代班",
+  "shift.retry": "再試一次",
   "income": "+${amount}"
 });
 MGI18N.boardLabels = 'ice-cream-stacker';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['ice-cream-stacker.zh-Hant'] = 'shifts-1';
