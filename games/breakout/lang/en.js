@@ -1,4 +1,10 @@
 MGI18N.add('breakout', 'en', {
+  "challenge.menu": "Three-Building Challenge",
+  "challenge.best": "Best: {completed}/3 buildings",
+  "challenge.building": "Building {current}/3 · Clear {area} ping",
+  "challenge.progress": "Building {current}/3 · Shared lives",
+  "challenge.local": "Three-building challenge · Local record",
+  "challenge.result": "{completed}/3 buildings cleared",
   "board.note": "Notice {id} • This case does not rank",
   "title": "Roof Wrecker | You demolish, he builds",
   "siteName": "Corner Arcade",
