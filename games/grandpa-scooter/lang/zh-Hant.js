@@ -1,4 +1,12 @@
 MGI18N.add('grandpa-scooter', 'zh-Hant', {
+  'delivery.mode': '隨機送貨',
+  'delivery.route': '送貨・{name}',
+  'delivery.goal': '改裝後抵達終點，至少保住一個零件！',
+  'delivery.won': '送貨成功！',
+  'delivery.missed': '送貨未完成',
+  'delivery.kept': '保住 {count} 個零件',
+  'delivery.total': '累計送貨',
+  'delivery.new': '換條路線',
   'board.distance': '這趟最遠 {value} 公尺',
   'board.trip': '這趟拿星星，不上榜。想比誰騎得遠，來玩「隨便改」！',
   'board.check': '驗車只影響這趟的星星，排行榜看「隨便改」的最遠距離。',
@@ -234,3 +242,5 @@ MGI18N.add('grandpa-scooter', 'zh-Hant', {
   }
 });
 MGI18N.boardLabels = 'grandpa-scooter';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['grandpa-scooter.zh-Hant'] = 'delivery-1';

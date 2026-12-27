@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "gameplay-scooter-delivery-release",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Scooter rotating delivery and bilingual release",
+  "state": "doing",
+  "branch": "codex/gameplay-scooter-delivery-release",
+  "pr": null,
+  "brief": "coord/tasks/specs/gameplay-scooter-delivery-release.md",
+  "next": "Integrate independently verified scooter challenge and English from latest main.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T20:44:21.091450+00:00",
+  "updatedBy": "codex"
+}

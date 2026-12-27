@@ -15,3 +15,7 @@ body { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; 
 #home { position: absolute; justify-content: center; min-height: 0; padding: 0; } #lp { justify-self: center; margin-top: 16px; }
 .portal:focus-visible { outline: 3px solid #ffcb2e; outline-offset: 3px; }
 #loadError { font: 900 17px/1.5 var(--f); }
+
+/* 語言鈕避開設定鈕、招牌和關卡鈕：直向放招牌下方靠左，橫向放左下 */
+#language { top: 31%; left: calc(8px + env(safe-area-inset-left)); }
+@media not all and (max-aspect-ratio: 100/105) { #language { top: auto; bottom: calc(70px + env(safe-area-inset-bottom)); } }
