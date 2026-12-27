@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "scooter-board",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "阿公的車借我改接最遠距離榜",
+  "state": "review",
+  "branch": "codex/scooter-board-20261227",
+  "pr": null,
+  "brief": "coord/tasks/specs/scooter-board.md",
+  "next": "本機驗證完成，保留分支。待六款換榜先合併，發布前先加入排名服務設定。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-27T02:47:52Z",
+  "updatedBy": "codex",
+  "base": "a26bb594fd689d5293608c75d6d512a300e2b57e",
+  "allowedFiles": [
+    "games/grandpa-scooter/",
+    "coord/score-boards/",
+    "coord/tasks/scooter-board.json",
+    "coord/tasks/specs/scooter-board.md",
+    "tools/score-config.mjs",
+    "tools/i18n-mix-test.mjs",
+    "tools/score-scooter-test.mjs",
+    "tools/score-one-board-test.py",
+    "tools/score-offline-test.mjs",
+    "tools/score-all-test.mjs"
+  ]
+}

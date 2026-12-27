@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 export const all = JSON.parse(readFileSync('coord/score-boards/all.json'));
-assert.equal(Object.keys(all).length,27);
-assert.equal(Object.values(all).flatMap(Object.keys).length,141);
+assert.deepEqual(JSON.parse(readFileSync('coord/score-boards/scooter.json')),{'grandpa-scooter':all['grandpa-scooter']});
+assert.equal(Object.keys(all).length,28);
+assert.equal(Object.values(all).flatMap(Object.keys).length,142);
 for (const [slug,boards] of Object.entries(all)) {
   assert.ok(boards.main,slug);
   if (slug==='dragon-king-shrimp') assert.deepEqual(Object.keys(boards),['main','easy','hard','best']);
@@ -38,7 +39,7 @@ export const active=Object.fromEntries(Object.entries(all).map(([slug,boards])=>
 // Install the changes in the temporary copy. Keep the service's other visibility settings.
 export function configure(file, slugs) {
   const rules=JSON.parse(readFileSync(file));
-  for(const slug of Object.keys(single)) rules.games[slug]=all[slug];
+  for(const slug of [...Object.keys(single), 'grandpa-scooter']) rules.games[slug]=all[slug];
   writeFileSync(file,JSON.stringify(rules));
   return Object.fromEntries(slugs.map(slug=>{
     assert.ok(Object.hasOwn(all,slug),slug);

@@ -11,6 +11,7 @@ import {chromium} from 'playwright';
 const [, , slug, rev='a451367'] = process.argv;
 assert(slug && /^[a-z0-9-]+$/.test(slug) && /^[\w./-]+$/.test(rev), 'Expected slug [old commit]');
 const commit=execFileSync('git',['rev-parse','--verify','--end-of-options',rev+'^{commit}'],{encoding:'utf8'}).trim();
+const scooter=slug==='grandpa-scooter';
 const home=slug==='home', path=home ? '/' : '/games/'+slug+'/', entry=path+'index.html';
 mkdirSync('test-results',{recursive:true});
 const out=mkdtempSync('test-results/mix-'+slug+'-'), old=out+'/old';
@@ -72,7 +73,7 @@ function titleReady(game) {
   if(![...document.querySelectorAll('canvas')].some(c=>c.clientWidth && c.clientHeight && c.width && c.height)) return false;
   switch(game) {
     case 'breakout': return window.painted.has('開 拆 ！');
-    case 'dragon-king-shrimp': return window.G?.api?.state==='title' && document.querySelector('#load').hidden;
+    case 'grandpa-scooter': case 'dragon-king-shrimp': return window.G?.api?.state==='title' && document.querySelector('#load').hidden;
     case 'giant-cat': return window.G?.api?.on()==='title' && document.querySelector('#load').hidden;
     case 'xiaxia-live': return window.G?.ready && G.api.on()==='title';
     case 'banquet-turf': return window.G?.dbg?.state==='title';
@@ -94,7 +95,13 @@ async function play(page) {
     await page.keyboard.press('Enter');
     return page.waitForSelector('#menu.on');
   }
-  if(slug==='banquet-turf') {
+  if(scooter) {
+    const point=await page.evaluate(()=>{
+      const b=G.hud.btn.find(b=>b.id==='free');
+      return [b.x+b.w/2,b.y+b.h/2];
+    });
+    await page.mouse.click(...point);
+  } else if(slug==='banquet-turf') {
     const [x,y]=await page.evaluate(()=>{
       const go=G.dbg.hud.btn.find(b=>b.id==='go');
       return [go.x+go.w/2,go.y+go.h/2];
@@ -118,7 +125,7 @@ async function play(page) {
     switch(game) {
       case 'banquet-turf': return G.dbg.state!=='title';
       case 'xiaxia-live': case 'giant-cat': return G.api.on()!=='title';
-      case 'dragon-king-shrimp': return G.api.state!=='title';
+      case 'grandpa-scooter': case 'dragon-king-shrimp': return G.api.state!=='title';
       case 'pigeon-street': case 'typhoon-delivery': return __app.scr!=='title';
       case 'dog-run': return __game.st!=='title';
       case 'garbage-truck': case 'dinosaur-judge': return __g.mode!=='title';
@@ -127,7 +134,7 @@ async function play(page) {
   },slug);
 }
 
-async function exercise(page,label) {
+async function exercise(page,label,oldPage=false) {
   await page.waitForFunction(titleReady,slug,{timeout:90000});
   const title=await page.title();
   assert.match(title,/\p{Script=Han}/u);
@@ -155,7 +162,7 @@ async function exercise(page,label) {
     await play(page);
   }
   await page.screenshot({path:out+'/'+label+'.png'});
-  if(!home && slug!=='formosa-rush') {
+  if(!home && slug!=='formosa-rush' && !(scooter && oldPage)) {
     // Fresh local profile. Exercise the real prompt but never submit a nickname.
     await page.evaluate(game=>{window.pendingScore=GameCabinet.submit(game,1)},slug);
     const form=page.locator('[data-game] form');
@@ -212,7 +219,8 @@ async function scenario(name, target=null) {
     for(const step of steps) {
       // Keep the failed tab alive. Use another tab for the offline reopen, then
       // observe the original's online listener without navigating it ourselves.
-      const auto=dropPage && step==='restored';
+      // Scooter's previous HTML already carries working inline fallbacks, with no online reload.
+      const auto=!scooter && dropPage && step==='restored';
       if(dropPage && step==='disconnected') page=await context.newPage();
       else if(auto) {
         await page.close();
@@ -261,14 +269,14 @@ async function scenario(name, target=null) {
       else {
         const label=(dropPage?'mixed-':'')+(fault?fault.slice(1).replaceAll('/','-')+'-':'')+step;
         const prompt=page.locator(dropPage?'#mgLoadError:visible':'#loadError:visible');
-        if(dropPage && step==='fault') await prompt.waitFor({timeout:5000});
+        if(!scooter && dropPage && step==='fault') await prompt.waitFor({timeout:5000});
         const notice=await prompt.count()>0;
         if(notice) {
           assert((dropPage || fault===main) && ['fault','disconnected'].includes(step));
           assert(await prompt.evaluate(el=>el.matches(':modal') && el.getBoundingClientRect().top<innerHeight));
           assert.equal(await prompt.innerText(),'遊戲尚未載入完成，請連上網路後重新整理。');
           await page.screenshot({path:out+'/'+label+'.png'});
-        } else await exercise(page,label);
+        } else await exercise(page,label,expected==='old');
         if(expected==='current') {
           assert(await page.evaluate(game=>window.MGI18N?.has(game),slug),'no dictionary');
           if(slug==='formosa-rush' && step!=='old-js')
@@ -312,12 +320,12 @@ try {
   // Before localization, home had a static SVG. Inline games also have no new game entry.
   if(main && (!home || readFileSync(old+entry,'utf8').includes('assets/street.js'))) {
     const targets=['/i18n.js',path+'lang/zh-Hant.js'];
-    if(!home && slug!=='formosa-rush') targets.push('/lang/score/zh-Hant.js');
+    if(!scooter && !home && slug!=='formosa-rush') targets.push('/lang/score/zh-Hant.js');
     for(const file of targets) await scenario('mixed',file);
   } else console.log('N/A mixed',slug,'no external localized entry in old HTML');
   for(const name of ['old-html','old-js',...(slug==='breakout'?['score-only']:[]),'fresh'])
     await scenario(name);
-  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,['breakout','formosa-rush'].includes(slug) && '/lang/score/zh-Hant.js'].filter(Boolean))
+  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,['breakout','formosa-rush','grandpa-scooter'].includes(slug) && '/lang/score/zh-Hant.js'].filter(Boolean))
     await scenario('warm',file);
 } finally {
   await browser?.close();
