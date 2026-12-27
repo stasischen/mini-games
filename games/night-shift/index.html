@@ -21,6 +21,7 @@ canvas{display:block;touch-action:none;outline:none}
 #turn{display:none;position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));top:50%;white-space:pre;padding:10px 12px;transform:translateY(-50%);border:3px solid #10222b;border-radius:16px;background:#ffd35a;color:#10222b;font:900 16px/1.45 NightShift,sans-serif;text-align:center}
 @media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{display:block}}
 @media (orientation:landscape){[data-game="night-shift"]{max-width:min(48vw,max(280px,50vw - 31vh - 12px))}}
+#language { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); }
 </style>
 <script defer src="../../score-client.js?v=20261227f"></script>
 </head>
@@ -28,6 +29,7 @@ canvas{display:block;touch-action:none;outline:none}
 <a id="portal" href="../../" data-i18n="portal"></a>
 <div id="turn" data-i18n="turn"></div>
 <canvas id="game" role="img" data-i18n="canvasLabel" data-i18n-attr="aria-label" aria-label="超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力，Esc 暫停。"></canvas>
+<button id="language" type="button" hidden></button>
 <script src="../../i18n.js?v=1"></script>
 <script data-mg-fallback>
 if (!window.MGI18N) {
@@ -761,7 +763,10 @@ MGI18N.add('night-shift', 'zh-Hant', {
 MGI18N.boardLabels = 'night-shift';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <script>
 {
 // ---------- 內容：奧客、台詞、稱號（改這裡就能加新奧客） ----------
@@ -968,8 +973,10 @@ function txt(c, s, x, y, size, col, o = {}) {
   else c.fillText(s, x, y);
 }
 const wide = (c, s, size, w = 900) => { c.font = `${w} ${size}px ${FONT}`; return c.measureText(s).width; };
+const english = () => MGI18N.lang === 'en';
 function wrap(c, s, size, maxW, w = 700) {
   c.font = `${w} ${size}px ${FONT}`;
+  if (english()) { const out = []; let line = ''; for (const word of s.split(' ')) { const next = line ? line + ' ' + word : word; if (line && c.measureText(next).width > maxW) { out.push(line); line = word; } else line = next; } if (line) out.push(line); return out; }
   const out = []; let cur = '';
   for (const ch of s) {
     if (cur && c.measureText(cur + ch).width > maxW && !'，。！？、」）…：'.includes(ch)) { out.push(cur); cur = ch; } else cur += ch;
@@ -1663,11 +1670,11 @@ function update(rdt) {
 function reviveNow() { S.call = null; P.hp = P.max; P.inv = 2; pop(MGI18N.t("reviveNow.1"), P.x, P.y - 120, 34, '#fff'); A.sfx('big', 1.2); shake(20); flash = .6; burst(P.x, P.y, 40, 14, 1); for (const e of E) if (!e.boss && ['idle', 'walk', 'wind', 'come', 'aim', 'run'].includes(e.st)) { const d = Math.hypot(e.x - P.x, e.y - P.y) || 1; launch(e, (e.x - P.x) / d, (e.y - P.y) / d, 1.3, false); } PR = []; }
 function updTalk(dt) {
   const k = S.talk; if (!k) return; const e = k.e; k.t += dt;
-  const type = (s, v, sp = 26) => { const n = Math.min(s.length, k.t * sp | 0); if (n > k.n) { k.n = n; if (n % 2 && !'，。…？！'.includes(s[n - 1])) A.sfx('blip', v * rnd(.88, 1.16)); } return n >= s.length; };
+  const rate = english() ? 2 : 1; const type = (s, v, sp = 26) => { sp *= rate; const n = Math.min(s.length, k.t * sp | 0); if (n > k.n) { k.n = n; if (n % 2 && !'，。…？！'.includes(s[n - 1])) A.sfx('blip', v * rnd(.88, 1.16)); } return n >= s.length; };
   if (k.ph === 'in') { if (e.st === 'idle') { k.ph = 'say'; k.t = 0; k.n = 0; k.full = k.pre || k.lines; k.second = !k.pre; } }
-  else if (k.ph === 'say') { const done = type(k.full, e.s.voice); e.mood = done ? 'smug' : 'talk'; if (done && !k.second && k.t > k.full.length / 26 + 1.1) { k.second = 1; k.full = k.lines; k.t = 0; k.n = 0; } if (done && k.t > 4 && Math.sin(k.t * 2) > .96) e.mood = 'angry'; }
-  else if (k.ph === 'mine') { e.mood = 'neutral'; if (type(k.mine, CLERK.voice, 34) && k.t > k.mine.length / 34 + .55) { k.ph = 're'; k.t = 0; k.n = 0; e.sq = -.12; } }
-  else if (k.ph === 're') { const d = type(k.re, e.s.voice, 30); e.mood = d ? ['happy', 'angry', 'shock'][k.i] : 'talk'; if (d && k.t > k.re.length / 30 + 1) leave(); }
+  else if (k.ph === 'say') { const done = type(k.full, e.s.voice); e.mood = done ? 'smug' : 'talk'; if (done && !k.second && k.t > k.full.length / (26 * rate) + 1.1) { k.second = 1; k.full = k.lines; k.t = 0; k.n = 0; } if (done && k.t > 4 && Math.sin(k.t * 2) > .96) e.mood = 'angry'; }
+  else if (k.ph === 'mine') { e.mood = 'neutral'; if (type(k.mine, CLERK.voice, 34) && k.t > k.mine.length / (34 * rate) + .55) { k.ph = 're'; k.t = 0; k.n = 0; e.sq = -.12; } }
+  else if (k.ph === 're') { const d = type(k.re, e.s.voice, 30); e.mood = d ? ['happy', 'angry', 'shock'][k.i] : 'talk'; if (d && k.t > k.re.length / (30 * rate) + 1) leave(); }
 }
 function leave() { const k = S.talk; if (!k) return; k.ph = 'out'; const e = k.e; e.st = 'exit'; e.how = k.i; e.t = 0; S.talk = null; nextGuest(); }
 function skipTalk() { const k = S.talk; if (!k) return; if (k.ph === 'say' && k.n < k.full.length) k.t = 9; else if (k.ph === 'say' && !k.second) k.t = 99; else if (k.ph === 'mine' && k.t > .25) k.t = 9; else if (k.ph === 're' && k.t > .25) k.t = 9; }
@@ -1888,6 +1895,7 @@ const hhmm = m => { m = Math.floor(m) % 1440; return String(m / 60 | 0).padStart
 
 function render() {
   if (cabinet) portal.hidden = turn.hidden = S.mode !== 'title';
+  const language = document.getElementById('language'); if (language) language.hidden = S.mode !== 'title' || !language.lang;
   UI = []; g.setTransform(K, 0, 0, K, originX * cv.width / innerWidth, originY * cv.height / innerHeight); g.lineCap = g.lineJoin = 'round'; const m = S.mode;
   if (m === 'title') return title(); if (m === 'album') return album(); if (m === 'star') return starScene(); if (m === 'result') return resultCard();
   g.fillStyle = '#8fc4bd'; fillScreen(g);
@@ -1960,7 +1968,7 @@ function talkUI() {
   if (k.ph === 'say' || k.ph === 're') { const s = k.ph === 'say' ? k.full : k.re, r = bubble(s.slice(0, k.n), clamp(hx, 90, 300), Math.max(hy - 4, 148), { full: s, size: 20, w: 300 }); const nm = GUESTS[k.id].name, nw = wide(g, nm, 15) + 18; box(g, r[0] + 10, r[1] - 14, nw, 24, 8, BUTTER, 3); txt(g, nm, r[0] + 19, r[1] + 3.5, 15, INK); }
   if (k.ph === 'mine') { const [px, py] = toS(P.x, P.y - 106 * PS); bubble(k.mine.slice(0, k.n), clamp(px, 40, 200), Math.min(py - 2, by + 30), { full: k.mine, size: 19, w: 280, c: CORAL, tc: '#fff', at: .25 }); }
   if (k.ph === 'say') { const q = back(clamp(k.t / .22 + (k.second && k.pre ? 1 : 0), 0, 1)), oy = (1 - q) * 80; const tags = [[MGI18N.t("talkUI.1"), '#d5efe6'], [MGI18N.t("talkUI.2"), '#ffe28c'], [MGI18N.t("talkUI.3"), '#ffb3b0']];
-    k.opts.forEach((o, i) => { const y = by + i * 57 + oy, yy = btn('o' + i, 14, y, VW - 28, 49, () => answer(i), { c: '#fff' }); box(g, 21, yy + 7.5, 34, 34, 9, tags[i][1], 2.4); txt(g, tags[i][0], 38, yy + 31.5, 19, INK, { a: 'center' }); fit(o[0], 64, yy + 31, 18, VW - 28 - 60, INK, { w: 700 }); });
+    k.opts.forEach((o, i) => { const y = by + i * 57 + oy, yy = btn('o' + i, 14, y, VW - 28, 49, () => answer(i), { c: '#fff' }); const en = english(), tw = en ? 68 : 34; box(g, 21, yy + 7.5, tw, 34, 9, tags[i][1], 2.4); txt(g, tags[i][0], 21 + tw / 2, yy + (en ? 30 : 31.5), en ? 15 : 19, INK, { a: 'center' }); fit(o[0], 30 + tw, yy + 31, 18, VW - 26 - 30 - tw, INK, { w: 700 }); });
     const y = by + 176 + oy, wob = S.anger > 55 && !calm ? Math.sin(clock * 30) * 2 : 0, yy = btn('whack', 14 + wob, y, VW - 28, 56, whack, { c: CORAL }); txt(g, MGI18N.t("talkUI.4"), VW / 2 + 20 + wob, yy + 37, 24, '#fff', { a: 'center', k: 6 }); g.save(); g.translate(62 + wob, yy + 38); g.rotate(-.35 + Math.sin(clock * 5) * .12); ladle(g, .8); g.restore(); }
   if (S.dT > 0 && S.dA) { const s = S.dA > .8 ? MGI18N.t("talkUI.5") : S.dA > 0 ? MGI18N.t("talkUI.6") : MGI18N.t("talkUI.7"); g.globalAlpha = Math.min(1, S.dT * 3); txt(g, s, 172, 68 + S.dT * 5, 18, S.dA > 0 ? CORAL : TEAL, { a: 'center', k: 5, kc: '#fff' }); g.globalAlpha = 1; }
 }
@@ -2030,7 +2038,7 @@ function snapUI() {
 function sky(c) { const G = c.createLinearGradient(0, 0, 0, VH); G.addColorStop(0, '#0a2733'); G.addColorStop(.7, '#1b5f70'); G.addColorStop(1, '#3f97a0'); c.fillStyle = G; fillScreen(c); for (let i = 0; i < 42; i++) { const x = (i * 241.03) % VW, y = (i * i * 17.3 + i * 71) % (VH * .55); oval(c, x, y, 1 + (i % 3) * .5, 1 + (i % 3) * .5, `rgba(255,244,220,${.45 + .4 * Math.sin(clock * 2 + i)})`); } }
 function town(c, y, col, lit) { const extra = Math.ceil(bleedX / 47); for (let jx = -extra; jx < 9 + extra; jx++) { const i = Math.abs(jx), x = -10 + jx * 47, h = 60 + (i * 53) % 90; c.fillStyle = col; c.fillRect(x, y - h, 44, h + 40); if (i % 3 === 0) { c.fillRect(x + 8, y - h - 12, 20, 12); c.fillRect(x + 12, y - h - 18, 3, 8); } if (lit) for (let j = 0; j < 8; j++) if ((i * 5 + j * 3) % 4 === 0) { c.fillStyle = '#ffd98a'; c.fillRect(x + 7 + (j % 2) * 18, y - h + 10 + (j / 2 | 0) * 18, 10, 9); } } }
 function storeFront(c, y) { // y = 店面上緣
-  c.fillStyle = '#0f3a48'; c.fillRect(-bleedX, y - 6, VW + 2 * bleedX, VH - y + 6); box(c, -10 - bleedX, y, VW + 20 + 2 * bleedX, 70, 0, CORAL, 4); c.fillStyle = BUTTER; c.fillRect(-10 - bleedX, y + 56, VW + 20 + 2 * bleedX, 12); line(c, [[-10 - bleedX, y + 70], [VW + 10 + bleedX, y + 70]], INK, 4); txt(c, MGI18N.t("storeFront.1"), 26, y + 44, 34, '#fff', { k: 8 }); box(c, VW - 104, y + 11, 84, 37, 9, '#fff', 3.5); txt(c, MGI18N.t("storeFront.2"), VW - 62, y + 37, 20, CORAL, { a: 'center' });
+  c.fillStyle = '#0f3a48'; c.fillRect(-bleedX, y - 6, VW + 2 * bleedX, VH - y + 6); box(c, -10 - bleedX, y, VW + 20 + 2 * bleedX, 70, 0, CORAL, 4); c.fillStyle = BUTTER; c.fillRect(-10 - bleedX, y + 56, VW + 20 + 2 * bleedX, 12); line(c, [[-10 - bleedX, y + 70], [VW + 10 + bleedX, y + 70]], INK, 4); txt(c, MGI18N.t("storeFront.1"), 26, y + 44, english() ? 27 : 34, '#fff', { k: english() ? 7 : 8, maxWidth: english() ? VW - 140 : undefined }); box(c, VW - 104, y + 11, 84, 37, 9, '#fff', 3.5); txt(c, MGI18N.t("storeFront.2"), VW - 62, y + 37, 20, CORAL, { a: 'center' });
   const w = c.createLinearGradient(0, y + 70, 0, VH); w.addColorStop(0, '#fffdf0'); w.addColorStop(1, '#ffeebf'); c.fillStyle = w; c.fillRect(-bleedX, y + 72, VW + 2 * bleedX, cabinet ? cv.height / K : VH - y);
   for (const x of [6, 268]) for (let r = 0; r < 3; r++) { const yy = y + 122 + r * 44; for (let i = 0; i < 6; i++) { box(c, x + 4 + i * 19, yy - 27 + (i * r % 3) * 3, 14, 27 - (i * r % 3) * 3, 3, PRODC[(i * 3 + r + (x > 9 ? 2 : 0)) % 7], 2); } box(c, x, yy, 118, 6, 1, '#fff', 2.2); }
 }
@@ -2051,7 +2059,7 @@ function title() {
   ids.forEach((id, i) => { const l = i % 2, x = [40, 350, 92, 300, 8, 386][i], s = [1.32, 1.32, 1.12, 1.12, 1, 1][i], yy = gy + [22, 22, 2, 2, -8, -8][i]; ids[i] = [yy, () => { g.save(); g.translate(x, yy); oval(g, 0, 2, 26 * s, 7 * s, 'rgba(16,34,43,.2)'); g.scale(s, s); person(g, GUESTS[id].look, { t: t + i, mood: ['angry', 'talk', 'angry', 'talk', 'smug', 'smug'][i], look: l ? -1 : 1, armL: l ? 1.5 : .4, armR: 1.4 + Math.sin(t * 3 + i) * .15, lean: Math.sin(t * 2.2 + i) * .03 }); g.restore(); }]; }); ids.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   // 店員
   const s = clamp((VH - 90) / 310, 1.65, 2.4); g.save(); g.translate(195, gy + 44); oval(g, 0, 3, 34 * s * .8, 9 * s * .8, 'rgba(16,34,43,.28)'); g.scale(s, s); person(g, CLERK, { t, mood: 'tired', armR: 2.25, armL: .9, lean: Math.sin(t * 1.6) * .015 }); g.save(); g.translate(20, -73); g.rotate(.32 + Math.sin(t * 2.1) * .07); ladle(g, 1.15, .5); oval(g, 0, 0, 6.5, 6.5, CLERK.skin, 2.8); g.restore(); g.restore();
-  g.save(); g.translate(20, 0); g.rotate(-.045); const fs = Math.min(66, VH * .098), ty = titleTop(fs); txt(g, MGI18N.t("title.1"), 6, fs * 1.35 + ty, fs, '#fff', { k: fs * .24 }); txt(g, MGI18N.t("title.2"), 6, fs * 2.42 + ty, fs * 1.18, BUTTER, { k: fs * .28 }); g.restore();
+  g.save(); g.translate(20, 0); g.rotate(-.045); const fs = Math.min(66, VH * .098), ty = titleTop(fs); txt(g, MGI18N.t("title.1"), 6, fs * 1.35 + ty, fs, '#fff', { k: fs * .24, maxWidth: english() ? VW - 44 : undefined }); txt(g, MGI18N.t("title.2"), 6, fs * 2.42 + ty, fs * 1.18, BUTTER, { k: fs * .28, maxWidth: english() ? VW - 44 : undefined }); g.restore();
   const by = VH - 138, yy = btn('start', 20, by, VW - 40, 60, () => start(), { c: CORAL, r: 18 }); txt(g, MGI18N.t("title.3"), VW / 2, yy + 41, 29, '#fff', { a: 'center', k: 7 }); muteBtn();
   const bw = (VW - 52) / 2, un = SV.clear > 0, a = btn('album', 20, VH - 66, bw, 48, () => openAlbum(0), { c: '#fff' }); txt(g, MGI18N.t("title.4",{seen:Object.keys(SV.g).filter(k => GUESTS[k]).length,total:Object.keys(GUESTS).length}), 20 + bw / 2, a + 32, 20, INK, { a: 'center' });
   const top = SV.hell + 1, st = un && SV.hell > 0, hn = clamp(hpick || top, 1, top), hx = 32 + bw + (st ? 40 : 0), hw = bw - (st ? 80 : 0), b = btn('hell', hx, VH - 66, hw, 48, () => un ? start(hn) : A.sfx('bonk'), { c: un ? '#5a1520' : '#b9c4c6' }); fit(un ? st ? MGI18N.t("title.5",{level:hn}) : MGI18N.t("title.6") : MGI18N.t("title.7"), hx + hw / 2, b + 32, 20, hw - 12, un ? BUTTER : INK, { a: 'center' });
