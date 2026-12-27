@@ -265,5 +265,17 @@ MGI18N.add('pigeon-street', 'en', {
   "canvasLabel": "Pigeon Takeover game screen",
   "portal": "Arcade",
   "loading": "Pigeons assembling",
+  "trial.title": "Prank trial",
+  "trial.variety": "Different pranks {n}/{goal}",
+  "trial.combo": "Best combo {n}/{goal}",
+  "trial.score": "Gripes {n}/{goal}",
+  "trial.clear": "Trial cleared!",
+  "trial.fail": "Trial missed",
+  "trial.clears": "Trials cleared: {n}",
+  "trial.new": "New trial",
+  "trial.retry": "Retry",
+  "trial.loading": "Game incomplete. Reconnect and reload.",
   "complaints": "Gripes {count}"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['pigeon-street.en'] = 'prank-1';
