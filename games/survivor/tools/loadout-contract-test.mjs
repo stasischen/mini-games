@@ -54,7 +54,7 @@ try{
   // Exercise the failed receipt branch without advancing or submitting a score.
   await page.evaluate(()=>finishContract(false));assert.equal((await snapshot()).mode,'over');await click('#startButton');replay=await snapshot();assert.deepEqual(replay.contract,last);assert.equal(replay.rankedStage,-1);
   await page.evaluate(()=>finishContract(false));await click('#contractExitButton');assert.equal((await snapshot()).mode,'ready');assert.equal((await snapshot()).contract,null);
-  await page.locator('#survivalRoute').selectOption('forest');await click('#startButton');assert.equal((await snapshot()).rankedStage,0);assert.equal((await snapshot()).contract,null);assert.deepEqual(await save(),base);assert.deepEqual(await page.evaluate(()=>scores),[]);
+  assert.equal(await page.locator('#survivalRoute').inputValue(),'forest');await shot('normal-return');await click('#startButton');assert.equal((await snapshot()).rankedStage,0);assert.equal((await snapshot()).contract,null);assert.deepEqual(await save(),base);assert.deepEqual(await page.evaluate(()=>scores),[]);
   console.log('PASS contract retry, failed retry and normal exit',width);await page.close();
  }
 }finally{await browser.close();server.kill();}

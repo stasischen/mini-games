@@ -435,3 +435,8 @@ button { transition:background-color .15s, border-color .15s; }
 
 .contract-exit { display:block; margin:8px auto 0; min-height:40px; }
 .contract-exit[hidden] { display:none; }
+/* The title card uses explicitly assigned grid cells for its primary actions. */
+.message-card[data-mode="ready"]:has(> #contractButton:not([hidden])) { grid-template-rows:repeat(5,auto); }
+.message-card[data-mode="ready"]:has(> #contractButton:not([hidden])) > :is(#startButton,.trial-entry) { margin-bottom:0; }
+.message-card[data-mode="ready"] > #contractButton { grid-area:5 / 2 / 6 / 4; width:100%; margin:8px 0 16px; }
+.message-card:not([data-mode="ready"]) > #contractButton { position:static; }
