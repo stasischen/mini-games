@@ -1,4 +1,13 @@
 MGI18N.add('block-grid', 'en', {
+  'restock.start': "Restock challenge",
+  'restock.total': "{n} cleared",
+  'restock.count': "Restock {name} {count}/{need}",
+  'restock.score': "Clear score {n}/{goal}",
+  'restock.success': "Restock complete!",
+  'restock.failed': "Restock incomplete",
+  'restock.new': "New list",
+  'restock.retry': "Retry list",
+
   "board.value": "{time}s",
   "board.rule": "Weeknight wins only",
   "board.range": "Out of range, not ranked",
@@ -370,3 +379,6 @@ MGI18N.add('block-grid', 'en', {
   "bag.silence": "..."
 });
 MGI18N.boardLabels = 'block-grid';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['block-grid.en'] = 'restock-1';

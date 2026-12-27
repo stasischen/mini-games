@@ -1,4 +1,13 @@
 MGI18N.add('block-grid', 'zh-Hant', {
+  'restock.start': "補貨挑戰",
+  'restock.total': "已完成 {n} 次",
+  'restock.count': "補貨 {name} {count}/{need}",
+  'restock.score': "清除分數 {n}/{goal}",
+  'restock.success': "補貨完成！",
+  'restock.failed': "補貨未完成",
+  'restock.new': "下一張清單",
+  'restock.retry': "重試清單",
+
   "board.value": "{time} 秒",
   "board.rule": "平日晚上通關才上榜",
   "board.range": "成績超出範圍，不上榜",
@@ -370,3 +379,6 @@ MGI18N.add('block-grid', 'zh-Hant', {
   "bag.silence": "……"
 });
 MGI18N.boardLabels = 'block-grid';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['block-grid.zh-Hant'] = 'restock-1';
