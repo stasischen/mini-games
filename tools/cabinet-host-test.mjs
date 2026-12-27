@@ -5,6 +5,14 @@ import { chromium } from 'playwright';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+const appCases = {
+  'ice-cream-stacker': {overlay:'card', returnId:'title', scores:1, save:'half-sugar-v1'},
+  'tower-defense': {overlay:'wall', returnId:'title', scores:0, save:'night-stall-v1', startWave:true},
+  'breakout': {overlay:'dex', returnId:'home2', scores:0, save:'demolition-v1', sound:'snd', serve:true},
+  'block-grid': {overlay:'book', returnId:'title', scores:0, save:'moms-fridge-v1', tutorial:{drag:1}},
+  'bubble-pop': {overlay:'book', returnId:'quit', scores:0, save:'crooked-gun-v1'},
+};
+
 function observe() {
   const clicks = [];
   const dispatch = onUI;
@@ -53,8 +61,9 @@ async function open(browser, url, options, scenes, host) {
     window.scores = [];
     window.exits = [];
     if (!host) return;
-    localStorage.setItem('half-sugar-v1', JSON.stringify({tut:2, runs:7, sound:0}));
-    window.cabinetHost = {...host, exit() {
+    const {save, tutorial, ...cabinet} = host;
+    localStorage.setItem(save, JSON.stringify({tut:tutorial, runs:7, sound:0}));
+    window.cabinetHost = {...cabinet, exit() {
       exits.push([cabinetGame.state(), scores.length, {...localStorage}]);
     }};
     const draw = CanvasRenderingContext2D.prototype.fillText;
@@ -124,10 +133,12 @@ async function compareWeb(browser, urls, options, scenes, out) {
   }
 }
 
-async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
+async function checkApp(browser, url, options, scenes, lobbyLabel, out, slug) {
+  const game = appCases[slug];
   let insets;
   const {page, errors} = await open(browser, url, options, scenes,
-    {version:1, lobbyLabel, insets:{top:0,bottom:0,left:0,right:0}});
+    {version:1, lobbyLabel, save:game.save, tutorial:game.tutorial ?? 2,
+      insets:{top:0,bottom:0,left:0,right:0}});
   const read = () => page.evaluate(() => snapshot());
   const click = async id => {
     const {buttons, scale} = await read();
@@ -166,8 +177,8 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
     assert.equal(ids.filter(id => id === 'home').length, state === 'title' ? 1 : 0);
     if (state !== 'title') assert.equal(await page.evaluate(() => labelBox), null);
     if (state === 'play') assert(ids.includes('pause') && !ids.includes('quit'));
-    if (state === 'pause') assert.deepEqual(ids.slice(-4), ['resume','again','sound','quit']);
-    if (state === 'result') assert.deepEqual(ids, ['again','title','card']);
+    if (state === 'pause') assert.deepEqual(ids.slice(-4), ['resume','again',game.sound ?? 'sound','quit']);
+    if (state === 'result') assert.deepEqual(ids, ['again',game.returnId,game.overlay]);
     for (const b of buttons) {
       assert(b.x >= 0 && b.y >= 0 && (b.x+b.w)*scale <= width-insets.left-insets.right+0.01 &&
         (b.y+b.h)*scale <= height-insets.top-insets.bottom+0.01, JSON.stringify(b));
@@ -203,7 +214,7 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
   });
   assert.notDeepEqual((await read()).buttons, original.buttons);
   await verify('title');
-  await click('card');
+  await click(game.overlay);
   assert.equal(await page.evaluate(() => cabinetGame.state()), 'title');
   await click('back');
   await click('go');
@@ -215,6 +226,7 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
   assert.equal((await read()).scores.length, 0);
   await click('resume');
   await click('pause');
+  assert.equal(await page.evaluate(() => cabinetGame.state()), 'pause');
   async function returnToTitle(id) {
     const before = await read();
     await click(id);
@@ -227,21 +239,30 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
   }
   await returnToTitle('quit');
   await click('go');
-  const finishRound = () => page.evaluate(() => {
-    for (let i=0; i<9000 && !finished(); i++) {
-      playFrame(i, false);
-      advance(1);
-    }
-    advance(85);
-  });
+  const finishRound = async () => {
+    if (game.startWave) await page.keyboard.press('Space');
+    await page.evaluate(({startWave, serve}) => {
+      for (let i=0; i<9000 && cabinetGame.state() !== 'result'; i++) {
+        if (serve) {
+          if (inspectGame().serve) {
+            dispatchEvent(new KeyboardEvent('keydown', {key:'Enter'}));
+            dispatchEvent(new KeyboardEvent('keyup', {key:'Enter'}));
+          }
+        } else if (!startWave) playFrame(i, false);
+        advance(1);
+      }
+      advance(85);
+    }, game);
+    assert.equal((await read()).mode, 'result');
+  };
   await finishRound();
   await verify('result');
-  assert.equal((await read()).scores.length, 1);
-  await returnToTitle('title');
+  assert.equal((await read()).scores.length, game.scores);
+  await returnToTitle(game.returnId);
   if (lobbyLabel === 'Lobby') {
     await click('go');
     await finishRound();
-    await click('card');
+    await click(game.overlay);
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
   }
   assert.deepEqual(errors, []);
@@ -262,12 +283,12 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
     for (const [width,height] of [[390,844],[844,390]]) {
       await compareWeb(browser, urls, {viewport:{width,height},fixed}, scenes, out);
     }
-    if (slug !== 'ice-cream-stacker') return;
+    if (!appCases[slug]) return;
     const folder = process.env.CABINET_SHOTS || out;
     mkdirSync(folder,{recursive:true});
     const options = {viewport:{width:320,height:640},deviceScaleFactor:3,fixed};
     for (const label of ['回大廳','Lobby']) {
-      await checkApp(browser, urls[1], options, scenes, label, folder);
+      await checkApp(browser, urls[1], options, scenes, label, folder, slug);
     }
   } finally {
     await browser.close();
