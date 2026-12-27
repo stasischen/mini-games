@@ -193,7 +193,8 @@
       "max": 86400,
       "higher": true,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     },
     "coast": {
       "name": "福利社路線・存活時間",
@@ -201,7 +202,8 @@
       "max": 86400,
       "higher": true,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     },
     "garden": {
       "name": "走廊路線・存活時間",
@@ -209,7 +211,8 @@
       "max": 86400,
       "higher": true,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     },
     "assassin": {
       "name": "風紀股長・最快挑戰",
@@ -217,7 +220,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "eye-cube": {
       "name": "視聽室老電視・最快挑戰",
@@ -225,7 +229,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "frostfire": {
       "name": "營養午餐雙湯・最快挑戰",
@@ -233,7 +238,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "frozen-lunch": {
       "name": "忘記蒸的便當・最快挑戰",
@@ -241,7 +247,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "gatekeeper": {
       "name": "校門口警衛・最快挑戰",
@@ -249,7 +256,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "mask-statue": {
       "name": "校慶吉祥物・最快挑戰",
@@ -257,7 +265,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "mimic-box": {
       "name": "沒收箱・最快挑戰",
@@ -265,7 +274,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "snow-cone": {
       "name": "福利社剉冰・最快挑戰",
@@ -273,7 +283,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "stone-hands": {
       "name": "美術室石膏像・最快挑戰",
@@ -281,10 +292,20 @@
       "max": 8640000,
       "higher": false,
       "unit": "秒",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "winged": {
       "name": "朝會校長・最快挑戰",
+      "min": 1,
+      "max": 8640000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds",
+      "hidden": true
+    },
+    "best": {
+      "name": "教室路線通關時間",
       "min": 1,
       "max": 8640000,
       "higher": false,

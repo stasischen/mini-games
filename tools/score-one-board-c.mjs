@@ -104,3 +104,80 @@ export function catRun({board,worse,skip}){
     throw Error([text,score]);
   return score;
 }
+
+// Advance to each teacher in the short database fixtures. i18n-scenes also
+// plays the entire route with normal inputs and verifies its final submission.
+export async function schoolRun(p,board,worse,skip) {
+  const trial=!['best','coast','garden'].includes(board);
+  const {mode,score,text,record}=await p.evaluate(({board,worse,skip,trial})=>{
+    const frozen=mode=>{
+      const time=state.elapsed;
+      if(state.mode!==mode)throw Error(state.mode+' expected '+mode);
+      tick(.025);
+      if(time!==state.elapsed)throw Error('timer advanced in '+mode);
+    };
+    if(trial){
+      startTrial(board,'candy-sword');
+      for(let i=0;i<3000 && state.mode==='playing';i++){
+        tick(.025);
+        if(state.trial?.elapsed>.5){
+          if(skip==='loss')finishRun(false);
+          else for(const body of trialBodies())hitBuildTarget(body,100000);
+        }
+      }
+    }else{
+      document.querySelector('#survivalRoute').value=board==='best'?'forest':board;
+      startGame();
+      if(state.pickingWeapon)applyUpgrade(0);
+      tick(.025);
+      if(skip==='loss')finishRun(false);
+      else if(skip==='partial'){
+        state.stageIndex=STAGES.length-1;
+        finishRun(true);
+      }else{
+        togglePause(); frozen('paused'); togglePause();
+        chooseUpgradeCards(); frozen('levelup'); applyUpgrade(0);
+        for(let stage=0;stage<2;stage++){
+          const lead=SurvivorWaves.bossTime()+(worse?1:0);
+          state.elapsed+=lead;
+          state.stageElapsed+=lead;
+          if(skip==='range')state.elapsed=86401;
+          summonTeacher();
+          for(let i=0;i<300 && state.mode==='playing';i++){
+            tick(.025);
+            if(state.boss && state.bossIntro<=0){
+              state.boss.x=state.player.x+55;state.boss.y=state.player.y;
+              hitBuildTarget(state.boss,100000);
+            }
+          }
+          if(stage===0){
+            if(calls.length)throw Error('submitted after first stage');
+            const time=state.elapsed;
+            frozen('transition');
+            while(state.mode==='transition')tick(.025);
+            if(state.elapsed!==time)throw Error('transition counted');
+          }
+        }
+      }
+      if(!MAKER_MODE)frozen(skip==='loss'?'over':'won');
+    }
+    return {mode:state.mode,score:Math.round(state.elapsed*100),record:bestRecord,
+      text:document.querySelector(trial?'#trialTitle':MAKER_MODE?'#makerStatus':'#messageText').innerText};
+  },{board,worse,skip,trial});
+  if(trial){
+    assert.equal(mode,'trial-menu');
+    assert.match(text,/試煉不上榜。/);
+    assert.match(text,/\d+\.\d{2} 秒/);
+    assert.match(text,skip==='loss'?/再試一次/:/挑戰成功/);
+  }else if(skip==='maker'){
+    assert.equal(mode,'maker');
+    assert.match(text,/本局 [0-9.]+ 秒 試玩不上榜。/);
+  }
+  else{
+    assert.ok(text.includes('本局 '+(score/100).toFixed(2)+' 秒'),text);
+    if(skip)assert.match(text,skip==='range'?/超出排行榜範圍/:/完整通關教室路線/);
+    else assert.doesNotMatch(text,/才上榜|超出排行榜範圍/);
+    assert.equal(await p.evaluate(()=>Number(localStorage.getItem(RECORD_KEY))),record);
+  }
+  return score;
+}

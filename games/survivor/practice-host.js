@@ -20,7 +20,7 @@ globalThis.SurvivorPractice = (()=>{
   function frame(data,id,mini=false) {
     const f=document.createElement('iframe');f.title=mini?MGI18N.t('practice.mini'):MGI18N.t('practice.title');f._practicePayload={data:payload(data)};f._practiceId=id;f._practiceMini=mini;
     const remembered=debugMemory[id]||{};f._debugOptions=remembered.options;f._debugBefore=remembered.before;
-    f.src=new URL('practice.html?v=20261227b',SurvivorPreview.base).href + (MGI18N.lang === 'qps' ? '&lang=qps' : '');return f;
+    f.src=new URL('practice.html?v=20261227c',SurvivorPreview.base).href + (MGI18N.lang === 'qps' ? '&lang=qps' : '');return f;
   }
   function closeFull() {
     if(!full)return;

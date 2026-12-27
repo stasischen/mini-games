@@ -47,5 +47,23 @@
       "easy",
       "hard"
     ]
+  },
+  "survivor": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "coast",
+      "garden",
+      "assassin",
+      "eye-cube",
+      "frostfire",
+      "frozen-lunch",
+      "gatekeeper",
+      "mask-statue",
+      "mimic-box",
+      "snow-cone",
+      "stone-hands",
+      "winged"
+    ]
   }
 }

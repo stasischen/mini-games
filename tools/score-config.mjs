@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 export const all = JSON.parse(readFileSync('coord/score-boards/all.json'));
 assert.equal(Object.keys(all).length,27);
-assert.equal(Object.values(all).flatMap(Object.keys).length,140);
+assert.equal(Object.values(all).flatMap(Object.keys).length,141);
 for (const [slug,boards] of Object.entries(all)) {
   assert.ok(boards.main,slug);
   if (slug==='dragon-king-shrimp') assert.deepEqual(Object.keys(boards),['main','easy','hard','best']);
@@ -24,7 +24,7 @@ export const batchB=JSON.parse(readFileSync('coord/score-boards/one-board-b.json
 assert.equal(Object.keys(batchA).length,7);
 assert.equal(Object.keys(batchB).length,13);
 export const batchC=JSON.parse(readFileSync('coord/score-boards/one-board-c.json'));
-assert.equal(Object.keys(batchC).length,5);
+assert.equal(Object.keys(batchC).length,6);
 export const single={...batchA,...batchB,...batchC};
 for(const [slug,rule] of Object.entries(single)) {
   assert.deepEqual(Object.keys(all[slug]).filter(id=>!all[slug][id].hidden),[rule.public]);

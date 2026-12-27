@@ -11,7 +11,7 @@ import { active, batchA, batchB, batchC } from './score-config.mjs';
 const suites=['core','batch-a','batch-b','batch-c','batch-d','new','rush','offline'];
 const which=process.argv.length===3 && process.argv[2];
 const batch=which==='one-board-c' ? {
-  'batch-a':['giant-cat','night-shift'],
+  'batch-a':['giant-cat','night-shift','survivor'],
   'batch-d':['block-grid'],
   new:['banquet-turf','dragon-king-shrimp'],
   offline:Object.keys(batchC)

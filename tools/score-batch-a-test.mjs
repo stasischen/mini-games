@@ -2,7 +2,7 @@ import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API=/path/to/api node tools/score-batch-a-test.mjs
-import { shiftRun, catRun, checkPause } from './score-one-board-c.mjs';
+import { shiftRun, catRun, checkPause, schoolRun } from './score-one-board-c.mjs';
 import { configure, active, batchB } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -175,35 +175,7 @@ async function round({p,slug},board=Object.keys(active[slug])[0],worse=false,ski
     assert.ok(lines.includes((index?'地獄':'普通')+'最佳'+(ko>prior?'破紀錄':'')),lines.slice(-40).join('|'));
     assert.ok(lines.some(t=>t.startsWith('戰鬥 '+(score/100).toFixed(2)+' 秒')),lines.slice(-40).join('|'));
   }else{
-    const trial=boards[school][board].format==='seconds';
-    const end=await p.evaluate(({board,trial,worse,skip})=>{
-      if(trial)startTrial(board,'candy-sword');
-      else {document.querySelector('#survivalRoute').value=board==='main'?'forest':board;startGame();if(state.pickingWeapon)applyUpgrade(0)}
-      for(let i=0;i<3000&&state.mode==='playing';i++){
-        tick(.025);
-        if(state.mode!=='playing')break;
-        if(trial&&skip!=='loss'){
-          if(state.trial.elapsed>(worse?2:.5)){
-            const b=trialBodies()[0];
-            if(b)hitBuildTarget(b,100000);
-          }
-        }else if(i>(worse?50:160)){
-          state.player.invincible=0;
-          state.player.health=1;
-          const enemy=state.enemies.find(e=>e.alive);
-          if(enemy){enemy.x=state.player.x;enemy.y=state.player.y}
-        }
-      }
-      return state.mode;
-    },{board,trial,worse,skip});
-    if(!skip){
-      assert.equal(end,trial?'trial-menu':'over');
-      const t=await p.locator(trial?'#trialTitle':'#messageText').innerText();
-      const m=t.match(/(?:本次|撐了) ([\d.]+) 秒/);
-      assert.ok(m,t);
-      score=Math.round(+m[1]*(trial?100:1));
-    }else if(!trial)assert.equal(end,'maker');
-    else assert.match(await p.locator('#trialTitle').innerText(),skip==='loss'?/再試一次/:/挑戰成功/);
+    score=await schoolRun(p,board,worse,skip);
   }
   if(!skip)assert.ok(Number.isSafeInteger(score)&&score>=0,slug+' '+board+' '+score);
   const calls=await p.evaluate(()=>calls.splice(0));
@@ -211,7 +183,7 @@ async function round({p,slug},board=Object.keys(active[slug])[0],worse=false,ski
     await checkUnranked(p,slug,board,calls,await p.evaluate(()=>lines.join('|')));
   } else if(skip) {
     assert.deepEqual(calls,[]);
-    if([delivery,pigeon].includes(slug)) assert.equal(await input(p).count(),0);
+    if([delivery,pigeon,school].includes(slug)) assert.equal(await input(p).count(),0);
   } else assert.deepEqual(calls,[[slug,score,{board}]]);
   return score;
 }
@@ -225,9 +197,9 @@ async function test(slug) {
   pass(slug,'off',score,'no external requests/UI/new keys/errors');
   await off.p.context().close();
 }
-async function again({p,slug},trial=false) {
+async function again({p,slug}) {
   if(slug===cat)await p.locator('#r1').tap();
-  else if(slug===school)await p.locator(trial?'.trial-choice':'#startButton').first().tap();
+  else if(slug===school)await p.locator('#startButton').first().tap();
   else {
     const point=await p.evaluate(()=>{
       if(window.shiftTest)return shiftTest.point(shiftTest.buttons.find(b=>b.id==='again'));
@@ -266,6 +238,21 @@ async function live(slug){
     assert.deepEqual(posts,[]);
     pass(slug,'other difficulty, loss, retry no submission or prompt',elapsed);
   }
+  if(slug===school){
+    for(const id of ['coast','garden'])await round(ctx,id,false,'other');
+    for(const reason of ['loss','partial','range'])await round(ctx,'best',false,reason);
+    for(const id of Object.keys(boards[school]).filter(id=>boards[school][id].format==='seconds' && id!=='best'))
+      await round(ctx,id,false,'trial');
+    await round(ctx,'gatekeeper',false,'loss');
+    assert.deepEqual(posts,[]);
+    pass(slug,'other routes, loss, partial run, range, trials no submission or prompt');
+    const m=await open(slug,true,'?maker=1&survival=1');
+    await round(m,'best',false,'maker');
+    await round(m,'gatekeeper',false,'maker');
+    assert.deepEqual([...m.errors,...m.posts],[]);
+    await m.p.context().close();
+    pass(slug,'no maker submissions');
+  }
   for(const board of Object.keys(active[slug])){
     // 每個榜使用一個乾淨的測試裝置，兩局共用同一個身分。
     await p.evaluate(()=>{localStorage.removeItem('score:device');localStorage.removeItem('score:name')});
@@ -289,53 +276,21 @@ async function live(slug){
     assert.equal(posts.length,count);
     pass(slug,board,'screen = DB',first,second,'weekly best',first);
   }
-  if(slug!==night && slug!==cat){
-    await round(ctx,slug===school?'gatekeeper':'main',false,'loss');
+  if(slug!==night && slug!==cat && slug!==school){
+    await round(ctx,'main',false,'loss');
     assert.equal(posts.length,count);
     pass(slug,'no submit',slug===pigeon?'free':'loss');
-  }
-  if(slug===school){
-    const won=await p.evaluate(()=>{
-      document.querySelector("#survivalRoute").value="forest";
-      startGame();
-      const modes=[];
-      for(let stage=0;stage<2;stage++){
-        for(let i=0;i<100&&state.mode==='transition';i++)tick(.025);
-        summonTeacher();
-        for(let i=0;i<300&&state.mode==='playing';i++){
-          tick(.025);
-          if(state.boss&&state.bossIntro<=0){
-            state.boss.x=state.player.x+55;state.boss.y=state.player.y;
-            hitBuildTarget(state.boss,100000);
-          }
-        }
-        modes.push(state.mode,calls.length);
-      }
-      return modes;
-    });
-    assert.deepEqual(won,['transition',0,'won',1]);
-    const time=Number((await p.locator('#messageText').innerText()).match(/撐了 (\d+) 秒/)[1]);
-    assert.deepEqual(await p.evaluate(()=>calls.splice(0)),[[slug,time,{board:'main'}]]);
-    await p.evaluate(()=>pending);
-    count++;
-    pass(slug,'no stage submission, one final win',time);
-    const m=await open(slug,true,'?maker=1');
-    await round(m,'main',false,'maker');
-    await round(m,'gatekeeper',false,'maker');
-    assert.deepEqual([...m.errors,...m.posts],[]);
-    await m.p.context().close();
-    pass(slug,'no maker submissions');
   }
   await p.evaluate(()=>localStorage.removeItem('score:name'));
   for(const [width,height] of [[390,844],[844,390]]){
     await p.setViewportSize({width,height});
-    for(const board of slug===school?['main','gatekeeper']:[Object.keys(active[slug])[0]]){
+    for(const board of [Object.keys(active[slug])[0]]){
       await round(ctx,board);
       await input(p).waitFor();
       await input(p).tap({trial:true});
       if(slug===cat)await p.locator('#slip').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       await p.screenshot({path:join(tmp,slug+'-'+board+'-'+width+'.png')});
-      await again(ctx,board!=='main');
+      await again(ctx);
       pass(slug,board,width,height,'tap replay with prompt');
     }
   }
