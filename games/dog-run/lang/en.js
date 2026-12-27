@@ -11,7 +11,7 @@ MGI18N.add('dog-run', 'en', {
   "result.best": "Ate {eaten}/{total} in {seconds}s. Poop: {height} m. Best: {best} snacks",
   "speed.unit": "km/h",
   "title": "Potty Dash",
-  "description": "Your pup needs to go, the toilet's on a truck and somehow he's still snacking.",
+  "description": "Chase a toilet truck with a pup who really has to go but keeps stopping for snacks!",
   "hud.truck": "Toilet truck",
   "hud.zero": "0 m",
   "sound": "Sound",
