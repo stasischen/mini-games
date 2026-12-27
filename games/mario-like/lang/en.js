@@ -295,3 +295,6 @@ MGI18N.add('mario-like', 'en', {
   "closet.item": "{name}: {detail}",
   "hazard": "!"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['mario-like.en'] = 'missions-1';

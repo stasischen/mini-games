@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['mario-like.zh-Hant'] === 'missions-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['mario-like.en'] === 'missions-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like' || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
+  if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like' || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228h"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228h"><\/script>');
   document.addEventListener('DOMContentLoaded', startMarioLike, { once: true });
   return;
 }

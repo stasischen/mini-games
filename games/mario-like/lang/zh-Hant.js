@@ -296,3 +296,6 @@ MGI18N.add('mario-like', 'zh-Hant', {
   "hazard": "！"
 });
 MGI18N.boardLabels = 'mario-like';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['mario-like.zh-Hant'] = 'missions-1';
