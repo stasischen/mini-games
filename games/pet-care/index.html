@@ -11,12 +11,13 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228en">
 <script defer src="../../register-sw.js"></script>
 <script src="../../score-client.js?v=20261227f" defer></script>
 </head>
 <body>
 <canvas id="game" role="img" aria-label="不是我推的！柑仔店的貓趁阿嬤看電視，把櫃台上的東西推下去的遊戲" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<button id="language" type="button" hidden></button>
 <script src="../../i18n.js"></script>
 <script data-mg-fallback>
 if (!window.MGI18N) {
@@ -141,10 +142,20 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js?v=20261228q"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('pet-care')) {
+if (!MGI18N.has('pet-care') || MGI18N.contentVersions?.["pet-care.zh-Hant"] !== "stealth-1") {
 MGI18N.add('pet-care', 'zh-Hant', {
+  'stealth.title': "偷偷推倒任務",
+  'stealth.start': "偷偷推倒",
+  'stealth.progress': "{name} {count}/{need} · 被抓 {caught}/{max}",
+  'stealth.score': "損失 {n}/{goal}",
+  'stealth.total': "完成 {n} 次",
+  'stealth.success': "任務成功！",
+  'stealth.failed': "任務未完成",
+  'stealth.new': "下一個任務",
+  'stealth.retry': "重試任務",
+
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "不是我推的｜柑仔店店貓的日常",
   "description": "你是柑仔店的貓。趁阿嬤看電視，把東西一個一個推下去。她回頭的時候，記得舔手。",
@@ -1054,9 +1065,15 @@ MGI18N.add('pet-care', 'zh-Hant', {
   "receipt.items": "{name} ×{count}",
   "book.progress": "{earned} / {total}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['pet-care.zh-Hant'] = 'stealth-1';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -1067,6 +1084,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228q" onerror="showLoadError()"></script>
 </body>
 </html>

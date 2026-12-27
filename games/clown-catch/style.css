@@ -10,3 +10,5 @@ canvas{display:block;touch-action:none;outline:none}
 @media (orientation: landscape) and (min-width: 700px) {
   body > [data-game="clown-catch"] { max-width: max(294px, calc(50vw - 31vh - 10px)); }
 }
+
+#language { left: calc(8px + env(safe-area-inset-left)); }

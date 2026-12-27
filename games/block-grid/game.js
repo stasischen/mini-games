@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['block-grid.zh-Hant'] === 'restock-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['block-grid.en'] === 'restock-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('block-grid') || MGI18N.boardLabels !== 'block-grid' || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('block-grid') || MGI18N.boardLabels !== 'block-grid' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('block-grid') || MGI18N.boardLabels !== 'block-grid') document.write('<script src="lang/zh-Hant.js?v=20261227c"><\/script>');
+  if (!window.MGI18N?.has('block-grid') || MGI18N.boardLabels !== 'block-grid' || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228p"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228p"><\/script>');
   document.addEventListener('DOMContentLoaded', startBlockGrid, { once: true });
   return;
 }
@@ -78,8 +81,10 @@ function T(s, x, y, size, o = {}, c = ctx) {
   s = String(s); c.font = `${o.w || 900} ${size}px ${FONT}`; c.textAlign = o.al || 'center'; c.textBaseline = o.bl || 'middle'; if (o.max) { const m = c.measureText(s).width; if (m > o.max) { size *= o.max / m; c.font = `${o.w || 900} ${size}px ${FONT}`; } }
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
+const english = () => MGI18N.lang === 'en';
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = [];
+  if (english()) { for (const para of String(s).split('\n')) { let line = ''; for (const word of para.split(' ')) { const next = line ? line + ' ' + word : word; if (line && c.measureText(next).width > max) { out.push(line); line = word; } else line = next; } if (line) out.push(line); } return out; } for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -475,10 +480,10 @@ function fridgeBody() {
 function doorArt(g, w, h, big) {
   const s = w / 300; rr(0, 0, w, h, 16, g); ink(MINT, 4, INK, g); g.fillStyle = MINTL; rr(9, 9, 12, h - 18, 6, g); g.fill(); g.fillStyle = 'rgba(40,110,90,.16)'; g.fillRect(w - 16, 8, 10, h - 16); rr(w - 34 * s - 8, h * .3, 16 * s, h * .36, 7, g); ink('#e9eff0', 3, INK, g);
   const card = (x, y, W, H, c, r, f) => { g.save(); g.translate(x * w, y * h); g.rotate(r); g.scale(s, s); rr(-W / 2, -H / 2, W, H, 3, g); ink(c, 2.6, INK, g); f(); el(0, -H / 2 + 2, 6, 6, 0, g); ink('#e2332a', 2, INK, g); g.restore(); };
-  if (big) { g.save(); g.translate(w * .12, 0); g.scale(1.5, 1.5); card(.2, .1, 100, 46, '#fff', -.05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' }, g); T(msg('doorArt.2'), 0, 13, 12.5, { fill: INK }, g); }); card(.21, .3, 88, 60, '#ffe0ea', .06, () => { T(msg('doorArt.3'), 0, -9, 17, { fill: INK }, g); T(msg('doorArt.4'), 0, 12, 15, { fill: '#c8352a' }, g); }); g.restore(); return; }
-  card(.24, .13, 100, 42, '#ffd84a', -.06, () => { T(msg('doorArt.5'), 0, -4, 16, { fill: '#c8202f' }, g); T(msg('doorArt.6'), 0, 12, 10.5, { fill: INK }, g); }); card(.6, .15, 96, 46, '#fff', .05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' }, g); T(msg('doorArt.7'), 0, 13, 10, { fill: INK }, g); });
+  if (big) { g.save(); g.translate(w * .12, 0); g.scale(1.5, 1.5); card(.2, .1, 100, 46, '#fff', -.05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' , max: 94 }, g); T(msg('doorArt.2'), 0, 13, 12.5, { fill: INK , max: 94 }, g); }); card(.21, .3, 88, 60, '#ffe0ea', .06, () => { T(msg('doorArt.3'), 0, -9, 17, { fill: INK , max: 82 }, g); T(msg('doorArt.4'), 0, 12, 15, { fill: '#c8352a' , max: 82 }, g); }); g.restore(); return; }
+  card(.24, .13, 100, 42, '#ffd84a', -.06, () => { T(msg('doorArt.5'), 0, -4, 16, { fill: '#c8202f' , max: 94 }, g); T(msg('doorArt.6'), 0, 12, 10.5, { fill: INK , max: 94 }, g); }); card(.6, .15, 96, 46, '#fff', .05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' , max: 90 }, g); T(msg('doorArt.7'), 0, 13, 10, { fill: INK , max: 90 }, g); });
   card(.3, .4, 106, 92, '#fffdf2', .04, () => { g.strokeStyle = '#ff9a2e'; g.lineWidth = 3; el(-32, -20, 9, 9, 0, g); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; line([[-32 + Math.cos(a) * 12, -20 + Math.sin(a) * 12], [-32 + Math.cos(a) * 17, -20 + Math.sin(a) * 17]], 2.4, '#ff9a2e', g); } g.strokeStyle = '#3f8f55'; rr(2, -24, 26, 50, 3, g); g.stroke(); line([[2, -6], [28, -6]], 2.4, '#3f8f55', g); el(-14, 6, 8, 8, 0, g); g.strokeStyle = '#c8352a'; g.stroke(); line([[-14, 14], [-14, 30]], 2.6, '#c8352a', g); line([[-14, 19], [2, 14]], 2.6, '#c8352a', g); line([[-14, 30], [-20, 40]], 2.6, '#c8352a', g); line([[-14, 30], [-8, 40]], 2.6, '#c8352a', g); T(msg('doorArt.8'), 22, 36, 12, { fill: '#5b4a9a' }, g); });
-  g.save(); g.translate(w * .64, h * .42); calendar(g, 0, 0, 1.25 * s); g.restore(); card(.26, .68, 84, 60, '#ffe0ea', -.05, () => { T(msg('doorArt.3'), 0, -9, 15, { fill: INK }, g); T(msg('doorArt.4'), 0, 12, 14, { fill: '#c8352a' }, g); }); card(.6, .72, 90, 40, '#d6ecfb', .06, () => { T(msg('doorArt.9'), 0, 2, 15, { fill: '#2b6cb8' }, g); });
+  g.save(); g.translate(w * .64, h * .42); calendar(g, 0, 0, 1.25 * s); g.restore(); card(.26, .68, 84, 60, '#ffe0ea', -.05, () => { T(msg('doorArt.3'), 0, -9, 15, { fill: INK , max: 78 }, g); T(msg('doorArt.4'), 0, 12, 14, { fill: '#c8352a' , max: 78 }, g); }); card(.6, .72, 90, 40, '#d6ecfb', .06, () => { T(msg('doorArt.9'), 0, 2, 15, { fill: '#2b6cb8' , max: 84 }, g); });
 }
 const doorImg = () => bake('door', Y.B + 40, Y.B + 44, g => { g.translate(-(Y.B + 28) / 2, -(Y.B + 30) / 2); doorArt(g, Y.B + 28, Y.B + 30); }, 1.8);
 // ---------- 媽媽 ----------
@@ -502,12 +507,19 @@ function finger(x, y, s = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
 
 // ---------- 規則（不碰畫面，機器人可以直接跑） ----------
 const N = 8, SV = store('moms-fridge-v1', { lv: 0, open: 0, best: {}, medal: {}, got: {}, sound: 1, tut: {}, runs: 0 });
+const restocks = store('moms-fridge-restock-v1', {cleared:0});
 let G = null, R = null, mode = 'title', paused = false, clock = 0, drag = null, uid = 0;
 const HV = k => !!FOOD[k].hv, gotN = () => Object.keys(SV.got).length, at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? undefined : G.g[y * N + x], hellK = () => G.L.hell ? Math.min(1, G.score / 320) : 0;
 const LK = () => clamp(G.L.hell ? G.score / 280 : G.score / G.L.goal, 0, 1);
-function newRun(li) {
-  const L = LEVELS[li]; G = { li, L, tutorial: !li && !SV.tut.drag, g: Array(64).fill(null), P: {}, tray: [null, null, null], frz: [null, null], trash: L.trash, score: 0, show: 0, day: 0, time: 0, door: 0, bt: 0, combo: 0, maxc: 0, maxl: 0, deals: 0, nb: L.iv[0], next: null, aim: null, barge: null, extra: [], mom: { st: 'back', t: rnd(L.look[0] * .8, L.look[0] * 1.3), act: 0 }, heads: [0, 1, 2].map(() => ({ chew: 0, m: 'ok', t: 0, open: 0 })), fly: [], bub: null, toast: null, call: null, ph: 'play', pt: 0, dirty: 0, stuck: 0, wait: 0, black: 0, blackN: L.hell ? 30 : 1e9, spoil: 0, moldN: 0, lamp: 0, seen: {}, newN: 0, rot: [], kb: { i: 0, x: 3, y: 3, on: 0 }, toss: 0, caught: 0, mold: 0, beeps: 0, egg: 0, ice: 0, stink: 0, snack: 0, eaten: 0, bigCall: 0, missT: 0, missK: null, bags: 0, bagAt: 60 };
-  FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; drag = null; mode = 'play'; SV.lv = li; prefill(); pickNext(); deal(); momSay(SAY.hi[li], 2.6);
+function newRestock() {
+  const li = pick([0,1,2].filter(i=>i!==G?.order?.li)), target = pick(['milk','cabbage','eggs','cans','water'].filter(k=>k!==G?.order?.target));
+  start(li, {li,target,need:3,goal:135+li*20});
+}
+function orderLabel(order, count) { return msg('restock.count', {name:FOOD[order.target].n,count,need:order.need}); }
+function newRun(li, order = null) {
+  const base = LEVELS[li], L = order ? {...base,goal:order.goal,fill:Math.max(12,base.fill-4),fair:1,trash:3} : base;
+  G = { li, L, order, orderCount:0, tutorial: !order && !li && !SV.tut.drag, g: Array(64).fill(null), P: {}, tray: [null, null, null], frz: [null, null], trash: L.trash, score: 0, show: 0, day: 0, time: 0, door: 0, bt: 0, combo: 0, maxc: 0, maxl: 0, deals: 0, nb: L.iv[0], next: null, aim: null, barge: null, extra: [], mom: { st: 'back', t: rnd(L.look[0] * .8, L.look[0] * 1.3), act: 0 }, heads: [0, 1, 2].map(() => ({ chew: 0, m: 'ok', t: 0, open: 0 })), fly: [], bub: null, toast: null, call: null, ph: 'play', pt: 0, dirty: 0, stuck: 0, wait: 0, black: 0, blackN: L.hell ? 30 : 1e9, spoil: 0, moldN: 0, lamp: 0, seen: {}, newN: 0, rot: [], kb: { i: 0, x: 3, y: 3, on: 0 }, toss: 0, caught: 0, mold: 0, beeps: 0, egg: 0, ice: 0, stink: 0, snack: 0, eaten: 0, bigCall: 0, missT: 0, missK: null, bags: 0, bagAt: 60 };
+  FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; drag = null; mode = 'play'; if (!order) SV.lv = li; prefill(); pickNext(); deal(); momSay(SAY.hi[li], 2.6);
 }
 // 冰箱從來沒有空過：開場就先有東西
 function prefill() {
@@ -519,7 +531,7 @@ function prefill() {
 function talk(who, s, T = 2, p = 1) { if (G.bub && G.bub.t > .5 && G.bub.p > p) return; G.bub = { who, s, t: T, T, p }; if (who < 0) sfx('mom'); else sfx('fam', [.8, 1, 1.9][who]); }
 const momSay = (s, T = 2.1, p = 2) => talk(-1, s, T, p), headM = (i, m, t = 1.2) => { G.heads[i].m = m; G.heads[i].t = t; }, allM = (m, t) => [0, 1, 2].forEach(i => headM(i, m, t));
 const call = (s, sub = '', c = '#ffd23f', T = 1.1) => { G.call = { s, sub, c, t: T, T }; }, toast = (s, T = 3.4) => { G.toast = { s, t: T, T }; };
-function meet(k) { G.seen[k] = (G.seen[k] || 0) + 1; if (!SV.got[k]) { SV.got[k] = 1; G.newN++; SV.save(); } if (FOOD[k].tip && !SV.tut[k]) { SV.tut[k] = 1; toast(FOOD[k].tip, 4.6); } }
+function meet(k) { G.seen[k] = (G.seen[k] || 0) + 1; if (G.order) return; if (!SV.got[k]) { SV.got[k] = 1; G.newN++; SV.save(); } if (FOOD[k].tip && !SV.tut[k]) { SV.tut[k] = 1; toast(FOOD[k].tip, 4.6); } }
 // ---------- 出東西 ----------
 const wpick = w => { const K = Object.keys(w); let s = 0; const W = K.map(k => { const n = variant(k, 0).n, q = w[k] * (G.L.hell && n > 4 ? 1 + hellK() * .9 : 1); s += q; return q; }); let r = Math.random() * s; for (let i = 0; i < K.length; i++) { r -= W[i]; if (r <= 0) return K[i]; } return K[0]; };
 const mk = k => ({ k, v: pick(FOOD[k].v || [0]), t: 0 });
@@ -536,10 +548,10 @@ const room = (R0, p) => { const V = variant(p.k, p.v), m = maskOf(p); let n = 0;
 const SMALL = ['milk', 'nian', 'melon', 'kuei', 'pudding', 'bowl', 'hotpot', 'melon', 'jar'];
 function deal() {
   const L = G.L, d = G.deals++, M = d < 2 ? 1 : 1 + Math.floor((L.mean - 1) * Math.min(1, .35 + LK() * 1.1) + Math.random()), b = G.barge && !G.barge.d ? G.barge : null, R0 = b ? putRows(rowsNow(), b.C.reduce((m, [x, y]) => { m[y] |= 1 << x; return m; }, new Array(N).fill(0)), 0, 0) : rowsNow(), st = L.set && d % L.set[0] === L.set[0] - 1, W = st ? null : L.w, f = L.hell ? lerp(L.fair, .45, hellK()) : L.fair, need = Math.random() < f; let A = null, AT = 1e9, got = 0;
-  for (let i = 0; i < 22 + M * 4 && got < M; i++) { const B = [0, 1, 2].map(() => mk(st ? pick(L.set[1]) : wpick(W))); if (!st && B[0].k === B[1].k && B[1].k === B[2].k) continue; if (d < 2 && B.reduce((s, p) => s + variant(p.k, p.v).n, 0) > 13) continue; if (need && !canAll(R0, B)) continue; got++; const t = B.reduce((s, p) => s + Math.log(1 + room(R0, p)), 0); if (t < AT) { AT = t; A = B; } }
+  for (let i = 0; i < 22 + M * 4 && got < M; i++) { const B = [0, 1, 2].map((_,q) => mk(G.order && G.orderCount<G.order.need && !q ? G.order.target : st ? pick(L.set[1]) : wpick(W))); if (!st && B[0].k === B[1].k && B[1].k === B[2].k) continue; if (d < 2 && B.reduce((s, p) => s + variant(p.k, p.v).n, 0) > 13) continue; if (need && !canAll(R0, B)) continue; got++; const t = B.reduce((s, p) => s + Math.log(1 + room(R0, p)), 0); if (t < AT) { AT = t; A = B; } }
   if (!A) for (let i = 0; i < 40 && !A; i++) { const B = [0, 1, 2].map((_, q) => mk(i > 30 ? pick(['jar', 'kuei', 'pudding']) : q || i > 18 ? pick(SMALL) : wpick(L.w))); if (canAll(R0, B) || i === 39) A = B; }
-  if (!d && !G.li && !SV.tut.drag) A = [{ k: 'ginger', v: 2 }, { k: 'fish', v: 0 }, { k: 'milk', v: 0 }];
-  A.forEach((p, i) => { p.t = -i * .09; }); G.tray = A; if (st) { call(L.set[2], '', '#ff9a7a', 1.5); } for (const p of A) if (FOOD[p.k].tip && !SV.tut[p.k]) { SV.tut[p.k] = 1; toast(FOOD[p.k].tip, 4.6); break; } sfx('deal');
+  if (!G.order && !d && !G.li && !SV.tut.drag) A = [{ k: 'ginger', v: 2 }, { k: 'fish', v: 0 }, { k: 'milk', v: 0 }];
+  A.forEach((p, i) => { p.t = -i * .09; }); G.tray = A; if (st) { call(L.set[2], '', '#ff9a7a', 1.5); } for (const p of A) if (!G.order && FOOD[p.k].tip && !SV.tut[p.k]) { SV.tut[p.k] = 1; toast(FOOD[p.k].tip, 4.6); break; } sfx('deal');
 }
 function pickNext() { G.next = mk(wpick(G.L.m)); G.nb0 = Math.round(lerp(G.L.iv[0], G.L.iv[1], LK())); G.nb = G.nb0; G.aim = null; }
 // ---------- 放得下嗎 ----------
@@ -553,8 +565,8 @@ function removeP(id) { const A = cellsOf(id); for (const [x, y] of A) G.g[y * N 
 // ---------- 放下去 ----------
 function place(src, i, x, y) {
   const p = src === 'tray' ? G.tray[i] : G.frz[i]; if (!p || G.ph !== 'play' || !canPut(p.k, p.v, x, y)) return false; if (src === 'tray') G.tray[i] = null; else G.frz[i] = null;
-  const q = put(p.k, p.v, x, y), V = variant(p.k, p.v); G.day++; G.door = 0; G.bt = 0; G.stuck = 0; const c = BC(x + V.w / 2, y + V.h / 2); sfx(['pot', 'stew', 'cans', 'urn'].includes(p.k) ? 'clank' : 'drop', V.n > 5 ? .7 : V.n < 3 ? 1.4 : 1); shake(1.5 + V.n * .8); buzz(8 + V.n * 3); stopFor(.02 + V.n * .004); for (let a = 0; a < V.w; a++) spark(...BC(x + a + .5, y + V.h), 2, ['#fff', '#cfeaf5'], { v: 110, r: 4, T: .4, up: 10 });
-  eggs(q); if (p.k === 'bag') G.rot.push({ id: q.id, t: .5 }); const n = clearLines(1); if (!n) G.combo = 0; days(); freeze(); if (--G.nb === 1) aim(); if (G.nb <= 0) { G.wait = .55; G.due = 1; } G.dirty = 1; if (!G.tray.some(Boolean)) G.dealT = .28; return true;
+  const q = put(p.k, p.v, x, y), V = variant(p.k, p.v); if (G.order && p.k===G.order.target) G.orderCount++; G.day++; G.door = 0; G.bt = 0; G.stuck = 0; const c = BC(x + V.w / 2, y + V.h / 2); sfx(['pot', 'stew', 'cans', 'urn'].includes(p.k) ? 'clank' : 'drop', V.n > 5 ? .7 : V.n < 3 ? 1.4 : 1); shake(1.5 + V.n * .8); buzz(8 + V.n * 3); stopFor(.02 + V.n * .004); for (let a = 0; a < V.w; a++) spark(...BC(x + a + .5, y + V.h), 2, ['#fff', '#cfeaf5'], { v: 110, r: 4, T: .4, up: 10 });
+  eggs(q); if (p.k === 'bag') G.rot.push({ id: q.id, t: .5 }); const n = clearLines(1); if (!n) { G.combo = 0; if (G.order) gain(0); } days(); freeze(); if (--G.nb === 1) aim(); if (G.nb <= 0) { G.wait = .55; G.due = 1; } G.dirty = 1; if (!G.tray.some(Boolean)) G.dealT = .28; return true;
 }
 function eggs(q) { if (!HV(q.k)) return; const S = new Set(); for (const [x, y] of cellsOf(q.id)) { const c = at(x, y + 1); if (c && G.P[c.p].k === 'eggs' && !G.P[c.p].bad) S.add(c.p); } for (const id of S) { const e = G.P[id]; e.bad = 1; G.egg++; sfx('egg'); call(msg('eggs'), HV(q.k) ? msg('eggs.2') : msg('eggs.3'), '#ffd23f', 1.2); const A = cellsOf(id); for (const [x, y] of A) spark(...BC(x + .5, y + .5), 4, ['#ffc21f', '#fff6e6'], { v: 150 }); headM(1, 'sad', 1.6); } }
 // ---------- 排滿就吃掉 ----------
@@ -567,7 +579,7 @@ function clearLines(mine) {
   if (stinky && n) { pts = 0; G.stink++; allM('dead', 1.6); sfx('stink'); call(msg('clearLines'), msg('clearLines.2'), '#c6e07a', 1.2); talk(pick([0, 1, 2]), pick(SAY.stink), 1.8); } else if (n) { sfx('line', nl + G.combo - 1); shake(4 + nl * 3); stopFor(.05 + nl * .02); buzz(20 + nl * 15); if (nl > 1) flash(.25 + nl * .08, '#fff8dc'); pop(msg('clearLines.format', { pts }), cx, cy, '#ffe14d', 26 + Math.min(12, nl * 4), { T: 1, vy: -26 }); if (conf) { momSay(SAY.conf, 2.2, 3); headM(1, 'shock', 2); } else if (nl >= 3 || G.combo >= 4) momSay(pick(SAY.big), 2); else if (talked) { talk(talked[0], talked[1], 1.8); headM(talked[0], 'happy', 1.4); } if (nl > 1) call(['', '', msg('clearLines.3'), msg('clearLines.4'), msg('clearLines.5')][Math.min(4, nl)], '', '#ffe14d', 1); else if (G.combo > 1) call(msg('clearLines.format.2', { combo: G.combo }), '', '#ffb0c4', .9); }
   if (ice) { sfx('crack'); if (!n) { call(msg('clearLines.6'), msg('clearLines.7'), '#bfe6f7', 1.2); } } gain(pts); if (n && G.g.every(c => !c)) { gain(20); call(msg('clearLines.8'), msg('clearLines.9'), '#9ff0d0', 1.7); momSay(msg('clearLines.10'), 2.2, 3); } if (!mine && n) momSay(pick(SAY.good), 2); G.dirty = 1; return nl;
 }
-function gain(n) { const a = G.score; G.score += n; const L = G.L; if (L.hell && Math.floor(G.score / 70) > Math.floor(a / 70) && G.trash < 3) { G.trash++; pop(msg('gain'), BC(4, 0)[0], TRY() - 6, '#fff', 17); } if (!L.hell && G.score >= L.goal && G.ph === 'play') { G.ph = 'win'; G.pt = 0; drag = null; G.barge = null; G.due = 0; } }
+function gain(n) { const a = G.score; G.score += n; const L = G.L; if (L.hell && Math.floor(G.score / 70) > Math.floor(a / 70) && G.trash < 3) { G.trash++; pop(msg('gain'), BC(4, 0)[0], TRY() - 6, '#fff', 17); } if (!L.hell && G.score >= L.goal && G.ph === 'play' && (!G.order || G.orderCount >= G.order.need)) { G.ph = 'win'; G.pt = 0; drag = null; G.barge = null; G.due = 0; } }
 // ---------- 過一天：會壞的會壞 ----------
 function days() {
   for (const id in G.P) { const p = G.P[id]; if (p.d > 0 && p.born !== G.time) { p.d--; if (p.d === 0) turn(p); } } const M = Object.values(G.P).filter(p => p.mold); if (M.length && ++G.moldN % G.L.mold === 0) grow(M);
@@ -635,6 +647,11 @@ function endStep(dt) {
   else if (G.ph === 'win') { if (G.pt > .5 && !G.w1) { G.w1 = 1; sfx('creak', 1.4); } if (G.pt > 1.05 && !G.w2) { G.w2 = 1; sfx('shut'); shake(8); allM('happy', 9); } if (G.pt > 1.3 && !G.w3) { G.w3 = 1; momSay(pick(SAY.win), 2.4, 5); } if (G.pt > 3) finish(true); }
 }
 function finish(win) {
+  if (G.order) {
+    if (win) { restocks.cleared++; restocks.save(); }
+    R = {win,order:G.order,count:G.orderCount,score:G.score,at:clock};
+    mode='result';sfx(win?'win':'paper');return;
+  }
   const L = G.L, id = L.id; if (win) G.score = Math.max(G.score, L.goal); R = { win, li: G.li, hell: L.hell, goal: L.goal, no: SV.runs + 1, seen: G.seen }; for (const k of ['score', 'day', 'time', 'toss', 'caught', 'mold', 'beeps', 'egg', 'ice', 'stink', 'snack', 'maxc', 'maxl', 'eaten', 'newN', 'bags']) R[k] = G[k];
   R.medal = L.hell ? (R.score >= 320 ? 3 : R.score >= 200 ? 2 : R.score >= 100 ? 1 : 0) : !win ? 0 : R.day <= L.par[0] ? 3 : R.day <= L.par[1] ? 2 : 1; const v = L.hell ? R.score : R.day, b = SV.best[id]; R.rec = L.hell ? v > (b || 0) : win && (!b || v < b); if (R.rec) SV.best[id] = v; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rank = RANKS.find(q => q[1](R))[0]; R.note = pick(L.hell && Math.random() < .5 ? NOTE.hell : win ? NOTE.win : NOTE.lose); R.at = clock; const O = ['dump', 'jar', 'teeth', 'mold', 'ginger', 'mask', 'nian', 'bag', 'drops', 'stinky', 'snack', 'bowl', 'hotpot', 'urn', 'box', 'bignian', 'chick', 'kuei', 'stew', 'milk', 'sausage', 'pine', 'cans', 'banana', 'fish', 'melon', 'pot', 'cabbage', 'onion', 'eggs', 'soda', 'water', 'pudding']; R.old = O.filter(k => G.seen[k]).slice(0, 4); R.bill = Math.round(R.time * 3 + R.beeps * 88 + 60); mode = 'result'; sfx(win ? 'win' : 'paper');
@@ -653,7 +670,9 @@ function hud() {
 }
 function pill(s, x, y, size, bg, fill = '#fff', max = 200) { ctx.font = `900 ${size}px ${FONT}`; const w = Math.min(max, ctx.measureText(s).width + size * 1.1); rr(x - w / 2, y - size * .72, w, size * 1.44, size * .7); ink(bg, 2.2); T(s, x, y + .5, size, { fill, max: w - 6 }); return w; }
 // 斷句：一行放得下就一行，不然盡量在標點後面斷
-function brk(s, z, max) { ctx.font = `900 ${z}px ${FONT}`; const m = q => ctx.measureText(q).width; if (m(s) <= max) return s; let b = 0, bd = 1e9; const n = s.length; for (let i = 2; i < n - 1; i++) { const a = s.slice(0, i), c = s.slice(i); if ('，。！？、…」'.includes(s[i]) || Math.max(m(a), m(c)) > max) continue; const d = Math.abs(i - n / 2) - ('，。！？、'.includes(s[i - 1]) ? 4 : 0); if (d < bd) { bd = d; b = i; } } return b ? s.slice(0, b) + '\n' + s.slice(b) : s; }
+function brk(s, z, max) { ctx.font = `900 ${z}px ${FONT}`; const m = q => ctx.measureText(q).width; if (m(s) <= max) return s;
+  if (english()) { let at = 0, best = 1e9; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const w = Math.max(m(s.slice(0, i)), m(s.slice(i + 1))), d = w - ('.,!?'.includes(s[i - 1]) ? 30 : 0); if (w <= max && d < best) { best = d; at = i; } } return at ? s.slice(0, at) + '\n' + s.slice(at + 1) : wrapText(s, z, max, 900).join('\n'); }
+  let b = 0, bd = 1e9; const n = s.length; for (let i = 2; i < n - 1; i++) { const a = s.slice(0, i), c = s.slice(i); if ('，。！？、…」'.includes(s[i]) || Math.max(m(a), m(c)) > max) continue; const d = Math.abs(i - n / 2) - ('，。！？、'.includes(s[i - 1]) ? 4 : 0); if (d < bd) { bd = d; b = i; } } return b ? s.slice(0, b) + '\n' + s.slice(b) : s; }
 // 說話：手機上固定在中間那塊，桌機在頭上
 function speech() {
   const b = G.bub; if (!b || G.ph === 'strain' || G.ph === 'boom') return; const k = back((b.T - b.t) / .16); if (Y.wide) { if (b.who < 0) { const [x, y, s] = momPos(); bubble(brk(b.s, 20, 230), x - 6, y - 78 * s - 4 + (s > 4 ? 4 : 0), { size: 20, max: 250, k }); } else { const [x, y, s] = famPos(b.who); bubble(brk(b.s, 18, 200), x + 4, y - 80 * s, { size: 18, max: 220, k }); } return; }
@@ -717,13 +736,13 @@ function dragDraw() {
 function calls() { const c = G.call; if (!c) return; const q = c.T - c.t, k = back(q / .18), a = Math.min(1, c.t * 5), y = Y.by + U * 1; ctx.save(); ctx.globalAlpha = a; ctx.translate(CX, y); ctx.scale(k, k); ctx.rotate(-.03); const z = c.sub ? 30 : 34; T(c.s, 0, 0, z, { fill: c.c, st: INK, lw: 9, max: Y.B - 14 }); if (c.sub) T(c.sub, 0, 27, 16, { fill: '#fff', st: INK, lw: 5, max: Y.B - 20 }); ctx.restore(); }
 function darkDraw() { if (G.black <= 0) return; const a = Math.min(1, G.black * 3, (8.5 - G.black) * 4), f = Math.sin(clock * 31) > .95 ? .6 : 1; ctx.fillStyle = `rgba(16,22,58,${.5 * a * f})`; if (Y.wide) fillScreen(); else ctx.fillRect(Y.bx, Y.by, Y.B, Y.B); pill(msg('darkDraw.format', { count: Math.ceil(G.black) }), CX, Y.by + Y.B - 13, 15, '#26346e', '#ffe27a'); }
 function tutor() {
-  if (SV.tut.drag || G.li || G.ph !== 'play' || drag || G.barge) return; if (!hintC || hintC.d !== G.day || !G.tray[hintC.i]) { hintC = null; for (let i = 0; i < 3 && !hintC; i++) { const p = G.tray[i]; if (!p) continue; const S = spots(p.k, p.v).filter(s => s[1] + variant(p.k, p.v).h === N); const s = S.sort((a, b) => contact(p.k, p.v, ...b) - contact(p.k, p.v, ...a))[0]; if (s) hintC = { i, s, d: G.day, p }; } if (!hintC) return; } const h = hintC, V = variant(h.p.k, h.p.v), q = (clock % 1.9) / 1.9, e = ease(clamp((q - .15) / .55, 0, 1)), [x0, y0] = trayXY(h.i), [x1, y1] = BC(h.s[0] + V.w / 2, h.s[1] + V.h / 2); ctx.globalAlpha = q > .85 ? (1 - q) / .15 : 1; if (q > .1) { ctx.globalAlpha *= .7; drawFood(h.p.k, h.p.v, lerp(x0, x1, e), lerp(y0, y1, e), lerp(trayU(h.p), U, e)); ctx.globalAlpha = q > .85 ? (1 - q) / .15 : 1; } finger(lerp(x0, x1, e) + 6, lerp(y0, y1, e) + 14, 1.05); ctx.globalAlpha = 1; tag(G.day ? msg('tutor') : msg('tutor.2'), CX, Y.by + U * 2.4, 19, { bg: 'rgba(42,23,18,.88)', max: Y.B - 10 });
+  if (G.order || SV.tut.drag || G.li || G.ph !== 'play' || drag || G.barge) return; if (!hintC || hintC.d !== G.day || !G.tray[hintC.i]) { hintC = null; for (let i = 0; i < 3 && !hintC; i++) { const p = G.tray[i]; if (!p) continue; const S = spots(p.k, p.v).filter(s => s[1] + variant(p.k, p.v).h === N); const s = S.sort((a, b) => contact(p.k, p.v, ...b) - contact(p.k, p.v, ...a))[0]; if (s) hintC = { i, s, d: G.day, p }; } if (!hintC) return; } const h = hintC, V = variant(h.p.k, h.p.v), q = (clock % 1.9) / 1.9, e = ease(clamp((q - .15) / .55, 0, 1)), [x0, y0] = trayXY(h.i), [x1, y1] = BC(h.s[0] + V.w / 2, h.s[1] + V.h / 2); ctx.globalAlpha = q > .85 ? (1 - q) / .15 : 1; if (q > .1) { ctx.globalAlpha *= .7; drawFood(h.p.k, h.p.v, lerp(x0, x1, e), lerp(y0, y1, e), lerp(trayU(h.p), U, e)); ctx.globalAlpha = q > .85 ? (1 - q) / .15 : 1; } finger(lerp(x0, x1, e) + 6, lerp(y0, y1, e) + 14, 1.05); ctx.globalAlpha = 1; tag(G.day ? msg('tutor') : msg('tutor.2'), CX, Y.by + U * 2.4, 19, { bg: 'rgba(42,23,18,.88)', max: Y.B - 10 });
 }
 // ---------- 遊戲中 ----------
 function playDraw() {
   shakeOn(); const im = kitchen();
   const pad = (im.w - Math.ceil(fullWidth)) / 2;
-  ctx.drawImage(im.c, -bleedX - pad, -bleedY - pad, im.w, im.h); if (Y.wide) openDoor(); momDraw(); family(); board(); ghost(); bargeDraw(); tray(); bottom(); darkDraw(); flies(); if (G.ph === 'win') winDraw(); else if (G.ph === 'strain') strainDraw(); else if (G.ph === 'boom') boomDraw(); hud(); calls(); speech(); if (G.kb.on && !drag) kbDraw(); tutor(); dragDraw(); fxDraw(); shakeOff();
+  ctx.drawImage(im.c, -bleedX - pad, -bleedY - pad, im.w, im.h); if (Y.wide) openDoor(); momDraw(); family(); board(); ghost(); bargeDraw(); tray(); bottom(); darkDraw(); flies(); if (G.ph === 'win') winDraw(); else if (G.ph === 'strain') strainDraw(); else if (G.ph === 'boom') boomDraw(); hud(); calls(); speech(); if (G.order) pill(orderLabel(G.order,G.orderCount), Y.L+Y.w/2, Y.wide?55:Y.by-14, 15, '#1f6b57', '#fff', Y.w-10); if (G.kb.on && !drag) kbDraw(); tutor(); dragDraw(); fxDraw(); shakeOff();
 }
 function openDoor() { const x = Y.bx - 14, y = Y.by - 15, h = Y.B + 30, w = Math.min(96, Y.side * .3); poly([[x, y + 4], [x - w, y - 18], [x - w, y + h + 24], [x, y + h - 4]]); ink(MINT, 3.4); poly([[x - 6, y + 16], [x - w + 9, y - 2], [x - w + 9, y + h + 8], [x - 6, y + h - 14]]); ink('#e6f6fa', 2.6); const L = [['soda', 'milk'], ['jar', 'drops', 'pudding'], ['soda', 'milk'], ['bowl', 'teeth']]; L.forEach((R0, r) => { const q = y + h * (.25 + r * .235); R0.forEach((k, i) => { const V = variant(k, 0), sc = Math.min(h * .17 / V.h, w * .34); drawFood(k, 0, x - w + 24 + i * (w - 36) / Math.max(1, R0.length - 1) * .86 + (R0.length < 3 ? 4 : 0), q - V.h * sc / 2 + 5, sc); }); poly([[x - 6, q - 8], [x - w + 9, q - 6], [x - w + 9, q + 10], [x - 6, q + 6]]); ink('rgba(150,215,240,.78)', 2.4); }); }
 function kbDraw() { const p = G.tray[G.kb.i]; if (!p || G.ph !== 'play') return; const V = variant(p.k, p.v), k = G.kb, ok = canPut(p.k, p.v, k.x, k.y); ctx.globalAlpha = .75; drawFood(p.k, p.v, ...BC(k.x + V.w / 2, k.y + V.h / 2), U); ctx.globalAlpha = 1; for (const [a, b] of V.C) { rr(Y.bx + (k.x + a) * U + 2, Y.by + (k.y + b) * U + 2, U - 4, U - 4, 6); ctx.strokeStyle = ok ? '#2fae5a' : '#e2332a'; ctx.lineWidth = 4; ctx.stroke(); } }
@@ -771,7 +790,7 @@ function title(dt) {
   logo(msg('title.logo'), CX, 62, 78, titleT, { fill: '#fffdf0', mid: '#e2332a', edge: '#7a1a10', max: Math.min(VW - 26, 440) }); tag(msg('title.3'), CX, 122, 17, { bg: '#1f6b57', fill: '#eafff6', max: VW - 40 });
   const y = VH - 226, w = 270; panel(CX - w / 2, y, w, 78, { fill: lk ? '#cfc8b8' : '#fff9e6' }); T(lk ? msg('locked') : L.n, CX, y + 21, 23, { fill: lk ? '#7a6f64' : INK, max: w - 20 }); T(lk ? msg('title.format', { n: LEVELS[selL - 1].n }) : L.sub, CX, y + 43, 14, { fill: '#6b5a50', w: 700, max: w - 20 }); if (!lk) { const m = SV.medal[L.id] || 0, b = SV.best[L.id]; T(b ? L.hell ? msg('title.format.2', { b }) : msg('title.format.3', { b }) : msg('title.4'), CX - 36, y + 63, 13.5, { fill: '#c8352a' }); for (let i = 0; i < 3; i++) riceBowl(CX + 44 + i * 25, y + 62, .8, i < m); }
   button('prev', CX - w / 2 - 50, y + 12, 46, 52, '◀', { fill: '#fff3d6', dk: '#b59a6a', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 4, y + 12, 46, 52, '▶', { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 3 });
-  button('go', CX - 116, VH - 138, 232, 58, L.hell && !lk ? msg('title.5') : msg('title.6'), { size: 27, off: lk, fill: L.hell ? '#4a5aa8' : '#e8443a', dk: L.hell ? '#26346e' : '#8a1a14' }); const bw = 116; button('home', CX - 183, VH - 69, bw, 44, msg('button.home'), { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('book', CX - 58, VH - 69, bw, 44, msg('title.format.4', { count: gotN(), length: FK.length }), { fill: '#2f9a7a', dk: '#17614a', size: 15.5 }); button('sound', CX + 67, VH - 69, bw, 44, SV.sound ? msg('title.7') : msg('title.8'), { fill: '#4a90d9', dk: '#26578c', size: 15.5 });
+  button('go', CX - 183, VH - 138, 178, 58, L.hell && !lk ? msg('title.5') : msg('title.6'), { size: 20, off: lk, fill: L.hell ? '#4a5aa8' : '#e8443a', dk: L.hell ? '#26346e' : '#8a1a14' }); button('restock', CX+5, VH-138, 178, 58, msg('restock.start'), {size:19,fill:'#2f9a7a',dk:'#17614a',sub:msg('restock.total',{n:restocks.cleared})}); const bw = 116; button('home', CX - 183, VH - 69, bw, 44, msg('button.home'), { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('book', CX - 58, VH - 69, bw, 44, msg('title.format.4', { count: gotN(), length: FK.length }), { fill: '#2f9a7a', dk: '#17614a', size: 15.5 }); button('sound', CX + 67, VH - 69, bw, 44, SV.sound ? msg('title.7') : msg('title.8'), { fill: '#4a90d9', dk: '#26578c', size: 15.5 });
 }
 function riceBowl(x, y, s, on) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = on ? 1 : .25; ctx.beginPath(); ctx.arc(0, -1, 10, Math.PI, 0); ctx.closePath(); ink('#fff', 2); ctx.beginPath(); ctx.moveTo(-13, -1); ctx.quadraticCurveTo(-11, 11, -4, 11); ctx.lineTo(4, 11); ctx.quadraticCurveTo(11, 11, 13, -1); ctx.closePath(); ink('#e2443a', 2.2); ctx.restore(); }
 // ---------- 圖鑑：冰箱裡的一格一格 ----------
@@ -782,7 +801,20 @@ function book() {
   button('back', CX - 90, VH - 74, 180, 50, msg('button.back'), { fill: '#e8443a', dk: '#8a1a14', size: 22 });
 }
 // ---------- 結算：電費單 ----------
+function restockResult() {
+  ctx.fillStyle=MINT;ctx.fillRect(0,0,VW,VH);
+  const w=Math.min(VW-20,360),x=CX-w/2,y=(VH-282)/2;
+  panel(x,y,w,282,{fill:'#fff9e6'});
+  T(msg(R.win?'restock.success':'restock.failed'),CX,y+36,26,{fill:'#1f6b57',max:w-20});
+  T(orderLabel(R.order,R.count),CX,y+74,18,{fill:INK,max:w-20});
+  T(msg('restock.score',{n:R.score,goal:R.order.goal}),CX,y+110,18,{fill:INK,max:w-20});
+  T(msg('restock.total',{n:restocks.cleared}),CX,y+140,16,{fill:INK,max:w-20});
+  button('restock',x+12,y+164,w-24,50,msg('restock.new'),{size:20,fill:'#2f9a7a',dk:'#17614a'});
+  button('again',x+12,y+224,w/2-16,44,msg('restock.retry'),{size:17});
+  button('title',CX+4,y+224,w/2-16,44,msg('button.home'),{size:17});
+}
 function result(dt) {
+  if (R.order) return restockResult();
   resT = clock - R.at; const t = resT, im = bake('doorres', Math.ceil(fullWidth), Math.ceil(fullHeight), g => { const w = Math.ceil(fullWidth), h = Math.ceil(fullHeight); g.translate(-w / 2, -h / 2); g.fillStyle = MINT; g.fillRect(0, 0, w, h); g.fillStyle = MINTL; g.fillRect(8, 0, 12, h); g.fillStyle = MINTD; g.fillRect(w - 9, 0, 9, h); if (w > 700) { g.save(); g.translate(CX - 480, 50); doorArt(g, 270, 560); g.restore(); g.save(); g.translate(CX + 220, 70); g.save(); calendar(g, 130, 100, 3); g.restore(); bagOfBags(g, 110, 330, 2.6); g.restore(); } }, 1); ctx.drawImage(im.c, -bleedX, -bleedY, im.w, im.h);
   const w = Math.min(348, VW - 24), x = CX - w / 2, ex = Math.max(0, VH - 700), y = 22 + ex * .22, h = 520 + Math.min(20, ex * .1), k = ease(t / .28), LX = x + 16, RX = x + w - 16; ctx.save(); ctx.translate(CX, y); ctx.rotate(-.012 + (1 - k) * -.3); ctx.translate(-CX, -y + (1 - k) * -500); rr(x + 4, y + 6, w, h, 5); ctx.fillStyle = 'rgba(20,60,50,.4)'; ctx.fill(); rr(x, y, w, h, 5); ink('#fffef6', 3); ctx.save(); rr(x + 1.5, y + 1.5, w - 3, h - 3, 4); ctx.clip(); ctx.fillStyle = '#2f8a6a'; ctx.fillRect(x, y, w, 46); ctx.fillStyle = 'rgba(47,138,106,.1)'; for (let i = 0; i < 24; i++) ctx.fillRect(x, y + 46 + i * 44, w, 22); ctx.restore(); line([[x + 2, y + 46], [x + w - 2, y + 46]], 2.4, INK);
   T(msg('result'), LX, y + 25, 25, { al: 'left', st: '#17513d', lw: 5 }); T(msg('result.format', { no: R.no }), RX, y + 16, 13.4, { al: 'right', w: 700 }); T(msg('result.2'), RX, y + 33, 13, { al: 'right', w: 700 }); T(LEVELS[R.li].n, LX, y + 69, 23, { al: 'left', fill: INK, max: 168 }); T(R.win ? msg('result.3') : R.hell ? msg('result.format.2', { score: R.score }) : msg('result.format.3', { score: R.score, goal: R.goal }), RX, y + 69, 19, { al: 'right', fill: R.win ? '#2f8a4a' : '#d9302a', max: 146 });
@@ -795,10 +827,17 @@ function result(dt) {
 }
 // ---------- 主迴圈 ----------
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) {
+    language.hidden = mode !== 'title' || !language.lang;
+    // Narrow screens have no room beside the logo: sit on the floor above the level card.
+    language.style.top = VW < 620 ? insetTop + (VH - 226) * SC - 52 + 'px' : '';
+    language.style.left = VW < 620 ? insetLeft + 8 + 'px' : '';
+  }
   clock += dt; const g = paused ? 0 : fxStep(dt); A.play(mode === 'play' ? [SONGS.play, SONGS.play, SONGS.year, SONGS.hell][G.li] : SONGS.title); A.mute(!!SV.sound);
   if (mode === 'play') { if (!paused && g > 0) step(g); if (mode === 'play') playDraw(); else result(dt); if (paused) pauseUI(msg('frame'), msg('frame.2'), SV.sound); } else if (mode === 'title') title(dt); else if (mode === 'book') book(); else { shakeOn(); result(dt); shakeOff(); fxDraw(); }
 }
-const start = i => { newRun(i); hintC = null; tq = 0; };
+const start = (i,order) => { newRun(i,order); hintC = null; tq = 0; };
 function toTitle() { mode = 'title'; paused = false; drag = null; titleT = 0; selL = Math.min(R && R.open ? SV.open : SV.lv, SV.open); FX.p = []; FX.f = []; }
 function onUI(id) {
   if (host && id === 'home') {
@@ -806,7 +845,7 @@ function onUI(id) {
     return;
   }
   if (host && id === 'book') covered = mode;
-  if (id === 'pause') { drag = null; paused = true; sfx('click'); return; } sfx('click'); if (id === 'go') start(selL); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'book') { mode = 'book'; bookSel = null; } else if (id === 'back' || id === 'title' || id === 'quit') toTitle(); else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false; else if (id.slice(0, 2) === 'k:') bookSel = id.slice(2);
+  if (id === 'pause') { drag = null; paused = true; sfx('click'); return; } sfx('click'); if (id === 'go') start(selL); else if (id === 'restock') newRestock(); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'book') { mode = 'book'; bookSel = null; } else if (id === 'back' || id === 'title' || id === 'quit') toTitle(); else if (id === 'again') start(G.li,G.order); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false; else if (id.slice(0, 2) === 'k:') bookSel = id.slice(2);
 }
 function onDown(x, y) {
   if (mode !== 'play' || paused) return; if (G.ph === 'boom') { if (G.pt > 1.2) finish(false); return; } if (G.ph === 'win') { if (G.pt > 1.6) finish(true); return; } if (G.ph !== 'play' || drag) return; G.kb.on = 0; const mk2 = (src, i, p, x0, y0) => { drag = { src, i, p, x0, y0, fx: x, fy: y, x, y, sx: x, sy: y, k: 0, z: 1 }; sfx('pick', rnd(.9, 1.15)); buzz(6); };
@@ -815,11 +854,11 @@ function onDown(x, y) {
 function onMove(x, y) { if (!drag) { return; } drag.vx = x - drag.fx; drag.fx = x; drag.fy = y; }
 function onUp(x, y) {
   if (!drag) return; const d = drag; d.fx = x; d.fy = y; if (mode !== 'play' || paused || G.ph !== 'play') { drag = null; return; } if (inR(TB(), x, y, 6)) { drag = null; if (d.src !== 'board' || G.P[d.i]) toss(d.src, d.i); return; } if (d.src === 'board') { drag = null; if (Math.hypot(x - d.sx, y - d.sy) > 20) { sfx('back'); toast(msg('onUp'), 2.4); } return; }
-  for (let i = 0; i < 2; i++) if (inR(FZ(i), x, y)) { drag = null; if (!store2(d.src, d.i, i)) sfx('back'); return; } const V = variant(d.p.k, d.p.v), lf = ptype === 'mouse' ? 0 : 34 + V.h * U / 2; d.x = x; d.y = y - lf; ghost(); const s = snapC; drag = null; if (s && place(d.src, d.i, ...s)) { if (G.day >= 3) { if (!SV.tut.drag) { SV.tut.drag = 1; SV.save(); } } } else { sfx('back'); d.p.t = .1; if (Math.hypot(x - d.sx, y - d.sy) < 14) toast(msg('onUp.2'), 1.6); }
+  for (let i = 0; i < 2; i++) if (inR(FZ(i), x, y)) { drag = null; if (!store2(d.src, d.i, i)) sfx('back'); return; } const V = variant(d.p.k, d.p.v), lf = ptype === 'mouse' ? 0 : 34 + V.h * U / 2; d.x = x; d.y = y - lf; ghost(); const s = snapC; drag = null; if (s && place(d.src, d.i, ...s)) { if (!G.order && G.day >= 3) { if (!SV.tut.drag) { SV.tut.drag = 1; SV.save(); } } } else { sfx('back'); d.p.t = .1; if (Math.hypot(x - d.sx, y - d.sy) < 14) toast(msg('onUp.2'), 1.6); }
 }
 function onKey(k) {
   if (mode === 'title') { if (k === 'Enter' || k === ' ') { if (selL <= SV.open) onUI('go'); return true; } if (k === 'ArrowLeft') { onUI('prev'); return true; } if (k === 'ArrowRight') { onUI('next'); return true; } return false; }
-  if (mode === 'result') { if (clock - R.at > .5 && (k === 'Enter' || k === ' ')) { onUI(R.win && R.li < 3 ? 'nextL' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'book') { if (k === 'Escape' || k === 'Enter') { onUI('back'); return true; } return false; }
+  if (mode === 'result') { if (clock - R.at > .5 && (k === 'Enter' || k === ' ')) { onUI(!R.order && R.win && R.li < 3 ? 'nextL' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'book') { if (k === 'Escape' || k === 'Enter') { onUI('back'); return true; } return false; }
   if (k === 'Escape' || k === 'p' || k === 'P') { paused = !paused; drag = null; return true; } if (paused) return false; if (G.ph === 'boom' || G.ph === 'win') { onDown(0, 0); return true; } if (G.ph !== 'play') return false; const b = G.kb, sel = () => { if (!G.tray[b.i]) { const i = G.tray.findIndex(Boolean); if (i >= 0) b.i = i; } }; const fixK = () => { const p = G.tray[b.i]; if (p) { const V = variant(p.k, p.v); b.x = clamp(b.x, 0, N - V.w); b.y = clamp(b.y, 0, N - V.h); } }; const n = '123'.indexOf(k); if (n >= 0 && k) { b.on = 1; if (G.tray[n]) b.i = n; fixK(); sfx('hover'); return true; }
   if (k === 'Tab') { b.on = 1; for (let i = 1; i < 4; i++) if (G.tray[(b.i + i) % 3]) { b.i = (b.i + i) % 3; break; } fixK(); return true; } const M = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (M) { if (b.on) { b.x += M[0]; b.y += M[1]; } b.on = 1; sel(); fixK(); sfx('hover'); return true; } if (k === 'Enter' || k === ' ') { sel(); fixK(); if (b.on && place('tray', b.i, b.x, b.y)) { sel(); } else { b.on = 1; sfx('no'); } return true; } if (k === 'f' || k === 'F') { sel(); const f = G.frz.findIndex(p => !p); if (f >= 0 && G.tray[b.i]) store2('tray', b.i, f); else { const i = G.frz.findIndex(Boolean), j = G.tray.findIndex(p => !p); if (i >= 0 && j >= 0) { G.tray[j] = G.frz[i]; G.frz[i] = null; b.i = j; } } return true; } if (k === 'x' || k === 'X') { sel(); toss('tray', b.i); return true; } return false;
 }

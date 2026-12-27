@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-pet-care",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: Wasn't Me",
+  "state": "doing",
+  "branch": "claude/i18n-en-pet-care",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-pet-care.md",
+  "next": "Local commit ready. Lead session: bump shared version, open PR, send Dot review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T17:26:32.264322+00:00",
+  "updatedBy": "claude"
+}

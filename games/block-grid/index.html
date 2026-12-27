@@ -11,10 +11,11 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="siteName" data-i18n-attr="content">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228g">
 </head>
 <body>
 <canvas id="game" role="img" aria-label="媽媽的冰箱，食物方塊拼放小遊戲。把下面三樣食物拖進八乘八的冰箱，排滿一橫排或一直排就會被全家吃掉。媽媽會一直多塞東西進來，全部塞不下就輸了" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<button id="language" type="button" hidden></button>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js?v=20261227f"></script>
 <script src="../../i18n.js"></script>
@@ -141,10 +142,19 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227c"></script>
+<script src="lang/zh-Hant.js?v=20261228p"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('block-grid') || MGI18N.boardLabels !== 'block-grid') {
+if (!MGI18N.has('block-grid') || MGI18N.boardLabels !== 'block-grid' || MGI18N.contentVersions?.["block-grid.zh-Hant"] !== "restock-1") {
 MGI18N.add('block-grid', 'zh-Hant', {
+  'restock.start': "補貨挑戰",
+  'restock.total': "已完成 {n} 次",
+  'restock.count': "補貨 {name} {count}/{need}",
+  'restock.score': "清除分數 {n}/{goal}",
+  'restock.success': "補貨完成！",
+  'restock.failed': "補貨未完成",
+  'restock.new': "下一張清單",
+  'restock.retry': "重試清單",
+
   "board.value": "{time} 秒",
   "board.rule": "平日晚上通關才上榜",
   "board.range": "成績超出範圍，不上榜",
@@ -516,9 +526,15 @@ MGI18N.add('block-grid', 'zh-Hant', {
   "bag.silence": "……"
 });
 MGI18N.boardLabels = 'block-grid';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['block-grid.zh-Hant'] = 'restock-1';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -529,6 +545,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228p" onerror="showLoadError()"></script>
 </body>
 </html>

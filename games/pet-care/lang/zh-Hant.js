@@ -1,4 +1,14 @@
 MGI18N.add('pet-care', 'zh-Hant', {
+  'stealth.title': "偷偷推倒任務",
+  'stealth.start': "偷偷推倒",
+  'stealth.progress': "{name} {count}/{need} · 被抓 {caught}/{max}",
+  'stealth.score': "損失 {n}/{goal}",
+  'stealth.total': "完成 {n} 次",
+  'stealth.success': "任務成功！",
+  'stealth.failed': "任務未完成",
+  'stealth.new': "下一個任務",
+  'stealth.retry': "重試任務",
+
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "不是我推的｜柑仔店店貓的日常",
   "description": "你是柑仔店的貓。趁阿嬤看電視，把東西一個一個推下去。她回頭的時候，記得舔手。",
@@ -908,3 +918,6 @@ MGI18N.add('pet-care', 'zh-Hant', {
   "receipt.items": "{name} ×{count}",
   "book.progress": "{earned} / {total}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['pet-care.zh-Hant'] = 'stealth-1';

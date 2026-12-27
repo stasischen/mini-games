@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "block-grid-restock-orders",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Fridge Jam: variable restock orders",
+  "state": "doing",
+  "branch": "codex/block-grid-restock-orders",
+  "pr": null,
+  "brief": "coord/tasks/specs/block-grid-restock-orders.md",
+  "next": "Implement optional restock goals and variable fridge conditions; real phone and desktop input and independent review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T17:30:44.545109+00:00",
+  "updatedBy": "codex"
+}
