@@ -31,13 +31,22 @@ export async function play(page, shot, { before }) {
   await page.keyboard.press('Space');
   await run('double', 64);
   await run('market', 310);
+  await run('boba', 535);
+  await run('wedding', 875);
+  await run('pipe', 1095);
+  await run('urgent', 1428);
   await run('belly', await page.evaluate(() => __game.bellyStart + 15));
   await run('pot', await page.evaluate(() => __game.POT0 + 15));
+  await run('sprint', await page.evaluate(() => __game.POT1 + 15));
   await run('push', 0, 'push');
   await page.keyboard.press('Space');
   await page.evaluate(() => { for (let i = 0; i < 220; i++) __game.update(.04); __game.render(); });
   await page.locator('#result').waitFor();
   await shot('result');
+  // Replay rotates to the route with the space section.
+  const again = await page.locator('#again').boundingBox();
+  await page.mouse.click(again.x + again.width / 2, again.y + again.height / 2);
+  await run('space', 1470);
   await checkSave(page, before, 'wangwang');
 }
 
@@ -49,7 +58,7 @@ async function checkSave(page, before, prefix) {
   assert(Object.keys(values).length);
   if (before) { original = values; return; }
   assert.deepEqual(values, original);
-  if (page.url().includes('qps')) return;
+  if (new URL(page.url()).searchParams.has('lang')) return;
   await page.addInitScript(saved => {
     for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value);
     window.reads = {};
@@ -60,9 +69,9 @@ async function checkSave(page, before, prefix) {
       return value;
     };
   }, original);
-  await page.goto(page.url() + '?lang=en', {waitUntil: 'networkidle'});
+  await page.goto(new URL('?lang=en', page.url()).href, {waitUntil: 'networkidle'});
   await ready(page);
-  assert.equal(await page.evaluate(() => MGI18N.lang), 'zh-Hant');
+  assert.equal(await page.evaluate(() => MGI18N.lang), 'en');
   const reads = await page.evaluate(() => window.reads);
   for (const [key, value] of Object.entries(original)) assert.equal(reads[key], value, key);
   console.log('Old save read', Object.keys(values));

@@ -25,11 +25,31 @@ export async function ready(page) {
     // Keep physics, input and camera updates. Render the actual captured frames.
     const render = view.r.render.bind(view.r);
     view.r.render = (...args) => { if (!window.fast) render(...args); };
+    if (window.textIssues) {
+      // Measure the actual cached text sprites drawn inside each canvas button.
+      const hud=G.dbg.hud, button=hud.button, txt=hud.txt, begin=hud.begin;
+      // Sheets slide in from below. Check the frame captured by shot().
+      hud.begin=function(dt) {
+        window.buttonIssues=new Set();
+        begin.call(this,dt);
+      };
+      hud.button=function(id,x,y,w,h,...args) {
+        this.txt=function(label,cx,cy,size,options) {
+          const width=txt.call(this,label,cx,cy,size,options);
+          if (cx-width/2<x || cx+width/2>x+w || cy-size/2<y || cy+size/2>y+h+3*this.u ||
+              x<0 || x+w>this.w || y<0 || y+h>this.h)
+            buttonIssues.add('button '+id+': '+label);
+          return width;
+        };
+        button.call(this,id,x,y,w,h,...args);
+        this.txt=txt;
+      };
+    }
     framesTo(42);
   });
 }
 
-export async function play(page, shot) {
+export async function play(page, shot, { before }) {
   async function tap(id) {
     const [x, y] = await page.evaluate(id => {
       const b = G.dbg.hud.btn.find(q => q.id === id);
@@ -77,18 +97,18 @@ export async function play(page, shot) {
   });
   await page.keyboard.up('ArrowRight');
   await shot('result');
-  await checkSave(page, 'bt-');
+  await checkSave(page, before, 'bt-');
 }
 
 // Replay the original browser's stored values on the new origin, checking actual reads.
 let original;
-async function checkSave(page, prefix) {
+async function checkSave(page, before, prefix) {
   const values = await page.evaluate(prefix => Object.fromEntries(
     Object.entries(localStorage).filter(([key]) => key.startsWith(prefix))), prefix);
   assert(Object.keys(values).length);
-  if (!await page.evaluate(() => window.MGI18N?.has('banquet-turf'))) { original = values; return; }
+  if (before) { original = values; return; }
   assert.deepEqual(values, original);
-  if (page.url().includes('qps')) return;
+  if (new URL(page.url()).searchParams.has('lang')) return;
   const test = await page.context().browser().newPage({
     serviceWorkers: 'block', locale: 'en-US', viewport: page.viewportSize(),
     storageState: { cookies: [], origins: [{ origin: new URL(page.url()).origin,
@@ -107,12 +127,12 @@ async function checkSave(page, prefix) {
         return value;
       };
     });
-    await test.goto(page.url() + '?lang=en', { waitUntil: 'networkidle' });
+    await test.goto(new URL('?lang=en', page.url()).href, { waitUntil: 'networkidle' });
     await test.waitForFunction(() => window.__game || window.G?.dbg || G.ready || G.api?.sim);
-    assert.equal(await test.evaluate(() => MGI18N.lang), 'zh-Hant');
+    assert.equal(await test.evaluate(() => MGI18N.lang), 'en');
     const reads = await test.evaluate(() => window.reads);
     for (const [key, value] of Object.entries(original)) assert.equal(reads[key], value, key);
     assert.deepEqual(errors, []);
-    console.log('Old save read, en-US fallback', Object.keys(values));
+    console.log('Old save read, English', Object.keys(values));
   } finally { await test.close(); }
 }
