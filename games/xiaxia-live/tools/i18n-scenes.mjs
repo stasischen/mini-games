@@ -113,9 +113,10 @@ async function checkSave(page, before, prefix) {
       return value;
     };
   }, original);
-  await page.goto(page.url() + '?lang=en', {waitUntil: 'networkidle'});
+  const url = new URL(page.url()); url.searchParams.set('lang', 'en');
+  await page.goto(url.href, {waitUntil: 'networkidle'});
   await ready(page);
-  assert.equal(await page.evaluate(() => MGI18N.lang), 'zh-Hant');
+  assert.equal(await page.evaluate(() => MGI18N.lang), 'en');
   const reads = await page.evaluate(() => window.reads);
   for (const [key, value] of Object.entries(original)) assert.equal(reads[key], value, key);
   console.log('Old save read', Object.keys(values));

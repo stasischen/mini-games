@@ -16,7 +16,8 @@
   }
   // mg-recovery end
   const zhReady=()=>window.MGI18N?.contentVersions?.['xiaxia-live.zh-Hant']==='marathon-1';
-  if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score') || !zhReady()) {
+  const enReady=()=>window.MGI18N?.lang!=='en'||MGI18N.contentVersions?.['xiaxia-live.en']==='marathon-1';
+  if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score') || !zhReady()||!enReady()) {
     window.marathonPending=true;
     if (document.readyState !== 'complete') {
       window.addEventListener('load', start, { once: true });
@@ -33,8 +34,9 @@
       if (!window.MGI18N) await load('../../i18n.js');
       if (!window.MGI18N?.has('score')) await load('../../lang/score/zh-Hant.js');
       if (!window.MGI18N?.has('xiaxia-live')||!zhReady()) await load('lang/zh-Hant.js?v=20261228ae');
+      if(!enReady())await load('lang/en.js?v=20261228ae');
     })().then(() => {
-      if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')||!zhReady()) return mgLoadFailed();
+      if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')||!zhReady()||!enReady()) return mgLoadFailed();
       start();
     }, mgLoadFailed);
     return;
@@ -44,7 +46,7 @@
   // ── 存檔
   const KEY = 'xiaxia-live-1', S = (G.save = { n: 0, stars: [], gifts: [], last: null, seen: {}, best: {}, sound: true, music: true, calm: false, tier: 1, done: false }); try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   G.opt = { get calm() { return S.calm; }, tier: S.tier }; document.body.classList.toggle('calm', S.calm); G.snd.want.sound = S.sound; G.snd.want.music = S.music;
-  const fmt = (n) => { n = Math.round(n); return n >= 10000 ? MGI18N.t('number.wan', { value: (n / 10000).toFixed(n >= 1e5 ? 0 : 1).replace('.0', '') }) : n.toLocaleString('en-US'); }, has = (k) => !marathon&&S.gifts.includes(k);
+  const fmt = (n) => { n = Math.round(n); if (MGI18N.lang === 'en') return n.toLocaleString('en-US', n >= 10000 ? {notation:'compact',maximumFractionDigits:1}:{}); return n >= 10000 ? MGI18N.t('number.wan', { value: (n / 10000).toFixed(n >= 1e5 ? 0 : 1).replace('.0', '') }) : n.toLocaleString('en-US'); }, has = (k) => !marathon&&S.gifts.includes(k);
   let mode = 'load', live = null, tm = 0, free = false,marathon=null,lastLineup=[];
   let marathonClears=0;try{marathonClears=Number(localStorage.getItem('xiaxia-marathon-v1'))||0;}catch{}; const P = { on: false, x: 0, y: 0 };
 

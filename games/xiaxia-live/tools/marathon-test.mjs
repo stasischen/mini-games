@@ -13,7 +13,7 @@ const url='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1]+'/games/xiaxia
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--mute-audio']});
 try{
  await mkdir(root+'test-results/marathon',{recursive:true});
- for(const [width,height] of [[390,844],[1280,800]]){
+ for(const [width,height,lang] of [[390,844,'zh-Hant'],[1280,800,'en']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width===390,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
@@ -22,13 +22,13 @@ try{
    localStorage.setItem('xiaxia-live-1',JSON.stringify({n:2,stars:[2,1],gifts:['chair'],last:'tea',seen:{},best:{tea:20},sound:false,music:false,calm:false,tier:2,done:false}));window.scores=[];window.GameCabinet={submit(...args){scores.push(args)}};
   });
   await setup(page);await page.route('**/score-client.js*',r=>r.fulfill({contentType:'text/javascript',body:''}));
-  await page.goto(url+'?lang=zh-Hant');await ready(page);
+  await page.goto(url+'?lang='+lang);await ready(page);
   const cd=width===390?await page.context().newCDPSession(page):null;
-  const click=async label=>{const b=page.getByRole('button',{name:label,exact:true});if(cd)await b.tap();else await b.click();await page.evaluate(()=>runLive(.2));};
+  const click=async key=>{const label=await page.evaluate(key=>MGI18N.t(key),key);const b=page.getByRole('button',{name:label,exact:true});if(cd)await b.tap();else await b.click();await page.evaluate(()=>runLive(.2));};
   const state=()=>page.evaluate(()=>{const L=G.api.live();return{mode:G.api.on(),marathon:G.api.marathon(),sub:L?.sub,fans:L?.fans,need:L?.need,left:L?.left,raw:L?.raw};});
   const shot=async name=>{await page.evaluate(()=>G.view.frame(.001));await page.screenshot({path:root+'test-results/marathon/'+width+'-'+name+'.png'});};
   const save=()=>page.evaluate(()=>localStorage.getItem('xiaxia-live-1'));
-  await shot('title');const base=await save();await click('三連播挑戰');const first=(await state()).marathon.subs;assert.equal(new Set(first).size,3);await shot('brief');await click('開始三連播');
+  await shot('title');const base=await save();await click('marathon.title');const first=(await state()).marathon.subs;assert.equal(new Set(first).size,3);await shot('brief');await click('marathon.start');
   for(let round=0;round<3;round++){
    await page.evaluate(()=>{window.bot=new Bot(1,7);window.moves=[];window.fire=(type,x,y)=>moves.push({type,x,y});runLive(2);});
    await shot('round-'+round);let held=false;
@@ -39,8 +39,8 @@ try{
    }
    if(held){if(cd)await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.mouse.up();}
    const s=await state();console.log(width,round,s.sub,s.mode,s.fans,s.need,s.raw,s.marathon.completed,errors);assert.equal(s.mode,'result');assert(s.fans>=s.need);assert.equal(s.marathon.completed,round+1);assert.equal(await save(),base);assert.deepEqual(errors,[]);assert.deepEqual(await page.evaluate(()=>scores),[]);await shot('result-'+round);
-   if(round<2)await click('下一場');
+   if(round<2)await click('marathon.next');
   }
-  assert.equal(await page.evaluate(()=>localStorage.getItem('xiaxia-marathon-v1')),'1');await click('換個三連播');assert.notDeepEqual((await state()).marathon.subs,first);await page.close();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('xiaxia-marathon-v1')),'1');await click('marathon.new');assert.notDeepEqual((await state()).marathon.subs,first);await page.close();
  }
 }finally{await browser.close();server.kill();}

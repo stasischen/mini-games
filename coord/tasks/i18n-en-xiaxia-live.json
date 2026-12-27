@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-xiaxia-live",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization for Xiaxia Live",
+  "state": "doing",
+  "branch": "codex/i18n-en-xiaxia-live",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-xiaxia-live.md",
+  "next": "English done and verified locally; committed locally, not pushed. Waiting for controller.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T19:36:57.652833+00:00",
+  "updatedBy": "claude"
+}
