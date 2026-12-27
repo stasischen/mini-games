@@ -374,3 +374,6 @@ MGI18N.add('breakout', 'zh-Hant', {
   "result.quote": "「{message}」"
 });
 MGI18N.boardLabels = 'breakout';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['breakout.zh-Hant'] = 'buildings-1';

@@ -140,9 +140,9 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227b"></script>
+<script src="lang/zh-Hant.js?v=20261228i"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('breakout') || MGI18N.boardLabels !== 'breakout') {
+if (!MGI18N.has('breakout') || MGI18N.boardLabels !== 'breakout' || MGI18N.contentVersions?.["breakout.zh-Hant"] !== "buildings-1") {
 MGI18N.add('breakout', 'zh-Hant', {
   "challenge.menu": "三棟連拆",
   "challenge.best": "最高拆完 {completed}/3 棟",
@@ -519,6 +519,9 @@ MGI18N.add('breakout', 'zh-Hant', {
   "result.quote": "「{message}」"
 });
 MGI18N.boardLabels = 'breakout';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['breakout.zh-Hant'] = 'buildings-1';
 }
 </script>
 <script>MGI18N.load(['en'])</script>
@@ -537,6 +540,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261228g" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228i" onerror="showLoadError()"></script>
 </body>
 </html>

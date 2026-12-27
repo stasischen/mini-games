@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['breakout.zh-Hant'] === 'buildings-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['breakout.en'] === 'buildings-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('breakout') || MGI18N.boardLabels !== 'breakout' || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('breakout') || MGI18N.boardLabels !== 'breakout' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('breakout') || MGI18N.boardLabels !== 'breakout') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
+  if (!window.MGI18N?.has('breakout') || MGI18N.boardLabels !== 'breakout' || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228i"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228i"><\/script>');
   document.addEventListener('DOMContentLoaded', startBreakout, { once: true });
   return;
 }

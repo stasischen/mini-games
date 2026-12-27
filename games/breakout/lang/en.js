@@ -238,3 +238,6 @@ MGI18N.add('breakout', 'en', {
   "pause.resume": "Resume demolition",
   "result.quote": "\"{message}\""
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['breakout.en'] = 'buildings-1';
