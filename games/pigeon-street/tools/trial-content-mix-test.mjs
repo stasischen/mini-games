@@ -25,7 +25,7 @@ try {
      return r.fulfill({body:data,contentType:'application/javascript'});
    });
    await page.goto(url+'?lang='+lang,{waitUntil:'domcontentloaded'});
-   if(recover)await page.waitForFunction(()=>document.querySelector('#m')?.textContent.includes('尚未載入'),null,{timeout:60000});
+   if(recover)await page.waitForFunction(()=>document.querySelector('#m')?.textContent===MGI18N.t('trial.loading'),null,{timeout:60000});
    else{
      await page.waitForFunction(()=>window.__app&&document.querySelector('#l').style.display==='none',null,{timeout:120000});
      assert.equal(await page.evaluate(()=>MGI18N.contentVersions['pigeon-street.'+MGI18N.lang]),'prank-1');

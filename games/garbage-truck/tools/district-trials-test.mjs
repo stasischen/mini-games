@@ -13,7 +13,7 @@ const url='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1]+'/games/garbag
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--mute-audio']});
 try{
  await mkdir(root+'test-results/district',{recursive:true});
- for(const [width,height,lang] of [[390,844,'zh-Hant'],[1280,800,'en']]){
+ for(const [width,height,lang] of [[390,844,'zh-Hant'],[1280,800,'en'],[390,844,'en'],[1280,800,'zh-Hant']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width===390,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
@@ -34,7 +34,7 @@ try{
   const cd=width===390?await page.context().newCDPSession(page):null;
   const tap=async p=>{if(cd)await page.touchscreen.tap(...p);else await page.mouse.click(...p);};
   const click=async id=>{const p=(await state()).buttons[id];assert(p,id);await tap(p);await tick(4);};
-  const shot=async name=>{await page.evaluate(()=>__g.render());await page.screenshot({path:root+'test-results/district/'+width+'-'+name+'.png'});};
+  const shot=async name=>{await page.evaluate(()=>__g.render());await page.screenshot({path:root+'test-results/district/'+width+'-'+lang+'-'+name+'.png'});};
   const saves=()=>page.evaluate(()=>['gtruck_best','gtruck_rank','gtruck_plays'].map(k=>localStorage.getItem(k)));
   await tick(20);await shot('title');const base=await saves();await click('trial');const seen=new Set();
   for(let pass=0;pass<9&&seen.size<3;pass++){
