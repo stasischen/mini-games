@@ -8,12 +8,14 @@ const OLD_CACHE = /^(?!mini)[a-z]{4}-games-(?:v\d+|\d{8}[a-z])$/;
 const ROOT = new URL('./', self.location.href).pathname;
 // 各遊戲離線要用的檔案清單。打開某個遊戲時，會補存清單裡屬於它、但頁面還沒載入的檔案。
 const PRECACHE_URLS = [
-  'i18n.js', 'lang/zh-Hant.js', 'lang/score/zh-Hant.js', 'assets/street.js',
+  'i18n.js', 'lang/zh-Hant.js', 'lang/en.js', 'lang/switch.js',
+  'lang/score/zh-Hant.js', 'lang/score/en.js', 'assets/street.js',
   'score-client.js',
   'games/formosa-rush/',
   'games/formosa-rush/css/style.css',
   'games/formosa-rush/index.html',
   'games/formosa-rush/lang/zh-Hant.js',
+  'games/formosa-rush/lang/en.js',
   'games/formosa-rush/js/app.js',
   'games/formosa-rush/js/assist.js',
   'games/formosa-rush/js/audio.js',
@@ -49,7 +51,7 @@ const PRECACHE_URLS = [
   'games/formosa-rush/js/ui.js',
   'games/formosa-rush/js/world.js',
   'games/formosa-rush/vendor/three.module.min.js',
-  'games/banquet-turf/', 'games/banquet-turf/font/table.woff2',
+  'games/banquet-turf/', 'games/banquet-turf/font/table.woff2', 'games/banquet-turf/lang/en.js',
   'games/xiaxia-live/', 'games/xiaxia-live/font/xia.woff2',
   'games/dragon-king-shrimp/', 'games/dragon-king-shrimp/font/shrimp.woff2',
   // 畫布依實際文字分批載入字型，首次開啟可能晚於 load，離線也要備齊各關用字。
@@ -76,6 +78,7 @@ const PRECACHE_URLS = [
   'games/dog-run/assets/town.bin',
   'games/dog-run/fur.js',
   'games/dog-run/index.html',
+  'games/dog-run/lang/en.js',
   'games/dog-run/lib/addons/BufferGeometryUtils.js',
   'games/dog-run/lib/addons/GLTFLoader.js',
   'games/dog-run/lib/addons/RoomEnvironment.js',
