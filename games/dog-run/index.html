@@ -153,10 +153,26 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261226a"></script>
+<script src="lang/zh-Hant.js?v=20261228w"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('dog-run')) {
+if (!MGI18N.has('dog-run') || MGI18N.contentVersions?.["dog-run.zh-Hant"] !== "sprint-1") {
 MGI18N.add('dog-run', 'zh-Hant', {
+  'sprint.menu': "零食短跑 · 完成 {n} 次",
+  'sprint.goal': "帶回 {food} {n}/{need}",
+  'sprint.success': "短跑挑戰完成！",
+  'sprint.failed': "短跑挑戰未完成",
+  'sprint.total': "完成 {n} 次",
+  'sprint.retry': "重試短跑",
+  'sprint.new': "下一個短跑",
+  'sprint.back': "回遊戲主選單",
+  'sprint.food.f_drum': "雞腿",
+  'sprint.food.f_sausage': "香腸",
+  'sprint.food.f_boba': "珍奶",
+  'sprint.food.f_bun': "包子",
+  'sprint.food.f_donut': "甜甜圈",
+  'sprint.food.f_onigiri': "飯糰",
+  'sprint.food.f_tanghulu': "糖葫蘆",
+
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'hud.distance': "{distance} 公尺",
   'hud.food': "🍖 {count} 個",
@@ -258,6 +274,9 @@ MGI18N.add('dog-run', 'zh-Hant', {
   'exit.earth': "掉回地球了！",
   'exit.out': "衝出來了！",
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['dog-run.zh-Hant'] = 'sprint-1';
 }
 </script>
 <title data-i18n="title">汪汪衝馬桶</title>
@@ -355,6 +374,11 @@ MGI18N.add('dog-run', 'zh-Hant', {
   html:lang(en) #dash b { font-size: 19px; }
   html:lang(en) #banner { max-width: 100vw; box-sizing: border-box; }
   html:lang(en) #gsay { left: 60% !important; }
+  #title #go { margin-bottom: 10px; }
+  #mission { pointer-events:auto; width:min(300px,70vw); margin:0 0 6vh; min-height:48px; font:inherit; font-size:20px; color:#fff; background:#8c3f31; border:3px solid #2a1410; border-radius:14px; box-shadow:0 4px 0 #2a1410; }
+  #missionGoal { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); max-width:calc(100vw - 160px); text-align:center; padding:5px 9px; border-radius:12px; background:rgba(42,20,16,.8); font-size:14px; }
+  #missionNext,#missionBack {display:block;margin:8px auto 0;min-height:40px;pointer-events:auto;font:inherit;padding:6px 16px;background:#fff6e2;border:2px solid #2a1410;border-radius:10px;}
+  @media (orientation:landscape) and (max-height:500px){#title #go{font-size:22px;margin-bottom:8px;}#mission{font-size:16px;min-height:39px;margin-bottom:3vh;}}
 </style>
 </head>
 <body>
@@ -371,6 +395,7 @@ MGI18N.add('dog-run', 'zh-Hant', {
   <div id="pop"></div>
   <div id="gsay"></div>
   <div id="hint" data-i18n="hint.steer"></div>
+  <div id="missionGoal" class="ol" hidden></div>
   <div id="bl"><div id="spd" class="ol">0 <small data-i18n="speed.unit"></small></div><div id="cnt" class="ol" data-i18n="hud.none"></div></div>
   <button id="dash"><i><b class="ol" data-i18n="dash"></b><span id="gas" data-i18n="hud.empty"></span></i></button>
 </div>
@@ -380,13 +405,15 @@ MGI18N.add('dog-run', 'zh-Hant', {
   <p data-i18n="intro"></p>
   <a class="portal" href="../../" data-i18n="portal"></a>
   <button id="go" class="ol" data-i18n="start"></button>
+  <button id="mission" class="ol" hidden></button>
 </div>
 <div id="push" class="ol" hidden data-i18n="push"></div>
 <canvas id="salute" hidden style="position:fixed;inset:0;pointer-events:none"></canvas>
-<div id="result" hidden><div class="card"><div id="grade"></div><div id="stats"></div><button id="again" class="ol" data-i18n="again"></button><br><a class="portal" href="../../" data-i18n="portal"></a></div></div>
+<div id="result" hidden><div class="card"><div id="grade"></div><div id="stats"></div><button id="again" class="ol" data-i18n="again"></button><button id="missionNext" hidden data-i18n="sprint.new"></button><button id="missionBack" hidden data-i18n="sprint.back"></button><br><a class="portal" href="../../" data-i18n="portal"></a></div></div>
 <div id="load"><div><b data-i18n="title"></b><span data-i18n="loading"></span></div></div>
 
 <script>MGI18N.load(['en'])</script>
+<script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['dog-run.en']!=='sprint-1')document.write('<script src="lang/en.js?v=20261228w"><\/script>');</script>
 <script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
 <script src="../../lang/switch.js"></script>
@@ -402,6 +429,7 @@ function showLoadError() {
 </script>
 <script type="module">
 async function start() {
+  if(MGI18N.contentVersions?.['dog-run.zh-Hant']!=='sprint-1'||(MGI18N.lang==='en'&&MGI18N.contentVersions?.['dog-run.en']!=='sprint-1')){showLoadError();return;}
   const modules = await Promise.all([
     import('./lib/three.module.min.js'),
     import('./lib/addons/BufferGeometryUtils.js'),
@@ -454,6 +482,9 @@ const routes=[[SPACE0,SPACE1],[PIPE0,PIPE1],[Infinity,Infinity]];
 let route=0;
 try { route=Number(localStorage.getItem('wangwang-belly-next')) || 0; } catch {}
 if(!Number.isInteger(route) || !routes[route]) route=0;
+let campaignRoute=route, mission=null, lastMission=null, missionClears=0;
+try {missionClears=Math.max(0,Number(localStorage.getItem('wangwang-sprint-cleared'))||0);} catch(e) {}
+
 let bellyStart,bellyEnd;
 const inBelly=s=>s>=bellyStart && s<bellyEnd;
 const inSpace=s=>bellyStart!==SPACE0 && s>=SPACE0 && s<SPACE1;
@@ -1493,7 +1524,7 @@ const _o = new THREE.Object3D(); let wasPipe = 0, camUp = 0; let hop0 = null, ga
 try { best = +localStorage.getItem('wangwang3d-best') || 0; } catch (e) {}
 let SECS,changes;
 function selectRoute(replay){
-  if(replay) route=(route+1)%routes.length;
+  if(mission)route=mission.route;else {if(replay)route=(route+1)%routes.length;campaignRoute=route;}
   [bellyStart,bellyEnd]=routes[route];
   const first=bellyStart===PIPE0?5:1, second=bellyStart===SPACE0?5:2;
   changes=[[300,0,3,78,20],[BOBA0,3,0,58,26],[PIPE0,0,first,52,15],
@@ -1507,21 +1538,46 @@ function reset(run) {
   resetGut();
   $('salute').hidden=true; fwT=0;
   scald=landings=splashes=streak=bestStreak=0; eggJump=false; buildLevel();
+  if(mission){const available=foods.filter(f=>f.s<mission.finish&&f.o.userData.m.name===mission.food).length;mission.need=Math.max(3,Math.min(10,Math.ceil(available*.22)));}
+  $('missionGoal').hidden=!mission;$('goal').textContent=mission?'🍱':'🚽';
+  $('missionNext').hidden=$('missionBack').hidden=true;
+  $('mission').hidden=false;$('mission').textContent=MGI18N.t('sprint.menu',{n:missionClears});
+  $('again').textContent=MGI18N.t(mission?'sprint.retry':'again');
   s = 0; x = tx = 0; y = vy = 0; jumps = 0; v = 0; eaten = 0; combo = 0; gasv = 25; dash = 0; inv = 0; tumble = 0; spin = 0; runT = 0; pushed = 0; target = 1; sec = -1; hintStep = 0;
   dogIn.rotation.set(0, 0, 0); dog.rotation.set(0, 0, 0); poop.visible = false; poopH = -1; gapPen = 0; girlLag = 0; girlX = cam.aspect < 1 ? 1.82 : 3.35;
   st = run ? 'run' : 'title';
   $('title').hidden = !!run; $('hud').hidden = !run; $('push').hidden = true; $('result').hidden = true; $('hint').style.opacity = 1; $('hint').classList.remove('big'); $('hint').textContent = MGI18N.t('hint.steer');
   hud(true);
 }
+function missionCount(){return mission?meal.filter(f=>f.key===mission.food).reduce((sum,f)=>sum+f.value,0):0;}
+function missionLabel(){return MGI18N.t('sprint.goal',{food:MGI18N.t('sprint.food.'+mission.food),n:missionCount(),need:mission.need});}
+function startMission(){
+  audio();
+  if(!mission)campaignRoute=route;
+  const rs=[0,1,2].filter(r=>r!==lastMission?.route),fs=FOODM.filter(f=>f!==lastMission?.food),finish=[1000,1500,1880];
+  mission={route:rs[(Math.random()*rs.length)|0],food:fs[(Math.random()*fs.length)|0],finish:finish[(Math.random()*finish.length)|0]};
+  lastMission={...mission};reset(true);sfx.go();
+}
+function missionBack(){mission=null;route=campaignRoute;reset(false);}
+function finishMission(){
+  const count=missionCount(),win=count>=mission.need;
+  mission.win=win;
+  if(win){missionClears++;try{localStorage.setItem('wangwang-sprint-cleared',String(missionClears));}catch(e){}}
+  st='sprintDone';killMusic();if(win)sfx.win();
+  $('grade').textContent=MGI18N.t(win?'sprint.success':'sprint.failed');
+  $('stats').textContent=missionLabel()+' · '+MGI18N.t('sprint.total',{n:missionClears});
+  $('missionNext').hidden=$('missionBack').hidden=false;$('result').hidden=false;
+  $('hint').style.opacity=0;hud(true);
+}
 function start() { audio(); if (st !== 'title') return; st = 'run'; girlX = cam.aspect < 1 ? 1.82 : 3.35; girlLag=0; $('title').hidden = true; $('hud').hidden = false; sfx.go(); }
 let popT = 0; function pop(t) { const p = $('pop'); p.textContent = t; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
 function bump() { const c = $('cnt'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
 function hud(force) {
-  const p = clamp(s / L, 0, 1); $('fill').style.width = p * 100 + '%'; $('mark').style.left = p * 100 + '%';
+  const p = clamp(s / (mission?mission.finish:L), 0, 1); $('fill').style.width = p * 100 + '%'; $('mark').style.left = p * 100 + '%';
   $('dist').firstElementChild.textContent=inBelly(s)?MGI18N.t('hud.chase'):MGI18N.t('hud.truck');
   $('distv').textContent = MGI18N.t('hud.distance', { distance: inBelly(s) ? Math.max(0,gap).toFixed(1) : Math.max(0, Math.round(-truck.position.z - s - 4)) }); $('time').textContent = runT.toFixed(1);
   $('spd').firstChild.nodeValue = Math.round(v * 3.6) + ' '; $('spd').classList.toggle('fast', dash > 0);
-  $('cnt').textContent = MGI18N.t('hud.food', { count: eaten }); $('gas').textContent = MGI18N.t('hud.gas', { gas: Math.round(gasv) });
+  $('cnt').textContent = MGI18N.t('hud.food', { count: eaten }); if(mission)$('missionGoal').textContent=missionLabel(); $('gas').textContent = MGI18N.t('hud.gas', { gas: Math.round(gasv) });
   $('dash').style.setProperty('--g', gasv + '%'); $('dash').classList.toggle('ready', gasv >= 30 && dash <= 0);
 }
 function jump() {
@@ -1557,9 +1613,9 @@ canvas.addEventListener('pointermove', e => { if (!pd || e.pointerId !== pd.id) 
 const up = e => { if (!pd || e.pointerId !== pd.id) return; if (!pd.sw && pd.moved < 14 && performance.now() - pd.t < 400) jump(); pd = null; };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', e => { if (pd && e.pointerId === pd.id) pd = null; });
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = 1; if (e.repeat) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (st === 'title') start(); else if (st === 'push') tapPush(); else if (st === 'done') { if (time - tEnd > 1.3) reset(true); } else jump(); } if (e.code.startsWith('Shift')) doDash(); });
+addEventListener('keydown', e => { keys[e.code] = 1; if (e.repeat) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (st === 'title') start(); else if (st === 'push') tapPush(); else if (st==='sprintDone')reset(true); else if (st === 'done') { if (time - tEnd > 1.3) reset(true); } else jump(); } if (e.code.startsWith('Shift')) doDash(); });
 addEventListener('keyup', e => { keys[e.code] = 0; });
-$('go').addEventListener('click', start);
+$('go').addEventListener('click', start);$('mission').addEventListener('click',startMission);$('missionNext').addEventListener('click',startMission);$('missionBack').addEventListener('click',missionBack);
 $('dash').addEventListener('pointerdown', e => { e.stopPropagation(); doDash(); });
 $('again').addEventListener('click', () => { audio(); reset(true); });
 $('mute').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) { killSfx(); killMusic(); } audio(); });
@@ -1590,6 +1646,7 @@ function salute(t) {
   }
 }
 function update(dt) {
+  if(st==='sprintDone')return;
   time += dt; ph += dt * (4 + v * 0.75);
   for (const p of parts) { if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) { p.m.visible = false; continue; } p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt); const k = p.life / p.max; p.m.material.opacity = p.alpha * Math.min(1, k * 1.6); p.m.scale.setScalar(p.size * (1.4 - k * 0.6)); }
   if (squash > 0) squash = Math.max(0, squash - dt * 6);
@@ -1663,6 +1720,7 @@ function update(dt) {
     else if (hintStep === 1 && y > 0.4) { hintStep = 1.5; hintT = runT; h.innerHTML = '<i>👆</i>' + MGI18N.t('hint.double'); }
     else if (hintStep === 1.5 && (jumps >= 2 || runT - hintT > 6)) { hintStep = 2; h.classList.remove('big'); h.style.opacity = 0; }
     else if (hintStep === 2 && gasv >= 30 && runT > 9 && runT - hintT > 2) { hintStep = 3; h.textContent = MGI18N.t('hint.dash'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 4500); }
+    if(mission&&s>=mission.finish){finishMission();return;}
     if (s >= L - 9) { st = 'hop'; hopT = 0; hop0 = [x, y, s]; dash = 0; tumble = 0; inv = 0; target = Math.max(1, eaten); sfx.jump2(); $('banner').classList.remove('on'); h.style.opacity = 0; }
     hud();
     void px;
@@ -2026,7 +2084,7 @@ document.addEventListener('visibilitychange', () => { paused = document.hidden; 
 function frame(t) { if (!window.__manual) { const dt = Math.min(0.04, last ? (t - last) / 1000 : 0.016); last = t; if (!paused) { update(dt); R.render(S, cam); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__dbg = { R, S, truck, sun, cam, road, dog, girl, THREE };
-window.__game = { get route(){return route}, routeCount:routes.length, get runT(){return runT}, get bellyStats(){return {gap,hits,catches,rolls:rolls.length,models:rolls.map(r=>r.key)}}, get bellyStart(){return bellyStart}, get girlX(){return girlX}, pads, get potStats(){return {landings,splashes,bestStreak}}, POT0,POT1, get audioState() { return { muted, music: !!mBus, ctx: ac ? ac.state : 'none', style: mCur }; }, audioPeak() { if (!ac) return 0; if (!window.__an || window.__an.context !== ac) { window.__an = ac.createAnalyser(); window.__an.fftSize = 2048; outNode(1).connect(window.__an); } const a = new Float32Array(2048); window.__an.getFloatTimeDomainData(a); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return m; }, get sections() { const o = {}; for (const f of foods) { const k = inBelly(f.s) ? 'belly' : inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : inPot(f.s) ? 'hotpot' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, get st() { return st; }, get s() { return s; }, get x() { return x; }, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
+window.__game = { get mission(){return mission?{...mission,count:missionCount(),clears:missionClears}:null;}, get route(){return route}, routeCount:routes.length, get runT(){return runT}, get bellyStats(){return {gap,hits,catches,rolls:rolls.length,models:rolls.map(r=>r.key)}}, get bellyStart(){return bellyStart}, get girlX(){return girlX}, pads, get potStats(){return {landings,splashes,bestStreak}}, POT0,POT1, get audioState() { return { muted, music: !!mBus, ctx: ac ? ac.state : 'none', style: mCur }; }, audioPeak() { if (!ac) return 0; if (!window.__an || window.__an.context !== ac) { window.__an = ac.createAnalyser(); window.__an.fftSize = 2048; outNode(1).connect(window.__an); } const a = new Float32Array(2048); window.__an.getFloatTimeDomainData(a); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return m; }, get sections() { const o = {}; for (const f of foods) { const k = inBelly(f.s) ? 'belly' : inBoba(f.s) ? 'boba' : inPipe(f.s) ? 'pipe' : inSpace(f.s) ? 'space' : inPot(f.s) ? 'hotpot' : 'street'; o[k] = o[k] || [0, 0]; o[k][1] += f.v; if (!f.on) o[k][0] += f.v; } return o; }, audio, get st() { return st; }, get s() { return s; }, get x() { return x; }, get targetX(){return tx;}, get y() { return y; }, get jumps() { return jumps; }, get vy() { return vy; }, get eaten() { return eaten; }, get total() { return total; }, get gas() { return gasv; }, get obs() { return obs; }, get foods() { return foods; }, get info() { return R.info.render; }, L, LANES, start, jump, doDash, tapPush, update, steer: v => { tx = v; }, render: () => R.render(S, cam), reset };
 }
 await start();
 </script>

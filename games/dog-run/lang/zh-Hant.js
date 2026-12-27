@@ -1,4 +1,20 @@
 MGI18N.add('dog-run', 'zh-Hant', {
+  'sprint.menu': "零食短跑 · 完成 {n} 次",
+  'sprint.goal': "帶回 {food} {n}/{need}",
+  'sprint.success': "短跑挑戰完成！",
+  'sprint.failed': "短跑挑戰未完成",
+  'sprint.total': "完成 {n} 次",
+  'sprint.retry': "重試短跑",
+  'sprint.new': "下一個短跑",
+  'sprint.back': "回遊戲主選單",
+  'sprint.food.f_drum': "雞腿",
+  'sprint.food.f_sausage': "香腸",
+  'sprint.food.f_boba': "珍奶",
+  'sprint.food.f_bun': "包子",
+  'sprint.food.f_donut': "甜甜圈",
+  'sprint.food.f_onigiri': "飯糰",
+  'sprint.food.f_tanghulu': "糖葫蘆",
+
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'hud.distance': "{distance} 公尺",
   'hud.food': "🍖 {count} 個",
@@ -100,3 +116,6 @@ MGI18N.add('dog-run', 'zh-Hant', {
   'exit.earth': "掉回地球了！",
   'exit.out': "衝出來了！",
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['dog-run.zh-Hant'] = 'sprint-1';

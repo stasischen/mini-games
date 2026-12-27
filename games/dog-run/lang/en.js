@@ -1,4 +1,20 @@
 MGI18N.add('dog-run', 'en', {
+  'sprint.menu': "Snack sprint · {n} cleared",
+  'sprint.goal': "Keep {food} {n}/{need}",
+  'sprint.success': "Sprint complete!",
+  'sprint.failed': "Sprint incomplete",
+  'sprint.total': "{n} sprints cleared",
+  'sprint.retry': "Retry sprint",
+  'sprint.new': "New sprint",
+  'sprint.back': "Game menu",
+  'sprint.food.f_drum': "drumsticks",
+  'sprint.food.f_sausage': "sausages",
+  'sprint.food.f_boba': "bubble teas",
+  'sprint.food.f_bun': "buns",
+  'sprint.food.f_donut': "donuts",
+  'sprint.food.f_onigiri': "rice balls",
+  'sprint.food.f_tanghulu': "candied fruit",
+
   "loadError": "Game didn't load. Get online and refresh.",
   "hud.distance": "{distance} m",
   "hud.food": "🍖 {count}",
@@ -100,3 +116,6 @@ MGI18N.add('dog-run', 'en', {
   "exit.earth": "Back to Earth!",
   "exit.out": "Made it out!"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['dog-run.en'] = 'sprint-1';
