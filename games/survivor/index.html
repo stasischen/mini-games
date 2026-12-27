@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#221a24" />
   <title data-i18n="index.title">學期末再來拿</title>
-  <link rel="stylesheet" href="style.css?v=20261227a" />
-  <link rel="stylesheet" href="upgrade.css?v=20261227a" />
-  <link rel="stylesheet" href="maker/style.css?v=20261227a" />
+  <link rel="stylesheet" href="style.css?v=20261227b" />
+  <link rel="stylesheet" href="upgrade.css?v=20261227b" />
+  <link rel="stylesheet" href="maker/style.css?v=20261227b" />
   <link rel="manifest" href="../../manifest.webmanifest" />
   <link rel="icon" href="../../assets/site-icon-192.png" />
   <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
@@ -228,7 +228,7 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-  <script src="lang/zh-Hant.js?v=20261227a"></script>
+  <script src="lang/zh-Hant.js?v=20261227b"></script>
 <script data-mg-fallback>
 if (!MGI18N.has('survivor')) {
 // Maker saves use these original strings even in another display language.
@@ -945,20 +945,20 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
       window.addEventListener('online', () => location.reload(), {once:true});
     }
   </script>
-  <script src="startup.js?v=20261227a" onerror="showLoadError()"></script>
+  <script src="startup.js?v=20261227b" onerror="showLoadError()"></script>
   <script>
     if (!document.getElementById('loadError').open) startSurvivor([
-      'icons.js?v=20261227a',
-      'data/manifest.js?v=20261227a',
-      'data/load.js?v=20261227a',
-      'data/schema.js?v=20261227a',
-      'preview.js?v=20261227a',
-      'manifest.js?v=20261227a',
-      'game.js?v=20261227a',
+      'icons.js?v=20261227b',
+      'data/manifest.js?v=20261227b',
+      'data/load.js?v=20261227b',
+      'data/schema.js?v=20261227b',
+      'preview.js?v=20261227b',
+      'manifest.js?v=20261227b',
+      'game.js?v=20261227b',
       () => document.querySelectorAll("[data-icon]").forEach(node => SurvivorIcons.set(node, node.dataset.icon)),
-      'practice-host.js?v=20261227a',
-      'maker/manifest.js?v=20261227a',
-      'maker/load.js?v=20261227a',
+      'practice-host.js?v=20261227b',
+      'maker/manifest.js?v=20261227b',
+      'maker/load.js?v=20261227b',
     ]);
   </script>
   <script src="../../register-sw.js" defer></script>

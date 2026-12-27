@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title data-i18n="practice.title">招式練習場</title><link rel="stylesheet" href="practice.css?v=20261227a"><link rel="stylesheet" href="upgrade.css?v=20261227a"></head><body>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title data-i18n="practice.title">招式練習場</title><link rel="stylesheet" href="practice.css?v=20261227b"><link rel="stylesheet" href="upgrade.css?v=20261227b"></head><body>
 <main class="practice-shell"><section id="practiceStage"><canvas data-i18n="practice.gameCanvas" data-i18n-attr="aria-label" id="gameCanvas" tabindex="0" aria-label="免傷練習區，左半部拖曳搖桿移動"></canvas></section>
 <div class="practice-top"><button data-i18n="practice.practiceMenu" data-i18n-attr="aria-label" id="practiceMenu" aria-label=""></button><div id="practiceStats" aria-live="polite"></div><button data-i18n="practice.practicePause" data-i18n-attr="aria-label" id="practicePause" aria-label=""></button></div>
 <div data-i18n="practice.practiceTimeline" data-i18n-attr="aria-label" id="practiceTimeline" aria-label=""><div id="practiceSegments"></div><i id="practiceCursor"></i></div>
@@ -130,7 +130,7 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-  <script src="lang/zh-Hant.js?v=20261227a"></script>
+  <script src="lang/zh-Hant.js?v=20261227b"></script>
 <script data-mg-fallback>
 if (!MGI18N.has('survivor')) {
 // Maker saves use these original strings even in another display language.
@@ -846,17 +846,17 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
       window.addEventListener('online', () => location.reload(), {once:true});
     }
   </script>
-  <script src="startup.js?v=20261227a" onerror="showLoadError()"></script>
+  <script src="startup.js?v=20261227b" onerror="showLoadError()"></script>
   <script>
     if (!document.getElementById('loadError').open) startSurvivor([
-      'icons.js?v=20261227a',
-      'data/manifest.js?v=20261227a',
-      'data/load.js?v=20261227a',
-      'data/schema.js?v=20261227a',
-      'practice-rules.js?v=20261227a',
-      'manifest.js?v=20261227a',
-      'game.js?v=20261227a',
-      'practice-engine.js?v=20261227a',
+      'icons.js?v=20261227b',
+      'data/manifest.js?v=20261227b',
+      'data/load.js?v=20261227b',
+      'data/schema.js?v=20261227b',
+      'practice-rules.js?v=20261227b',
+      'manifest.js?v=20261227b',
+      'game.js?v=20261227b',
+      'practice-engine.js?v=20261227b',
     ]);
   </script>
 </body></html>
