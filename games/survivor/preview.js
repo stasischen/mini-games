@@ -123,7 +123,7 @@ if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('su
     const remembered=debugMemory[JSON.stringify(spec)]||{};
     frame._debugOptions=remembered.options || debugOptions;frame._debugBefore=remembered.before || debugBefore;
     frame._previewPayload = JSON.parse(JSON.stringify({data,spec}));
-    frame.src = new URL('preview.html?v=20261228e', SurvivorPreview.base).href + (MGI18N.lang === 'qps' ? '&lang=qps' : '');
+    frame.src = new URL('preview.html?v=20261228f', SurvivorPreview.base).href + (MGI18N.lang === 'qps' ? '&lang=qps' : '');
     host.appendChild(title); host.appendChild(frame); host.appendChild(caption);
     active = {host,data,spec,frame};
     if (typeof IntersectionObserver !== 'undefined') {

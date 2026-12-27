@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#221a24" />
   <title data-i18n="index.title">學期末再來拿</title>
-  <link rel="stylesheet" href="style.css?v=20261228e" />
-  <link rel="stylesheet" href="upgrade.css?v=20261228e" />
-  <link rel="stylesheet" href="maker/style.css?v=20261228e" />
+  <link rel="stylesheet" href="style.css?v=20261228f" />
+  <link rel="stylesheet" href="upgrade.css?v=20261228f" />
+  <link rel="stylesheet" href="maker/style.css?v=20261228f" />
   <link rel="manifest" href="../../manifest.webmanifest" />
   <link rel="icon" href="../../assets/site-icon-192.png" />
   <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta data-i18n="appTitle" data-i18n-attr="content" name="apple-mobile-web-app-title" content="巷口電動間" />
-<script defer src="../../score-client.js?v=20261228e"></script>
+<script defer src="../../score-client.js?v=20261228f"></script>
 </head>
 <body>
   <main class="game-shell">
@@ -228,7 +228,7 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-  <script src="lang/zh-Hant.js?v=20261228e"></script>
+  <script src="lang/zh-Hant.js?v=20261228f"></script>
 <script data-mg-fallback>
 if (!MGI18N.has('survivor') || MGI18N.boardLabels !== 'survivor') {
 // Maker saves use these original strings even in another display language.
@@ -951,20 +951,20 @@ MGI18N.boardLabels = 'survivor';
       window.addEventListener('online', () => location.reload(), {once:true});
     }
   </script>
-  <script src="startup.js?v=20261228e" onerror="showLoadError()"></script>
+  <script src="startup.js?v=20261228f" onerror="showLoadError()"></script>
   <script>
     if (!document.getElementById('loadError').open) startSurvivor([
-      'icons.js?v=20261228e',
-      'data/manifest.js?v=20261228e',
-      'data/load.js?v=20261228e',
-      'data/schema.js?v=20261228e',
-      'preview.js?v=20261228e',
-      'manifest.js?v=20261228e',
-      'game.js?v=20261228e',
+      'icons.js?v=20261228f',
+      'data/manifest.js?v=20261228f',
+      'data/load.js?v=20261228f',
+      'data/schema.js?v=20261228f',
+      'preview.js?v=20261228f',
+      'manifest.js?v=20261228f',
+      'game.js?v=20261228f',
       () => document.querySelectorAll("[data-icon]").forEach(node => SurvivorIcons.set(node, node.dataset.icon)),
-      'practice-host.js?v=20261228e',
-      'maker/manifest.js?v=20261228e',
-      'maker/load.js?v=20261228e',
+      'practice-host.js?v=20261228f',
+      'maker/manifest.js?v=20261228f',
+      'maker/load.js?v=20261228f',
     ]);
   </script>
   <script src="../../register-sw.js" defer></script>
