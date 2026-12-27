@@ -270,6 +270,18 @@ MGI18N.add('pigeon-street', 'zh-Hant', {
   "canvasLabel": "鴿子佔領騎樓遊戲畫面",
   "portal": "回電動間",
   "loading": "鴿子正在集合",
+  "trial.title": "惡作劇任務",
+  "trial.variety": "不同惡作劇 {n}/{goal} 種",
+  "trial.combo": "最大連擊 {n}/{goal}",
+  "trial.score": "投訴 {n}/{goal} 件",
+  "trial.clear": "任務成功！",
+  "trial.fail": "任務未完成",
+  "trial.clears": "完成 {n} 次",
+  "trial.new": "新任務",
+  "trial.retry": "重試",
+  "trial.loading": "遊戲尚未載入完成，請上網重整。",
   "complaints": "投訴{count}件"
 });
 MGI18N.boardLabels = 'pigeon-street';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['pigeon-street.zh-Hant'] = 'prank-1';

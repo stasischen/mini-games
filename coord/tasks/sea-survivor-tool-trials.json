@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "sea-survivor-tool-trials",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Rotating pest survival equipment trials",
+  "state": "doing",
+  "branch": "codex/sea-survivor-tool-trials",
+  "pr": null,
+  "brief": "coord/tasks/specs/sea-survivor-tool-trials.md",
+  "next": "Implement rotating rooms and equipment pairs, verify mobile and desktop.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:27:05.475159+00:00",
+  "updatedBy": "codex"
+}

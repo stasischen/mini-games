@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-sea-survivor",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: It Flies!",
+  "state": "doing",
+  "branch": "claude/i18n-en-sea-survivor",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-sea-survivor.md",
+  "next": "Local commit ready. Lead session: bump shared version, open PR, send Dot review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:20:24.380537+00:00",
+  "updatedBy": "claude"
+}

@@ -375,6 +375,17 @@ MGI18N.add('sea-survivor', 'zh-Hant', {
   "calendar": "23",
   "bonus": "+500",
   "warning": "!",
+  "trial.title": "限定武器挑戰",
+  "trial.goal": "擊退 {n}/{goal} 隻",
+  "trial.time": "存活到倒數結束",
+  "trial.loadout": "限定 {a}＋{b}",
+  "trial.clear": "挑戰成功！",
+  "trial.fail": "挑戰未達標",
+  "trial.clears": "通關 {n} 次",
+  "trial.new": "下一個挑戰",
+  "trial.retry": "再試一次",
   "step.snack": "{snack}！"
 });
 MGI18N.boardLabels = 'sea-survivor';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['sea-survivor.zh-Hant'] = 'equipment-1';

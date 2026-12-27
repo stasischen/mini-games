@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 // Start the fixed clock only once the asynchronous 3D loader has finished.
 export async function setup(page) {
   // Audio scheduling uses a separate real-time clock and consumes random numbers.
@@ -25,7 +27,8 @@ export async function ready(page) {
   );
   await page.evaluate(() => advance(1));
 }
-export async function play(page, shot) {
+let originalSave;
+export async function play(page, shot, {before}) {
   const key = (k) => page.keyboard.press(k);
   const step = (n) =>
     page.evaluate((n) => {
@@ -73,4 +76,9 @@ export async function play(page, shot) {
   const loss = await race(false);
   if (loss !== 'D') throw Error(loss);
   await shot('loss');
+  const save = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('gtruck_'))));
+  assert(save.gtruck_best && save.gtruck_rank);
+  if (before) originalSave = save;
+  else assert.deepEqual(save, originalSave);
+  console.log('Garbage truck saved time, rank and settings:', Object.keys(save));
 }
