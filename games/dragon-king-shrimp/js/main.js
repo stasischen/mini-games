@@ -15,16 +15,27 @@
   }
   // mg-recovery end
   if (!globalThis.MGI18N?.has('dragon-king-shrimp') || !MGI18N.has('score')) {
+    window.practicePending=true;
     window.gameReady = (window.gameReady || import('./legacy.js').catch(mgLoadFailed)).then(start);
     return;
   }
-  if (MGI18N.boardLabels !== 'dragon-king-shrimp') {
-    import('../lang/zh-Hant.js?v=20261227c').then(() => {
-      if (MGI18N.boardLabels !== 'dragon-king-shrimp') return mgLoadFailed();
+  if (MGI18N.boardLabels !== 'dragon-king-shrimp' || MGI18N.contentVersions?.['dragon-king-shrimp.zh-Hant'] !== 'practice-1') {
+    window.practicePending=true;
+    import('../lang/zh-Hant.js?v=20261228u').then(() => {
+      if (MGI18N.boardLabels !== 'dragon-king-shrimp' || MGI18N.contentVersions?.['dragon-king-shrimp.zh-Hant'] !== 'practice-1') return mgLoadFailed();
       start();
     }, mgLoadFailed);
     return;
   }
+  if (MGI18N.lang === 'en' && MGI18N.contentVersions?.['dragon-king-shrimp.en'] !== 'practice-1') {
+    window.practicePending=true;
+    import('../lang/en.js?v=20261228u').then(() => {
+      if (MGI18N.contentVersions?.['dragon-king-shrimp.en'] !== 'practice-1') return mgLoadFailed();
+      start();
+    }, mgLoadFailed);
+    return;
+  }
+  window.practicePending=false;
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
   const store = { get(k, d) { try { const v = localStorage.getItem('dk-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('dk-' + k, JSON.stringify(v)); } catch (e) {} } };
   const opt = (G.opt = { calm: !!store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), level: store.get('level', 'normal'), sound: store.get('sound', true) !== false, q: store.get('q', -1), tier: 1 }); if (!G.LEVELS[opt.level]) opt.level = 'normal';
@@ -65,16 +76,47 @@
   // ── 流程
   function put(stage, extra = 0) { later.length = 0; sim = G.sim = new G.Sim(opt.level, stage, rnd, extra); view.reset(); view.setStage(stage); hud.hush(); hud.ck = ''; drop(); slow = 0; ts = 1; endT = 0; quiet = 0; talkT = 3; folkT = 5; for (const e of sim.take()) if (e.type !== 'stage') view.on(e, sim); }
   // 只有選單開的新局能上榜。續關和 G.api.begin 試玩都會取消資格。
-  let rankedStage = 0;
+  let rankedStage = 0, practiceStage=1, practiceSpec=null;
+  const practiceRecords=()=>store.get('practice-ledger',{})||{};
+  const practiceKey=m=>m.level+'-'+m.stage;
+  const practiceGoal=m=>MGI18N.t('practice.goal',{goal:m.limit,metric:MGI18N.t(m.metric==='snap'?'breaks':'hits')});
+  function practiceSelect(advance=false) {
+    if(advance)practiceStage=practiceStage%3+1;
+    practiceSpec={stage:practiceStage,level:opt.level,metric:practiceStage===1?'snap':'hit',limit:practiceStage===1?1:3};
+    const b=practiceRecords()[practiceKey(practiceSpec)];
+    state='practice';show('title',false);show('menu',true);show('opts',false);show('m2',true);
+    $('mh').textContent=G.STAGE_NAME[practiceStage];
+    $('mp').textContent=practiceGoal(practiceSpec)+(b?.time?'\n'+MGI18N.t('practice.best',{time:b.time.toFixed(1)}):'');
+    $('m1').textContent=MGI18N.t('practice.start');
+    $('m2').textContent=MGI18N.t('practice.next');
+  }
+  function startPractice(m=practiceSpec){if(m)begin(m.stage,false,m);}
+  function practiceResult(cleared) {
+    const m=run.practice,n=run[m.metric],success=cleared&&n<=m.limit,records=practiceRecords(),key=practiceKey(m);
+    if(success){
+      const b=records[key]||{},time=Math.round(run.time*10)/10;
+      records[key]={...b,time:b.time?Math.min(b.time,time):time,clears:(b.clears||0)+1};store.set('practice-ledger',records);
+    }
+    state='result';drop();hud.hush();show('pause',false);show('menu',false);show('result',true);
+    $('rl').textContent=G.STAGE_NAME[m.stage];
+    $('rg').textContent=MGI18N.t(success?'practice.success':'practice.failed');
+    $('rp').textContent=practiceGoal(m);
+    $('rd').innerHTML='';
+    for(const [label,value] of [[MGI18N.t('elapsed'),clock(run.time,false)],[MGI18N.t(m.metric==='snap'?'breaks':'hits'),String(n)+' / '+m.limit],[MGI18N.t('practice.completed'),String(records[key]?.clears||0)]]){
+      const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;$('rd').append(dt,dd);
+    }
+    $('r1').textContent=MGI18N.t('practice.retry');
+    au.play('ding',.7);
+  }
   function startRun() { begin(); if (!globalThis.G_RIG) rankedStage = 1; }
-  function begin(stage = 1, retry) { rankedStage = 0; if (!retry) { run = { snap: 0, hit: 0, sweet: 0, shrimp: 0, time: 0, tries: 0, fail: 0 }; hud.seen = {}; } const help = opt.level !== 'hard' && run.fail >= 2 ? Math.min(3, run.fail - 1) : 0; put(stage, help); state = 'play'; last = 0; for (const k of ['title', 'menu', 'result']) show(k, false); show('pause', true); intro(stage); if (help) hud.tell('help', 4); }
-  function intro(n) { hud.banner(MGI18N.t('stage', { n, value: G.STAGE_NAME[n] }), G.STAGE_GOAL[n], n === 1 ? 2.2 : 2.4); if (n === 1) after(0.5, () => say('boss', 'start', true)); }
-  function toTitle() { put(1); state = 'title'; last = 0; for (const k of ['menu', 'result', 'pause']) show(k, false); show('title', true); }
-  function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = MGI18N.t('tea'); $('mp').textContent = ''; $('m1').textContent = MGI18N.t('resume'); show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
-  function resume() { show('menu', false); au.pause(false); if (state === 'pause') { state = 'play'; last = 0; } else if (state === 'over') begin(sim.stage, true); }
+  function begin(stage = 1, retry, practice=null) { rankedStage = 0; if (!retry) { run = { practice, snap: 0, hit: 0, sweet: 0, shrimp: 0, time: 0, tries: 0, fail: 0 }; hud.seen = {}; } const help = opt.level !== 'hard' && run.fail >= 2 ? Math.min(3, run.fail - 1) : 0; put(stage, help); state = 'play'; last = 0; for (const k of ['title', 'menu', 'result']) show(k, false); show('pause', true); intro(stage); if (help) hud.tell('help', 4); }
+  function intro(n) { hud.banner(MGI18N.t('stage', { n, value: G.STAGE_NAME[n] }), run?.practice ? practiceGoal(run.practice) : G.STAGE_GOAL[n], n === 1 ? 2.2 : 2.4); if (n === 1) after(0.5, () => say('boss', 'start', true)); }
+  function toTitle() { put(1); state = 'title'; last = 0; for (const k of ['menu', 'result', 'pause']) show(k, false); show('title', true); if($('practice')){show('practice',true);$('practice').textContent=MGI18N.t('practice.menu',{n:Object.values(practiceRecords()).reduce((sum,b)=>sum+(b.clears||0),0)});} }
+  function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = MGI18N.t('tea'); $('mp').textContent = ''; $('m1').textContent = MGI18N.t('resume'); $('m2').textContent=MGI18N.t(run?.practice?'practice.retry':'restart'); show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
+  function resume() { if(state==='practice')return startPractice(); show('menu', false); au.pause(false); if (state === 'pause') { state = 'play'; last = 0; } else if (state === 'over') begin(sim.stage, true); }
   const bank = () => { for (const k of ['snap', 'hit', 'sweet', 'shrimp']) run[k] += sim.stat[k]; run.time += sim.time; };
   function lose() {
-    bank(); run.fail = run.fs === sim.stage ? run.fail + 1 : 1; run.fs = sim.stage; run.tries++; state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const w = why, T = { charge: MGI18N.t('tip.release'), slack: MGI18N.t('tip.hold'), wrong: MGI18N.t('tip.pull'), one: MGI18N.t('tip.dodge'), two: MGI18N.t('tip.dodge'), low: MGI18N.t('tip.jump'), bite: MGI18N.t('tip.lean'), wave: MGI18N.t('tip.splash') }[w] || MGI18N.t('retry');
+    bank(); if(run.practice)return practiceResult(false); run.fail = run.fs === sim.stage ? run.fail + 1 : 1; run.fs = sim.stage; run.tries++; state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const w = why, T = { charge: MGI18N.t('tip.release'), slack: MGI18N.t('tip.hold'), wrong: MGI18N.t('tip.pull'), one: MGI18N.t('tip.dodge'), two: MGI18N.t('tip.dodge'), low: MGI18N.t('tip.jump'), bite: MGI18N.t('tip.lean'), wave: MGI18N.t('tip.splash') }[w] || MGI18N.t('retry');
     $('mp').textContent = T; showTime('mp', Math.round(run.time * 100), MGI18N.t('board.rule')); $('m1').textContent = MGI18N.t('continue', { stage: sim.stage }); show('m2', sim.stage > 1);
   }
   const clock = (s, record) => MGI18N.t(record ? 'time.record' : 'time', { minutes: Math.floor(s / 60), seconds: String(Math.floor(s % 60)).padStart(2, '0') });
@@ -86,6 +128,8 @@
     $(id).append(row);
   }
   function result() {
+    if(run.practice)return practiceResult(true);
+    $('r1').textContent=MGI18N.t('again');
     state = 'result'; hud.hush(); show('pause', false); show('result', true); const n = run.snap + run.hit, g = G.GRADES[run.tries === 0 ? (n <= 1 ? 0 : 1) : run.tries <= 2 ? 2 : 3], k = 'best-' + opt.level, b = store.get(k, 0), rec = !run.tries && (!b || run.time < b); if (rec) store.set(k, Math.round(run.time * 10) / 10);
     $('rl').textContent = G.LEVELS[opt.level].name; $('rg').textContent = g.n; $('rp').textContent = g.p; const L = [[MGI18N.t('elapsed'), clock(run.time, rec && b)], [MGI18N.t('breaks'), MGI18N.t('lines', { count: run.snap })], [MGI18N.t('hits'), MGI18N.t('times', { count: run.hit })], [MGI18N.t('sweet'), MGI18N.t('times', { count: run.sweet })], [MGI18N.t('caught'), MGI18N.t('shrimp', { count: run.shrimp })]]; if (run.tries) L.push([MGI18N.t('tries'), MGI18N.t('times', { count: run.tries })]);
     $('rd').innerHTML = L.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('') + `<dt class="sum">${MGI18N.t("total", { amount: 300 + n * 50 })}</dt><dd class="sum">${MGI18N.t("payer")}</dd>`; au.play('ding', 0.7);
@@ -99,14 +143,16 @@
     if (!reason) try { window.GameCabinet?.submit('dragon-king-shrimp', score, { board: 'best' }); } catch {}
   }
   const press = (id, f) => { $(id).onclick = () => { au.unlock(); au.play('click', 0.7); f(); }; };
-  press('start', startRun); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); startRun(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', startRun); press('r2', toTitle);
+  press('start', startRun); if($('practice'))press('practice',()=>practiceSelect()); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); if(state==='practice')practiceSelect(true);else if(run?.practice)startPractice(run.practice);else startRun(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', ()=>run?.practice?startPractice(run.practice):startRun()); press('r2', toTitle);
   for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => { if (au && state !== 'pause') au.unlock(); }, { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (state === 'play') pause(); else au && au.pause(true); } else if (state !== 'pause') { au && au.pause(false); last = 0; } });
 
   // ── 規則發生的事 → 聲音、台詞、大字、停頓
   let why = ''; const hold = (sec, to) => { slow = sec; slowTo = to; };
   function on(e) {
-    view.on(e, sim); const P = (k, v, x) => au.play(k, v, x), pow = (k, y = 0.4, size = 66, col, x = 0.5) => hud.pop(line(G.POW[k], 'p' + k), view.w * x, view.h * y, size, col), t = e.type, side = (d) => 0.5 + d * (view.port ? 0.24 : 0.13);
+    if(run?.practice && state==='result')return;
+    view.on(e, sim);
+    if(run?.practice && e.type==='stage' && e.n>run.practice.stage){bank();practiceResult(true);return;} const P = (k, v, x) => au.play(k, v, x), pow = (k, y = 0.4, size = 66, col, x = 0.5) => hud.pop(line(G.POW[k], 'p' + k), view.w * x, view.h * y, size, col), t = e.type, side = (d) => 0.5 + d * (view.port ? 0.24 : 0.13);
     // 每局第二關開頭都有教學障礙。兩次換關都要完成該關的上甩次數。
     if (t === 'stage') {
       rankedStage = e.n === rankedStage + 1 && sim.stat.lifts === (e.n === 2 ? 3 : 2) ? e.n : 0;
@@ -142,7 +188,7 @@
     if (m === 'swim' || m === 'ski') { if ((talkT -= dt) <= 0) { talkT = 5 + rnd() * 2.5; say('dragon', s === 1 ? 'swim' : 'ski'); } if ((folkT -= dt) <= 0) { folkT = 9 + rnd() * 5; say('folk', s === 1 ? 'swim' : 'ski'); } }
     if (sim.T > 0.78 && g.touch && !sim.over && (buzzT -= dt) <= 0) { buzzT = 0.11; buzz(16); }
   }
-  function mix() { const ti = state === 'title', m = sim.mode, n = sim.stage, P = state === 'play', hot = ['wind', 'charge', 'tired', 'grab', 'dizzy', 'haul', 'strike'].includes(m); return { music: ti ? 'title' : m === 'over' || state === 'over' ? 'none' : m === 'win' || m === 'end' ? 'win' : m === 'burst' ? 'none' : 's' + n, drive: ti ? 0 : hot ? 0.8 : n === 1 ? 0.2 + sim.round * 0.15 : 0.3 + sim.round * 0.12, T: P && !['cast', 'sink', 'snap', 'over', 'burst', 'win', 'end', 'rise', 'tied'].includes(m) ? sim.T : 0, reel: !P ? 0 : m === 'charge' && !g.touch ? 1 : (m === 'swim' && sim.good > 0 && g.touch) || (m === 'ski' && g.touch) ? 0.32 : m === 'haul' && g.touch ? 0.5 : 0, water: n === 2 ? 0.7 : 0.3, rain: n === 3 && m !== 'end' ? 0.3 : m === 'burst' ? 0.2 : 0, sizzle: m === 'end' ? 0.45 : 0, muffle: m === 'charge' && P && g.touch && sim.T > 0.7 }; }
+  function mix() { const ti = state === 'title' || state === 'practice', m = sim.mode, n = sim.stage, P = state === 'play', hot = ['wind', 'charge', 'tired', 'grab', 'dizzy', 'haul', 'strike'].includes(m); return { music: ti ? 'title' : m === 'over' || state === 'over' ? 'none' : m === 'win' || m === 'end' ? 'win' : m === 'burst' ? 'none' : 's' + n, drive: ti ? 0 : hot ? 0.8 : n === 1 ? 0.2 + sim.round * 0.15 : 0.3 + sim.round * 0.12, T: P && !['cast', 'sink', 'snap', 'over', 'burst', 'win', 'end', 'rise', 'tied'].includes(m) ? sim.T : 0, reel: !P ? 0 : m === 'charge' && !g.touch ? 1 : (m === 'swim' && sim.good > 0 && g.touch) || (m === 'ski' && g.touch) ? 0.32 : m === 'haul' && g.touch ? 0.5 : 0, water: n === 2 ? 0.7 : 0.3, rain: n === 3 && m !== 'end' ? 0.3 : m === 'burst' ? 0.2 : 0, sizzle: m === 'end' ? 0.45 : 0, muffle: m === 'charge' && P && g.touch && sim.T > 0.7 }; }
 
   function frame(now) {
     requestAnimationFrame(frame); if (!last) last = now - 16; const raw = now - last; let dt = clamp(raw / 1000, 0.001, 0.05); last = now; if (state === 'pause' || state === 'over') { if (stale) { stale = false; view.frame(0.001, sim, false); hud.draw(0, { sim, gest: g, level: opt.level, play: false }); } if (state === 'pause') return; }
@@ -151,7 +197,7 @@
     slow = Math.max(0, slow - dt); ts += ((slow > 0 ? slowTo : 1) - ts) * Math.min(1, dt * 26); const gdt = dt * ts;
     if (state === 'play') { const n = Math.max(1, Math.ceil(gdt * 120)); for (let i = 0; i < n; i++) { sim.touch = g.touch; sim.want = g.lean; sim.drag = g.drag; sim.step(gdt / n); } for (const e of sim.take()) on(e); chat(dt); if (endT > 0 && (endT -= dt) <= 0) sim.over ? lose() : result(); }
     else if (state !== 'over') sim.t += gdt;
-    view.frame(gdt, sim, state === 'title'); hud.draw(dt, { sim, gest: g, level: opt.level, play: state === 'play' && !['over', 'win', 'end', 'burst'].includes(sim.mode) }); au.update(mix());
+    view.frame(gdt, sim, state === 'title' || state === 'practice'); hud.draw(dt, { sim, gest: g, level: opt.level, play: state === 'play' && !['over', 'win', 'end', 'burst'].includes(sim.mode) }); au.update(mix());
   }
   function inset() { const s = getComputedStyle(document.documentElement), f = (k) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;visibility:hidden;height:var(${k})`; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).height) || 0; d.remove(); return v; }; return s ? [f('--st'), f('--sr'), f('--sb'), f('--sl')] : [0, 0, 0, 0]; }
   function fit(force) { const w = document.documentElement.clientWidth || innerWidth, h = document.documentElement.clientHeight || innerHeight; if (view && (force === true || w !== view.w || h !== view.h)) { view.size(w, h); hud.size(w, h, globalThis.devicePixelRatio || 1, inset()); g.size(w, h); drop(); stale = true; } }
@@ -197,6 +243,6 @@
     applyInsets();
     window.addEventListener('cabinetinsets', applyInsets);
   }
-  G.api = { begin, get state() { return state; }, get sim() { return sim; }, get run() { return run; } };
+  G.api = { practice: true, begin, get state() { return state; }, get sim() { return sim; }, get run() { return run; } };
   boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('error.boot', { detail: String((e && e.message) || e).slice(0, 140) }); if (globalThis.console) console.error(e); });
 })();

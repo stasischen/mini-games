@@ -1,4 +1,14 @@
 MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
+  'practice.menu': "單關練技 · 完成 {n} 次",
+  'practice.goal': "完成此關，{metric}不超過 {goal} 次",
+  'practice.best': "最佳時間 {time} 秒",
+  'practice.start': "開始練技",
+  'practice.next': "下一關練技",
+  'practice.success': "練技完成！",
+  'practice.failed': "練技未完成",
+  'practice.completed': "累計完成",
+  'practice.retry': "重試本關",
+
   "board.value": "本局用時 {time} 秒",
   "board.rule": "普通連過三關才上榜",
   "board.range": "成績超出範圍，不上榜",
@@ -135,3 +145,6 @@ MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
   'GRADES': [{ n: '釣蝦傳說', p: '老闆把你的照片掛在櫃台' }, { n: '龍王認證', p: '牠說下次讓你先甩' }, { n: '釣蝦場常客', p: '老闆記得你要喝冰的' }, { n: '線行最愛的人', p: '有釣到就好，線再買就有' }],
 });
 MGI18N.boardLabels = 'dragon-king-shrimp';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['dragon-king-shrimp.zh-Hant'] = 'practice-1';

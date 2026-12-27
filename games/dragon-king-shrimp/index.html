@@ -126,10 +126,20 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227c"></script>
+<script src="lang/zh-Hant.js?v=20261228u"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('dragon-king-shrimp') || MGI18N.boardLabels !== 'dragon-king-shrimp') {
+if (!MGI18N.has('dragon-king-shrimp') || MGI18N.boardLabels !== 'dragon-king-shrimp' || MGI18N.contentVersions?.["dragon-king-shrimp.zh-Hant"] !== "practice-1") {
 MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
+  'practice.menu': "單關練技 · 完成 {n} 次",
+  'practice.goal': "完成此關，{metric}不超過 {goal} 次",
+  'practice.best': "最佳時間 {time} 秒",
+  'practice.start': "開始練技",
+  'practice.next': "下一關練技",
+  'practice.success': "練技完成！",
+  'practice.failed': "練技未完成",
+  'practice.completed': "累計完成",
+  'practice.retry': "重試本關",
+
   "board.value": "本局用時 {time} 秒",
   "board.rule": "普通連過三關才上榜",
   "board.range": "成績超出範圍，不上榜",
@@ -266,6 +276,9 @@ MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
   'GRADES': [{ n: '釣蝦傳說', p: '老闆把你的照片掛在櫃台' }, { n: '龍王認證', p: '牠說下次讓你先甩' }, { n: '釣蝦場常客', p: '老闆記得你要喝冰的' }, { n: '線行最愛的人', p: '有釣到就好，線再買就有' }],
 });
 MGI18N.boardLabels = 'dragon-king-shrimp';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['dragon-king-shrimp.zh-Hant'] = 'practice-1';
 }
 </script>
 <title data-i18n="title">釣蝦場釣到龍王</title>
@@ -288,6 +301,7 @@ MGI18N.boardLabels = 'dragon-king-shrimp';
   <div class="panel">
     <div class="seg" id="lv" role="group" data-i18n="difficulty" data-i18n-attr="aria-label"></div>
     <button class="go" id="start" data-i18n="start"></button>
+    <button class="btn" id="practice" hidden></button>
     <div class="foot"><a class="portal" href="../../" data-i18n="portal"></a><label class="tog"><b data-i18n="calm"></b><input type="checkbox" class="calm"></label></div>
   </div>
 </div>
@@ -305,6 +319,7 @@ MGI18N.boardLabels = 'dragon-king-shrimp';
 <div id="err" hidden></div>
 <script>MGI18N.dragonSpeechSource = MGI18N.get('SAY')</script>
 <script>MGI18N.load(['en'])</script>
+<script>if (MGI18N.lang === 'en' && MGI18N.contentVersions?.['dragon-king-shrimp.en'] !== 'practice-1') document.write('<script src="lang/en.js?v=20261228u"><\/script>');</script>
 <script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
 <script src="../../lang/switch.js"></script>
@@ -339,13 +354,13 @@ function showLoadError() {
 <script src="js/audio.js"></script>
 <script src="js/words.js?v=20261226a"></script>
 <script src="js/hud.js?v=20261226a"></script>
-<script src="js/main.js?v=20261228a"></script>
+<script src="js/main.js?v=20261228u"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.
 (function next() {
   const source = document.getElementById('gameScripts').content.querySelector('script');
-  if (!source) { return; }
+  if (!source) { if (!window.G?.api?.practice&&!window.mgLoadBlocked&&!window.practicePending) showLoadError(); return; }
   const script = document.createElement('script');
   script.src = source.getAttribute('src');
   script.onload = next;
