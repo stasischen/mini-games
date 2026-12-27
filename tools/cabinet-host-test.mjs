@@ -344,26 +344,319 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
   const dir = 'games/' + slug;
   for (const file of [dir,'assets','i18n.js','score-client.js','register-sw.js','lang/score'])
     cpSync(file, join(current,file), {recursive:true});
-  const game = canvasGames[slug];
-  if (game) scenes = canvasScenes(slug, scenes, [base, current]);
-  else for (const root of [base,current]) instrument(root, slug);
+  const dom = domGames[slug];
+  const canvas = canvasGames[slug];
+  const test = appCases[slug];
+  if (canvas) scenes = canvasScenes(slug, scenes, [base, current]);
+  else if (!dom) for (const root of [base,current]) instrument(root, slug);
+  if (slug === 'survivor') {
+    // http.server uses file times for Last-Modified. Give shared iframe resources
+    // the same cache age in the temporary copy as in the extracted baseline.
+    const {readdirSync, statSync, utimesSync, existsSync} = await import('node:fs');
+    for (const file of readdirSync(current, {recursive:true})) {
+      const original = join(base,file);
+      if (!existsSync(original) || !statSync(original).isFile()) continue;
+      const {mtime} = statSync(original);
+      utimesSync(join(current,file), mtime, mtime);
+    }
+  }
+  const folder = process.env.CABINET_SHOTS || out;
+  const web = join(folder, 'web');
+  mkdirSync(web, {recursive:true});
   const urls = [(await serve(base))+dir+'/', (await serve(current))+dir+'/'];
-  const browser = await chromium.launch({args:['--mute-audio','--no-proxy-server',
-    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+  const args = ['--mute-audio','--no-proxy-server',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
+  // Match survivor's layout suite for stable antialiasing on its rotated HUD.
+  if (slug === 'survivor') args.push('--disable-gpu');
+  const browser = await chromium.launch({args});
   try {
     for (const [width,height] of [[390,844],[844,390]]) {
-      await compareWeb(browser, urls, {viewport:{width,height},fixed}, scenes, out);
+      const options = {viewport:{width,height},fixed};
+      if (dom) await compareDom(browser, urls, options, scenes, dom, web);
+      else await compareWeb(browser, urls, options, scenes, web);
     }
-    const test = appCases[slug];
-    if (!game && !test) return;
-    const folder = process.env.CABINET_SHOTS || out;
-    mkdirSync(folder,{recursive:true});
-    const options = {viewport:{width:320,height:640},deviceScaleFactor:3,fixed};
+    if (!dom && !canvas && !test) return;
+    const viewport = dom ? {width:390,height:844} : {width:320,height:640};
+    const options = {viewport,deviceScaleFactor:3,fixed};
     for (const label of ['回大廳','Lobby']) {
-      if (game) await checkCanvasApp(open, browser, urls[1], options, scenes, label, folder);
+      if (dom) await checkDomApp(browser, urls[1], options, scenes, dom, label, folder);
+      else if (canvas) await checkCanvasApp(open, browser, urls[1], options, scenes, label, folder);
       else await checkApp(browser, urls[1], options, scenes, label, folder, test);
     }
   } finally {
     await browser.close();
+  }
+}
+
+// These games draw their scenery on canvas and use HTML navigation.
+const domGames = {
+  'xiaxia-live': {home:'#scr .row .lobby, #scr a', start:'#scr .row button', pause:'#pause', quit:'#scr .row button:last-child', back:'#scr .menu', result:'win'},
+  'survivor': {home:'.cabinet-lobby, .topbar .back', start:'#startButton', pause:'#pauseButton', quit:'.cabinet-menu', back:'.cabinet-menu', play:'play', result:'over'},
+  'dinosaur-judge': {home:'#portal', play:'debate', result:'final'},
+  'dragon-king-shrimp': {home:'#title .portal', start:'#start', pause:'#pause', quit:'#m3', back:'#r2', result:'win'},
+  'giant-cat': {home:'#title .portal', start:'#start', pause:'#pause', quit:'#m3', back:'#r2', result:'win', introFrames:80},
+};
+
+function observeDom() {
+  const actions = [];
+  const mode = () => window.__g?.mode ?? window.G?.api?.on?.() ?? window.G?.api?.state ?? window.Survivor?.engine.state.state.mode;
+  for (const type of ['click', 'change', 'keydown']) {
+    document.addEventListener(type, event => {
+      const target = event.target.closest?.('button,a,input,select,summary,canvas') || event.target;
+      const id = target.id || target.textContent?.slice(0, 30);
+      queueMicrotask(() => actions.push([type, id, event.key, mode(), {...localStorage}]));
+    }, true);
+  }
+  window.snapshot = () => ({
+    mode: mode(), actions, scores, storage: {...localStorage},
+    buttons: [...document.querySelectorAll('button,a,input,select,summary')]
+      .filter(el => el.getClientRects().length)
+      .map(el => [el.id, el.textContent, el.getAttribute('aria-label'), el.disabled,
+        el.checked, el.value, el.getAttribute('href'), el.getBoundingClientRect().toJSON()]),
+    canvasButtons: window.__g?.hud?.b?.map(({fn, ...button}) => button)
+  });
+}
+
+async function tapDom(page, selector) {
+  const point = await page.locator(selector).evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    if (!el.contains(document.elementFromPoint(x, y))) throw Error('Covered: ' + el.outerHTML.slice(0,120));
+    return {x,y};
+  });
+  await page.mouse.click(point.x, point.y);
+}
+
+async function compareDom(browser, urls, options, scenes, game, out) {
+  const expected = [], width = options.viewport.width;
+  let baseline;
+  for (const [i,url] of urls.entries()) {
+    const {page, requests, errors} = await open(browser, url, options, scenes);
+    await page.evaluate(observeDom);
+    const snapshots = [];
+    async function shot(name) {
+      const path = join(out, [width, i ? 'after' : 'before', name].join('-') + '.png');
+      const png = await page.screenshot({path});
+      if (!i) expected.push(png);
+      else assert(png.equals(expected[snapshots.length]), name + ' pixels differ at ' + width);
+      snapshots.push([name, await page.evaluate(() => snapshot())]);
+    }
+    await shot('title');
+    // Both pages take exactly the same path, including save writes.
+    await scenes.play(page, shot, {before:true});
+    for (const name of ['title', game.play || 'tutorial', game.result, ...(game.pause ? ['pause'] : [])])
+      assert(snapshots.some(([key]) => key === name), name);
+    if (game.start === '#startButton') {
+      // Close the practice frame before navigating the outer page.
+      await page.evaluate(() => {
+        SurvivorPractice.close();
+        document.getElementById('makerClose').click();
+        document.getElementById('closeSettingsButton').click();
+      });
+      await tapDom(page, game.start);
+      await page.evaluate(() => advance(2));
+      await shot('restart');
+    } else {
+      await page.reload({waitUntil:'networkidle'});
+      await page.evaluate(() => advance(42));
+      await scenes.ready(page);
+    }
+    const root = new URL('/',url).href;
+    await page.route(root, route => route.fulfill({body:'<title>Home</title>',contentType:'text/html'}));
+    await Promise.all([page.waitForURL(root), tapDom(page, game.home)]);
+    assert.deepEqual(errors, []);
+    writeFileSync(join(out, width + (i ? '-after' : '-before') + '-requests.json'), JSON.stringify(requests));
+    const report = {snapshots, requests:requests.sort(), home:await page.evaluate(() => ({...localStorage}))};
+    if (!i) baseline = report;
+    else {
+      assert.deepEqual(report, baseline);
+      console.log('Web identical', width, snapshots.length, 'screens', snapshots.at(-1)[1].actions.length, 'actions', requests.length, 'requests');
+    }
+    await page.close();
+  }
+}
+
+async function resizeDom(page, width, height) {
+  if (page.viewportSize().width !== width) {
+    await page.evaluate(() => {
+      window.resized = new Promise(resolve => addEventListener('resize', resolve, {once:true}));
+    });
+    await page.setViewportSize({width,height});
+    await page.evaluate(async () => { await window.resized; });
+  }
+  await page.evaluate(() => {
+    cabinetHost.insets = innerWidth > innerHeight ? {left:45,right:18,top:6,bottom:16} :
+      {left:0,right:0,top:45,bottom:24};
+    dispatchEvent(new Event('cabinetinsets'));
+    if (window.__g) { __g.update(.05); __g.render(); }
+    else if (window.runLive) G.view.frame(.001);
+    else advance(2);
+  });
+}
+
+async function checkDomApp(browser, url, options, scenes, game, label, out) {
+  const host = {version:1, lobbyLabel:label, menuLabel:label === 'Lobby' ? 'Main Menu' : '回主選單',
+    insets:{left:0,right:0,top:0,bottom:0}};
+  const {page, errors} = await open(browser, url, options, scenes, host);
+  const status = () => page.evaluate(() => ({state:cabinetGame.state(), exits, storage:{...localStorage}, scores}));
+  async function verify(state, name = state) {
+    for (const [width,height] of [[320,640],[1080,2340],[844,390],[390,844]]) {
+      await resizeDom(page,width,height);
+      const path = join(out, [width,label,name].join('-') + '.png');
+      await page.screenshot({path});
+      const before = await status();
+      assert.equal(before.state, state, path);
+      const issues = await page.evaluate(({state,game}) => {
+        const {left,right,top,bottom} = cabinetHost.insets;
+        const problems = [];
+        const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+        const labels = [...document.querySelectorAll('a,button')].filter(el => visible(el) && el.textContent === cabinetHost.lobbyLabel);
+        if (labels.length !== Number(state === 'title')) problems.push('lobby count');
+        if (document.querySelector('a[href="../../"]:not([hidden])')) problems.push('web exit');
+        const comment = document.querySelector('#scr .card .m p');
+        if (comment && comment.getBoundingClientRect().right > comment.closest('.card').getBoundingClientRect().right)
+          problems.push('result comment overflows card');
+        const selector = state === 'title' ? game.home : state === 'play' ? game.pause :
+          state === 'pause' || nameIsLoss() ? game.quit : game.back;
+        function nameIsLoss() { return !!document.querySelector('#menu:not([hidden])'); }
+        if (selector) {
+          const button = document.querySelector(selector);
+          if (!button || !visible(button) || !button.checkVisibility({opacityProperty:true})) return ['missing ' + selector];
+          const r = button.getBoundingClientRect();
+          const inside = box => box.left >= left && box.top >= top &&
+            box.right <= innerWidth-right && box.bottom <= innerHeight-bottom;
+          if (!inside(r)) problems.push([selector,r.toJSON()]);
+          if (!button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))) problems.push('covered ' + selector);
+          if (button.textContent.trim()) {
+            const range = document.createRange();
+            range.selectNodeContents(button);
+            const text = range.getBoundingClientRect();
+            if (!inside(text) || text.left < r.left || text.right > r.right ||
+                text.top < r.top || text.bottom > r.bottom) problems.push(['clipped',text.toJSON(),r.toJSON()]);
+          }
+        }
+        const card = document.querySelector('.cabinet .message-card');
+        if (card && (state === 'pause' || state === 'result')) {
+          const content = card.querySelector(state === 'pause' ? '.pause-build' : '.survival-route');
+          const rect = content.getBoundingClientRect();
+          for (const el of card.querySelectorAll('.start-button,.cabinet-menu')) {
+            const b = el.getBoundingClientRect();
+            if (b.left < rect.right && b.right > rect.left && b.top < rect.bottom && b.bottom > rect.top)
+              problems.push('action overlaps card content');
+          }
+        }
+        const canvas = document.querySelector('canvas');
+        const box = canvas.getBoundingClientRect();
+        if (box.width < innerWidth - 1 || box.height < innerHeight - 1) problems.push(['canvas',box.toJSON()]);
+        return problems;
+      }, {state,game});
+      assert.deepEqual(issues, [], path + ' ' + JSON.stringify(issues));
+      if (game.pause && state !== 'play') assert.equal(await page.evaluate(() => cabinetGame.pause()), false);
+      if (!game.pause) assert.equal(await page.evaluate(() => typeof cabinetGame.pause), 'undefined');
+      if (state === 'title') {
+        await tapDom(page, game.home);
+        before.exits.push(['title',before.scores.length,before.storage]);
+        assert.deepEqual(await status(), before);
+      }
+    }
+    console.log('App', label, name, '4 sizes');
+  }
+  async function back(selector) {
+    const before = await status();
+    await tapDom(page, selector);
+    assert.deepEqual(await status(), {...before,state:'title'});
+  }
+  await verify('title');
+  if (!game.pause) {
+    // The lobby button consumes keydown while focused. Use the canvas controls.
+    async function tapCanvas(id) {
+      const point = await page.evaluate(id => {
+        const b = __g.hud.b.find(button => button.id === id);
+        return [b.x+b.w/2, b.y+b.h/2];
+      }, id);
+      await page.mouse.click(...point);
+    }
+    await tapCanvas('start');
+    await scenes.play(page, async name => {
+      if (name === 'debate') await verify('play');
+      if (name === 'final') await verify('result');
+    });
+    await tapCanvas('again');
+    await page.evaluate(() => { __g.update(.05); __g.render(); });
+    await page.locator('#portal').waitFor({state:'visible'});
+    assert.equal((await status()).state, 'title');
+  } else if (game.start === '#startButton') {
+    await tapDom(page, game.start);
+    await page.evaluate(() => advance(20));
+    await verify('play');
+    await checkPause();
+    await tapDom(page, game.start);
+    await page.evaluate(() => {
+      for (let i = 0; i < 4000 && ['levelup','playing'].includes(state.mode); i++) {
+        if (state.mode === 'levelup') window.dispatchEvent(new KeyboardEvent('keydown', {key:'1'}));
+        advance(1);
+      }
+    });
+    await verify('result');
+    await back(game.back);
+    await checkSurvivorFrames(page);
+  } else if (game.pause === '#pause' && game.back === '#scr .menu') {
+    const start = async () => {
+      await tapDom(page, '#scr .row:first-of-type button');
+      await tapDom(page, '#scr > button');
+      await page.evaluate(() => runLive(3));
+    };
+    await start();
+    await verify('play');
+    await checkPause();
+    await start();
+    await page.evaluate(() => { runLive(160); advance(30); });
+    await verify('result', 'loss');
+    await back(game.back);
+    await start();
+    await page.evaluate(() => { runLive(160, new Bot(1,7)); advance(30); });
+    await page.waitForFunction(() => document.querySelector('.stars .on') &&
+      document.querySelectorAll('.stars .on').length === G.save.stars[0], null, {polling:50});
+    await verify('result');
+    await back(game.back);
+  } else {
+    await scenes.play(page, async name => {
+      if (name === 'loss') await verify('result', 'loss');
+      if (name === game.result) await verify('result');
+    }, {before:true});
+    await back(game.back);
+    await tapDom(page, game.start);
+    await page.evaluate(() => advance(1));
+    await page.waitForFunction(() => cabinetGame.state() === 'play', null, {polling:50});
+    if (game.introFrames) await page.evaluate(n => framesTo(n), game.introFrames);
+    await verify('play');
+    await checkPause();
+  }
+  async function checkPause() {
+    assert.equal(await page.evaluate(() => cabinetGame.pause()), true);
+    await verify('pause');
+    await back(game.quit);
+  }
+  assert.equal((await status()).exits.length, 4);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function checkSurvivorFrames(page) {
+  await page.evaluate(() => {
+    const host = document.createElement('section');
+    document.body.append(host);
+    SurvivorPreview.mount(host, GAME_DATA, {kind:'move', id:GAME_DATA.boss.moves[0].id});
+    SurvivorPractice.open(SurvivorData.defaults(), document.body);
+  });
+  for (const [file,ready] of [['preview','setPreviewVisible'], ['practice','updatePracticeData']]) {
+    const iframe = await page.waitForSelector('iframe[src*="' + file + '.html"]', {state:'attached'});
+    const frame = await iframe.contentFrame();
+    await frame.waitForFunction(key => typeof window[key] === 'function', ready, {polling:50});
+    assert(await frame.evaluate(() => {
+      advance(10);
+      return !!window.cabinetHost && !window.cabinetGame && !document.querySelector('.cabinet-lobby,.cabinet-menu') &&
+        document.querySelector('canvas').width > 0;
+    }), file);
   }
 }

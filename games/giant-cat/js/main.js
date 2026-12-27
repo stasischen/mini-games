@@ -226,6 +226,32 @@
     view.onStep = (v) => { if (state === 'play') { au.play('thud', 0.18 + 0.2 * v, { rate: 0.6, gap: 0.1 }); } }; view.resize(view.w, view.h); toTitle(); view.warm(sim); P(1); await rest(); $('load').style.opacity = 0; $('load').style.pointerEvents = 'none'; setTimeout(() => show('load', false), 700); requestAnimationFrame(frame);
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('contextLost'); });
   }
+  const host = window.cabinetHost;
+  window.cabinetGame = {
+    state() {
+      if (state === 'load') return 'title';
+      return state === 'over' ? 'result' : state;
+    },
+    pause() {
+      if (state !== 'play') return false;
+      pause();
+      return state === 'pause';
+    }
+  };
+  if (host) {
+    const lobby = document.createElement('button');
+    lobby.className = 'portal';
+    lobby.textContent = host.lobbyLabel;
+    lobby.onclick = () => host.exit();
+    document.querySelector('#title .portal').replaceWith(lobby);
+    function applyInsets() {
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        document.documentElement.style.setProperty('--s' + side[0], (host.insets[side] || 0) + 'px');
+      }
+    }
+    applyInsets();
+    window.addEventListener('cabinetinsets', applyInsets);
+  }
   G.api = { begin, on: () => state, get sim() { return sim; } };
   boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('error.boot', { detail: String((e && e.message) || e).slice(0, 140) }); if (globalThis.console) console.error(e); });
 })();
