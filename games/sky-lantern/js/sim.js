@@ -2,7 +2,8 @@
 (function () {
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), HALF = 1.25;
   G.Sim = class {
-    constructor(level, n, help = 0) {
+    static flightMissions = true;
+    constructor(level, n, help = 0, mission = null) {
       this.lv = G.LEVELS[level]; this.level = level; this.n = n; this.c = G.COURSE[n]; this.help = help; this.t = 0; this.ev = []; this.hold = false; this.mode = 'fly'; this.mt = 0;
       this.s = 0; this.y = G.curve(this.c.guide, 0); this.vs = C.fwd * this.lv.speed * 0.6; this.vy = 0; this.heat = 0.45; this.paper = 100; this.wet = 0; this.inv = 0; this.rain = 0; this.wind = 0; this.lift = 0; this.ride = 0; this.push = 0; this.goalY = this.y; this.why = 'burn';
       this.stat = { wish: 0, hit: 0, bug: 0, bugs: 0, dodge: 0, time: 0, pack: 0 };
@@ -11,6 +12,16 @@
       // 螢火蟲：沿著路線每兩公尺多一隻，五隻一群
       if (!this.c.live) for (let s = 12; s < this.c.len - 14; s += 2.1) { if ((s % 21) > 12.6) continue; const sh = this.c.obs.find((o) => o.k === 'shelter' && s > o.s - 4 && s < o.end + 2); if (!sh) this.items.push({ k: 'bug', s, y: G.curve(this.c.guide, s), got: false }); }
       this.stat.bugs = this.items.filter((i) => i.k === 'bug').length;
+      if (mission) {
+        this.mission = mission;
+        const center = mission.center, y = G.curve(this.c.guide, center);
+        if (mission.weather === 'rain') {
+          this.obs.push({ k: 'cloud', s: center, w: 14, y0: y + 2, y1: y + 7, t: 0, on: false, hitD: false });
+        } else {
+          const pts = [-12, -6, 0, 6, 12].map((d) => [center + d, G.curve(this.c.guide, center + d)]);
+          this.obs.push({ k: 'wind', s: center, pts, hw: 2.5, t: 0, on: false, hitD: false });
+        }
+      }
     }
     take() { const e = this.ev; this.ev = []; return e; }
     emit(type, o) { this.ev.push({ type, ...o }); }

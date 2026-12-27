@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['neon-racer.zh-Hant'] === 'contracts-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['neon-racer.en'] === 'contracts-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('neon-racer') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('neon-racer') || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('neon-racer')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('neon-racer') || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228k"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228k"><\/script>');
   document.addEventListener('DOMContentLoaded', startNeonRacer, { once: true });
   return;
 }
@@ -78,8 +81,11 @@ function T(s, x, y, size, o = {}, c = ctx) {
   s = String(s); c.font = `${o.w || 900} ${size}px ${FONT}`; c.textAlign = o.al || 'center'; c.textBaseline = o.bl || 'middle'; if (o.max) { const m = c.measureText(s).width; if (m > o.max) { size *= o.max / m; c.font = `${o.w || 900} ${size}px ${FONT}`; } }
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
+const english = () => MGI18N.lang === 'en';
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = [];
+  if (english()) { for (const para of String(s).split('\n')) { let line = ''; for (const word of para.split(' ')) { const next = line ? line + ' ' + word : word; if (line && c.measureText(next).width > max) { out.push(line); line = word; } else line = next; } if (line) out.push(line); } return out; }
+  for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -560,13 +566,26 @@ const fmt = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+$)/g, ','
 MOD.gate0 = () => { RB.flat(120); };
 const chance = p => Math.random() < p;
 function newItem(st, i) { const c = st.cg; return { id: i, k: c.k, r: c.r * (c.k === 'cab' || c.k === 'mel' ? rnd(.93, 1.07) : 1), x: 0, y: 0, vx: 0, vy: 0, ox: 0, oy: 0, a: ['cab', 'mel'].includes(c.k) ? rnd(TAU) : 0, w: 0, im: c.im, mu: c.mu, e: c.e, st: 'bed', off: 0, lx: 0, ly: 0, hp: 2, s: i, jt: rnd(2, 6), roll: 0, face: chance(.5) ? 1 : -1, hop: 0 }; }
-function newRun(si) {
-  const st = STAGES[si]; G = { si, st, ev: [], tr: null, C: [], phase: 'ready', pt: 0, gt: 0, gas: 0, brk: 0, hold: null, lost: 0, stolen: 0, eggs: 0, eggL: 0, drop: null, mir: [], crowd: 0, say: null, by: null, sg: null, bless: 0, tie: 0, rope: 0, rain: 0, fog: 0, kara: 0, kT: 0, kL: 0, beats: 0, ktv: 0, horns: 0, hornT: 0, fine: 0, bon: 0, corn: 0, air: 0, maxAir: 0, jumps: 0, dogs: 0, bonk: 0, bl: 0, flips: 0, crush: 0, stopT: 0, slowT: 0, stuckT: 0, pushT: 0, sayT: 6, puff: 0, sq: 0, ban: null, parts: [], rk: [], pat: 100, pee: null, peeN: 0, soup: 100, sl: 0, slv: 0, spill: 0, hype: 0, tl: st.T, core: st.core ? { ...st.core, hop: 0, hv: 0 } : null, jolt: 0, tip: null, tutorial: !SV.tut && si === 0, tut: SV.tut || si ? 9 : 0, dist0: 0, ends: [], mi: 0, bag: null, land: 0, gateN: 0, sun: 0, warn: {} };
+function contractStage(si) {
+  const base = STAGES[si], pool = shuffle([...new Set(base.mods.flat())].filter(k => k !== 'flat'));
+  const mods = ['flat', ...pool.slice(0, 8), 'flat'];
+  const count = Math.max(7, base.cg.N + (Math.random() * 3 | 0) - 1);
+  const ratio = pick1([.72, .80, .88]);
+  return { ...base, mods, d: Math.max(.08, base.d - .1), cg: { ...base.cg, N: count }, contractRatio: ratio };
+}
+function newRun(si, contract = false) {
+  const st = contract ? contractStage(si) : STAGES[si]; G = { si, st, contract, ev: [], tr: null, C: [], phase: 'ready', pt: 0, gt: 0, gas: 0, brk: 0, hold: null, lost: 0, stolen: 0, eggs: 0, eggL: 0, drop: null, mir: [], crowd: 0, say: null, by: null, sg: null, bless: 0, tie: 0, rope: 0, rain: 0, fog: 0, kara: 0, kT: 0, kL: 0, beats: 0, ktv: 0, horns: 0, hornT: 0, fine: 0, bon: 0, corn: 0, air: 0, maxAir: 0, jumps: 0, dogs: 0, bonk: 0, bl: 0, flips: 0, crush: 0, stopT: 0, slowT: 0, stuckT: 0, pushT: 0, sayT: 6, puff: 0, sq: 0, ban: null, parts: [], rk: [], pat: 100, pee: null, peeN: 0, soup: 100, sl: 0, slv: 0, spill: 0, hype: 0, tl: st.T, core: st.core ? { ...st.core, hop: 0, hv: 0 } : null, jolt: 0, tip: null, tutorial: !contract && !SV.tut && si === 0, tut: contract || SV.tut || si ? 9 : 0, dist0: 0, ends: [], mi: 0, bag: null, land: 0, gateN: 0, sun: 0, warn: {} };
   R = null; paused = false; acc = 0; layRoad(st); G.tr = newTruck(170); G.dist0 = 170; const t = G.tr; t.y = hAt(170) - 43; perf(); if (st.hell) moreRoad();
   // 疊貨：從車斗底一層一層排，再讓它自己落定
   const c = st.cg, per = Math.floor((92 - (G.core ? 0 : 0)) / (c.r * 2.02)); let n = 0, row = 0; while (n < c.N && row < 14) { const m = row % 2 ? per - 1 : per; for (let i = 0; i < m && n < c.N; i++) { const lx = -78 + c.r + 1 + (row % 2 ? c.r : 0) + i * c.r * 2.04, ly = BED.fl - c.r - row * c.r * 1.78; if (row > 1 && !G.core && i < row - 1) continue; if (G.core && Math.hypot(lx - G.core.x, ly - G.core.y) < G.core.r + c.r * .8) continue; const o = newItem(st, n); o.x = t.x + lx; o.y = t.y + ly; o.ox = o.x; o.oy = o.y; G.C.push(o); n++; } row++; }
   t.px = t.x; t.py = t.y; t.pa = 0; for (let i = 0; i < 150; i++) { truckStep(t, { gas: 0, brk: 0 }, G.P, HS); cargoStep(G.C, t, G.core, { ...G.Q, rope: 500, rail: 90 }, HS); for (const o of G.C) o.a = ['cab', 'mel'].includes(o.k) ? o.a : 0; } t.imp = t.bot = 0; for (const o of G.C) { o.vx = t.vx; o.vy = t.vy; o.st = 'bed'; o.gr = 0; }
-  G.N = G.C.length; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; mode = 'play'; CAM.x = null; banner(tr('stage.banner', { number: st.no, stage: st.n }), st.sub, 2.6); saySelf(pick1(SAY.start[st.id]), 2.4); SV.runs++;
+  G.N = G.C.length;
+  if (contract) {
+    st.cg.need = Math.ceil(G.N * st.contractRatio);
+    st.T = Math.max(45, Math.ceil((G.endX - G.dist0) / 155) + 16);
+    G.tl = st.T;
+  }
+  FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; mode = 'play'; CAM.x = null; banner(contract ? tr('contract.menu') : tr('stage.banner', { number: st.no, stage: st.n }), contract ? tr('contract.require', { name: st.n, need: st.cg.need, total: G.N }) : st.sub, 2.6); saySelf(pick1(SAY.start[st.id]), 2.4); if (!contract) SV.runs++;
 }
 function perf() { const wet = 1 - G.rain * (.3 - .07 * up('tire')), sp = up('susp'); G.P = { vm: 325 + up('tire') * 9, pow: 330 - G.st.load * 70 + up('tire') * 14, br: 430 * wet, mu: (1.2 + up('tire') * .08) * wet, K: 62 - sp * 8, D: 5 - sp * .5, lev: 2.4 + sp * .3 }; G.Q = { rope: [300, 450, 620, 820][up('rope')] + (G.bless > 0 ? 3200 : 0) + (G.tie > 0 ? 260 : 0), rail: [27, 34, 41, 49][up('rail')], hold: .62 + up('rope') * .06, lam: LM[0] + up('rope') * 1.2, fr: 1 - G.rain * .35 }; }
 const banner = (s, sub = '', t = 1.8, c = '#ffe14a') => { G.ban = { s, sub, t, T: t, c }; };
@@ -614,7 +633,7 @@ function tickPhys() {
 function hurt(o) { o.hp--; if (o.hp <= 0) { burst(o); o.off = 1; o.gone = 1; const b = o.st === 'bed'; o.st = 'x'; if (o.k === 'egg') { G.eggL++; return; } if (b) { G.lost++; note(tr('hurt'), '#ff6a6a', 1.3); if (chance(.5)) saySelf(pick1(words('hurt.2')), 1.5); } G.juice = Math.min(1, (G.juice || 0) + .35); } else if (o.k === 'mel') { sfx('crack'); if (!SV.seen.crack) tipOnce('crack', tr('hurt.3')); } }
 const burst = (o, wh) => { G.parts.push({ k: o.k, x: o.x, y: o.y }); sfx(o.k === 'mel' ? 'splat' : o.k === 'egg' ? 'egg' : 'crunch'); };
 function liftTruck(dt) { const t = G.tr; G.flipT -= dt; const ta = Math.atan(slAt(t.x)), y = hAt(t.x) - 46 - Math.max(0, Math.sin(Math.min(1, (1.5 - G.flipT) / 1.2) * Math.PI)) * 40; t.a += (ta - t.a) * Math.min(1, dt * 5); t.y += (y - t.y) * Math.min(1, dt * 7); t.vx = t.vy = t.w = 0; if (G.flipT <= 0) { t.a = ta; note(tr('liftTruck'), '#c8f0ff', 1.6); G.helpers = 0; } }
-const tipOnce = (k, s, t = 3) => { if (SV.seen[k]) return; SV.seen[k] = 1; SV.save(); G.tip = { s, t, T: t }; };
+const tipOnce = (k, s, t = 3) => { const seen = G.contract ? (G.contractSeen ||= {}) : SV.seen; if (seen[k]) return; seen[k] = 1; if (!G.contract) SV.save(); G.tip = { s, t, T: t }; };
 
 // ---------- 每一格 ----------
 function step(dt) {
@@ -630,7 +649,7 @@ function step(dt) {
     if (!st.hell && G.gt > st.T && !G.warn.late) { G.warn.late = 1; banner(tr('step'), tr('step.2'), 2.2, '#ff8a6a'); saySelf(pick1(SAY.late), 1.8); sfx('alarm'); }
     G.sayT -= dt; if (G.sayT <= 0 && !G.say) { G.sayT = rnd(6, 10); if (t.air > .1) return; if (chance(.6)) saySelf(pick1(CARGO_SAY[st.cg.k]), 1.7, st.id === 'gon' ? 'gong' : 'cargo'); else if (v > 290) saySelf(pick1(SAY.fast), 1.4); }
     if (t.air > .42 && !G.airS) { G.airS = 1; if (chance(.75)) saySelf(pick1(SAY.air), 1.1); G.face = { m: 'shout', t: 1 }; } if (t.gnd) G.airS = 0;
-    const c = bed(), w = runners(); if (G.si === 0 && !G.ama && c <= st.cg.need + 1) G.ama = { t: 0, x: t.x - 560, n: 7, k: 0 }; if (G.ama) amaRide(dt); if (c + w < st.cg.need && !(G.ama && G.ama.n)) return fail('empty'); if (st.hell && G.tl <= 0) return fail('late'); if (!st.hell && price() <= 0) return fail('late'); if (t.x > G.endX) { G.phase = 'fin'; G.pt = 0; G.kara = 0; sfx('win'); banner(tr('step.3'), price() < 1 ? tr('step.4') : tr('step.5'), 2, '#ffe14a'); note('', '#fff', .01); }
+    const c = bed(), w = runners(); if (!G.contract && G.si === 0 && !G.ama && c <= st.cg.need + 1) G.ama = { t: 0, x: t.x - 560, n: 7, k: 0 }; if (G.ama) amaRide(dt); if (c + w < st.cg.need && !(G.ama && G.ama.n)) return fail('empty'); if (st.hell && G.tl <= 0) return fail('late'); if (!st.hell && price() <= 0) return fail('late'); if (t.x > G.endX) { G.phase = 'fin'; G.pt = 0; G.kara = 0; sfx('win'); banner(tr('step.3'), price() < 1 ? tr('step.4') : tr('step.5'), 2, '#ffe14a'); note('', '#fff', .01); }
   } else if (G.phase === 'fin' || G.phase === 'fail') { G.pt += dt; if (G.pt > (G.phase === 'fin' ? 2 : 1.9)) finish(G.phase === 'fin'); }
 }
 // 阿嬤騎電動車追上來，把撿到的菜丟回車上（第一趟限定，一次）
@@ -641,6 +660,15 @@ function finish(win) {
   const st = G.st, c = st.cg, rn = win ? runners() : 0, n = bed() + rn, p = price(), left = st.T - G.gt, km = (G.tr.x - G.dist0) / 4000; const egg = G.C.filter(o => o.k === 'egg' && o.st === 'bed').length; let gross = Math.round(n * c.val * (win ? p : .35)); if (st.hell) gross = Math.round(km * 520);
   const L = []; if (rn) L.push([tr('finish', { rn }), 0]); if (egg && win) L.push([tr('finish.2', { egg }), egg * 45]); if (st.id === 'gon' && win) L.push([tr('finish.3'), Math.round(G.pat * 6)]); if (st.id === 'fst' && win) L.push([tr('finish.4', { value: Math.round(G.soup) }), Math.round(G.soup * 7)]); if (G.ktv) L.push([tr('finish.5'), G.ktv]); if (G.bon) L.push([tr('finish.6'), G.bon]); const km10 = Math.max(1, Math.round(km * 10)); L.push([tr('finish.7'), -(40 + km10 * 6)]); if (G.fine) L.push([tr('finish.8'), -G.fine]); if (G.corn) L.push([tr('finish.9'), -G.corn]); if (G.horns >= 4) L.push([tr('finish.10'), -Math.min(300, G.horns * 12)]); if (G.bl) L.push([tr('finish.11'), -G.bl * 20]); if (G.flips) L.push([tr('finish.12'), -G.flips * 75]);
   const net = Math.max(win ? 60 : 30, gross + L.reduce((a, b) => a + b[1], 0)); R = { win: win || st.hell && km >= 3, si: G.si, hell: st.hell, why: win ? '' : G.why, n, N: G.N, lost: G.lost, left, p, km, gross, L, net, air: G.air, flips: G.flips, beats: G.beats, stolen: G.stolen, dogs: G.dogs, bless: G.bl, horns: G.horns, fine: G.fine, t: 0, kg: n * c.kg, gt: G.gt };
+  if (G.contract) {
+    const delivered = Math.min(n, G.N), full = win && delivered === G.N;
+    const bonus = full ? 500 : 0;
+    const score = win ? Math.round(delivered / Math.max(1, G.N) * 1000) + bonus + Math.round(Math.max(0, left) * 4) : 0;
+    const best = SV.contractBest || 0;
+    R = { ...R, contract: true, win, n: delivered, bonus, score, full, rec: score > best, need: c.need };
+    if (R.rec) { SV.contractBest = score; SV.save(); }
+    mode = 'result'; return;
+  }
   // 倒車退到起點後方時，巡行里程以零計，保留原本的收入與存檔算法。
   if (st.hell) R.km = Math.max(0, km);
   const rk = RANKS.find(q => q[3](R)); R.rk = rk[0]; R.ttl = rk[1]; R.newT = !SV.ttl[rk[0]]; SV.ttl[rk[0]] = 1; const key = st.id, b = SV.best[key]; const sc = st.hell ? Math.round(km * 100) / 100 : net; R.rec = (win || st.hell) && (b === undefined || sc > b); if (R.rec) SV.best[key] = sc; if (win && !st.hell && SV.open < G.si + 1) { SV.open = Math.min(5, G.si + 1); R.unlock = 1; } SV.cash += net; SV.tut = 1; R.cm = pick1(win ? n >= G.N ? COMMENT.full : COMMENT.win : st.hell ? COMMENT.hell : COMMENT[G.why] || COMMENT.lose); SV.save(); mode = 'result';
@@ -759,7 +787,7 @@ function scenery(p) {
   for (let k = Math.floor(a / 40); k * 40 < b; k++) if (hsh(Math.floor(k / 14) * 3.3 + 2) < .5) { const x = k * 40, y = hAt(x), x2 = x + 40, y2 = hAt(x2); rr(x - 3, y - 22, 6, 25, 1); ink('#c9c4b6', 1.6); line([[x, y - 17], [x2, y2 - 17]], 9, INK); line([[x, y - 17], [x2, y2 - 17]], 5.6, k % 2 ? '#ffd23f' : '#efe9da'); }
 }
 function gateA(g, t, big) { // 牌樓：市場或進香休息站
-  for (const x of [-92, 92]) { rr(x - 11, -170, 22, 172, 2, g); ink(big ? '#2f8f5a' : '#e8352b', 2.8, INK, g); rr(x - 15, -10, 30, 14, 2, g); ink('#b9b4aa', 2.4, INK, g); [...(big ? (x < 0 ? tr('gateA') : tr('gateA.2')) : (x < 0 ? tr('gateA.3') : tr('gateA.4')))].forEach((c, i) => T(c, x, -136 + i * 27, 17, { fill: '#ffe14a' }, g)); } g.beginPath(); g.moveTo(-128, -168); g.quadraticCurveTo(-104, -178, -98, -202); g.lineTo(98, -202); g.quadraticCurveTo(104, -178, 128, -168); g.quadraticCurveTo(0, -182, -128, -168); g.closePath(); ink('#ff9a2a', 3, INK, g); for (let x = -90; x < 96; x += 15) line([[x, -200], [x * 1.1, -178]], 1.6, 'rgba(120,40,10,.5)', g); rr(-82, -190, 164, 38, 4, g); ink(big ? '#1f5f8a' : '#8a1f2a', 2.8, INK, g); T(big ? tr('gateA.5') : tr('gateA.6'), 0, -170, 27, { fill: '#ffe14a', st: INK, lw: 6, max: 150 }, g);
+  for (const x of [-92, 92]) { rr(x - 11, -170, 22, 172, 2, g); ink(big ? '#2f8f5a' : '#e8352b', 2.8, INK, g); rr(x - 15, -10, 30, 14, 2, g); ink('#b9b4aa', 2.4, INK, g); const word = big ? (x < 0 ? tr('gateA') : tr('gateA.2')) : (x < 0 ? tr('gateA.3') : tr('gateA.4')); if (english()) { g.save(); g.translate(x, -88); g.rotate(-Math.PI / 2); T(word, 0, 0, 15, { fill: '#ffe14a', max: 130 }, g); g.restore(); } else [...word].forEach((c, i) => T(c, x, -136 + i * 27, 17, { fill: '#ffe14a' }, g)); } g.beginPath(); g.moveTo(-128, -168); g.quadraticCurveTo(-104, -178, -98, -202); g.lineTo(98, -202); g.quadraticCurveTo(104, -178, 128, -168); g.quadraticCurveTo(0, -182, -128, -168); g.closePath(); ink('#ff9a2a', 3, INK, g); for (let x = -90; x < 96; x += 15) line([[x, -200], [x * 1.1, -178]], 1.6, 'rgba(120,40,10,.5)', g); rr(-82, -190, 164, 38, 4, g); ink(big ? '#1f5f8a' : '#8a1f2a', 2.8, INK, g); T(big ? tr('gateA.5') : tr('gateA.6'), 0, -170, 27, { fill: '#ffe14a', st: INK, lw: 6, max: 150 }, g);
 }
 function eventsBack(p) {
   const t = clock; for (const e of G.ev) { const X = e.x; if (X < wxL() - 500 || X > wxR() + 400) { if (!(e.k === 'meet' && e.s >= 1 && e.s < 3)) continue; } const y = hAt(X);
@@ -840,7 +868,7 @@ const clk = q => { const m = 20 + Math.floor(q * 40), h = 4 + Math.floor(m / 60)
 function hud() {
   const st = G.st, c = st.cg, n = bed(), W = VW, p = price(), low = n <= c.need + 1; const pw = 124, pop1 = G.shk > 0 ? 1 + G.shk * .5 : 1;
   // 貨
-  rr(8, 8, pw, 52, 14); ink(low ? (Math.sin(clock * 12) > 0 ? '#ff7a5a' : '#ffd0b0') : '#fff6dc', 3); ctx.save(); ctx.translate(34, 34); ctx.scale(pop1, pop1); stamp(itemB(c.k, 0, low ? 'eek' : 'ok'), 0, 0, 0, c.k === 'god' ? .95 : 1.7); ctx.restore(); T(n, 78, 29, 30, { fill: low ? '#c8231a' : INK }); T(c.u, 108, 33, 15, { fill: INK }); T(tr('hud', { need: c.need, u: c.u }), 86, 50, 11.5, { fill: '#7a4a30' });
+  rr(8, 8, pw, 52, 14); ink(low ? (Math.sin(clock * 12) > 0 ? '#ff7a5a' : '#ffd0b0') : '#fff6dc', 3); ctx.save(); ctx.translate(34, 34); ctx.scale(pop1, pop1); stamp(itemB(c.k, 0, low ? 'eek' : 'ok'), 0, 0, 0, c.k === 'god' ? .95 : 1.7); ctx.restore(); T(n, 78, 29, 30, { fill: low ? '#c8231a' : INK }); T(c.u, english() ? 113 : 108, english() ? 37 : 33, english() ? 10 : 15, { fill: INK }); T(tr('hud', { need: c.need, u: c.u }), 86, 50, 11.5, { fill: '#7a4a30' });
   // 時間
   const bx = 8 + pw + 6, bw = Math.min(190, W - bx - 68); rr(bx, 8, bw, 52, 14); if (st.hell) { const q = G.tl < 10; ink(q && Math.sin(clock * 14) > 0 ? '#ff5a4a' : '#5a1f3a', 3); T(tr('hud.2'), bx + bw / 2, 21, 12, { fill: '#ffd98a' }); T(tr('hud.3', { value: Math.max(0, G.tl).toFixed(0) }), bx + bw / 2, 42, 25, { fill: '#ffe14a' }); } else { const late = G.gt > st.T; ink(late ? (Math.sin(clock * 10) > 0 ? '#ff5a4a' : '#c8352a') : '#1f3b4a', 3); T(late ? tr('hud.4') : tr('hud.5'), bx + bw / 2, 20, 12, { fill: '#cfe9e2' }); T(late ? Math.round(p * 100) + '%' : clk(G.gt / st.T), bx + bw / 2, 42, 26, { fill: late ? '#fff' : G.gt / st.T > .85 ? '#ff9a6a' : '#8fffc8' }); }
   button('pause', W - 62, 6, 54, 54, '', { fill: '#2f6f86', dk: '#173c4a', r: 14 }); ctx.fillStyle = '#fff'; ctx.fillRect(W - 42, 22, 6, 20); ctx.fillRect(W - 31, 22, 6, 20);
@@ -878,6 +906,8 @@ function playDraw() {
 }
 function mirStep(dt) { MT += dt * clamp(.3 + G.tr.vx / 220, 0, 2); for (const m of G.mir) m.t += dt; G.mirT = (G.mirT === undefined ? 2 : G.mirT) - dt; if (G.mirS) { G.mirS.t -= dt; if (G.mirS.t <= 0) G.mirS = null; } if (G.crowd && G.mirT <= 0) { G.mirT = rnd(4, 7); G.mirS = { s: pick(PICK[G.st.cg.k]), t: 2.2 }; } }
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) language.hidden = mode !== 'title' || !language.lang;
   clock += dt; if (mode === 'play') { if (!paused) { readPad(); const d = fxStep(dt); if (d) { step(d); if (mode === 'play') { camStep(d); mirStep(d); partStep(d); } } } if (mode === 'play') { playDraw(); if (paused) { UI = []; pauseDraw(); } music(); return; } }
   fxStep(dt); if (mode === 'title') titleUI(dt); else if (mode === 'result') resultUI(dt); else if (mode === 'shop') shopUI(dt); else titlesUI(dt); music(); fxDraw();
 }
@@ -895,19 +925,23 @@ const BOTON = { v: 0 }; // 測試時由機器人踩
 function readPad() { if (BOTON.v) return; let g = 0, b = 0; for (const k in FNG) if (FNG[k] === 'gas') g = 1; else b = 1; if (KEY.ArrowRight || KEY.ArrowUp || KEY.d || KEY.D || KEY.w || KEY.W) g = 1; if (KEY.ArrowLeft || KEY.ArrowDown || KEY.a || KEY.A || KEY.s || KEY.S) b = 1; if (b && !G.brk && G.tr.vx > 200 && G.tr.gnd) { sfx('skid'); if (Math.random() < .35 && !G.say) saySelf(pick(SAY.brake), 1.2); } G.gas = g; G.brk = b; }
 function onKey(k) {
   if (mode === 'play') { if (k === 'p' || k === 'P' || k === 'Escape') { paused = !paused; clearF(); return true; } if (paused) { if (k === 'Enter' || k === ' ') paused = false; return true; } if (k === ' ' || k === 'h' || k === 'H') { horn(); return true; } if (k === 'k' || k === 'K') { toggleKara(); return true; } if (k === 'r' || k === 'R') { newRun(G.si); return true; } return k.startsWith('Arrow'); }
-  if (k === 'Enter' || k === ' ') { if (mode === 'title') onUI('go'); else if (mode === 'result') { if (RT > .5) onUI(R.win && !R.hell && G.si < 5 ? 'next' : 'again'); } else onUI('back'); return true; } if (mode === 'title' && (k === 'ArrowRight' || k === 'ArrowLeft')) { const n = clamp(selS + (k === 'ArrowRight' ? 1 : -1), 0, 5); onUI('st' + n); return true; } if (k === 'Escape' && mode !== 'title') { onUI('back'); return true; }
+  if (k === 'Enter' || k === ' ') { if (mode === 'title') onUI('go'); else if (mode === 'result') { if (RT > .5) onUI(R.win && !R.hell && !R.contract && G.si < 5 ? 'next' : 'again'); } else onUI('back'); return true; } if (mode === 'title' && (k === 'ArrowRight' || k === 'ArrowLeft')) { const n = clamp(selS + (k === 'ArrowRight' ? 1 : -1), 0, 5); onUI('st' + n); return true; } if (k === 'Escape' && mode !== 'title') { onUI('back'); return true; }
 }
 const onHide = () => { if (mode === 'play' && G.phase !== 'fin' && G.phase !== 'fail') { paused = true; clearF(); } };
 let TT = 0, RT = 0, from = 'title', lockT = 0, buyT = {}, boom = null;
 const start = si => { sfx('click'); clearF(); newRun(si); };
+const startContract = () => {
+  const choices = [0,1,2,3,4].filter(si => !G?.contract || si !== G.si);
+  sfx('click'); clearF(); newRun(pick1(choices), true);
+};
 function onUI(id) {
   if (host && id === 'home') {
     if (mode === 'title') host.exit();
     return;
   }
   if (id === 'shop' || id === 'titles') covered = mode;
-  if (id === 'gas' || id === 'brk') return; if (id === 'horn') return horn(); if (id === 'kara') return toggleKara(); if (id === 'pause') { paused = true; clearF(); sfx('click'); return; } if (id === 'resume') { paused = false; sfx('click'); return; } if (id === 'again') return start(G ? G.si : selS); if (id === 'next') { selS = Math.min(5, G.si + 1); return start(selS); }
-  if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); sfx('click'); return; } if (id === 'quit' || id === 'back') { sfx('click'); paused = false; if (mode === 'shop' && from === 'result') { mode = 'result'; return; } if (mode !== 'shop' && mode !== 'titles') { selS = R && R.unlock && mode === 'result' ? Math.min(5, R.si + 1) : G ? G.si : selS; TT = 0; } mode = 'title'; return; }
+  if (id === 'gas' || id === 'brk') return; if (id === 'horn') return horn(); if (id === 'kara') return toggleKara(); if (id === 'pause') { paused = true; clearF(); sfx('click'); return; } if (id === 'resume') { paused = false; sfx('click'); return; } if (id === 'again') return G?.contract ? startContract() : start(G ? G.si : selS); if (id === 'contract') return startContract(); if (id === 'next') { selS = Math.min(5, G.si + 1); return start(selS); }
+  if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); sfx('click'); return; } if (id === 'quit' || id === 'back') { sfx('click'); paused = false; if (mode === 'shop' && from === 'result') { mode = 'result'; return; } if (mode !== 'shop' && mode !== 'titles' && !G?.contract) { selS = R && R.unlock && mode === 'result' ? Math.min(5, R.si + 1) : G ? G.si : selS; TT = 0; } mode = 'title'; return; }
   if (id === 'home') return goHome(); if (id === 'shop') { from = mode; mode = 'shop'; sfx('click'); return; } if (id === 'titles') { mode = 'titles'; sfx('click'); return; } if (id === 'go') { if (selS > SV.open) { lockT = 1.6; sfx('no'); return; } return start(selS); } if (id.startsWith('st')) { const n = +id.slice(2); selS = n; if (n > SV.open) { lockT = 1.6; sfx('no'); } else sfx(['pop', 'splat', 'cluck', 'gong', 'slosh', 'drum'][n], n > 4 ? .8 : 1); return; }
   if (id.startsWith('up_')) { const k = id.slice(3), l = up(k), c = UPS[k].c[l]; if (c === undefined) return; if (SV.cash < c) { sfx('no'); buyT[k] = -1; return; } SV.cash -= c; SV.up[k] = l + 1; SV.save(); buyT[k] = 1; sfx('buy'); if (k === 'horn') sfx('hornx', l + 1); buzz(30); return; }
   if (id === 'demo') { sfx('hornx', up('horn')); shake(4); }
@@ -968,6 +1002,7 @@ function titleUI(dt) {
   logo(tr('titleUI'), lx, top, W ? 100 : Math.min(72, VW * .165), TT, { max: W ? VW * .62 : VW - 20, fill: '#7fc93e', mid: '#fffbe0', edge: '#143a28' }); ctx.save(); ctx.translate(lx, top + (W ? 84 : 52)); ctx.rotate(-.025); tag(tr('titleUI.2'), 0, 0, W ? 24 : 17, { bg: '#2c7fd6', fill: '#fff', lw: 3, max: VW - 40 }); ctx.restore(); if (TT > .9) { const ax = W ? lx - 6 : CX + 6, ay = W ? VH * .6 : b0 - 172 * as; bubble(tr('titleUI.3'), ax + 106 * as, ay - 30 * as, { size: W ? 24 : 18, k: (TT - .9) * 4, dir: .95 }); }
   // 選趟次
   const x0 = px - pw / 2, y0 = W ? 112 : VH - 332, s = STAGES[selS], lk = selS > SV.open, b = SV.best[s.id]; T(tr('stage.label', { number: s.no, stage: s.n }), px, y0 + 10, 23, { fill: '#ffe14a', st: INK, lw: 5 }); T(lk ? (lockT > 0 ? tr('titleUI.4') : tr('titleUI.5')) : s.sub, px, y0 + 34, 15.5, { fill: lk ? '#ff9a8a' : '#e6f5ef', w: 700, max: pw - 16 });
+  button('contract', px - 108, y0 - 54, 216, 44, tr('contract.menu'), { fill: '#2fa86a', dk: '#174a2c', size: 19, sub: tr('contract.best', { score: SV.contractBest || 0 }) });
   const g = 7, cw = (pw - g * 2) / 3, ch = W ? 84 : 54, gy = y0 + (W ? 64 : 50); STAGES.forEach((q, i) => { const X = x0 + (i % 3) * (cw + g), Y = gy + Math.floor(i / 3) * (ch + g + 3), on = i === selS, l = i > SV.open, sh = on && lockT > 1.2 ? Math.sin(lockT * 60) * 4 : 0; button('st' + i, X + sh, Y, cw, ch, '', { fill: l ? '#6a7a80' : on ? '#ffe14a' : scol(i), dk: l ? '#3a464a' : on ? '#a8801a' : '#1a2a30', r: 13 }); ctx.save(); ctx.globalAlpha = l ? .45 : 1; ctx.translate(X + sh + 25, Y + ch / 2); if (q.core) { ctx.scale(.62, .62); if (q.core.k === 'gong') chairMan(ctx, { mood: 'smug', t: 1 }); else if (q.core.k === 'soup') potA(ctx, {}); else shrineA(ctx, { t: 1 }); } else stamp(itemB(q.cg.k, 0), 0, 0, 0, q.cg.k === 'mel' ? 1.7 : 1.5); ctx.restore(); T(q.n, X + sh + 25 + (cw - 25) / 2 + 3, Y + (l || W ? ch * .4 : ch * .38), 18, { fill: '#fff', st: INK, lw: 5, max: cw - 54 }); const bb = SV.best[q.id]; T(l ? tr('titleUI.6') : bb === undefined ? tr('titleUI.7') : q.hell ? tr('titleUI.8', { value: bb.toFixed(2) }) : '$' + fmt(bb), X + sh + 25 + (cw - 25) / 2 + 3, Y + ch * .74, 13, { fill: on ? '#7a3a10' : '#fff', max: cw - 52, st: on ? null : INK, lw: 3.4 }); });
   const y1 = gy + (ch + g + 3) * 2 + (W ? 10 : 2), k = 1 + Math.sin(clock * 5) * .015, gw = pw * k; button('go', px - gw / 2, y1, gw, W ? 78 : 60, lk ? tr('titleUI.9') : b === undefined ? tr('titleUI.10') : tr('titleUI.11'), { fill: lk ? '#8a949a' : '#ff6a2a', dk: '#8a2a0a', size: W ? 34 : 29 }); const y2 = y1 + (W ? 96 : 73), n = 4, bw = (pw - g * 3) / 4, bh = 53; const can = UPK.some(q => UPS[q].c[up(q)] <= SV.cash); button('shop', x0, y2, bw, bh, tr('titleUI.shop'), { fill: '#2c7fd6', dk: '#153f70', size: 18 }); if (can) { const q = Math.sin(clock * 8) * 2; el(x0 + bw - 6, y2 + 2 + q, 11); ink('#ff3b2b', 2.6); T(tr('titleUI.12'), x0 + bw - 6, y2 + 2.5 + q, 13); } button('titles', x0 + bw + g, y2, bw, bh, tr('titleUI.titles'), { fill: '#8a6ad0', dk: '#46307a', size: 18 }); button('sound', x0 + (bw + g) * 2, y2, bw, bh, SV.sound ? tr('titleUI.13') : tr('titleUI.14'), { fill: SV.sound ? '#2fa86a' : '#8a949a', dk: '#174a2c', size: 18 }); button('home', x0 + (bw + g) * 3, y2, bw, bh, tr('titleUI.home'), { fill: '#e8a53a', dk: '#8a5a10', size: 18 });
   if (W) { T(tr('titleUI.15'), px, y2 + 86, 14, { fill: '#cfe9e2', w: 700 }); T(tr('titleUI.16'), px, y2 + 108, 14, { fill: '#cfe9e2', w: 700 }); if (VH > 690) T(tr('titleUI.17', { value: fmt(SV.cash) }), px, y2 + 138, 19, { fill: '#ffe14a', st: INK, lw: 5 }); }
@@ -976,7 +1011,26 @@ function titleUI(dt) {
 function pauseDraw() { dim(.62); const w = Math.min(330, VW - 30), h = 420, x = CX - w / 2, y = VH / 2 - h / 2; panel(x, y, w, h, { fill: '#fff6dc', r: 20 }); T(tr('pauseDraw'), CX, y + 40, 32, { fill: '#c8352a' }); T(tr('pauseDraw.2', { name: G.st.n, value: bed(), u: G.st.cg.u }), CX, y + 74, 16.5, { fill: INK, w: 700, max: w - 30 }); T(tr('pauseDraw.3', { value: TIPS[(SV.runs + G.si) % TIPS.length] }), CX, y + 99, 13.5, { fill: '#8a5a3c', w: 700, max: w - 24 }); const bw = w - 44, bx = x + 22; button('resume', bx, y + 120, bw, 62, tr('pauseDraw.resume'), { size: 25 }); button('again', bx, y + 196, bw, 54, tr('pauseDraw.again'), { fill: '#2fa86a', dk: '#174a2c' }); button('sound', bx, y + 264, bw, 54, SV.sound ? tr('pauseDraw.4') : tr('pauseDraw.5'), { fill: '#2c7fd6', dk: '#153f70' }); button('quit', bx, y + 332, bw, 54, tr('pauseDraw.quit'), { fill: '#8a7078', dk: '#54424a' }); }
 // ---------- 過磅單 ----------
 const inkG = '#1f6a4a';
+function contractResult(dt) {
+  RT = R.t += dt; ctx.fillStyle = '#2f8f7a'; fillScreen();
+  const w = Math.min(VW - 24, 410), x = CX - w / 2, y = (VH - 370) / 2, st = STAGES[R.si];
+  panel(x, y, w, 370, { fill: '#fff6dc', r: 20 });
+  T(R.win ? tr('contract.success') : tr('contract.try'), CX, y + 34, 29, { fill: INK, max: w - 20 });
+  T(st.n, CX, y + 64, 19, { fill: '#7a4a30', max: w - 20 });
+  const rows = [
+    [tr('contract.cargo'), R.n + '/' + R.N],
+    [tr('contract.minimum'), String(R.need)],
+    [tr('contract.bonus'), '+' + R.bonus],
+    [tr('contract.score'), String(R.score)],
+    [tr('contract.localBest'), String(SV.contractBest || 0)],
+  ];
+  rows.forEach(([a,b],i) => { const yy = y + 99 + i * 39; T(a, x + 22, yy, 17, { al: 'left', fill: INK, max: w - 108 }); T(b, x + w - 22, yy, 23, { al: 'right', fill: '#174a2c', max: 86 }); });
+  if (R.rec) T(tr('contract.record'), CX, y + 300, 17, { fill: '#c8352a' });
+  button('again', x + 12, y + 318, w * .6 - 16, 40, tr('contract.new'), { size: 16, fill: '#ff6a2a', dk: '#8a2a0a' });
+  button('quit', x + w * .6 + 4, y + 318, w * .4 - 16, 40, tr('contract.back'), { size: 15, fill: '#2c7fd6', dk: '#153f70' });
+}
 function resultUI(dt) {
+  if (R.contract) return contractResult(dt);
   RT = R.t += dt; const st = STAGES[R.si], w = Math.min(VW - 20, 410), x = CX - w / 2, bh = 58, by = VH - bh * 2 - 24, hM = by - 26 - 12, nL = (R.hell ? 3 : 5) + R.L.length, lh = Math.min(26, (hM - 98 - 164) / nL), h = Math.min(hM, 98 + 164 + nL * lh + 8), y = 12 + (hM - h) * .4 - (1 - ease(R.t * 2.4)) * VH; if (!R.s0) { R.s0 = 1; sfx('print'); }
   ctx.fillStyle = '#2f8f7a'; fillScreen(); ctx.fillStyle = '#2a8270'; ctx.save(); ctx.translate(-bleedX, -bleedY);
   for (let i = 0; i * 46 < fullWidth + fullHeight; i += 2) {

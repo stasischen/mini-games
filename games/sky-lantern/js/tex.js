@@ -17,7 +17,7 @@
     const lit = (X, Y, w, h, o = {}) => { const g = (q, k) => { const r = q.createLinearGradient(0, Y, 0, Y + h); r.addColorStop(0, k ? '#ffd58a' : '#ffcf80'); r.addColorStop(0.55, k ? '#ff9c3c' : '#f09a40'); r.addColorStop(1, k ? '#c8500e' : '#a0480e'); q.fillStyle = r; q.fillRect(X, Y, w, h); }; const on = o.on !== false; if (on) { g(x, 0); g(e, 1); } else { box(x, '#1c2a38', X, Y, w, h); x.globalAlpha = 0.3; box(x, '#7f9fb8', X, Y, w, h * 0.3); x.globalAlpha = 1; box(e, '#04070a', X, Y, w, h); }
       if (on && o.who) for (const q of both) { q.save(); q.beginPath(); q.rect(X, Y, w, h); q.clip(); q.globalAlpha = q === e ? 0.82 : 0.6; q.fillStyle = '#1c0a04'; const s = h / 100, cx = X + w * (0.3 + R() * 0.4), by = Y + h; q.beginPath(); if (o.who === 1) { q.arc(cx, by - 52 * s, 12 * s, 0, 7); q.ellipse(cx, by - 8 * s, 24 * s, 36 * s, 0, 0, 7); } else if (o.who === 2) { q.arc(cx, by - 46 * s, 14 * s, 0, 7); q.arc(cx + 9 * s, by - 62 * s, 8 * s, 0, 7); q.ellipse(cx, by - 6 * s, 27 * s, 30 * s, 0, 0, 7); } else { q.ellipse(cx, by - 12 * s, 24 * s, 15 * s, 0, 0, 7); q.arc(cx + 20 * s, by - 30 * s, 10 * s, 0, 7); q.moveTo(cx + 12 * s, by - 34 * s); q.lineTo(cx + 13 * s, by - 48 * s); q.lineTo(cx + 20 * s, by - 38 * s); q.lineTo(cx + 27 * s, by - 48 * s); q.lineTo(cx + 29 * s, by - 32 * s); } q.fill(); q.restore(); }
       const nx = o.nx || 4, ny = o.ny || 5, lw = o.lw || 5; for (const q of both) { q.fillStyle = q === e ? '#000' : '#2a120a'; for (let i = 0; i <= nx; i++) q.fillRect(X + (w * i) / nx - lw / 2, Y, lw, h); for (let j = 0; j <= ny; j++) q.fillRect(X, Y + (h * j) / ny - lw / 2, w, lw); } };
-    const str = (s, X, Y, fs, col, o = {}) => { for (const q of o.glow ? both : [x]) { q.font = `700 ${fs}px ${FN}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = q === e ? o.glow : col; const L = [...s]; if (o.v) L.forEach((k, i) => q.fillText(k, X, Y + (i - (L.length - 1) / 2) * fs * 1.05)); else q.fillText(s, X, Y); } };
+    const str = (s, X, Y, fs, col, o = {}) => { for (const q of o.glow ? both : [x]) { q.font = `700 ${fs}px ${FN}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = q === e ? o.glow : col; const L = [...s]; if (o.v) L.forEach((k, i) => q.fillText(k, X, Y + (i - (L.length - 1) / 2) * fs * 1.05)); else if (MGI18N.lang === 'en' && o.max) q.fillText(s, X, Y, o.max); else q.fillText(s, X, Y); } };
 
     // ── 第一排：一樓店面 512x256，六間
     const SH = [['#7a1a10', '#ffe9b8'], ['#123a30', '#ffe08a'], ['#1c4a1e', '#fff2c8'], ['#20262c', '#ffcf7a'], ['#0f3350', '#ffedc0'], ['#5a1030', '#ffd27a'], ['#3a2a12', '#ffe6a8'], ['#8a1c12', '#fff0c0']], shops = words('sign.shops');
@@ -41,12 +41,12 @@
     // ── 橫的：招牌 512x128 四塊、布條 1024x128
     const wide = words('sign.wide'), ban = words('sign.banner'), ticket = words('sign.ticket'), recy = words('sign.recycle');
     [['#5a0e0a', '#ffe2a0'], ['#0e3328', '#ffe9b0'], ['#1a2436', '#ffd9a0'], ['#6a1a0c', '#ffe6b0']].forEach(([bg, fg], i) => { const s = wide[i]; const X = i * 512, Y = 1408; box(x, '#140805', X, Y, 512, 128); box(x, bg, X + 8, Y + 8, 496, 112); x.strokeStyle = fg; x.lineWidth = 4; x.strokeRect(X + 18, Y + 18, 476, 92); box(e, '#2a1004', X + 8, Y + 8, 496, 112); str(s, X + 256, Y + 66, Math.min(84, 440 / [...s].length), fg, { glow: '#ff9a40' }); put('h' + i, X, Y, 512, 128); });
-    [['#c01c14', '#ffe24a'], ['#e8c81c', '#a01008']].forEach(([bg, fg], i) => { const s = ban[i]; const X = i * 1024, Y = 1536; box(x, bg, X, Y, 1024, 128); str(s, X + 512, Y + 66, 74, fg); e.globalAlpha = 0.3; e.drawImage(c, X, Y, 1024, 128, X, Y, 1024, 128); e.globalAlpha = 1; put('b' + i, X, Y, 1024, 128); });
+    [['#c01c14', '#ffe24a'], ['#e8c81c', '#a01008']].forEach(([bg, fg], i) => { const s = ban[i]; const X = i * 1024, Y = 1536; box(x, bg, X, Y, 1024, 128); str(s, X + 512, Y + 66, 74, fg, { max: 940 }); e.globalAlpha = 0.3; e.drawImage(c, X, Y, 1024, 128, X, Y, 1024, 128); e.globalAlpha = 1; put('b' + i, X, Y, 1024, 128); });
     // ── 車廂 512x192、纜車 256x192、衣服三件、收件處
     { const Y = 1664; box(x, '#17324a', 0, Y, 512, 192); box(x, '#e8d8a8', 0, Y + 112, 512, 14); box(x, '#c03a20', 0, Y + 130, 512, 8); for (let i = 0; i < 6; i++) { lit(18 + i * 82, Y + 28, 66, 70, { nx: 1, ny: 2, lw: 4, who: [1, 0, 2, 1, 0, 3][i] }); } put('car', 0, Y, 512, 192);
       box(x, '#d8d2c0', 512, Y, 256, 192); box(x, '#b82a1c', 512, Y + 140, 256, 52); lit(524, Y + 18, 232, 108, { nx: 3, ny: 1, lw: 7, who: 2 }); put('gon', 512, Y, 256, 192);
       box(x, '#d8506a', 768, Y, 128, 192); for (let i = 0; i < 26; i++) { x.fillStyle = ['#ffe9a8', '#fff', '#4a8a4a'][i % 3]; x.beginPath(); x.arc(772 + R() * 120, Y + 6 + R() * 180, 6 + R() * 8, 0, 7); x.fill(); } put('cl0', 768, Y, 128, 192); box(x, '#e8e8e0', 896, Y, 128, 192); for (let i = 0; i < 8; i++) box(x, '#3a6aa8', 896, Y + i * 24, 128, 10); put('cl1', 896, Y, 128, 192); box(x, '#5a86b8', 1024, Y, 128, 192); box(x, '#466c98', 1024, Y, 128, 26); put('cl2', 1024, Y, 128, 192);
-      box(x, '#6a1610', 1152, Y, 512, 192); x.strokeStyle = '#ffd98a'; x.lineWidth = 6; x.strokeRect(1166, Y + 14, 484, 164); box(e, '#3a1404', 1152, Y, 512, 192); str(tr('office'), 1408, Y + 100, 88, '#ffe6a8', { glow: '#ffb050' }); put('office', 1152, Y, 512, 192); box(x, '#f4ead0', 1664, Y, 192, 192); str(ticket[0], 1760, Y + 62, 70, '#a01810'); str(ticket[1], 1760, Y + 140, 48, '#a01810'); put('ticket', 1664, Y, 192, 192); box(x, '#f0b41c', 1856, Y, 192, 192); str(recy[0], 1952, Y + 58, 78, '#7a1008'); str(recy[1], 1952, Y + 138, 78, '#7a1008'); put('recy', 1856, Y, 192, 192); }
+      box(x, '#6a1610', 1152, Y, 512, 192); x.strokeStyle = '#ffd98a'; x.lineWidth = 6; x.strokeRect(1166, Y + 14, 484, 164); box(e, '#3a1404', 1152, Y, 512, 192); str(tr('office'), 1408, Y + 100, 88, '#ffe6a8', { glow: '#ffb050', max: 440 }); put('office', 1152, Y, 512, 192); box(x, '#f4ead0', 1664, Y, 192, 192); str(ticket[0], 1760, Y + 62, 70, '#a01810', { max: 160 }); str(ticket[1], 1760, Y + 140, 48, '#a01810', { max: 160 }); put('ticket', 1664, Y, 192, 192); box(x, '#f0b41c', 1856, Y, 192, 192); str(recy[0], 1952, Y + 58, 78, '#7a1008', { max: 160 }); str(recy[1], 1952, Y + 138, 78, '#7a1008', { max: 160 }); put('recy', 1856, Y, 192, 192); }
     // 山城遠看的一片窗，給遠處的樓用
     { const X = 0, Y = 1856, w = 512, h = 190; box(x, '#2a2420', X, Y, w, h); for (let j = 0; j < 7; j++) for (let k = 0; k < 20; k++) { if (R() < 0.42) continue; const p = [X + 6 + k * 25.4, Y + 8 + j * 26, 13 + R() * 5, 15], hot = R(); x.fillStyle = '#e8a050'; x.fillRect(...p); e.fillStyle = hot < 0.12 ? '#9ac8e8' : hot < 0.5 ? '#ff9a3a' : '#ffbf66'; e.fillRect(...p); } put('far', X, Y, w, h); }
     x.fillStyle = '#fff'; x.fillRect(S - 24, S - 24, 24, 24); e.fillStyle = '#fff'; e.fillRect(S - 24, S - 24, 24, 24); T.w = [(S - 14) / S, 10 / S, (S - 12) / S, 12 / S]; T.w0 = [(S - 14) / S, 10 / S];
@@ -68,7 +68,26 @@
       F(4, () => { st([[50, 96], [100, 76]], 12); st([[206, 96], [156, 76]], 12); dot(82, 124, 12, 15); dot(174, 124, 12, 15); st([[72, 150], [70, 184]], 8); st([[184, 150], [186, 184]], 8); st(arc(128, 210, 30, 3.5, 5.9, 0.7), 12); }); // 要哭了
       F(5, () => { st([[56, 80], [100, 72]], 11); st([[200, 80], [156, 72]], 11); st(arc(80, 128, 24, 3.4, 6.0), 12); st(arc(176, 128, 24, 3.4, 6.0), 12); f.fillStyle = '#0c0604'; f.beginPath(); f.arc(128, 172, 36, 0, Math.PI); f.fill(); f.fillStyle = '#fff'; f.fillRect(100, 173, 56, 9); }); } // 笑
     const [wc] = cv(256, 512); const face = tx(fc, { colorSpace: THREE.NoColorSpace, generateMipmaps: true }); const wish = tx(wc, { colorSpace: THREE.NoColorSpace });
-    G.writeWish = (s) => { const q = wc.getContext('2d'), pre = tr('wish.prefix'), h2 = pre && s.startsWith(pre) ? pre : '', L = [...s.slice(h2.length)]; q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 512); q.fillStyle = '#140604'; q.textAlign = 'center'; q.textBaseline = 'middle'; const col = Math.ceil(L.length / 7), fs = col > 1 ? 66 : Math.min(92, 460 / L.length); q.font = `700 ${fs}px ${FN}`; L.forEach((k, i) => { const cI = (i / 7) | 0, n = col > 1 ? 7 : L.length; q.fillText(k, 128 + (col > 1 ? (0.5 - cI) * fs * 1.25 : 0), 256 + ((i % 7) - (n - 1) / 2) * fs * 1.04 + (R() - 0.5) * 6); }); if (h2) { q.fillStyle = '#a01810'; q.font = `700 34px ${FN}`; q.fillText(h2, 212, 34); } wish.needsUpdate = true; }; G.writeWish(G.MINE[0][0]);
+    G.writeWish = (s) => { const q = wc.getContext('2d'), pre = tr('wish.prefix'), h2 = pre && s.startsWith(pre) ? pre : '', L = [...s.slice(h2.length)]; q.fillStyle = '#fff'; q.fillRect(0, 0, 256, 512); q.fillStyle = '#140604'; q.textAlign = 'center'; q.textBaseline = 'middle';
+      if (MGI18N.lang === 'en') {
+        const text = s.slice(h2.length).trim();
+        let fs = 48, rows = [];
+        for (; fs >= 18; fs -= 2) {
+          q.font = `700 ${fs}px ${FN}`;
+          rows = [''];
+          for (const word of text.split(/\s+/)) {
+            const last = rows.length - 1, next = [rows[last], word].filter(Boolean).join(' ');
+            if (rows[last] && q.measureText(next).width > 224) rows.push(word);
+            else rows[last] = next;
+          }
+          if (rows.length * fs * 1.2 < 390 && rows.every(row => q.measureText(row).width <= 224)) break;
+        }
+        rows.forEach((row, i) => q.fillText(row, 128, 276 + (i - (rows.length - 1) / 2) * fs * 1.2));
+        if (h2) { q.fillStyle = '#a01810'; q.font = `700 30px ${FN}`; q.fillText(h2, 128, 38); }
+        wish.needsUpdate = true;
+        return;
+      }
+      const col = Math.ceil(L.length / 7), fs = col > 1 ? 66 : Math.min(92, 460 / L.length); q.font = `700 ${fs}px ${FN}`; L.forEach((k, i) => { const cI = (i / 7) | 0, n = col > 1 ? 7 : L.length; q.fillText(k, 128 + (col > 1 ? (0.5 - cI) * fs * 1.25 : 0), 256 + ((i % 7) - (n - 1) / 2) * fs * 1.04 + (R() - 0.5) * 6); }); if (h2) { q.fillStyle = '#a01810'; q.font = `700 34px ${FN}`; q.fillText(h2, 212, 34); } wish.needsUpdate = true; }; G.writeWish(G.MINE[0][0]);
     G.TEX = { atlas: tx(c), glow: tx(ec), noise: noise(), leaves, face, wish }; G.cvs = { c, ec, lc, fc, wc }; yield 1;
   };
 })();

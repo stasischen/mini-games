@@ -1,4 +1,18 @@
 MGI18N.add('bubble-pop', 'zh-Hant', {
+  "challenge.round": "第 {count}/3 關",
+  "challenge.menu": "精準靶場",
+  "challenge.best": "紀錄 {count}/3 關",
+  "challenge.colors": ["粉紅", "藍", "黃", "綠", "紫", "橘"],
+  "challenge.aim": "只射 {color} 氣球",
+  "challenge.wrong": "射錯顏色！",
+  "challenge.streak": "連續命中 {count} 顆",
+  "challenge.win": "靶場全破！",
+  "challenge.try": "再瞄準一點",
+  "challenge.walls": "完成靶場",
+  "challenge.targets": "指定氣球",
+  "challenge.shots": "射出 {count} 發",
+  "challenge.points": "積分",
+  "challenge.record": "新的本機紀錄",
   "board.note": "這攤不列入排行",
   "title": "老闆你這槍歪的｜夜市射氣球",
   "description": "夜市射氣球，每一把槍都是歪的，老闆說沒有。看彈痕猜它往哪裡歪，反過來瞄，或是當場抗議。",
@@ -295,3 +309,6 @@ MGI18N.add('bubble-pop', 'zh-Hant', {
   "frame.2": "老闆趁現在擦板子"
 });
 MGI18N.boardLabels = 'bubble-pop';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['bubble-pop.zh-Hant'] = 'precision-1';

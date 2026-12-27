@@ -11,10 +11,11 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228en">
 </head>
 <body>
 <canvas id="game" role="img" aria-label="高麗菜不要掉，側面視角的山路貨車駕駛遊戲。右邊按油門，左邊按煞車，把車斗上的貨送到市場" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<button id="language" type="button" hidden></button>
 <script src="../../i18n.js"></script>
 <script data-mg-fallback>
 if (!window.MGI18N) {
@@ -139,10 +140,23 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js?v=20261228k"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('neon-racer')) {
+if (!MGI18N.has('neon-racer') || MGI18N.contentVersions?.["neon-racer.zh-Hant"] !== "contracts-1") {
 MGI18N.add('neon-racer', 'zh-Hant', {
+  "contract.menu": "隨機貨單",
+  "contract.best": "本機最高 {score} 分",
+  "contract.require": "{name}・至少 {need}/{total} 件",
+  "contract.success": "貨單送達！",
+  "contract.try": "這趟再加油",
+  "contract.cargo": "成功保住貨物",
+  "contract.minimum": "最低交貨量",
+  "contract.bonus": "全數保貨獎勵",
+  "contract.score": "本趟積分",
+  "contract.localBest": "本機最高分",
+  "contract.record": "新的保貨紀錄",
+  "contract.new": "下一張貨單",
+  "contract.back": "回標題",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "高麗菜不要掉｜繩子應該有綁",
   "description": "山上的高麗菜要在天亮前送到市場。路是山路，車是二十年的藍色小貨車，繩子阿嬤說有綁。掉下去的，後面有人在撿。",
@@ -917,9 +931,15 @@ MGI18N.add('neon-racer', 'zh-Hant', {
   "result.delivered": "{delivered}／{loaded} {unit}",
   "reward": "{label} +{amount}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['neon-racer.zh-Hant'] = 'contracts-1';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js?v=20261227f"></script>
 <dialog id="loadError"></dialog>
@@ -932,6 +952,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228k" onerror="showLoadError()"></script>
 </body>
 </html>

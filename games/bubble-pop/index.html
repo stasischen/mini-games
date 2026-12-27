@@ -11,10 +11,11 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="siteName" data-i18n-attr="content">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228f">
 </head>
 <body>
 <canvas id="game" role="img" aria-label="老闆你這槍歪的，夜市射氣球小遊戲。拖曳瞄準、放開發射，看彈痕判斷槍往哪裡歪，再反過來利用，或是跟老闆抗議" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<button id="language" type="button" hidden></button>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js?v=20261227f"></script>
 <script src="../../i18n.js"></script>
@@ -141,10 +142,24 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227b"></script>
+<script src="lang/zh-Hant.js?v=20261228j"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('bubble-pop') || MGI18N.boardLabels !== 'bubble-pop') {
+if (!MGI18N.has('bubble-pop') || MGI18N.boardLabels !== 'bubble-pop' || MGI18N.contentVersions?.["bubble-pop.zh-Hant"] !== "precision-1") {
 MGI18N.add('bubble-pop', 'zh-Hant', {
+  "challenge.round": "第 {count}/3 關",
+  "challenge.menu": "精準靶場",
+  "challenge.best": "紀錄 {count}/3 關",
+  "challenge.colors": ["粉紅", "藍", "黃", "綠", "紫", "橘"],
+  "challenge.aim": "只射 {color} 氣球",
+  "challenge.wrong": "射錯顏色！",
+  "challenge.streak": "連續命中 {count} 顆",
+  "challenge.win": "靶場全破！",
+  "challenge.try": "再瞄準一點",
+  "challenge.walls": "完成靶場",
+  "challenge.targets": "指定氣球",
+  "challenge.shots": "射出 {count} 發",
+  "challenge.points": "積分",
+  "challenge.record": "新的本機紀錄",
   "board.note": "這攤不列入排行",
   "title": "老闆你這槍歪的｜夜市射氣球",
   "description": "夜市射氣球，每一把槍都是歪的，老闆說沒有。看彈痕猜它往哪裡歪，反過來瞄，或是當場抗議。",
@@ -441,9 +456,15 @@ MGI18N.add('bubble-pop', 'zh-Hant', {
   "frame.2": "老闆趁現在擦板子"
 });
 MGI18N.boardLabels = 'bubble-pop';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['bubble-pop.zh-Hant'] = 'precision-1';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -454,6 +475,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228j" onerror="showLoadError()"></script>
 </body>
 </html>

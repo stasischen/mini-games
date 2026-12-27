@@ -56,3 +56,15 @@ button:focus-visible, .mini:focus-visible, label:focus-within { outline: 3px sol
 @media (orientation: landscape) and (max-height: 370px) { .logo p { display: none; } .logo h1 { font-size: 40px; } }
 @media (orientation: landscape) and (max-height: 342px) { #title { overflow-y: auto; } .logo h1 { font-size: 34px; } #tags { margin-bottom: 6px; } #tags button { height: 44px; } .panel .go { min-height: 44px; } .panel .btn, .panel .seg { margin-top: 5px; } }
 @media (prefers-reduced-motion: reduce) { #slip, .mine i { animation: none; } }
+
+#language { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); }
+html[lang=en] #title .logo h1 { font-size: clamp(44px, 14vw, 88px); }
+
+html[lang=en] #tags button { height: 68px; font-size: 14px; line-height: 1.2; }
+html[lang=en] #slip .mine i { font-size: 15px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  html[lang=en] #title .logo h1 { font-size: 42px; }
+  html[lang=en] #tags button { height: 54px; font-size: 13px; }
+}
+
+@media (max-height: 700px) { #title { overflow-y: auto; pointer-events: auto; } #mission {min-height:44px;} }

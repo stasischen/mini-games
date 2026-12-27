@@ -10,3 +10,6 @@ canvas{display:block;touch-action:none;outline:none}
 @media (orientation: landscape) and (min-width: 700px) {
   body > [data-game="neon-racer"] { max-width: max(294px, calc(50vw - 31vh - 10px)); }
 }
+
+#language { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); }
+@media (orientation: landscape) { #language { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); } }

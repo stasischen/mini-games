@@ -16,3 +16,6 @@ for (const args of [
 compareName('cue', 'jump', '', '');
 assert.throws(() => compareName('cue', 'jump', '', 'Jump'), /expected English/);
 console.log('PASS language self-name, empty cue preservation and 5 negative cases');
+
+compareName('wish', 'stamp', 2, 2);
+assert.throws(() => compareName('wish', 'stamp', 2, 1), /fixed value/);
