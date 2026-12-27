@@ -15,7 +15,9 @@
     window.addEventListener('online', () => location.reload(), {once:true});
   }
   // mg-recovery end
-  if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')) {
+  const zhReady=()=>window.MGI18N?.contentVersions?.['xiaxia-live.zh-Hant']==='marathon-1';
+  if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score') || !zhReady()) {
+    window.marathonPending=true;
     if (document.readyState !== 'complete') {
       window.addEventListener('load', start, { once: true });
       return;
@@ -30,28 +32,30 @@
     (async () => {
       if (!window.MGI18N) await load('../../i18n.js');
       if (!window.MGI18N?.has('score')) await load('../../lang/score/zh-Hant.js');
-      if (!window.MGI18N?.has('xiaxia-live')) await load('lang/zh-Hant.js');
+      if (!window.MGI18N?.has('xiaxia-live')||!zhReady()) await load('lang/zh-Hant.js?v=20261228ae');
     })().then(() => {
-      if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')) return mgLoadFailed();
+      if (!globalThis.MGI18N?.has('xiaxia-live') || !MGI18N.has('score')||!zhReady()) return mgLoadFailed();
       start();
     }, mgLoadFailed);
     return;
   }
+  window.marathonPending=false;window.xiaxiaMarathon=true;
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { clamp, mix, pick, rr, ease } = G, U = G.ui, E = U.E, mk = U.mk, $ = (i) => document.getElementById(i);
   // ── 存檔
   const KEY = 'xiaxia-live-1', S = (G.save = { n: 0, stars: [], gifts: [], last: null, seen: {}, best: {}, sound: true, music: true, calm: false, tier: 1, done: false }); try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   G.opt = { get calm() { return S.calm; }, tier: S.tier }; document.body.classList.toggle('calm', S.calm); G.snd.want.sound = S.sound; G.snd.want.music = S.music;
-  const fmt = (n) => { n = Math.round(n); return n >= 10000 ? MGI18N.t('number.wan', { value: (n / 10000).toFixed(n >= 1e5 ? 0 : 1).replace('.0', '') }) : n.toLocaleString('en-US'); }, has = (k) => S.gifts.includes(k);
-  let mode = 'load', live = null, tm = 0, free = false; const P = { on: false, x: 0, y: 0 };
+  const fmt = (n) => { n = Math.round(n); return n >= 10000 ? MGI18N.t('number.wan', { value: (n / 10000).toFixed(n >= 1e5 ? 0 : 1).replace('.0', '') }) : n.toLocaleString('en-US'); }, has = (k) => !marathon&&S.gifts.includes(k);
+  let mode = 'load', live = null, tm = 0, free = false,marathon=null,lastLineup=[];
+  let marathonClears=0;try{marathonClears=Number(localStorage.getItem('xiaxia-marathon-v1'))||0;}catch{}; const P = { on: false, x: 0, y: 0 };
 
   // ── 一場直播
   G.Live = class {
     constructor(n, sub) {
       this.n = n; this.sub = sub; this.N = G.NIGHTS[n]; this.pool = G.POOL[n]; this.t = 0; this.dur = this.left = this.N.sec + (has('chair') ? 10 : 0); this.raw = 0; this.heat = has('snack') ? 2 : 1; this.combo = 0; this.maxC = 0; this.maxH = this.heat; this.cnt = {}; this.stopT = 0; this.free1 = has('amulet'); this.good = 0; this.miss1 = 0; this.eyes = 3 + n * n * 40; this.ev = null; this.evQ = this.N.ev.slice(); if (this.evQ.length > 2) { this.evQ = G.shuf(this.evQ).slice(0, 2); } else if (this.evQ.length === 2 && n < 6) this.evQ = [pick(this.evQ)]; this.evT = this.evQ.map((_, i) => this.dur * (this.evQ.length > 1 ? [0.34, 0.7][i] : 0.5)); this.askT = n ? 7 : 16; this.sayT = 1; this.donT = rr(9, 14); this.trend = G.trend(n, sub); this.k = 0; this.over = false; this.hintT = 0; this.idle = 0; this.need = G.need(n); }
     start() { this.s = new { candy: G.Candy, tea: G.Tea, zap: G.Zap, lion: G.Lion }[this.sub](this); }
-    get fans() { return Math.round((this.raw * this.need) / G.RAW[this.n]); }
+    get fans() { return Math.round((this.raw * this.need) / (this.rawGoal||G.RAW[this.n])); }
     // 做得好。q 0~1，pts 是基本分
-    hit(q, o) { const m = this.heat * this.trend * (G.NIGHTS[this.n].id === 'year' && this.left < 20 ? 2 : 1) * (o.ev && has('slipper') ? 2 : 1), v = o.pts * m * (o.ev ? 1 : G.SUBS[this.sub].w || 1); this.raw += v; this.idle = 0; if (q >= 0.3 && this.hk) S.seen[this.hk] = 1; if (q >= 0.6) { this.combo++; this.good++; this.maxC = Math.max(this.maxC, this.combo); } const h0 = this.heat | 0; this.heat = Math.min(5, this.heat + q * (o.h || 0.16) * (G.SUBS[this.sub].h || 1) * 0.62 * (1 + (has('fan') ? 0.35 : 0)) * (1 + Math.min(0.4, this.combo * 0.03))); this.maxH = Math.max(this.maxH, this.heat); U.heat(this.heat, (this.heat | 0) > h0); if ((this.heat | 0) > h0) { this.say('hot'); G.snd.play('wow'); G.view.pop(0, 5, 0, 14, () => pick([[1, 0.4, 0.6], [1, 0.8, 0.3]]), 4, 0.2, 2, 1.2, -0.5); } const f = Math.max(1, Math.round((v * this.need) / G.RAW[this.n])); if (o.txt) U.pop(o.x, o.y, o.txt, fmt(f), o.big ? 'big' : ''); if (o.big) G.snd.play('big'); else if (q >= 0.6) G.snd.play('good', { n: this.combo }); if (o.say) this.say(o.say); if (this.combo && this.combo % 10 === 0) { this.say('great'); this.say('great'); G.snd.play('clap'); U.pop(o.x, o.y - 74, MGI18N.t('combo', { count: this.combo }), 0, ''); } }
+    hit(q, o) { const m = this.heat * this.trend * (G.NIGHTS[this.n].id === 'year' && this.left < 20 ? 2 : 1) * (o.ev && has('slipper') ? 2 : 1), v = o.pts * m * (o.ev ? 1 : G.SUBS[this.sub].w || 1); this.raw += v; this.idle = 0; if (!marathon&&q >= 0.3 && this.hk) S.seen[this.hk] = 1; if (q >= 0.6) { this.combo++; this.good++; this.maxC = Math.max(this.maxC, this.combo); } const h0 = this.heat | 0; this.heat = Math.min(5, this.heat + q * (o.h || 0.16) * (G.SUBS[this.sub].h || 1) * 0.62 * (1 + (has('fan') ? 0.35 : 0)) * (1 + Math.min(0.4, this.combo * 0.03))); this.maxH = Math.max(this.maxH, this.heat); U.heat(this.heat, (this.heat | 0) > h0); if ((this.heat | 0) > h0) { this.say('hot'); G.snd.play('wow'); G.view.pop(0, 5, 0, 14, () => pick([[1, 0.4, 0.6], [1, 0.8, 0.3]]), 4, 0.2, 2, 1.2, -0.5); } const f = Math.max(1, Math.round((v * this.need) / G.RAW[this.n])); if (o.txt) U.pop(o.x, o.y, o.txt, fmt(f), o.big ? 'big' : ''); if (o.big) G.snd.play('big'); else if (q >= 0.6) G.snd.play('good', { n: this.combo }); if (o.say) this.say(o.say); if (this.combo && this.combo % 10 === 0) { this.say('great'); this.say('great'); G.snd.play('clap'); U.pop(o.x, o.y - 74, MGI18N.t('combo', { count: this.combo }), 0, ''); } }
     // 出錯。soft 是小錯
     miss(o) { this.idle = 0; if (this.free1) { this.free1 = false; U.pop(o.x, o.y - 50, MGI18N.t('amulet'), 0, ''); G.snd.play('gift'); return; } this.miss1++; this.combo = 0; const c = (o.soft ? 0.3 : 0.6) * (has('pot') ? 0.5 : 1); this.heat = Math.max(1, this.heat - c); U.heat(this.heat); if (o.txt) U.pop(o.x, o.y, o.txt, 0, 'bad'); G.snd.play('bad'); this.say(o.say || 'bad'); }
     say(k, text, cls) { const t = text || pick(G.SAY[k]); if (t === this.lastSay) return; this.lastSay = t; this.sayT = Math.max(this.sayT, 0.7); U.say(null, t, cls); }
@@ -133,20 +137,48 @@
     return a;
   }
   function title() {
-    mode = 'title'; live = null; E.hud.hidden = true; free = false; const V = G.view, n = Math.min(6, S.n); V.set(n < 1 ? 'candy' : ['candy', 'tea', 'zap', 'lion'][n % 4], n, S.gifts); V.camTo('title', 1); hostPose(0, 0, -0.4); const H = V.host; H.hat(G.NIGHTS[n].hat); H.mood('ok', 'smile'); H.look = null; G.music.start('soft');
-    const L = mk('h1', 'logo', `${MGI18N.t('host')}<small>${MGI18N.t('logo')}</small>`), p = mk('p', '', MGI18N.t('tagline')), r = mk('div', 'row'); r.append(btn(S.n && !S.done ? MGI18N.t('continue') : MGI18N.t('start'), () => prep(S.done ? 0 : S.n))); const q = mk('div', 'row'); q.append(btn(MGI18N.t('free'), freeMenu, 's'), btn(MGI18N.t('settings'), () => settings(title), 's'), home()); if (S.done) r.firstChild.addEventListener('click', () => {}); scr('t', L, p, r, q);
+    mode = 'title'; live = null; E.hud.hidden = true; free = false;marathon=null; const V = G.view, n = Math.min(6, S.n); V.set(n < 1 ? 'candy' : ['candy', 'tea', 'zap', 'lion'][n % 4], n, S.gifts); V.camTo('title', 1); hostPose(0, 0, -0.4); const H = V.host; H.hat(G.NIGHTS[n].hat); H.mood('ok', 'smile'); H.look = null; G.music.start('soft');
+    const L = mk('h1', 'logo', `${MGI18N.t('host')}<small>${MGI18N.t('logo')}</small>`), p = mk('p', '', MGI18N.t('tagline')), r = mk('div', 'row'); r.append(btn(S.n && !S.done ? MGI18N.t('continue') : MGI18N.t('start'), () => prep(S.done ? 0 : S.n))); r.append(btn(MGI18N.t('marathon.title'),marathonMenu,'s')); const q = mk('div', 'row'); q.append(btn(MGI18N.t('free'), freeMenu, 's'), btn(MGI18N.t('settings'), () => settings(title), 's'), home()); if (S.done) r.firstChild.addEventListener('click', () => {}); scr('t', L, p, r, q);
   }
   const subBtn = (k, n, f) => { const s = G.SUBS[k], b = mk('button', 'sub'), t = free ? 1 : G.trend(n, k); b.append(U.icon('sub_' + k), document.createTextNode(s.name), mk('small', '', s.verb)); if (t > 1) b.append(mk('em', '', MGI18N.t('popular'))); if (t < 1) b.append(mk('em', 'low', MGI18N.t('tired'))); b.addEventListener('click', () => { G.snd.unlock(); G.snd.play('ui'); f(k); }); return b; };
   function prep(n) {
     mode = 'prep'; const N = G.NIGHTS[n], V = G.view, first = N.sub || 'candy'; V.set(first, n, S.gifts); V.camTo('prep', 1); hostPose(0, N.sub || !V.port ? 0 : 1.2, -0.4); V.host.hat(N.hat); V.host.mood('ok', 'smile'); V.host.hop(0.8); E.hud.hidden = true; G.music.start('soft', n % 5);
     const c = card(`<h2>${N.name}</h2><p>${N.say}</p><p>${rich('prep.goal', { count: fmt(G.need(n)) })}</p>`), g = mk('div', 'subs' + (N.sub ? ' one' : '')); for (const k of N.sub ? [N.sub] : Object.keys(G.SUBS)) g.append(subBtn(k, n, (k) => go(n, k))); c.append(g); const d = mk('div', 'dots'); for (let i = 0; i < 7; i++) d.append(mk('i', (i < S.n ? 'on ' : '') + (i === n ? 'now' : ''))); c.append(d); scr('', c, N.sub ? btn(MGI18N.t('start'), () => go(n, N.sub)) : mk('span')); talk(N.say);
   }
+  function marathonMenu(){
+    const subs=G.shuf(Object.keys(G.SUBS)).slice(0,3);
+    if(subs.every(k=>lastLineup.includes(k)))subs[2]=Object.keys(G.SUBS).find(k=>!subs.includes(k));
+    lastLineup=subs.slice();marathon={subs,index:0,completed:0};live=null;free=true;mode='prep';
+    const V=G.view;V.camTo('prep',0,6);hostPose(0,V.port?1.2:0,-.4);
+    const c=card('<h2>'+MGI18N.t('marathon.title')+'</h2><p>'+MGI18N.t('marathon.hint')+'</p>');
+    const row=mk('div','row');for(const k of subs)row.append(U.icon('sub_'+k),mk('span','',G.SUBS[k].name));c.append(row);
+    scr('',c,btn(MGI18N.t('marathon.start'),marathonGo),btn(MGI18N.t('back'),title,'s'));
+  }
+  function marathonGo(){
+    const k=marathon.subs[marathon.index],n=['candy','tea','zap','lion'].indexOf(k);go(n,k);
+  }
+  function marathonResult(){
+    const L=live,V=G.view,f=L.fans,win=f>=L.need;
+    L.end();G.snd.loop('rain',0);mode='result';E.hud.hidden=true;
+    if(win){marathon.completed++;if(marathon.completed===3){marathonClears++;try{localStorage.setItem('xiaxia-marathon-v1',String(marathonClears));}catch{}}}
+    V.camTo('prep',0,5);hostPose(0,V.port?1.1:0,-.4);V.host.heal();V.host.mood(win?'happy':'tear',win?'open':'wavy');G.music.start('soft',2);
+    const c=card('<h2>'+MGI18N.t(win?(marathon.completed===3?'marathon.clear':'success'):'marathon.fail')+'</h2>');
+    c.append(mk('p','',MGI18N.t('marathon.fans',{n:fmt(f),goal:fmt(L.need)})),mk('p','',MGI18N.t('marathon.progress',{n:marathon.completed})),mk('p','',MGI18N.t('marathon.total',{n:marathonClears})));
+    const r=mk('div','row');
+    if(win&&marathon.completed<3)r.append(btn(MGI18N.t('marathon.next'),()=>{marathon.index++;marathonGo();}));
+    else if(!win)r.append(btn(MGI18N.t('marathon.retry'),marathonGo));
+    else r.append(btn(MGI18N.t('marathon.new'),marathonMenu));
+    r.append(btn(MGI18N.t('back'),title,'s'));scr('',c,r);
+  }
   function freeMenu() { free = true; mode = 'prep'; G.view.camTo('prep', 0, 6); hostPose(0, G.view.port ? 1.2 : 0, -0.4); const n = Math.min(6, Math.max(2, S.n)); const c = card(`<h2>${MGI18N.t('free')}</h2><p>${MGI18N.t('free.hint')}</p>`), g = mk('div', 'subs'); for (const k in G.SUBS) g.append(subBtn(k, n, (k) => go(n, k))); c.append(g); scr('', c, btn(MGI18N.t('back'), title, 's')); }
   const talk = (t) => { G.view.host.talk(Math.min(1.6, t.length * 0.08)); G.snd.play('talk', { n: Math.min(12, t.length >> 1) }); };
   function go(n, sub) {
-    const V = G.view, N = G.NIGHTS[n]; if (live && mode !== 'result') live.end(); scr(); mode = 'count'; tm = 0; V.set(sub, n, S.gifts); V.host.hat(N.hat); E.chat.textContent = ''; E.hud.hidden = false; E.goal.className = ''; E.need.textContent = MGI18N.t('goal', { count: fmt(G.need(n)) }); live = new G.Live(n, sub); live.start(); live.hf = -1; live.hud(); E.time.textContent = Math.ceil(live.left); $('live').textContent = MGI18N.t('live'); G.music.start('live', [0, 2, -2, 3, 5, 0, 2][n]); G.music.key = [0, 2, -2, 3, 5, 0, 2][n]; U.big(MGI18N.t('onAir')); V.host.act('wave', 1.4); talk(MGI18N.t('hello')); U.say(['host', MGI18N.t('host')], pick([MGI18N.t('greeting'), MGI18N.t('meal'), MGI18N.t('microphone')]), 'host'); G.snd.loop('rain', N.sky === 'typhoon' ? 0.22 : 0);
+    const V = G.view, N = G.NIGHTS[n]; if (live && mode !== 'result') live.end(); scr(); mode = 'count'; tm = 0; V.set(sub, n, S.gifts); V.host.hat(N.hat); E.chat.textContent = ''; E.hud.hidden = false; E.goal.className = ''; E.need.textContent = MGI18N.t('goal', { count: fmt(G.need(n)) }); live = new G.Live(n, sub);
+    if(marathon){live.dur=live.left=45;live.evQ=live.evQ.slice(0,1);live.evT=live.evQ.map(()=>20);live.rawGoal=G.RAW[n]*45/N.sec*({candy:.9,tea:.5,zap:.5,lion:.37}[sub]);live.need=1000;E.need.textContent=MGI18N.t('marathon.goal',{n:fmt(live.need)});}
+    live.start(); live.hf = -1; live.hud(); E.time.textContent = Math.ceil(live.left); $('live').textContent = marathon?MGI18N.t('marathon.round',{n:marathon.index+1}):MGI18N.t('live'); G.music.start('live', [0, 2, -2, 3, 5, 0, 2][n]); G.music.key = [0, 2, -2, 3, 5, 0, 2][n]; U.big(MGI18N.t('onAir')); V.host.act('wave', 1.4); talk(MGI18N.t('hello')); U.say(['host', MGI18N.t('host')], pick([MGI18N.t('greeting'), MGI18N.t('meal'), MGI18N.t('microphone')]), 'host'); G.snd.loop('rain', N.sky === 'typhoon' ? 0.22 : 0);
   }
   function result() {
+    if(marathon)return marathonResult();
     const L = live, V = G.view, lot = has('invoice') ? pick([5, 5, 10, 10, 15, 20, 30]) : 0; L.raw *= 1 + lot / 100; const f = L.fans, need = L.need, r = f / need; L.end(); G.snd.loop('rain', 0); mode = 'result'; E.hud.hidden = true; const st = free ? 0 : r >= 1.8 ? 3 : r >= 1.35 ? 2 : r >= 1 ? 1 : 0, win = free || st > 0; V.camTo('prep', 0, 5); hostPose(0, V.port ? 1.1 : 0, -0.4); const H = V.host; H.heal(); H.look = null; H.mood(win ? 'happy' : 'tear', win ? 'open' : 'wavy'); H.act(win ? 'up' : 'cheek', 3); G.snd.play(win ? 'clap' : 'bad'); if (win) { G.snd.play('gift'); H.hop(1.3); confetti(); } G.music.start('soft', 2);
     const v = pick(G.FANS), q = win ? (L.cnt.ask ? MGI18N.t('loyal') : L.maxH >= 4 ? MGI18N.t('hot', { heat: L.maxH.toFixed(1) }) : pick(G.SAY.win)) : pick(G.SAY.lose); const c = card(`<h2>${free ? MGI18N.t('finish') : win ? MGI18N.t('success') : MGI18N.t('almost')}</h2><div class="num" id="rn">+0</div>`); if (!free) { const s = mk('div', 'stars'); for (let i = 0; i < 3; i++) s.append(mk('i')); c.append(s, mk('p', '', MGI18N.t('result.goal', { count: fmt(need) }))); [...s.children].forEach((e, i) => { if (i < st) setTimeout(() => { e.className = 'on'; G.snd.play('ready', { p: 1 + i * 0.2 }); }, 700 + i * 320); }); }
     const m = mk('div', 'm'); m.style.cssText = 'margin:10px auto 0;width:max-content;max-width:100%;text-align:left'; const p = mk('p'); p.style.background = '#8f4a3a'; const sm = mk('small'); sm.textContent = v[1]; p.append(sm, document.createTextNode(q)); m.append(U.av(v[0]), p); c.append(m, mk('p', '', MGI18N.t(lot ? 'stats.lottery' : 'stats', { heat: L.maxH.toFixed(1), combo: L.maxC, lot })));
@@ -181,7 +213,7 @@
     const V = G.view; if (mode === 'pause' || mode === 'load') return; G.U.uTime.value += dt; let d = dt; if (mode === 'count') { tm += dt; live.s.step(dt * 0.6, { on: false, x: 0, y: 0 }); if (tm > 1.15) { mode = 'live'; live.idle = 9; if (P.on) live.s.down(P); } } else if (mode === 'live') { d = live.step(dt); live.hud(); if (live.over) { result(); d = dt; } } V.host.step(d); if (fw > 0) { fw -= dt; if (Math.random() < dt * 2.2) { const x = rr(-2, 2), y = rr(5, 7.2), c = pick([[1, 0.5, 0.3], [1, 0.85, 0.4], [0.5, 0.9, 1], [1, 0.5, 0.8]]); for (let i = 0; i < 46; i++) { const a = (i / 46) * 6.283, v = rr(3, 4); V.glow.add(x, y, -3.5, Math.cos(a) * v, Math.sin(a) * v, 0, rr(0.8, 1.3), c, 0.16, 0, 1.5); } G.snd.play('boom'); } }
   };
   G.step = step;
-  const loop = (now) => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (document.hidden) return; if (!G.hold) { step(dt); G.music.tick(); G.view.frame(dt); } if (mode === 'live' && !G.hold) { sum += dt; if (++cnt >= 50) { const a = sum / cnt; sum = cnt = 0; slow = a > 0.0235 ? slow + 1 : 0; if (slow >= 2 && G.view.tier < 3) { slow = 0; G.view.quality(G.view.tier + 1); S.tier = G.view.tier; } } } };
+  const loop = (now) => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (document.hidden) return; if (!G.hold) { step(dt); G.music.tick(); G.view.frame(dt); } if (mode === 'live' && !G.hold) { sum += dt; if (++cnt >= 50) { const a = sum / cnt; sum = cnt = 0; slow = a > 0.0235 ? slow + 1 : 0; if (slow >= 2 && G.view.tier < 3) { slow = 0; G.view.quality(G.view.tier + 1); if(!marathon)S.tier = G.view.tier; } } } };
   // 分段載入時背景尚未建立。載入完成後會用當下的尺寸做第一次排版。
   addEventListener('resize', () => G.ready && G.view.resize(innerWidth, innerHeight));
   async function bootLive() {
@@ -191,5 +223,5 @@
   }
   if (document.readyState === 'complete') bootLive();
   else addEventListener('load', bootLive, { once: true });
-  G.api = { on: () => mode, live: () => live, go, prep, title, result, parcel, ending, free: (v) => (free = v), P, save: S, has };
+  G.api = { on: () => mode, live: () => live, go, prep, title, result, parcel, ending, free: (v) => (free = v), marathon:()=>marathon, P, save: S, has };
 })();
