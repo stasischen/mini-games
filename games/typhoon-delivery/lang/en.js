@@ -1,4 +1,5 @@
 MGI18N.add('typhoon-delivery', 'en', {
+  "shift.condition": "{actual}% / goal {goal}%",
   "shift.mode": "Quick shift",
   "shift.new": "New shift",
   "shift.goal": "Deliver {distance} m with {condition}% cargo intact",
