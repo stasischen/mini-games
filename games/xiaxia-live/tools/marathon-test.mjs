@@ -28,7 +28,7 @@ try{
   const state=()=>page.evaluate(()=>{const L=G.api.live();return{mode:G.api.on(),marathon:G.api.marathon(),sub:L?.sub,fans:L?.fans,need:L?.need,left:L?.left,raw:L?.raw};});
   const shot=async name=>{await page.evaluate(()=>G.view.frame(.001));await page.screenshot({path:root+'test-results/marathon/'+width+'-'+name+'.png'});};
   const save=()=>page.evaluate(()=>localStorage.getItem('xiaxia-live-1'));
-  await shot('title');const base=await save();await click('marathon.title');const first=(await state()).marathon.subs;assert.equal(new Set(first).size,3);await shot('brief');await click('marathon.start');
+  await shot('title');const base=await save();await click('marathon.title');let first=(await state()).marathon.subs;if(process.env.MARATHON_TEA&&!first.includes('tea')){await click('back');await click('marathon.title');first=(await state()).marathon.subs;assert(first.includes('tea'));}assert.equal(new Set(first).size,3);await shot('brief');await click('marathon.start');
   for(let round=0;round<3;round++){
    await page.evaluate(()=>{window.bot=new Bot(1,7);window.moves=[];window.fire=(type,x,y)=>moves.push({type,x,y});runLive(2);});
    await shot('round-'+round);let held=false;
