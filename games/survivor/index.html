@@ -93,6 +93,7 @@
             </select><small data-i18n="route.help"></small>
           </label>
           <button data-i18n="index.startButton" id="startButton" class="start-button" type="button"></button>
+          <button data-i18n="contract.title" id="contractButton" class="start-button contract-entry" type="button" hidden></button>
         </div>
       </div>
       <section id="makerPanel" class="maker-room" hidden aria-label="自己設計">
@@ -230,7 +231,7 @@ MGI18N.add('score', 'zh-Hant', {
 </script>
   <script src="lang/zh-Hant.js?v=20261228j"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('survivor') || MGI18N.boardLabels !== 'survivor') {
+if (!MGI18N.has('survivor') || MGI18N.boardLabels !== 'survivor' || MGI18N.contentVersions?.["survivor.zh-Hant"] !== "contract-1") {
 // Maker saves use these original strings even in another display language.
 globalThis.SurvivorZh = {
   'teacher': {"name":"老師"},
@@ -423,6 +424,14 @@ MGI18N.add('survivor', 'zh-Hant', {
   'route.coast': "福利社路線：福利社 → 游泳池",
   'route.garden': "走廊路線：穿堂走廊 → 蒸飯室",
   'route.help': "每條兩關。用搖桿或方向鍵跑，水桶一打翻就清場。",
+  "contract.title": "限武生存",
+  "contract.next": "換組武器挑戰",
+  "contract.goal": "剩 {seconds} 秒 · 擊退 {kills}/{goal} 隻",
+  "contract.clear": "限武生存成功！",
+  "contract.fail": "限武生存未達標",
+  "contract.summary": "擊退 {kills}/{goal} 隻 · 生存 {seconds} 秒",
+  "contract.clears": "完成 {n} 次",
+  "contract.start": "限定兩把武器，撐過六十秒",
   'index.startButton': "開始打掃",
   'type.weapon': "武器",
   'index.help': "移動：方向鍵／WASD／搖桿　空白鍵：衝刺　E：打翻水桶　Esc：暫停",
@@ -933,6 +942,9 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
     [name, typeof value === 'string' ? value.replace(/［([^［］]*)］/g, '$1') : value]))
   : args => args;
 MGI18N.boardLabels = 'survivor';
+
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['survivor.zh-Hant'] = 'contract-1';
 }
 </script>
   <script>

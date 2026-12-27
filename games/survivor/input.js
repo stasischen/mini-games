@@ -20,6 +20,7 @@ resetSettingsButton.addEventListener("click", () => {
 soundToggle.addEventListener("click", () => { gameSettings.sound = !gameSettings.sound; saveSettings(); updateSettingsButtons(); if (gameSettings.sound) playSound("click"); });
 document.getElementById("musicToggle").addEventListener("click", () => { gameSettings.music = !gameSettings.music; saveSettings(); updateSettingsButtons(); });
 vibrationToggle.addEventListener("click", () => { gameSettings.vibration = !gameSettings.vibration; saveSettings(); updateSettingsButtons(); });
+document.getElementById('contractButton')?.addEventListener('click',()=>{startAudio();beginContract();});
 startButton.addEventListener("click", () => { startAudio(); state.mode === "paused" ? togglePause() : startGame(); });
 pauseButton.addEventListener("click", () => { if (state.mode === "playing" || state.mode === "paused") togglePause(); });
 window.addEventListener("keydown", (event) => {

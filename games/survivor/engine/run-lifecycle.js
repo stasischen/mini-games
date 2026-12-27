@@ -1,7 +1,7 @@
 if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
   document.write('<script src="startup.js"><\/script>');
 function resetGame() {
-  state.trial=null; state.scoreSent=false; state.rankedStage=-1;
+  state.trial=null; state.contract=null; state.scoreSent=false; state.rankedStage=-1;
   overlay.classList.remove('score-space');
   if (typeof cancelManualAttack === "function") cancelManualAttack();
   state.specialCooldown=0; state.manualTiming=null; state.manualRecovery=0; state.manualDashUsed=false; state.manualLeap=null;
@@ -49,19 +49,49 @@ function resetGame() {
   updateCamera(); updateHud();
 }
 
-function startGame() {
-  const route=SurvivorRoutes.selected();
+let lastContract=-1,contractQueue=[];
+const contractPairs=[['water-ball','orbit-cookie'],['candy-hammer','return-donut'],['candy-sword','popcorn-bomb']];
+function beginContract(){
+  if(MAKER_MODE||PREVIEW_MODE||!SURVIVAL_MODE||!globalThis.SurvivorContractLoadout||!globalThis.SurvivorContractLoop||MGI18N.contentVersions?.['survivor.zh-Hant']!=='contract-1')return;
+  if(!contractQueue.length){
+    contractQueue=[0,1,2];
+    for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[contractQueue[i],contractQueue[j]]=[contractQueue[j],contractQueue[i]];}
+    if(contractQueue[0]===lastContract)[contractQueue[0],contractQueue[1]]=[contractQueue[1],contractQueue[0]];
+  }
+  lastContract=contractQueue.shift();
+  const routes=SurvivorRoutes.all.map(r=>r.id);
+  startGame({route:routes[lastContract],weapons:contractPairs[lastContract],seconds:60,goal:30});
+}
+function contractRecord(){
+  try{return Number(localStorage.getItem('survivor-contract-clears'))||0;}catch{return 0;}
+}
+function contractKills(){return state.schoolCombat?.kills||0;}
+function contractStatus(){
+  const c=state.contract;
+  return MGI18N.t('contract.goal',{seconds:Math.max(0,Math.ceil(c.seconds-state.elapsed)),kills:contractKills(),goal:c.goal});
+}
+function finishContract(won){
+  const c=state.contract,kills=contractKills(),seconds=Math.floor(state.elapsed);
+  const clear=won&&seconds>=c.seconds&&kills>=c.goal;
+  if(clear)try{localStorage.setItem('survivor-contract-clears',String(contractRecord()+1));}catch{}
+  showOverlay(clear?'won':'over');
+  titleEl.textContent=MGI18N.t(clear?'contract.clear':'contract.fail');
+  textEl.textContent=MGI18N.t('contract.summary',{kills,goal:c.goal,seconds})+' · '+MGI18N.t('contract.clears',{n:contractRecord()});
+  statusEl.textContent=contractStatus();
+}
+function startGame(contract=null) {
+  const route=contract?contract.route:SurvivorRoutes.selected();
   if (globalThis.SurvivorPreview) SurvivorPreview.stop();
   resetGame();
-  state.survivalRoute=route;
-  if (!MAKER_MODE && route === 'forest' && state.stageIndex === 0) state.rankedStage = 0;
+  state.survivalRoute=route;state.contract=contract;
+  if (!contract&&!MAKER_MODE && route === 'forest' && state.stageIndex === 0) state.rankedStage = 0;
   enterRunMode();
   state.mode = "playing";
   overlay.classList.add("hidden");
   SurvivorIcons.set(pauseButton, "settings");
   state.lastTime = performance.now();
   scheduleFrame();
-  if(SURVIVAL_MODE){SurvivorLoadout.initialize();spawnEnemy();}else if(PREVIEW_MODE)spawnEnemy();else showWeaponChoices();
+  if(SURVIVAL_MODE){SurvivorLoadout.initialize();if(contract){state.loadout=[];for(const id of contract.weapons){SurvivorLoadout.acquire(id);SurvivorLoadout.acquire(id);}}spawnEnemy();}else if(PREVIEW_MODE)spawnEnemy();else showWeaponChoices();
   updateActionControls();
   playSound("click");
 }
@@ -83,6 +113,7 @@ function appendBoardResult(host, message) {
 }
 
 function finishRun(won) {
+  if(state.contract){finishContract(won);return;}
   if (state.trial) {
     const { definition, elapsed, custom } = state.trial;
     saveTrialRecord(definition.id, elapsed, won, custom);
