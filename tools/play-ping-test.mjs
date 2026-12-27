@@ -70,10 +70,22 @@ try {
     assert(!headers.cookie && !headers.referer);
     console.log('PASS direct',slug);
   }
+  // Even if the Android bundle includes the web client, loading it must stay local.
+  const android='https://appassets.androidplatform.net/assets/flutter_assets/bundle/games/breakout/index.html?lang=en';
+  const rankingRequests=[];
+  const recordRanking=req=>{
+    if(new URL(req.url()).hostname===new URL(api).hostname) rankingRequests.push([req.method(),req.url()]);
+  };
+  context.on('request',recordRanking);
+  await open(android);
+  context.off('request',recordRanking);
+  assert.equal(await page.evaluate(()=>pings.length),0);
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(rankingRequests,[]);
+  console.log('PASS Android: zero plays and zero ranking requests',android);
   for(const [url,ref] of [
     [root+'games/unknown/'],[game,api],[game+'?from=cabinet'],[game+'#from=cabinet'],[game+'#cabinet=abcdefghijklmnop'],
     ['http://stasischen.github.io/games/breakout/'],['https://stasischen.github.io.invalid/games/breakout/'],
-    ['https://appassets.androidplatform.net/assets/flutter_assets/bundle/games/breakout/index.html?lang=en'],
     ['http://localhost/games/breakout/'],['http://127.0.0.1/games/breakout/'],
     ['https://example.invalid/frame'],[new URL('../games/breakout/index.html',import.meta.url).href]
   ]){
