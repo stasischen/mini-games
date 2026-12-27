@@ -21,7 +21,7 @@ export async function ready(page) {
     content:
       '*, *::before, *::after { transition: none !important; animation: none !important; } .health-wrap, .health-track, .health-fill, .hud-counter, .topbar, .back, .pause-button { will-change: transform; }',
   });
-  if (!page.url().includes('lang=qps')) return;
+  if (!/lang=(qps|en)/.test(page.url())) return;
   await page.evaluate(() => {
     const panel = document.querySelector('#makerPanel');
     if (!panel.hidden) throw Error('Expected a hidden editor');
@@ -229,7 +229,7 @@ export async function play(page, shot) {
   await practice.waitForFunction(() => window.updatePracticeData !== undefined, null, { polling: 100 });
   await practice.evaluate(() => advance(42));
   // The host editor is behind the practice dock. Audit its child independently.
-  if (page.url().includes('lang=qps'))
+  if (/lang=(qps|en)/.test(page.url()))
     await page.evaluate(() => document.querySelector('#makerPanel').remove());
   for (const name of ['practice', 'moves']) {
     if (name === 'moves') await practice.evaluate(() => document.querySelector('#practiceMenu').click());

@@ -128,9 +128,22 @@ MGI18N.add('score', 'zh-Hant', {
 </script>
 <script src="lang/zh-Hant.js?v=20261226d"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('xiaxia-live')) {
+if (!MGI18N.has('xiaxia-live') || MGI18N.contentVersions?.["xiaxia-live.zh-Hant"] !== "marathon-1") {
 MGI18N.add('xiaxia-live', 'zh-Hant', {
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "marathon.title": "三連播挑戰",
+  "marathon.hint": "三個不同主題，每場限時達成粉絲目標。",
+  "marathon.round": "第 {n}/3 場",
+  "marathon.start": "開始三連播",
+  "marathon.next": "下一場",
+  "marathon.goal": "目標 {n} 粉絲",
+  "marathon.clear": "三連播成功！",
+  "marathon.fail": "挑戰未達標",
+  "marathon.progress": "完成 {n}/3 場",
+  "marathon.fans": "粉絲 {n}/{goal}",
+  "marathon.total": "通關 {n} 次",
+  "marathon.retry": "重試這場",
+  "marathon.new": "換個三連播",
   'number.wan': "{value}萬",
   'combo': "連續 {count}",
   'ask': "點播：{text}",
@@ -506,6 +519,8 @@ MGI18N.add('xiaxia-live', 'zh-Hant', {
   'zap27': "用力揮，打六下",
   'zap28': "停在臉上了，用手指點牠",
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['xiaxia-live.zh-Hant'] = 'marathon-1';
 }
 </script>
 <title data-i18n="title">呷呷開台囉！</title>
@@ -513,7 +528,7 @@ MGI18N.add('xiaxia-live', 'zh-Hant', {
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#d4232f">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
-<link rel="stylesheet" href="game.css?v=20261227e">
+<link rel="stylesheet" href="game.css?v=20261228i">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -527,7 +542,12 @@ MGI18N.add('xiaxia-live', 'zh-Hant', {
 <svg id="ring" viewBox="-110 -110 220 220" style="display:none"><circle r="92" class="bg"/><path id="rz"/><path id="rp"/><text id="rt" y="-112" text-anchor="middle"></text></svg>
 <div id="pops"></div><div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M24 34V12a5 5 0 0 1 10 0v16l14 4a7 7 0 0 1 5 8l-3 12a9 9 0 0 1-9 7H30a9 9 0 0 1-7-3L10 43a5 5 0 0 1 7-7z"/></svg><i></i></div>
 <div id="dark"></div><div id="flash"></div><div id="scr"></div><div id="load"><b data-i18n="loading"></b><div><i id="lb"></i></div></div>
+<button id="language" type="button" hidden></button>
+<script>MGI18N.load(['en'])</script>
+<script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['xiaxia-live.en']!=='marathon-1')document.write('<script src="lang/en.js?v=20261228ae"><\/script>');</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -543,25 +563,25 @@ function showLoadError() {
 <script src="js/core.js"></script>
 <script src="js/config.js?v=20261226d"></script>
 <script src="js/words.js?v=20261226d"></script>
-<script src="js/tex.js?v=20261226d"></script>
+<script src="js/tex.js?v=20261228i"></script>
 <script src="js/host.js"></script>
 <script src="js/models.js"></script>
 <script src="js/view.js?v=20261226d"></script>
 <script src="js/audio.js"></script>
-<script src="js/ui.js?v=20261226d"></script>
+<script src="js/ui.js?v=20261228i"></script>
 <script src="js/candy.js?v=20261226d"></script>
 <script src="js/tea.js?v=20261226d"></script>
 <script src="js/zap.js?v=20261226d"></script>
 <script src="js/lion.js?v=20261226d"></script>
 <script src="js/events.js?v=20261226d"></script>
 <script src="../../score-client.js?v=20261227f"></script>
-<script src="js/main.js?v=20261227e"></script>
+<script src="js/main.js?v=20261228ae"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.
 (function next() {
   const source = document.getElementById('gameScripts').content.querySelector('script');
-  if (!source) { return; }
+  if (!source) { if(!window.xiaxiaMarathon&&!window.mgLoadBlocked&&!window.marathonPending)showLoadError();return; }
   const script = document.createElement('script');
   script.src = source.getAttribute('src');
   script.onload = next;

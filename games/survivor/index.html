@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#221a24" />
   <title data-i18n="index.title">學期末再來拿</title>
-  <link rel="stylesheet" href="style.css?v=20261228j" />
-  <link rel="stylesheet" href="upgrade.css?v=20261228j" />
-  <link rel="stylesheet" href="maker/style.css?v=20261228j" />
+  <link rel="stylesheet" href="style.css?v=20261228k" />
+  <link rel="stylesheet" href="upgrade.css?v=20261228k" />
+  <link rel="stylesheet" href="maker/style.css?v=20261228k" />
   <link rel="manifest" href="../../manifest.webmanifest" />
   <link rel="icon" href="../../assets/site-icon-192.png" />
   <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta data-i18n="appTitle" data-i18n-attr="content" name="apple-mobile-web-app-title" content="巷口電動間" />
-<script defer src="../../score-client.js?v=20261228j"></script>
+<script defer src="../../score-client.js?v=20261228k"></script>
 </head>
 <body>
   <main class="game-shell">
@@ -75,6 +75,7 @@
           </div>
         </section>
         <div class="message-card" data-mode="ready">
+          <button id="language" type="button" hidden></button>
           <div id="messageIcon" class="message-icon" aria-hidden="true"><span data-icon="monster" aria-hidden="true"></span></div>
           <h2 data-i18n="index.title" id="messageTitle"></h2>
           <p data-i18n="index.messageText" id="messageText"></p>
@@ -93,6 +94,8 @@
             </select><small data-i18n="route.help"></small>
           </label>
           <button data-i18n="index.startButton" id="startButton" class="start-button" type="button"></button>
+          <button data-i18n="contract.title" id="contractButton" class="start-button contract-entry" type="button" hidden></button>
+          <button data-i18n="contract.exit" id="contractExitButton" class="settings-action contract-exit" type="button" hidden></button>
         </div>
       </div>
       <section id="makerPanel" class="maker-room" hidden aria-label="自己設計">
@@ -228,9 +231,9 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-  <script src="lang/zh-Hant.js?v=20261228j"></script>
+  <script src="lang/zh-Hant.js?v=20261228k"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('survivor') || MGI18N.boardLabels !== 'survivor') {
+if (!MGI18N.has('survivor') || MGI18N.boardLabels !== 'survivor' || MGI18N.contentVersions?.["survivor.zh-Hant"] !== "contract-1") {
 // Maker saves use these original strings even in another display language.
 globalThis.SurvivorZh = {
   'teacher': {"name":"老師"},
@@ -361,6 +364,8 @@ globalThis.SurvivorZh = {
 };
 
 MGI18N.add('survivor', 'zh-Hant', {
+  "contract.retry": "再試同組",
+  "contract.exit": "回一般模式",
   'loadError': "遊戲尚未載入完成，請連上網路後重新整理。",
   'defaults': SurvivorZh,
   'manual': {
@@ -423,6 +428,14 @@ MGI18N.add('survivor', 'zh-Hant', {
   'route.coast': "福利社路線：福利社 → 游泳池",
   'route.garden': "走廊路線：穿堂走廊 → 蒸飯室",
   'route.help': "每條兩關。用搖桿或方向鍵跑，水桶一打翻就清場。",
+  "contract.title": "限武生存",
+  "contract.next": "換組武器挑戰",
+  "contract.goal": "剩 {seconds} 秒 · 擊退 {kills}/{goal} 隻",
+  "contract.clear": "限武生存成功！",
+  "contract.fail": "限武生存未達標",
+  "contract.summary": "擊退 {kills}/{goal} 隻 · 生存 {seconds} 秒",
+  "contract.clears": "完成 {n} 次",
+  "contract.start": "限定兩把武器，撐過六十秒",
   'index.startButton': "開始打掃",
   'type.weapon': "武器",
   'index.help': "移動：方向鍵／WASD／搖桿　空白鍵：衝刺　E：打翻水桶　Esc：暫停",
@@ -933,13 +946,20 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
     [name, typeof value === 'string' ? value.replace(/［([^［］]*)］/g, '$1') : value]))
   : args => args;
 MGI18N.boardLabels = 'survivor';
+
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['survivor.zh-Hant'] = 'contract-1';
 }
 </script>
+  <script>MGI18N.load(['en'])</script>
+  <script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['survivor.en']!=='contract-1')document.write('<script src="lang/en.js?v=20261228k"><\/script>');</script>
+  <script>MGI18N.load(['en'], '../../lang/score/')</script>
   <script>
     MGI18N.apply();
     document.getElementById('trialConfirmNo').title = MGI18N.t('index.trialConfirmNo2');
     for (const node of document.querySelectorAll('[data-title]')) node.title = MGI18N.t(node.dataset.title);
   </script>
+  <script src="../../lang/switch.js"></script>
   <dialog id="loadError"></dialog>
   <script>
     function showLoadError() {
@@ -951,20 +971,20 @@ MGI18N.boardLabels = 'survivor';
       window.addEventListener('online', () => location.reload(), {once:true});
     }
   </script>
-  <script src="startup.js?v=20261228j" onerror="showLoadError()"></script>
+  <script src="startup.js?v=20261228k" onerror="showLoadError()"></script>
   <script>
     if (!document.getElementById('loadError').open) startSurvivor([
-      'icons.js?v=20261228j',
-      'data/manifest.js?v=20261228j',
-      'data/load.js?v=20261228j',
-      'data/schema.js?v=20261228j',
-      'preview.js?v=20261228j',
-      'manifest.js?v=20261228j',
-      'game.js?v=20261228j',
+      'icons.js?v=20261228k',
+      'data/manifest.js?v=20261228k',
+      'data/load.js?v=20261228k',
+      'data/schema.js?v=20261228k',
+      'preview.js?v=20261228k',
+      'manifest.js?v=20261228k',
+      'game.js?v=20261228k',
       () => document.querySelectorAll("[data-icon]").forEach(node => SurvivorIcons.set(node, node.dataset.icon)),
-      'practice-host.js?v=20261228j',
-      'maker/manifest.js?v=20261228j',
-      'maker/load.js?v=20261228j',
+      'practice-host.js?v=20261228k',
+      'maker/manifest.js?v=20261228k',
+      'maker/load.js?v=20261228k',
     ]);
   </script>
   <script src="../../register-sw.js" defer></script>

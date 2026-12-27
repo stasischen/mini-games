@@ -1,5 +1,18 @@
 MGI18N.add('xiaxia-live', 'zh-Hant', {
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "marathon.title": "三連播挑戰",
+  "marathon.hint": "三個不同主題，每場限時達成粉絲目標。",
+  "marathon.round": "第 {n}/3 場",
+  "marathon.start": "開始三連播",
+  "marathon.next": "下一場",
+  "marathon.goal": "目標 {n} 粉絲",
+  "marathon.clear": "三連播成功！",
+  "marathon.fail": "挑戰未達標",
+  "marathon.progress": "完成 {n}/3 場",
+  "marathon.fans": "粉絲 {n}/{goal}",
+  "marathon.total": "通關 {n} 次",
+  "marathon.retry": "重試這場",
+  "marathon.new": "換個三連播",
   'number.wan': "{value}萬",
   'combo': "連續 {count}",
   'ask': "點播：{text}",
@@ -375,3 +388,5 @@ MGI18N.add('xiaxia-live', 'zh-Hant', {
   'zap27': "用力揮，打六下",
   'zap28': "停在臉上了，用手指點牠",
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['xiaxia-live.zh-Hant'] = 'marathon-1';

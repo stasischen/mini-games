@@ -12,7 +12,7 @@ globalThis.SurvivorLoadout=(()=>{
   function config(){return state.weaponContext?SurvivorWeaponCatalog.level(state.weaponContext.weaponId,state.weaponContext.level):null;}
   function interval(){const row=config();if(!row)return null;const w=activeWeapon();return row.interval*(w.kind==='melee'?w.interval/SurvivorWeaponCatalog.level(w.id,1).interval:SHOT_INTERVAL/SURVIVOR_DEFAULTS.tuning.shotInterval);}
   function definition(id){const original=GAME_DATA.weapons.find(w=>w.id===id);return original || {...GAME_DATA.weapons[0],...SurvivorWeaponCatalog.get(id),kind:'ranged'};}
-  function choices(){return state.loadout?SurvivorWeaponCatalog.all.filter(w=>owned(w.id)?owned(w.id).level<5:state.loadout.length<3).map(w=>({id:w.id,weaponId:w.id,name:w.name,icon:w.icon,description:w.note,rarity:'common',slot:'weapon'})):[];}
+  function choices(){return state.loadout?SurvivorWeaponCatalog.all.filter(w=>(!state.contract||state.contract.weapons.includes(w.id))&&(owned(w.id)?owned(w.id).level<5:state.loadout.length<3)).map(w=>({id:w.id,weaponId:w.id,name:w.name,icon:w.icon,description:w.note,rarity:'common',slot:'weapon'})):[];}
   function charge(dt){for(const slot of state.loadout)if(SurvivorWeaponCatalog.get(slot.weaponId).handler==='original')withWeapon(slot,()=>{state.weaponAttack=SurvivorEffectBlocks.attackTick(state.weaponAttack,activeWeapon(),dt,state.player.moving,teacherBonuses().charge);});}
   function tick(dt){
     SurvivorWeaponAttacks.tick(dt);if(state.mode!=='playing')return;
@@ -41,3 +41,5 @@ globalThis.SurvivorLoadout=(()=>{
 })();
 
 Survivor.engine=Survivor.engine||{};Survivor.engine.loadout=SurvivorLoadout;
+
+globalThis.SurvivorContractLoadout=true;

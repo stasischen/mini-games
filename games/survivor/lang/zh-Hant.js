@@ -128,6 +128,8 @@ globalThis.SurvivorZh = {
 };
 
 MGI18N.add('survivor', 'zh-Hant', {
+  "contract.retry": "再試同組",
+  "contract.exit": "回一般模式",
   'loadError': "遊戲尚未載入完成，請連上網路後重新整理。",
   'defaults': SurvivorZh,
   'manual': {
@@ -190,6 +192,14 @@ MGI18N.add('survivor', 'zh-Hant', {
   'route.coast': "福利社路線：福利社 → 游泳池",
   'route.garden': "走廊路線：穿堂走廊 → 蒸飯室",
   'route.help': "每條兩關。用搖桿或方向鍵跑，水桶一打翻就清場。",
+  "contract.title": "限武生存",
+  "contract.next": "換組武器挑戰",
+  "contract.goal": "剩 {seconds} 秒 · 擊退 {kills}/{goal} 隻",
+  "contract.clear": "限武生存成功！",
+  "contract.fail": "限武生存未達標",
+  "contract.summary": "擊退 {kills}/{goal} 隻 · 生存 {seconds} 秒",
+  "contract.clears": "完成 {n} 次",
+  "contract.start": "限定兩把武器，撐過六十秒",
   'index.startButton': "開始打掃",
   'type.weapon': "武器",
   'index.help': "移動：方向鍵／WASD／搖桿　空白鍵：衝刺　E：打翻水桶　Esc：暫停",
@@ -700,3 +710,6 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
     [name, typeof value === 'string' ? value.replace(/［([^［］]*)］/g, '$1') : value]))
   : args => args;
 MGI18N.boardLabels = 'survivor';
+
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['survivor.zh-Hant'] = 'contract-1';

@@ -84,9 +84,24 @@ export function auditEnglish(home) {
           bounds={left,right:left+scroll.clientWidth,top,bottom:top+scroll.scrollHeight};
           if (outside(r,screen)) issues.add('scroll: '+scroll.id);
         }
+        // Survivor scrolls its cards and lists, rotated a quarter turn on portrait phones.
+        // Scroll the real container and require each line to show at some position.
+        const scroller=el.closest('.message-card, .settings-controls, .upgrade-loadout');
+        if (scroller && /^(auto|scroll)$/.test(getComputedStyle(scroller).overflowY)) {
+          const start=scroller.scrollTop, step=Math.max(1,scroller.clientHeight/4);
+          let hidden=[...range.getClientRects()].map((_,i)=>i);
+          for (let y=0; hidden.length && y<=scroller.scrollHeight; y+=step) {
+            scroller.scrollTop=y;
+            const rects=range.getClientRects(), view=scroller.getBoundingClientRect();
+            hidden=hidden.filter(i=>rects[i].width && rects[i].height && (outside(rects[i],screen) || outside(rects[i],view)));
+          }
+          scroller.scrollTop=start;
+          if (hidden.length) issues.add('screen: '+s);
+          bounds=null;
+        }
         for (const rect of range.getClientRects()) {
           if (!rect.width || !rect.height) continue;
-          if (outside(rect,bounds)) issues.add('screen: '+s);
+          if (bounds && outside(rect,bounds)) issues.add('screen: '+s);
           if (box && outside(rect,box.getBoundingClientRect())) issues.add('box: '+s);
         }
       }

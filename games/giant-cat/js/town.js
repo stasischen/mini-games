@@ -142,6 +142,29 @@
       }
       m.shed = [b.build(), 'matte'];
     }
+    // 更透空的地方水塔支架：中央只有支撐柱與水管，從側面仍看得到街道。
+    {
+      const b = B(), concrete = 0xc5c0b0, steel = 0x58727b, rail = 0x95a8ab, pipe = 0x24728e;
+      b.box(6.9,.32,8.6,0,-1.94,0,concrete);
+      b.box(6.4,.28,7.4,0,1.94,0,rail);
+      for (const x of [-2.6,2.6]) for (const z of [-3.0,3.0]) {
+        b.box(.34,3.72,.34,x,-.04,z,steel);
+        b.box(.65,.18,.65,x,-1.73,z,concrete);
+      }
+      for (const z of [-3,3]) {
+        b.box(5.6,.17,.22,0,1.68,z,steel);
+        b.box(3.65,.13,.13,-1.3,-.08,z,steel,[0,0,-.77]);
+        b.box(3.65,.13,.13,1.3,-.08,z,steel,[0,0,.77]);
+      }
+      for(const x of [-2.6,2.6]) b.box(.18,.23,6.4,x,1.68,0,steel);
+      b.cyl(.21,3.66,-1.65,-.08,2.4,pipe).cyl(.21,2.3,-.5,-1.54,2.4,pipe,[0,0,Math.PI/2]);
+      b.box(1.4,.72,1.15,-.1,-1.49,2.4,steel).cyl(.45,.14,.65,-.75,2.4,0xe5a351,[0,0,Math.PI/2]);
+      // 細薄維修梯留在背後，減少正面遮擋。
+      for(const z of [-2.6,-1.98]) b.box(.09,3.9,.09,-2.88,0,z,rail);
+      for(let y=-1.7;y<1.8;y+=.36) b.box(.1,.08,.64,-2.91,y,-2.29,rail);
+      for(const x of [-3.05,3.05]) for(const z of [-3.9,3.9]) b.cyl(.17,.82,x,-1.38,z,0xefba42);
+      m.shedOpen = [b.build(),'matte'];
+    }
     // 柵欄：一節一節紅白條，中間掛牌子
     { const b = B(PW); b.box(1.4, 6.6, 1.4, 0, -1.9, 0, 0xffc62e).box(1.5, 0.6, 1.5, 0, -0.6, 0, 0x2a2522); for (let i = 0; i < 8; i++) b.box(1.36, 1.15, 0.7, 1.2 + i * 1.36, 0, 0, i % 2 ? 0xfffaf0 : 0xe2352a); m.arm = [b.build(), 'pin']; }
     return m;

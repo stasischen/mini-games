@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-survivor",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: Claim It at Term's End",
+  "state": "doing",
+  "branch": "claude/i18n-en-survivor",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-survivor.md",
+  "next": "Local commit ready. Lead session: bump shared version, open PR, send Dot review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T19:33:27.623475+00:00",
+  "updatedBy": "claude"
+}

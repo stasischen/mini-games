@@ -427,3 +427,16 @@ button { transition:background-color .15s, border-color .15s; }
   margin-bottom:10px; touch-action:pan-x pan-y;
 }
 .cabinet[data-short~="small"] .pause-build { max-height:96px; }
+
+.contract-entry { display: inline-block; min-height: 44px; margin-left: clamp(4px, 1vmin, 8px); font-size: clamp(15px, 2.2vmin, 17px); padding: 8px clamp(9px, 1.5vmin, 12px); }
+.contract-entry[hidden] { display:none; }
+#language { top: 8px; left: 8px; }
+.message-card:not([data-mode="ready"]) > #language { display: none; }
+
+.contract-exit { display:block; margin:8px auto 0; min-height:40px; }
+.contract-exit[hidden] { display:none; }
+/* The title card uses explicitly assigned grid cells for its primary actions. */
+.message-card[data-mode="ready"]:has(> #contractButton:not([hidden])) { grid-template-rows:repeat(5,auto); }
+.message-card[data-mode="ready"]:has(> #contractButton:not([hidden])) > :is(#startButton,.trial-entry) { margin-bottom:0; }
+.message-card[data-mode="ready"] > #contractButton { grid-area:5 / 2 / 6 / 4; width:100%; margin:8px 0 16px; }
+.message-card:not([data-mode="ready"]) > #contractButton { position:static; }

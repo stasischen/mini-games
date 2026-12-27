@@ -42,3 +42,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .cabinet .logo { left:var(--l); top:max(8vh, var(--t)); }
   .cabinet .logo+p { left:max(4%, var(--l)); bottom:max(9vh, var(--b)); }
 }
+/* 語言鈕只在標題畫面出現。 */
+#language{top:calc(8px + var(--t));right:calc(10px + var(--r))}#scr:not(.t)~#language{display:none}
+/* 英文字比中文長：允許換行、縮一點。 */
+html[lang=en] .m p{white-space:normal;line-height:1.25;padding:3px 10px;font-size:14px}
+html[lang=en] #tip{white-space:normal;width:max-content;max-width:calc(100% - 20px);text-align:center;line-height:1.25;font-size:16px}
+html[lang=en] #big{font-size:40px}
+html[lang=en] .p{white-space:normal;width:max-content;max-width:80vw;font-size:19px}html[lang=en] .p.big i{font-size:30px}html[lang=en] .p i{transform:translate(-50%,-60%)}
+html[lang=en] #order>span{width:auto}html[lang=en] #order .cup{font-size:15px;line-height:1.2}
+html[lang=en] .logo+p{width:max-content;max-width:calc(100% - 20px);text-align:center}
+@media (orientation:landscape){html[lang=en] #tip{max-width:46vw}html[lang=en] .logo+p{max-width:50vw}}

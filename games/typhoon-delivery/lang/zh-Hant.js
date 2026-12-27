@@ -1,4 +1,16 @@
 MGI18N.add('typhoon-delivery', 'zh-Hant', {
+  "shift.receipt": "快單",
+  "shift.value": "估算",
+  "shift.condition": "{actual}%／目標 {goal}%",
+  "shift.loading": "遊戲尚未載入完成，請上網重整。",
+
+  "shift.mode": "限時快單",
+  "shift.new": "換張快單",
+  "shift.goal": "送完 {distance} 公尺，貨物保留 {condition}%",
+  "shift.hud": "貨物 ≥ {condition}%・{seconds} 秒內",
+  "shift.won": "快單成功",
+  "shift.missed": "快單未達標",
+  "shift.result": "貨物至少 {condition}%，限時 {seconds} 秒。累計完成 {count} 單。",
   "board.note": "這單不上榜",
   "delivery.name.1": "鹽酥雞",
   "delivery.unit.1": "酥度",
@@ -340,3 +352,5 @@ MGI18N.add('typhoon-delivery', 'zh-Hant', {
   "result.number": "No.{number}"
 });
 MGI18N.boardLabels = 'typhoon-delivery';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['typhoon-delivery.zh-Hant'] = 'shift-1';

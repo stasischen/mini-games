@@ -111,7 +111,7 @@ function tickImpacts(dt,clockDt=dt) {
   if(!state.trial) {updatePacing(dt);updateEncounters(dt);}
   SurvivorWaves.update();
   state.spawnTimer -= dt;
-  if (!state.trial && !state.boss && state.stageElapsed >= SurvivorWaves.bossTime() && state.bossIntro <= 0) summonTeacher();
+  if (!state.contract && !state.trial && !state.boss && state.stageElapsed >= SurvivorWaves.bossTime() && state.bossIntro <= 0) summonTeacher();
   if (!state.trial && !state.boss) {
     let wave = currentWaves()[0];
     for (const row of currentWaves()) if (state.stageElapsed >= row.start) wave = row;
@@ -229,6 +229,7 @@ function tickImpacts(dt,clockDt=dt) {
     } else if (!shot.phaseShot && shot.source !== "teacher" && ((shot.life = (shot.life === undefined ? 8 : shot.life) - dt) <= 0)) state.enemyShotPool.push(state.enemyShots.splice(i, 1)[0]);
   }
   if (state.player.health <= 0) { finishRun(false); return; }
+  if(state.contract&&state.elapsed>=state.contract.seconds){finishRun(true);return;}
   for (const gem of state.gems) {
     if (!gem.alive) continue;
     gem.wobble += dt * 5;
@@ -270,7 +271,9 @@ function tickImpacts(dt,clockDt=dt) {
   state.player.invincible = Math.max(0, state.player.invincible - dt);
   state.player.hitFlash = Math.max(0, state.player.hitFlash - dt);
   if (state.player.health <= 0) { finishRun(false); return; }
+  if(state.contract&&state.elapsed>=state.contract.seconds){finishRun(true);return;}
   // 計時器下方小字倒數魔王，讓玩家知道還要撐多久；魔王出場或試煉時不顯示。
+  if(state.contract){statusEl.textContent=contractStatus();return;}
   const bossLeft=!state.trial&&!PREVIEW_MODE&&!state.boss&&state.bossIntro<=0?Math.ceil(SurvivorWaves.bossTime()-state.stageElapsed):0;
   const statusKey=Math.floor(state.elapsed)+'|'+bossLeft;
   if(statusEl.dataset.key!==statusKey || !statusEl.textContent.startsWith(MGI18N.t('hud.seconds', survivorArgs({ elapsed: Math.floor(state.elapsed) })))){
@@ -314,3 +317,5 @@ Object.defineProperties(globalThis.Survivor.engine.loop, {
   frame: { enumerable: true, get: () => frame },
   togglePause: { enumerable: true, get: () => togglePause }
 });
+
+globalThis.SurvivorContractLoop=true;
