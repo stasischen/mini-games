@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "cabbage-delivery-contracts",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Cabbage Overboard: rotating cargo contracts",
+  "state": "doing",
+  "branch": "codex/cabbage-delivery-contracts",
+  "pr": null,
+  "brief": "coord/tasks/specs/cabbage-delivery-contracts.md",
+  "next": "Implement optional replay challenge, preserve campaign and ranking, actual phone/desktop verification, independent review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T17:11:31.829402+00:00",
+  "updatedBy": "codex"
+}

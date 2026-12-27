@@ -1,4 +1,17 @@
 MGI18N.add('neon-racer', 'en', {
+  "contract.menu": "Random Delivery Contract",
+  "contract.best": "Personal best: {score}",
+  "contract.require": "{name} · at least {need}/{total}",
+  "contract.success": "Contract delivered!",
+  "contract.try": "Keep the cargo safe next time",
+  "contract.cargo": "Cargo delivered",
+  "contract.minimum": "Minimum required",
+  "contract.bonus": "Full load bonus",
+  "contract.score": "Contract points",
+  "contract.localBest": "Personal best",
+  "contract.record": "New delivery record",
+  "contract.new": "Next contract",
+  "contract.back": "Main menu",
   "loadError": "The game hasn't finished loading. Connect to the internet and refresh.",
   "title": "Cabbage Overboard | Pretty sure it's tied",
   "description": "Mountain cabbages have to reach the market before dawn. The road is all mountain, the pickup is a twenty-year-old blue one, and Grandma says the rope is tied. Whatever falls off, someone behind you is picking up.",
@@ -773,3 +786,6 @@ MGI18N.add('neon-racer', 'en', {
   "result.delivered": "{delivered}/{loaded} {unit}",
   "reward": "{label} +{amount}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['neon-racer.en'] = 'contracts-1';

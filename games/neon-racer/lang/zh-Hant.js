@@ -1,4 +1,17 @@
 MGI18N.add('neon-racer', 'zh-Hant', {
+  "contract.menu": "隨機貨單",
+  "contract.best": "本機最高 {score} 分",
+  "contract.require": "{name}・至少 {need}/{total} 件",
+  "contract.success": "貨單送達！",
+  "contract.try": "這趟再加油",
+  "contract.cargo": "成功保住貨物",
+  "contract.minimum": "最低交貨量",
+  "contract.bonus": "全數保貨獎勵",
+  "contract.score": "本趟積分",
+  "contract.localBest": "本機最高分",
+  "contract.record": "新的保貨紀錄",
+  "contract.new": "下一張貨單",
+  "contract.back": "回標題",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "高麗菜不要掉｜繩子應該有綁",
   "description": "山上的高麗菜要在天亮前送到市場。路是山路，車是二十年的藍色小貨車，繩子阿嬤說有綁。掉下去的，後面有人在撿。",
@@ -773,3 +786,6 @@ MGI18N.add('neon-racer', 'zh-Hant', {
   "result.delivered": "{delivered}／{loaded} {unit}",
   "reward": "{label} +{amount}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['neon-racer.zh-Hant'] = 'contracts-1';
