@@ -152,10 +152,14 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=1"></script>
+<script src="lang/zh-Hant.js?v=20261227c"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('night-shift')) {
+if (!MGI18N.has('night-shift') || MGI18N.boardLabels !== 'night-shift') {
 MGI18N.add('night-shift', 'zh-Hant', {
+  "board.value": "戰鬥 {time} 秒",
+  "board.rule": "普通下班才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.retry": "續關不上榜",
   "guests.micro.name.1": "微波哥",
   "guests.micro.say.1": "這個便當幫我微波，但是不要熱的。",
   "guests.micro.r.1": "好的，幫您微波零秒。",
@@ -754,6 +758,7 @@ MGI18N.add('night-shift', 'zh-Hant', {
   "pickup": "{item}！",
   "album.quote": "「{line}」"
 });
+MGI18N.boardLabels = 'night-shift';
 }
 </script>
 <script>MGI18N.apply()</script>
@@ -958,7 +963,9 @@ function limb(c, x1, y1, qx, qy, x2, y2, col, w) {
 function txt(c, s, x, y, size, col, o = {}) {
   c.font = `${o.w || 900} ${size}px ${FONT}`; c.textAlign = o.a || 'left'; c.textBaseline = o.b || 'alphabetic';
   if (o.k) { c.lineJoin = 'round'; c.lineWidth = o.k; c.strokeStyle = o.kc || INK; c.strokeText(s, x, y); }
-  c.fillStyle = col; c.fillText(s, x, y);
+  c.fillStyle = col;
+  if (o.maxWidth) c.fillText(s, x, y, o.maxWidth);
+  else c.fillText(s, x, y);
 }
 const wide = (c, s, size, w = 900) => { c.font = `${w} ${size}px ${FONT}`; return c.measureText(s).width; };
 function wrap(c, s, size, maxW, w = 700) {
@@ -1373,7 +1380,7 @@ function drawEv(hell) { // 三波各抽什麼狀況
 }
 function reset(keep) {
   const [q7, rest7] = draw7(), hell = keep && keep.hell || 0, bk = SV.runs < 2 ? ['bot', 'hq'][SV.runs] : pick(['bot', 'hq']);
-  S = { mode: 'title', t: 0, q: q7, extra: rest7, met: [], qi: 0, anger: 0, angerV: 0, comp: 0, clk: 23 * 60, talk: null, combo: 0, comboT: 0, wave: 0, spawn: 0, spawnT: 0, sinceSplat: 3, banner: null, revive: hell ? 1 : 0, up: 1, lost: 0, boss: null, bosses: [], reason: '', hell, bk, ev: drawEv(hell), evs: [], did: [], soups: {}, night: { run: 0, rank: {} }, sp: null, tr: null, ins: null, it: [], itT: 0, lastW: '',
+  S = { mode: 'title', t: 0, q: q7, extra: rest7, met: [], qi: 0, anger: 0, angerV: 0, comp: 0, clk: 23 * 60, talk: null, combo: 0, comboT: 0, wave: 0, spawn: 0, spawnT: 0, sinceSplat: 3, banner: null, revive: hell ? 1 : 0, up: 1, lost: 0, boss: null, bosses: [], reason: '', hell, bk, ev: drawEv(hell), evs: [], did: [], soups: {}, night: { run: 0, rank: {}, combat: 0 }, sp: null, tr: null, ins: null, it: [], itT: 0, lastW: '',
     st: { served: 0, bear: 0, snap: 0, wild: 0, whack: 0, ko: 0, by: {}, wk: {}, door: 0, splat: 0, chain: 0, max: 0, broke: 0, items: 0, hurt: 0, reflect: 0, line: null, hits: 0, fine: 0, looks: 0 }, ...keep };
   P = { x: 176, y: 724, z: 0, vx: 0, vy: 0, face: 1, st: 'desk', t: 0, hp: 100, max: 100, wp: null, svx: 0, svy: 0, inv: 0, chg: 0, hold: 0, sw: 0, side: 1, ph: 0, walk: 0, mood: 'tired', buf: null, a: 0, fl: 0 };
   E = []; PR = []; HZ = []; PT = []; POP = [];
@@ -1556,9 +1563,13 @@ function result() {
   const key = S.hell ? 'hellKO' : 'normalKO';
   S.newKO = S.st.ko > SV[key];
   SV[key] = Math.max(SV[key], S.st.ko);
+  const score = Math.round(S.night.combat * 100);
+  const reason = S.night.run ? MGI18N.t('board.retry') : S.hell || S.lost ? MGI18N.t('board.rule') :
+    score >= 1 && score <= 360000 ? '' : MGI18N.t('board.range');
+  S.board = MGI18N.t('board.value', { time: (score / 100).toFixed(2) }) + (reason ? '  ' + reason : '');
   if (!S.night.run) {
     S.night.run = 1; SV.runs++;
-    try { window.GameCabinet?.submit('night-shift', S.st.ko, { board: S.hell ? 'hell' : 'main' }); } catch {}
+    if (!reason) try { window.GameCabinet?.submit('night-shift', score, { board: 'best' }); } catch {}
   } // 重打還是同一晚，班數只算一次
   if (!S.lost) { S.first = !SV.clear; SV.clear++; if (S.hell) SV.hell = Math.max(SV.hell, S.hell); } const q = S.st; S.rec = [false, SV.runs > 1 && q.max > SV.max]; SV.ko = Math.max(SV.ko, q.ko); SV.max = Math.max(SV.max, q.max); save();
 }
@@ -1578,6 +1589,8 @@ function update(rdt) {
   if (S.call !== undefined && S.call !== null) { S.call += rdt; if (S.call > 2.6) reviveNow(); camera(rdt); return; }
   if (S.mode === 'soup' || S.mode === 'album') { camera(rdt); return; }
   let dt = rdt; if (hs > 0) { hs -= rdt; dt = 0; } if (slowT > 0) { slowT -= rdt; dt *= slow; }
+  // Count the simulation step in the phase that started it, before damage can change modes.
+  if (!paused && !document.hidden && ['spree', 'fight', 'boss'].includes(S.mode)) S.night.combat += dt;
   for (const p of POP) p.t += rdt; POP = POP.filter(p => p.t < p.d);
   S.angerV += (Math.min(100, S.anger) - S.angerV) * Math.min(1, rdt * 6);
   if (S.comboT > 0 && dt && (S.comboT -= dt) <= 0) S.combo = 0;
@@ -1994,7 +2007,12 @@ function resultCard() {
   const t = S.t, q = S.st; g.fillStyle = CORAL; g.fillRect(0, 0, VW, VH); rays(g, VW / 2, VH * .4, 900, 14, 'rgba(255,211,90,.28)', clock * .08);
   const x = 20, w = VW - 40, bh = 74, f = clamp((VH - bh - 526) / 140, 0, 1), H = Math.min(VH - bh - 26, 478 + f * 52 + 0 + (S.pay.r.length - 4) * (21 + 3 * f) + 46), y = Math.max(12, (VH - bh - H) / 2), sl = (1 - ease(clamp(t / .7, 0, 1))) * -VH;
   g.save(); g.translate(0, sl); const zig = () => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + H); for (let i = 0; i <= 14; i++) g.lineTo(x + w - (i + .5) * w / 15, y + H - (i % 2 ? 0 : 9)); g.lineTo(x, y + H); g.closePath(); }; g.save(); g.translate(5, 7); zig(); g.fillStyle = 'rgba(16,34,43,.35)'; g.fill(); g.restore(); zig(); ink(g, '#fffdf6', 3.5);
-  let cy = y + 30 + f * 5; txt(g, MGI18N.t("resultCard.1"), x + 18, cy, 21, INK); txt(g, S.hell ? MGI18N.t("resultCard.2",{level:S.hell}) : MGI18N.t("resultCard.3"), x + w - 18, cy, 17, S.hell ? '#d23c42' : INK, { a: 'right', w: S.hell ? 900 : 700 }); cy += 11; const dash = yy => { g.beginPath(); g.moveTo(x + 16, yy); g.lineTo(x + w - 16, yy); g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(16,34,43,.45)'; g.stroke(); g.setLineDash([]); }; dash(cy);
+  let cy = y + 30 + f * 5;
+  const heading = S.hell ? MGI18N.t("resultCard.2",{level:S.hell}) : MGI18N.t("resultCard.1");
+  txt(g, heading, x + 18, cy, 21, INK, { maxWidth: 106 });
+  fit(S.board, x + w - 18, cy, 16, w - 154, S.hell ? '#d23c42' : INK,
+    { a: 'right', w: S.hell ? 900 : 700, maxWidth: w - 154 });
+  cy += 11; const dash = yy => { g.beginPath(); g.moveTo(x + 16, yy); g.lineTo(x + w - 16, yy); g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(16,34,43,.45)'; g.stroke(); g.setLineDash([]); }; dash(cy);
   // 稱號 + 頭像
   const ph = 118 + f * 26; g.save(); rr(g, x + 14, cy + 11, w - 28, ph, 12); g.fillStyle = BUTTER; g.fill(); g.clip(); rays(g, x + 70, cy + ph * .6, 400, 12, 'rgba(255,255,255,.4)', .1); g.translate(x + 72, cy + ph + 84 + f * 6); g.scale(1.55 + f * .15, 1.55 + f * .15); person(g, CLERK, { t: clock, mood: S.lost ? 'ko' : 'smug', armR: 2.3, armL: .5 }); g.save(); g.translate(20, -74); g.rotate(-.1); ladle(g, .8); g.restore(); g.restore(); rr(g, x + 14, cy + 11, w - 28, ph, 12); ink(g, null, 3);
   const di = S.rank[0].lastIndexOf('的') + 1, ls = di > 2 && di < 7 && S.rank[0].length - di < 7 && S.rank[0].length > 6 ? [S.rank[0].slice(0, di), S.rank[0].slice(di)] : wrap(g, S.rank[0], 27, 178, 900); let ty = cy + 11 + ph / 2 - (ls.length * 32 + 40) / 2 + 27; ls.forEach((l, i) => txt(g, l, x + 146, ty + i * 32, 27, INK)); wrap(g, S.rank[1], 15, 176).forEach((l, i) => txt(g, l, x + 146, ty + ls.length * 32 - 5 + i * 20, 15, INK, { w: 700 })); cy += ph + 11;

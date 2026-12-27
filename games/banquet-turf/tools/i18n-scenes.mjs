@@ -29,7 +29,7 @@ export async function ready(page) {
   });
 }
 
-export async function play(page, shot) {
+export async function play(page, shot, {before}) {
   async function tap(id) {
     const [x, y] = await page.evaluate(id => {
       const b = G.dbg.hud.btn.find(q => q.id === id);
@@ -77,16 +77,16 @@ export async function play(page, shot) {
   });
   await page.keyboard.up('ArrowRight');
   await shot('result');
-  await checkSave(page, 'bt-');
+  await checkSave(page, 'bt-', before);
 }
 
 // Replay the original browser's stored values on the new origin, checking actual reads.
 let original;
-async function checkSave(page, prefix) {
+async function checkSave(page, prefix, before) {
   const values = await page.evaluate(prefix => Object.fromEntries(
     Object.entries(localStorage).filter(([key]) => key.startsWith(prefix))), prefix);
   assert(Object.keys(values).length);
-  if (!await page.evaluate(() => window.MGI18N?.has('banquet-turf'))) { original = values; return; }
+  if (before) { original = values; return; }
   assert.deepEqual(values, original);
   if (page.url().includes('qps')) return;
   const test = await page.context().browser().newPage({

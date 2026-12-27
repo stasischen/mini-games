@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title data-i18n="practice.title">招式練習場</title><link rel="stylesheet" href="practice.css?v=20261227b"><link rel="stylesheet" href="upgrade.css?v=20261227b"></head><body>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title data-i18n="practice.title">招式練習場</title><link rel="stylesheet" href="practice.css?v=20261227c"><link rel="stylesheet" href="upgrade.css?v=20261227c"></head><body>
 <main class="practice-shell"><section id="practiceStage"><canvas data-i18n="practice.gameCanvas" data-i18n-attr="aria-label" id="gameCanvas" tabindex="0" aria-label="免傷練習區，左半部拖曳搖桿移動"></canvas></section>
 <div class="practice-top"><button data-i18n="practice.practiceMenu" data-i18n-attr="aria-label" id="practiceMenu" aria-label=""></button><div id="practiceStats" aria-live="polite"></div><button data-i18n="practice.practicePause" data-i18n-attr="aria-label" id="practicePause" aria-label=""></button></div>
 <div data-i18n="practice.practiceTimeline" data-i18n-attr="aria-label" id="practiceTimeline" aria-label=""><div id="practiceSegments"></div><i id="practiceCursor"></i></div>
@@ -130,9 +130,9 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-  <script src="lang/zh-Hant.js?v=20261227b"></script>
+  <script src="lang/zh-Hant.js?v=20261227c"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('survivor')) {
+if (!MGI18N.has('survivor') || MGI18N.boardLabels !== 'survivor') {
 // Maker saves use these original strings even in another display language.
 globalThis.SurvivorZh = {
   'teacher': {"name":"老師"},
@@ -537,6 +537,11 @@ MGI18N.add('survivor', 'zh-Hant', {
   'maker.passed': "過關了！繼續設計或再試玩。",
   'trial.retry': "再試一次！",
   'trial.won': "挑戰成功！",
+  'board.value': "本局 {time} 秒",
+  'board.rule': "只有完整通關教室路線才上榜。",
+  'board.trial': "試煉不上榜。",
+  'board.maker': "試玩不上榜。",
+  'board.range': "本局時間超出排行榜範圍。",
   'trial.time': "挑戰成功！本次 {toFixed} 秒",
   'school-combat.text': "終極卡解鎖",
   'spawn.enemyNotice': "{name}開始丟字了！",
@@ -829,6 +834,7 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
   Object.fromEntries(Object.entries(args).map(([name, value]) =>
     [name, typeof value === 'string' ? value.replace(/［([^［］]*)］/g, '$1') : value]))
   : args => args;
+MGI18N.boardLabels = 'survivor';
 }
 </script>
   <script>
@@ -846,17 +852,17 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
       window.addEventListener('online', () => location.reload(), {once:true});
     }
   </script>
-  <script src="startup.js?v=20261227b" onerror="showLoadError()"></script>
+  <script src="startup.js?v=20261227c" onerror="showLoadError()"></script>
   <script>
     if (!document.getElementById('loadError').open) startSurvivor([
-      'icons.js?v=20261227b',
-      'data/manifest.js?v=20261227b',
-      'data/load.js?v=20261227b',
-      'data/schema.js?v=20261227b',
-      'practice-rules.js?v=20261227b',
-      'manifest.js?v=20261227b',
-      'game.js?v=20261227b',
-      'practice-engine.js?v=20261227b',
+      'icons.js?v=20261227c',
+      'data/manifest.js?v=20261227c',
+      'data/load.js?v=20261227c',
+      'data/schema.js?v=20261227c',
+      'practice-rules.js?v=20261227c',
+      'manifest.js?v=20261227c',
+      'game.js?v=20261227c',
+      'practice-engine.js?v=20261227c',
     ]);
   </script>
 </body></html>

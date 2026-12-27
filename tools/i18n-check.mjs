@@ -316,6 +316,7 @@ try {
   rmSync(out+'/base.tar');
   const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
     JSON.parse(read('coord/score-boards/one-board-b.json'))[slug];
+  const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
   const addedRow = boardChange?.public==='best' && !read(base+'/'+dir+'/game.js').includes("tr('board.value'");
   const urls=[await serve(base),await serve('.')];
   browser=await chromium.launch({args:['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
@@ -328,7 +329,7 @@ try {
       page.on('pageerror',e=>fail(e.message));
       page.on('console',m=>{if(m.type()==='error')fail(m.text())});
       await page.addInitScript(fixed);
-      if(boardChange) {
+      if(boardChange || batchC) {
         // Compare the game itself. The score suites exercise the nickname overlay separately.
         await page.route('**/score-client.js',r=>r.fulfill({contentType:'text/javascript',body:'window.GameCabinet={submit(){}}'}));
       }
@@ -352,6 +353,7 @@ try {
         };`;
         await r.fulfill({response,body:(await response.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();')});
       });
+      if(batchC && !qps) await (await import('./one-board-c-i18n.mjs')).compare(page,slug,base);
       await scenes?.setup?.(page);
       await page.goto(urls[before?0:1]+(home?'':'games/'+slug+'/')+(qps?'?lang=qps':''),{waitUntil:'networkidle'});
       await page.evaluate(async()=>{

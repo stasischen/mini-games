@@ -15,7 +15,7 @@
     window.addEventListener('online', () => location.reload(), {once:true});
   }
   // mg-recovery end
-  if (!globalThis.MGI18N?.has('banquet-turf') || !MGI18N.has('score')) {
+  if (!globalThis.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !MGI18N.has('score')) {
     if (document.readyState !== 'complete') {
       window.addEventListener('load', bootBanquet, { once: true });
       return;
@@ -30,9 +30,9 @@
     (async () => {
       if (!window.MGI18N) await load('../../i18n.js');
       if (!window.MGI18N?.has('score')) await load('../../lang/score/zh-Hant.js');
-      if (!window.MGI18N?.has('banquet-turf')) await load('lang/zh-Hant.js');
+      if (!window.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf') await load('lang/zh-Hant.js?v=20261227c');
     })().then(() => {
-      if (!globalThis.MGI18N?.has('banquet-turf') || !MGI18N.has('score')) return mgLoadFailed();
+      if (!globalThis.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !MGI18N.has('score')) return mgLoadFailed();
       bootBanquet();
     }, mgLoadFailed);
     return;
@@ -53,11 +53,12 @@
   const pause = (on) => { if (on && state === 'play') { state = 'pause'; pt = 0; drop(); tell(MGI18N.t('announce.pause')); } else if (!on && state === 'pause') { state = 'play'; last = 0; } };
   function finish() { const R = sim.rank(), id = sim.v.id + o.level, b = o.best[id], n = sim.tables[1], rank = sim.done.rank, fresh = !b || rank < b.rank || (rank === b.rank && n > b.n); res = { rank, n, full: sim.done.full, rows: R.map((r) => ({ name: r.F.name, n: sim.tables[r.id], c: r.F.c, me: !r.j })), big: stats.big, kills: sim.me.kills, falls: sim.me.falls, fresh: fresh && !!b }; if (fresh) { o.best[id] = { rank, n }; store.set('best', o.best); }
     // 教學提示和不限時狀態會在局中清除，送榜只看開局時的規則。
-    if (!sim.o.tutorial) try {
-      const level = 'lv' + (o.venue + 1);
-      const board = o.level === 'normal' ? (o.venue ? level : 'main') : level + '-' + o.level;
-      window.GameCabinet?.submit('banquet-turf', n, { board });
-    } catch {}
+    const cells = sim.n[1];
+    const reason = sim.o.tutorial ? MGI18N.t('board.practice') :
+      o.venue !== 0 || o.level !== 'normal' ? MGI18N.t('board.rule') :
+      cells >= 0 && cells <= 7488 ? '' : MGI18N.t('board.range');
+    res.board = MGI18N.t('board.value', { count: cells }) + (reason ? '  ' + reason : '');
+    if (!reason) try { window.GameCabinet?.submit('banquet-turf', cells, { board: 'best' }); } catch {}
     tell(MGI18N.t('announce.result', { rank, n }));
   }
 

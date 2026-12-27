@@ -22,7 +22,7 @@ exports.rig = function (o = {}) {
   api.load = (list) => {
     require('./words.cjs')(root, win.document);
     MGI18N.apply();
-    for (const f of list || [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1])) {
+    for (const f of list || [...html.matchAll(/^\s*<script src="([^"]+)"/gm)].map((m) => m[1])) {
       if (f.startsWith('..') || f.startsWith('lang/')) continue;
       vm.runInThisContext(fs.readFileSync(root + '/' + f.split('?')[0], 'utf8'), { filename: f });
     }

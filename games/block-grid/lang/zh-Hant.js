@@ -1,4 +1,8 @@
 MGI18N.add('block-grid', 'zh-Hant', {
+  "board.value": "{time} 秒",
+  "board.rule": "平日晚上通關才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.practice": "教學局不上榜",
   "title": "媽媽的冰箱｜擠一下就有了",
   "description": "冰箱已經滿了，媽媽說擠一下就有了。把整條魚、一把蔥、阿嬤寄的箱子塞進去，排滿一排全家就吃掉。塞不下，門會爆開。",
   "siteName": "巷口電動間",
@@ -365,3 +369,4 @@ MGI18N.add('block-grid', 'zh-Hant', {
   "calendar.day": "22",
   "bag.silence": "……"
 });
+MGI18N.boardLabels = 'block-grid';

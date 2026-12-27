@@ -2,7 +2,7 @@ import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API_DIR=/path/to/api node tools/score-new-test.mjs
-import { configure } from './score-config.mjs';
+import { configure, active } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -66,7 +66,10 @@ function banquetInPage([index,mode]) {
   window.fast=false;
   const score=Number(lines[lines.indexOf('桌')-1]);
   if(!document.querySelector('#live').textContent.includes('，'+score+'桌')) throw Error(lines.join('/'));
-  return score;
+  const cells=sim.own.reduce((sum,id)=>sum+(id===1),0);
+  if(sim.me.id!==1 || score!==sim.tables[1] || !lines.some(s=>s.startsWith('占地 '+cells+' 格')))
+    throw Error(lines.join('/'));
+  return cells;
 }
 function broadcastInPage([n,free]) {
   G.hold=1;
@@ -119,8 +122,11 @@ async function dragonRound(page,index) {
   }
   assert.equal(await page.evaluate(()=>fish()),'result');
   const receipt=await page.locator('#rd dd').first().innerText();
+  const score=await page.evaluate(()=>Math.round(G.api.run.time*100));
   const [,min,sec]=receipt.match(/^(\d+) 分 (\d+) 秒/);
-  return Number(min)*60+Number(sec);
+  assert.equal(Number(min)*60+Number(sec),await page.evaluate(()=>Math.floor(G.api.run.time)));
+  assert.ok((await page.locator('#rp').innerText()).includes((score/100).toFixed(2)+' 秒'));
+  return score;
 }
 async function exclusions({page,slug,posts,errors}) {
   const quiet=async label=>{
@@ -231,14 +237,14 @@ async function check(slug) {
   const rows=()=>JSON.parse(execFileSync('sqlite3',['-json',db,'SELECT slug,board,score FROM scores ORDER BY id'])||'[]');
   if(slug==='banquet-turf'){
     assert.deepEqual(await page.evaluate(()=>keysBefore),[]);
-    const tables=await round(ctx,0,'tutorial');
+    const cells=await round(ctx,0,'tutorial');
     assert.deepEqual(await page.evaluate(()=>({calls,prompt:!!document.querySelector('[data-game]')})),{calls:[],prompt:false});
     assert.deepEqual([...posts,...errors],[]);
-    console.log('PASS',slug,'fresh tutorial',tables,'tables, no submit or prompt');
+    console.log('PASS',slug,'fresh tutorial',cells,'cells, no submit or prompt');
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>G.dbg.state==='play' && !G.dbg.o.tut);
   }
-  for(const [i,board] of Object.keys(games[slug]).entries()) {
+  for(const [i,board] of Object.keys(slug==='xiaxia-live'?games[slug]:active[slug]).entries()) {
     const score=await round(ctx,i,slug==='banquet-turf' && i===0?'replay':undefined);
     if(slug==='xiaxia-live' && games[slug][board].hidden){
       await checkUnranked(page,slug,board,await page.evaluate(()=>calls));
@@ -257,6 +263,16 @@ async function check(slug) {
     assert.deepEqual(rows().filter(r=>r.slug===slug),expected);
     assert.equal(posts.length,expected.length);
     console.log('PASS',slug,board,'screen = DB',score);
+  }
+  if(slug!=='xiaxia-live'){
+    for(let i=1;i<(slug==='banquet-turf'?12:3);i++){
+      await round(ctx,i);
+      // The previous score's toast also has data-game. Only the form asks for a name.
+      assert.deepEqual(await page.evaluate(()=>calls),[]);
+      assert.equal(await page.locator('[data-game] form').count(),0);
+      assert.equal(posts.length,expected.length);
+    }
+    console.log('PASS',slug,'other levels no submission or prompt');
   }
   if(slug==='xiaxia-live'){
     await round(ctx,2,'free');

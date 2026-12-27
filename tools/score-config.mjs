@@ -3,10 +3,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 export const all = JSON.parse(readFileSync('coord/score-boards/all.json'));
 assert.equal(Object.keys(all).length,27);
-assert.equal(Object.values(all).flatMap(Object.keys).length,135);
+assert.equal(Object.values(all).flatMap(Object.keys).length,141);
 for (const [slug,boards] of Object.entries(all)) {
   assert.ok(boards.main,slug);
-  if (slug==='dragon-king-shrimp') assert.deepEqual(Object.keys(boards),['main','easy','hard']);
+  if (slug==='dragon-king-shrimp') assert.deepEqual(Object.keys(boards),['main','easy','hard','best']);
   else if (!['giant-cat','survivor','piano','banquet-turf'].includes(slug)) {
     const ids=Object.keys(boards).filter(id=>id!=='best');
     assert.deepEqual(ids,ids.map((id,i)=>i===0?'main':i===ids.length-1 && !['pigeon-street','xiaxia-live'].includes(slug)?'hell':'lv'+(i+1)),slug);
@@ -23,7 +23,9 @@ export const batchA=JSON.parse(readFileSync('coord/score-boards/one-board-a.json
 export const batchB=JSON.parse(readFileSync('coord/score-boards/one-board-b.json'));
 assert.equal(Object.keys(batchA).length,7);
 assert.equal(Object.keys(batchB).length,13);
-export const single={...batchA,...batchB};
+export const batchC=JSON.parse(readFileSync('coord/score-boards/one-board-c.json'));
+assert.equal(Object.keys(batchC).length,6);
+export const single={...batchA,...batchB,...batchC};
 for(const [slug,rule] of Object.entries(single)) {
   assert.deepEqual(Object.keys(all[slug]).filter(id=>!all[slug][id].hidden),[rule.public]);
   assert.deepEqual(rule.hidden,Object.keys(all[slug]).filter(id=>id!==rule.public));

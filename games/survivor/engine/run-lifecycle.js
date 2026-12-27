@@ -1,7 +1,7 @@
 if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
   document.write('<script src="startup.js"><\/script>');
 function resetGame() {
-  state.trial=null; state.scoreSent=false;
+  state.trial=null; state.scoreSent=false; state.rankedStage=-1;
   overlay.classList.remove('score-space');
   if (typeof cancelManualAttack === "function") cancelManualAttack();
   state.specialCooldown=0; state.manualTiming=null; state.manualRecovery=0; state.manualDashUsed=false; state.manualLeap=null;
@@ -54,6 +54,7 @@ function startGame() {
   if (globalThis.SurvivorPreview) SurvivorPreview.stop();
   resetGame();
   state.survivalRoute=route;
+  if (!MAKER_MODE && route === 'forest' && state.stageIndex === 0) state.rankedStage = 0;
   enterRunMode();
   state.mode = "playing";
   overlay.classList.add("hidden");
@@ -65,6 +66,22 @@ function startGame() {
   playSound("click");
 }
 
+function boardResult(score, reason, showTime=true) {
+  // Older cached pages may still have the original dictionary.
+  if (MGI18N.boardLabels !== 'survivor') return '';
+  const time = showTime ? MGI18N.t('board.value', survivorArgs({time:(score / 100).toFixed(2)})) : '';
+  return [time, reason && reason()].filter(Boolean).join(' ');
+}
+
+function appendBoardResult(host, message) {
+  if (!message) return;
+  const row = document.createElement('span');
+  row.className = 'board-time';
+  row.style.display = 'block';
+  row.textContent = message;
+  host.appendChild(row);
+}
+
 function finishRun(won) {
   if (state.trial) {
     const { definition, elapsed, custom } = state.trial;
@@ -72,13 +89,15 @@ function finishRun(won) {
     const valid = won && Number.isFinite(elapsed) && elapsed > 0;
     const score = Math.max(1, Math.round(elapsed * 100));
     trialMenu(valid ? MGI18N.t('trial.time', survivorArgs({ toFixed: (score / 100).toFixed(2) })) : won ? MGI18N.t('trial.won') : MGI18N.t('trial.retry'));
-    if (valid && !custom) submitRun(definition.id, score);
+    appendBoardResult(document.getElementById('trialTitle'), boardResult(Math.round(elapsed * 100), () => MGI18N.t('board.trial'), !valid));
     return;
   }
+  const complete = !MAKER_MODE && state.survivalRoute === 'forest' && state.rankedStage === state.stageIndex;
   if (won && !PREVIEW_MODE && state.stageIndex < STAGES.length - 1) {
     // 換場保留本局成長與血量，清空上一關的攻擊、警示、怪物與操作輸入。
     const progress = { survivalRoute:state.survivalRoute, abilities:state.abilities, skillCooldown:state.skillCooldown, loadout:state.loadout, weaponId: state.weaponId, swingCount: state.swingCount, stageIndex: state.stageIndex+1, elapsed: state.elapsed, level: state.level, xp: state.xp, upgrades: state.upgrades, schoolRun: state.schoolRun, schoolCombat: state.schoolCombat, neutral: state.neutral, rerolls:state.rerollsRemaining, health: state.player.health };
     resetGame();
+    if (complete) state.rankedStage = progress.stageIndex;
     if(progress.abilities){progress.abilities.effects=[];progress.abilities.shield=null;progress.abilities.linger=0;}
     Object.assign(state, { survivalRoute:progress.survivalRoute, abilities:progress.abilities, skillCooldown:progress.skillCooldown, loadout:progress.loadout, weaponId: progress.loadout?.[0].weaponId || progress.weaponId, swingCount: progress.swingCount, stageIndex: progress.stageIndex, elapsed: progress.elapsed, level: progress.level, xp: progress.xp, upgrades: progress.upgrades, schoolRun: progress.schoolRun, schoolCombat: progress.schoolCombat, neutral:progress.neutral, rerollsRemaining:progress.rerolls, stageTransition: 2, mode: "transition" });
     state.player.health = progress.health;
@@ -88,16 +107,24 @@ function finishRun(won) {
   bestRecord = Math.max(bestRecord, Math.floor(state.elapsed));
   try { localStorage.setItem(RECORD_KEY, String(bestRecord)); } catch (_) { /* 無法儲存紀錄時不影響結算 */ }
   playSound(won ? "win" : "over");
-  if (MAKER_MODE && window.openSurvivorMaker) window.openSurvivorMaker(won ? MGI18N.t('maker.passed') : MGI18N.t('maker.finished'));
-  else showOverlay(won ? "won" : "over");
-  submitRun(state.survivalRoute === 'forest' ? 'main' : state.survivalRoute, Math.floor(state.elapsed));
+  const score = Math.round(state.elapsed * 100);
+  const reason = MAKER_MODE ? () => MGI18N.t('board.maker')
+    : !won || !complete || state.stageIndex !== STAGES.length - 1 ? () => MGI18N.t('board.rule')
+    : !Number.isSafeInteger(score) || score < 1 || score > 8640000 ? () => MGI18N.t('board.range') : '';
+  const message = boardResult(score, reason);
+  if (MAKER_MODE && window.openSurvivorMaker) {
+    window.openSurvivorMaker([MGI18N.t(won ? 'maker.passed' : 'maker.finished'), message].filter(Boolean).join(' '));
+  } else {
+    showOverlay(won ? "won" : "over");
+    appendBoardResult(textEl, message);
+  }
+  if (!reason && !state.scoreSent) submitRun(score);
 }
 
-function submitRun(board, score) {
-  if (MAKER_MODE || state.scoreSent) return;
+function submitRun(score) {
   state.scoreSent = true;
   try {
-    window.GameCabinet?.submit('survivor', score, { board });
+    window.GameCabinet?.submit('survivor', score, { board: 'best' });
     // 保留位置到下局，避免手指按下時表單消失，放開時按鈕已移位。
     if (document.querySelector('[data-game="survivor"]')?.offsetHeight) overlay.classList.add('score-space');
   } catch {}

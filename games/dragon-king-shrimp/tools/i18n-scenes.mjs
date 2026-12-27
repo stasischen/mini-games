@@ -33,7 +33,7 @@ export async function ready(page) {
 
 const click = (page, selector) => page.evaluate(sel => document.querySelector(sel).click(), selector);
 
-export async function play(page, shot, restored = false) {
+export async function play(page, shot, {before, restored = false}) {
   await click(page, '#lv button:first-child');
   await shot('difficulty');
   await click(page, '#start');
@@ -93,16 +93,16 @@ export async function play(page, shot, restored = false) {
     assert.equal(status[0], stage === 4 ? 'result' : 'play', JSON.stringify(status));
     await shot(name);
   }
-  if (!restored) await checkSave(page, 'dk-');
+  if (!restored) await checkSave(page, 'dk-', before);
 }
 
 // These two games read the best score only at settlement. Replay to that point.
 let original;
-async function checkSave(page, prefix) {
+async function checkSave(page, prefix, before) {
   const values = await page.evaluate(prefix => Object.fromEntries(
     Object.entries(localStorage).filter(([key]) => key.startsWith(prefix))), prefix);
   assert(Object.keys(values).length);
-  if (!await page.evaluate(() => window.MGI18N?.has('dragon-king-shrimp'))) { original = values; return; }
+  if (before) { original = values; return; }
   assert.deepEqual(values, original);
   if (page.url().includes('qps')) return;
   await page.addInitScript(saved => {
@@ -118,7 +118,7 @@ async function checkSave(page, prefix) {
   await page.goto(page.url() + '?lang=en', {waitUntil: 'networkidle'});
   await ready(page);
   assert.equal(await page.evaluate(() => MGI18N.lang), 'zh-Hant');
-  if (Object.keys(original).some(k => /-(fish|best)-/.test(k))) await play(page, async () => {}, true);
+  if (Object.keys(original).some(k => /-(fish|best)-/.test(k))) await play(page, async () => {}, {restored:true});
   const reads = await page.evaluate(() => window.reads);
   for (const [key, value] of Object.entries(original)) assert.equal(reads[key], value, key);
   console.log('Old save read', Object.keys(values));

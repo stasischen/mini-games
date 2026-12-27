@@ -18,6 +18,13 @@
     window.gameReady = (window.gameReady || import('./legacy.js').catch(mgLoadFailed)).then(start);
     return;
   }
+  if (MGI18N.boardLabels !== 'dragon-king-shrimp') {
+    import('../lang/zh-Hant.js?v=20261227c').then(() => {
+      if (MGI18N.boardLabels !== 'dragon-king-shrimp') return mgLoadFailed();
+      start();
+    }, mgLoadFailed);
+    return;
+  }
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
   const store = { get(k, d) { try { const v = localStorage.getItem('dk-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('dk-' + k, JSON.stringify(v)); } catch (e) {} } };
   const opt = (G.opt = { calm: !!store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), level: store.get('level', 'normal'), sound: store.get('sound', true) !== false, q: store.get('q', -1), tier: 1 }); if (!G.LEVELS[opt.level]) opt.level = 'normal';
@@ -66,20 +73,28 @@
   const bank = () => { for (const k of ['snap', 'hit', 'sweet', 'shrimp']) run[k] += sim.stat[k]; run.time += sim.time; };
   function lose() {
     bank(); run.fail = run.fs === sim.stage ? run.fail + 1 : 1; run.fs = sim.stage; run.tries++; state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const w = why, T = { charge: MGI18N.t('tip.release'), slack: MGI18N.t('tip.hold'), wrong: MGI18N.t('tip.pull'), one: MGI18N.t('tip.dodge'), two: MGI18N.t('tip.dodge'), low: MGI18N.t('tip.jump'), bite: MGI18N.t('tip.lean'), wave: MGI18N.t('tip.splash') }[w] || MGI18N.t('retry');
-    $('mp').textContent = T; $('m1').textContent = MGI18N.t('continue', { stage: sim.stage }); show('m2', sim.stage > 1);
+    $('mp').textContent = T; showTime('mp', Math.round(run.time * 100), MGI18N.t('board.rule')); $('m1').textContent = MGI18N.t('continue', { stage: sim.stage }); show('m2', sim.stage > 1);
   }
   const clock = (s, record) => MGI18N.t(record ? 'time.record' : 'time', { minutes: Math.floor(s / 60), seconds: String(Math.floor(s % 60)).padStart(2, '0') });
+  function showTime(id, score, reason) {
+    const row = document.createElement('span');
+    row.className = 'board-time';
+    row.style.display = 'block';
+    row.textContent = MGI18N.t('board.value', { time: (score / 100).toFixed(2) }) + (reason ? '  ' + reason : '');
+    $(id).append(row);
+  }
   function result() {
     state = 'result'; hud.hush(); show('pause', false); show('result', true); const n = run.snap + run.hit, g = G.GRADES[run.tries === 0 ? (n <= 1 ? 0 : 1) : run.tries <= 2 ? 2 : 3], k = 'best-' + opt.level, b = store.get(k, 0), rec = !run.tries && (!b || run.time < b); if (rec) store.set(k, Math.round(run.time * 10) / 10);
     $('rl').textContent = G.LEVELS[opt.level].name; $('rg').textContent = g.n; $('rp').textContent = g.p; const L = [[MGI18N.t('elapsed'), clock(run.time, rec && b)], [MGI18N.t('breaks'), MGI18N.t('lines', { count: run.snap })], [MGI18N.t('hits'), MGI18N.t('times', { count: run.hit })], [MGI18N.t('sweet'), MGI18N.t('times', { count: run.sweet })], [MGI18N.t('caught'), MGI18N.t('shrimp', { count: run.shrimp })]]; if (run.tries) L.push([MGI18N.t('tries'), MGI18N.t('times', { count: run.tries })]);
     $('rd').innerHTML = L.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('') + `<dt class="sum">${MGI18N.t("total", { amount: 300 + n * 50 })}</dt><dd class="sum">${MGI18N.t("payer")}</dd>`; au.play('ding', 0.7);
-    const seconds = Math.floor(run.time);
-    if (rankedStage === 3 && !run.tries && sim.stage === 3 && sim.mode === 'end' &&
-        sim.wraps >= sim.L.wraps && sim.level === opt.level && !globalThis.G_RIG &&
-        navigator.onLine !== false && seconds >= 30 && seconds <= 1800) {
-      const board = sim.level === 'normal' ? 'main' : sim.level;
-      try { window.GameCabinet?.submit('dragon-king-shrimp', seconds, { board }); } catch {}
-    }
+    const score = Math.round(run.time * 100);
+    const cleared = rankedStage === 3 && sim.stage === 3 && sim.mode === 'end' &&
+      sim.wraps >= sim.L.wraps && sim.level === opt.level && sim.level === 'normal' && !globalThis.G_RIG;
+    const reason = run.tries ? MGI18N.t('board.retry') : !cleared ? MGI18N.t('board.rule') :
+      navigator.onLine === false ? MGI18N.t('board.offline') :
+      run.time >= 30 && score <= 180000 ? '' : MGI18N.t('board.range');
+    showTime('rp', score, reason);
+    if (!reason) try { window.GameCabinet?.submit('dragon-king-shrimp', score, { board: 'best' }); } catch {}
   }
   const press = (id, f) => { $(id).onclick = () => { au.unlock(); au.play('click', 0.7); f(); }; };
   press('start', startRun); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); startRun(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', startRun); press('r2', toTitle);
