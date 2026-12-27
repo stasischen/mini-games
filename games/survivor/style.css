@@ -432,3 +432,6 @@ button { transition:background-color .15s, border-color .15s; }
 .contract-entry[hidden] { display:none; }
 #language { top: 8px; left: 8px; }
 .message-card:not([data-mode="ready"]) > #language { display: none; }
+
+.contract-exit { display:block; margin:8px auto 0; min-height:40px; }
+.contract-exit[hidden] { display:none; }

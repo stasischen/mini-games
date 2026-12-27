@@ -30,7 +30,7 @@ try{
     if(close&&live.length)score-=Math.abs(Math.min(...live.map(distance))-65)/28;
     for(const g of state.gems)if(g.alive)score+=110/(distance(g)+25);
     if(score>best){best=score;dir=[x,y];}
-   }return{mode:state.mode,contract:state.contract,route:state.survivalRoute,time:state.elapsed,kills:state.schoolCombat?.kills,hp:p.health,loadout:state.loadout?.map(s=>s.weaponId),choices:state.pendingChoices?.map(c=>({id:c.id,weapon:!!c.weaponId})),dir};});
+   }return{mode:state.mode,contract:state.contract,rankedStage:state.rankedStage,route:state.survivalRoute,time:state.elapsed,kills:state.schoolCombat?.kills,hp:p.health,loadout:state.loadout?.map(s=>s.weaponId),choices:state.pendingChoices?.map(c=>({id:c.id,weapon:!!c.weaponId})),dir};});
   const advance=n=>page.evaluate(n=>{for(let i=0;i<n&&state.mode==='playing';i++)tick(.05);render();},n);
   const shot=name=>page.screenshot({path:root+'test-results/loadout-contract/'+width+'-'+name+'.png'});
   const save=()=>page.evaluate(()=>['arcade-survivor-best-seconds-v1','arcade-survivor-trial-best-seconds-v1'].map(k=>localStorage.getItem(k)));
@@ -49,6 +49,12 @@ try{
     await advance(4);assert((await snapshot()).loadout.every(k=>first.weapons.includes(k)));
    }
   }
-  await release();s=await snapshot();console.log(width,first,s.mode,s.time,s.kills,s.hp,errors);assert.equal(s.mode,'won');seen.add(first.route);assert.equal(await page.evaluate(()=>Number(localStorage.getItem('survivor-contract-clears'))),round+1);assert.deepEqual(await save(),base);assert.deepEqual(await page.evaluate(()=>scores),[]);assert.deepEqual(errors,[]);await shot('result-'+first.route);if(seen.size<3){await click('#contractButton');assert.notDeepEqual((await snapshot()).contract.weapons,first.weapons);}}assert.equal(seen.size,3);await page.close();
+  await release();s=await snapshot();console.log(width,first,s.mode,s.time,s.kills,s.hp,errors);assert.equal(s.mode,'won');seen.add(first.route);assert.equal(await page.evaluate(()=>Number(localStorage.getItem('survivor-contract-clears'))),round+1);assert.deepEqual(await save(),base);assert.deepEqual(await page.evaluate(()=>scores),[]);assert.deepEqual(errors,[]);await shot('result-'+first.route);if(seen.size<3){await click('#contractButton');assert.notDeepEqual((await snapshot()).contract.weapons,first.weapons);}}assert.equal(seen.size,3);const last=(await snapshot()).contract;
+  await click('#startButton');let replay=await snapshot();assert.deepEqual(replay.contract,last);assert.equal(replay.rankedStage,-1);
+  // Exercise the failed receipt branch without advancing or submitting a score.
+  await page.evaluate(()=>finishContract(false));assert.equal((await snapshot()).mode,'over');await click('#startButton');replay=await snapshot();assert.deepEqual(replay.contract,last);assert.equal(replay.rankedStage,-1);
+  await page.evaluate(()=>finishContract(false));await click('#contractExitButton');assert.equal((await snapshot()).mode,'ready');assert.equal((await snapshot()).contract,null);
+  await page.locator('#survivalRoute').selectOption('forest');await click('#startButton');assert.equal((await snapshot()).rankedStage,0);assert.equal((await snapshot()).contract,null);assert.deepEqual(await save(),base);assert.deepEqual(await page.evaluate(()=>scores),[]);
+  console.log('PASS contract retry, failed retry and normal exit',width);await page.close();
  }
 }finally{await browser.close();server.kill();}

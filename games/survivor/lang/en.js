@@ -1,4 +1,6 @@
 MGI18N.add('survivor', 'en', {
+  "contract.retry": "Retry loadout",
+  "contract.exit": "Normal mode",
   'contract.title':'Limited Loadout',
   'contract.next':'New loadout',
   'contract.goal':'{seconds}s left · {kills}/{goal} defeated',

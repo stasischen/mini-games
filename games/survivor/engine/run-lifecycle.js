@@ -76,6 +76,7 @@ function finishContract(won){
   if(clear)try{localStorage.setItem('survivor-contract-clears',String(contractRecord()+1));}catch{}
   showOverlay(clear?'won':'over');
   titleEl.textContent=MGI18N.t(clear?'contract.clear':'contract.fail');
+  startButton.textContent=MGI18N.t('contract.retry');
   textEl.textContent=SurvivorRoutes.route().name+' · '+MGI18N.t('contract.summary',{kills,goal:c.goal,seconds})+' · '+MGI18N.t('contract.clears',{n:contractRecord()});
   statusEl.textContent=contractStatus();
 }

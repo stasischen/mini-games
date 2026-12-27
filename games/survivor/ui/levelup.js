@@ -24,6 +24,7 @@ function cardRequirements(card) {
 function showOverlay(mode) {
   const trialPanel=document.getElementById('trialPanel');if(trialPanel)trialPanel.hidden=true;
   state.mode = mode;
+  const exitContract=document.getElementById('contractExitButton');if(exitContract)exitContract.hidden=!state.contract||!['won','over'].includes(mode);
   SurvivorRoutes.menu(mode);
   const contractButton=document.getElementById('contractButton');if(contractButton){contractButton.hidden=MAKER_MODE||PREVIEW_MODE||!['ready','won','over'].includes(mode)||typeof beginContract!=='function'||!globalThis.SurvivorContractLoadout||!globalThis.SurvivorContractLoop||(MGI18N.contentVersions?.['survivor.zh-Hant']!=='contract-1'||MGI18N.lang==='en'&&MGI18N.contentVersions?.['survivor.en']!=='contract-1');if(!contractButton.hidden){contractButton.textContent=MGI18N.t(state.contract?'contract.next':'contract.title');contractButton.title=MGI18N.t('contract.start');}}
   if (mode !== "paused") updateBossHealthHud();

@@ -128,6 +128,8 @@ globalThis.SurvivorZh = {
 };
 
 MGI18N.add('survivor', 'zh-Hant', {
+  "contract.retry": "再試同組",
+  "contract.exit": "回一般模式",
   'loadError': "遊戲尚未載入完成，請連上網路後重新整理。",
   'defaults': SurvivorZh,
   'manual': {
