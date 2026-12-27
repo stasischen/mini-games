@@ -66,3 +66,5 @@ html[lang=en] #slip .mine i { font-size: 15px; }
   html[lang=en] #title .logo h1 { font-size: 42px; }
   html[lang=en] #tags button { height: 54px; font-size: 13px; }
 }
+
+@media (max-height: 700px) { #title { overflow-y: auto; pointer-events: auto; } #mission {min-height:44px;} }

@@ -1,4 +1,16 @@
 MGI18N.add('sky-lantern', 'en', {
+  'mission.start': "Flight missions · {wins} cleared",
+  'mission.wind': "Wind patrol",
+  'mission.rain': "Rain patrol",
+  'mission.bug': "Reach the finish with {n} fireflies",
+  'mission.pack': "Reach the finish with {n} paper patches",
+  'mission.progress.bug': "Fireflies {count}/{target}",
+  'mission.progress.pack': "Paper {count}/{target}",
+  'mission.success': "Mission complete!",
+  'mission.failed': "Mission incomplete",
+  'mission.summary': "Collected {count}/{target} · {wins} cleared",
+  'mission.retry': "Retry mission",
+  'mission.new': "New mission",
   'loadError': 'Game did not load. Get online and refresh.',
   'error.page': 'Something went wrong. Try refreshing. ({detail})',
   'error.boot': 'Game failed to start. Please refresh. ({detail})',
@@ -153,3 +165,6 @@ MGI18N.add('sky-lantern', 'en', {
   'STAMP': ['OK', 'PENDING', 'DENIED'],
   'CREDIT': 'Code, art and music made for this game. 3D: three.js (MIT). Font: LXGW WenKai TC (SIL OFL 1.1).',
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['sky-lantern.en'] = 'flight-1';

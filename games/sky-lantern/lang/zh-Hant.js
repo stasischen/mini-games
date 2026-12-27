@@ -1,4 +1,16 @@
 MGI18N.add('sky-lantern', 'zh-Hant', {
+  'mission.start': "飛行任務 · 完成 {wins} 次",
+  'mission.wind': "順風巡航",
+  'mission.rain': "雨雲巡航",
+  'mission.bug': "飛到終點並收集 {n} 隻螢火蟲",
+  'mission.pack': "飛到終點並收集 {n} 張補紙",
+  'mission.progress.bug': "螢火蟲 {count}/{target}",
+  'mission.progress.pack': "補紙 {count}/{target}",
+  'mission.success': "任務完成！",
+  'mission.failed': "任務未完成",
+  'mission.summary': "收集 {count}/{target} · 完成 {wins} 次",
+  'mission.retry': "重試本次任務",
+  'mission.new': "新任務",
   'loadError': '遊戲尚未載入完成，請連上網路後重新整理。',
   'error.page': '遊戲出了點問題，重新整理通常就好。（{detail}）',
   'error.boot': '遊戲沒有開起來，重新整理再試一次。（{detail}）',
@@ -190,3 +202,6 @@ MGI18N.add('sky-lantern', 'zh-Hant', {
   // 設定頁最下面
   'CREDIT': '程式、畫面、音樂都是這次自己做的。立體畫面用 three.js（MIT 授權），字型是霞鶩文楷 TC（SIL OFL 1.1）。',
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['sky-lantern.zh-Hant'] = 'flight-1';

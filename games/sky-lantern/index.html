@@ -110,10 +110,22 @@ if (!window.MGI18N) {
 })();
 }
 </script>
-<script src="lang/zh-Hant.js"></script>
+<script src="lang/zh-Hant.js?v=20261228m"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('sky-lantern')) {
+if (!MGI18N.has('sky-lantern') || MGI18N.contentVersions?.["sky-lantern.zh-Hant"] !== "flight-1") {
 MGI18N.add('sky-lantern', 'zh-Hant', {
+  'mission.start': "飛行任務 · 完成 {wins} 次",
+  'mission.wind': "順風巡航",
+  'mission.rain': "雨雲巡航",
+  'mission.bug': "飛到終點並收集 {n} 隻螢火蟲",
+  'mission.pack': "飛到終點並收集 {n} 張補紙",
+  'mission.progress.bug': "螢火蟲 {count}/{target}",
+  'mission.progress.pack': "補紙 {count}/{target}",
+  'mission.success': "任務完成！",
+  'mission.failed': "任務未完成",
+  'mission.summary': "收集 {count}/{target} · 完成 {wins} 次",
+  'mission.retry': "重試本次任務",
+  'mission.new': "新任務",
   'loadError': '遊戲尚未載入完成，請連上網路後重新整理。',
   'error.page': '遊戲出了點問題，重新整理通常就好。（{detail}）',
   'error.boot': '遊戲沒有開起來，重新整理再試一次。（{detail}）',
@@ -305,6 +317,9 @@ MGI18N.add('sky-lantern', 'zh-Hant', {
   // 設定頁最下面
   'CREDIT': '程式、畫面、音樂都是這次自己做的。立體畫面用 three.js（MIT 授權），字型是霞鶩文楷 TC（SIL OFL 1.1）。',
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['sky-lantern.zh-Hant'] = 'flight-1';
 }
 </script>
 <title data-i18n="title">天燈不想下來</title>
@@ -313,7 +328,7 @@ MGI18N.add('sky-lantern', 'zh-Hant', {
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
 <link rel="preload" href="font/wish.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=20261228c">
+<link rel="stylesheet" href="game.css?v=20261228m">
 </head>
 <body>
 <canvas id="view" aria-label="遊戲畫面" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
@@ -330,6 +345,7 @@ MGI18N.add('sky-lantern', 'zh-Hant', {
     <div id="tags" role="group" data-i18n="wishes" data-i18n-attr="aria-label"></div>
     <button class="go" id="start" data-i18n="start"></button>
     <button class="btn" id="cont" hidden></button>
+    <button class="btn" id="mission" hidden></button>
     <div class="seg" id="lv" role="group" data-i18n="level" data-i18n-attr="aria-label"></div>
     <div class="foot"><button class="mini" id="book" data-i18n="book"></button><button class="mini" id="set" data-i18n="settings"></button><a class="mini" id="home" href="../../" data-i18n="portal"></a></div>
   </div>
@@ -352,6 +368,7 @@ MGI18N.add('sky-lantern', 'zh-Hant', {
 <div id="err" hidden></div>
 <script>MGI18N.skySpeechSource = MGI18N.get('SAY')</script>
 <script>MGI18N.load(['en'])</script>
+<script>if (MGI18N.lang === 'en' && MGI18N.contentVersions?.['sky-lantern.en'] !== 'flight-1') document.write('<script src="lang/en.js?v=20261228m"><\/script>');</script>
 <script>MGI18N.apply()</script>
 <script src="../../lang/switch.js"></script>
 <script>
@@ -373,7 +390,7 @@ function showLoadError() {
 <script src="lib/three.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/course.js"></script>
-<script src="js/sim.js"></script>
+<script src="js/sim.js?v=20261228m"></script>
 <script src="js/words.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/tex.js"></script>
@@ -384,14 +401,14 @@ function showLoadError() {
 <script src="js/world.js"></script>
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/main.js"></script>
+<script src="js/hud.js?v=20261228m"></script>
+<script src="js/main.js?v=20261228m"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.
 (function next() {
   const source = document.getElementById('gameScripts').content.querySelector('script');
-  if (!source) { return; }
+  if (!source) { if (!window.G?.api?.flightMissions && !document.getElementById('loadError').open) showLoadError(); return; }
   const script = document.createElement('script');
   script.src = source.getAttribute('src');
   script.onload = next;

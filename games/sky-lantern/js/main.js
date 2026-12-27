@@ -1,6 +1,10 @@
 // 開場、手指、對話、聲音、換段、暫停和收件單。把規則、畫面和聲音接在一起。
 (function () {
   const { t: tr } = MGI18N, G = globalThis.G, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
+  if ($('mission') && (!G.Sim.flightMissions || !G.Hud.flightMissions || MGI18N.contentVersions?.['sky-lantern.zh-Hant'] !== 'flight-1' || (MGI18N.lang === 'en' && MGI18N.contentVersions?.['sky-lantern.en'] !== 'flight-1'))) {
+    showLoadError();
+    return;
+  }
   const store = { get(k, d) { try { const v = localStorage.getItem('sky-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch (e) {} } };
   const opt = (G.opt = { calm: !!store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), level: store.get('level', 'normal'), sound: store.get('sound', true) !== false, q: store.get('q', -1), tier: 1 }); if (!G.LEVELS[opt.level]) opt.level = 'normal';
   const coarse = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 4; opt.tier = opt.q >= 0 ? opt.q : coarse ? (mem >= 6 ? 1 : 2) : 0;
@@ -32,20 +36,40 @@
   addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play') pause(); else if (state === 'pause') resume(); } else if ((e.code === 'Space' || e.code === 'ArrowUp') && state === 'play' && !busy) { e.preventDefault(); if (!e.repeat) press0('key', view.w / 2, view.h * 0.7); } }); addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') up({ pointerId: 'key' }); }); addEventListener('blur', drop);
 
   // ── 流程
-  function put(n, help = 0) { later.length = 0; sim = G.sim = new G.Sim(run ? run.level : opt.level, n, help); view.setup(n, sim); hud.hush(); hud.reset(100); drop(); slow = 0; ts = 1; endT = 0; quiet = 0; chatT = 6; combo = 0; igniteT = 0; wait = false; last = 0; stale = true; }
+  function put(n, help = 0) { later.length = 0; sim = G.sim = new G.Sim(run ? run.level : opt.level, n, help, run?.mission); view.setup(n, sim); hud.hush(); hud.reset(100); drop(); slow = 0; ts = 1; endT = 0; quiet = 0; chatT = 6; combo = 0; igniteT = 0; wait = false; last = 0; stale = true; }
   const veil = (f, ms = 460) => { if (busy) return; busy = true; $('fade').style.opacity = 1; setTimeout(() => { try { f(); } finally { setTimeout(() => { $('fade').style.opacity = 0; busy = false; last = 0; }, 60); } }, ms); };
-  function save() { store.set('run', run && run.n > 1 ? { n: run.n, level: run.level, mine, got: run.base, fall: run.fall, hit: run.hit0, time: run.time0 } : null); }
-  function enter(n) { const help = run.level !== 'hard' && run.fails >= 2 ? Math.min(4, run.fails - 1) : 0; run.n = n; run.base = run.got.slice(); run.hit0 = run.hit; run.time0 = run.time; save(); put(n, help); state = 'play'; wait = true; for (const k of ['title', 'menu', 'result', 'pages']) show(k, false); show('pause', true); au.pause(false); hud.banner(G.COURSE[n].name, G.COURSE[n].goal, 3); if (help) after(1, () => hud.tell('help', 4)); }
+  function save() { if (run?.mission) return; store.set('run', run && run.n > 1 ? { n: run.n, level: run.level, mine, got: run.base, fall: run.fall, hit: run.hit0, time: run.time0 } : null); }
+  function enter(n) { const help = run.level !== 'hard' && run.fails >= 2 ? Math.min(4, run.fails - 1) : 0; run.n = n; run.base = run.got.slice(); run.hit0 = run.hit; run.time0 = run.time; save(); put(n, help); state = 'play'; wait = true; for (const k of ['title', 'menu', 'result', 'pages']) show(k, false); show('pause', true); au.pause(false); hud.banner(run.mission ? tr('mission.' + run.mission.weather) : G.COURSE[n].name, run.mission ? missionGoal() : G.COURSE[n].goal, 3); if (help) after(1, () => hud.tell('help', 4)); }
   function begin(n = 1, old) { run = old || { n, level: opt.level, got: [], base: [], fall: 0, fails: 0, hit: 0, time: 0 }; run.fails = run.fails || 0; told = {}; enter(n); }
+  function beginMission() {
+    const prior = run?.mission;
+    const options = [];
+    for (const n of [1, 2, 3]) for (const weather of ['wind', 'rain']) for (const kind of ['bug', 'pack']) {
+      if (!prior || prior.n !== n || prior.weather !== weather || prior.kind !== kind) options.push({ n, weather, kind });
+    }
+    const mission = options[(rnd() * options.length) | 0];
+    mission.center = [24, 48, 194][(rnd() * 3) | 0];
+    mission.target = mission.kind === 'bug' ? [0, 40, 48, 30][mission.n] : 2;
+    begin(mission.n, { n: mission.n, mission, level: opt.level, got: [], base: [], fall: 0, fails: 0, hit: 0, time: 0 });
+  }
+  const missionGoal = () => tr('mission.' + run.mission.kind, { n: run.mission.target });
+  function missionResult(cleared) {
+    const m = run.mission, count = sim.stat[m.kind], success = cleared && count >= m.target;
+    const best = store.get('missionBest', 0);
+    const wins = success ? best + 1 : best;
+    if (success) store.set('missionBest', wins);
+    state = 'over'; drop(); hud.hush(); show('pause', false);
+    menu(tr(success ? 'mission.success' : 'mission.failed'), tr('mission.summary', { count, target: m.target, wins }) + '\n' + missionGoal(), tr('mission.retry'), false, true);
+  }
   function retry() { run.got = run.base.slice(); run.hit = run.hit0; run.time = run.time0; enter(run.n); }
-  function toTitle() { run = null; state = 'title'; put(1); state = 'title'; sim.s = 20; sim.y = 7.5; sim.vs = 0; for (const k of ['menu', 'result', 'pause', 'pages']) show(k, false); show('title', true); tags(); const o = store.get('run', null), ok = o && o.n > 1 && o.n < 6 && G.LEVELS[o.level]; show('cont', !!ok); if (ok) $('cont').textContent = tr('continue', { n: o.n, name: G.COURSE[o.n].name }); }
-  function menu(h, p, b, opts, two) { show('menu', true); $('mh').textContent = h; $('mp').textContent = p; $('m1').textContent = b; show('opts', opts); show('mb', two); show('m2', !run || run.n > 1); if (opts) drawQ(); }
+  function toTitle() { run = null; state = 'title'; put(1); state = 'title'; sim.s = 20; sim.y = 7.5; sim.vs = 0; for (const k of ['menu', 'result', 'pause', 'pages']) show(k, false); show('title', true); tags(); if ($('mission')) { show('mission', true); $('mission').textContent = tr('mission.start', { wins: store.get('missionBest', 0) }); } const o = store.get('run', null), ok = o && o.n > 1 && o.n < 6 && G.LEVELS[o.level]; show('cont', !!ok); if (ok) $('cont').textContent = tr('continue', { n: o.n, name: G.COURSE[o.n].name }); }
+  function menu(h, p, b, opts, two) { show('menu', true); $('mh').textContent = h; $('mp').textContent = p; $('m1').textContent = b; show('opts', opts); show('mb', two); show('m2', !run || !!run.mission || run.n > 1); $('m2').textContent = tr(run?.mission ? 'mission.new' : 'restart'); if (opts) drawQ(); }
   function pause() { if (state !== 'play' || busy) return; state = 'pause'; menu(tr('pause.title'), '', tr('pause.resume'), true, true); show('cr', false); drop(); au.pause(true); }
   function settings() { state = 'set'; menu(tr('settings'), '', tr('settings.done'), true, false); $('cr').textContent = G.CREDIT; show('cr', true); }
   function resume() { au.pause(false); if (state === 'pause') { show('menu', false); state = 'play'; last = 0; } else if (state === 'set') { show('menu', false); state = 'title'; last = 0; } else if (state === 'over') veil(retry); }
-  function fell() { run.fall++; run.fails++; state = 'over'; drop(); hud.hush(); au.play('stamp', 0.7); menu(G.DOWN[0], G.DOWN[1] + '\n\n' + (G.WHY[sim.why] || G.WHY.burn), run.n > 1 ? tr('retry', { n: run.n }) : tr('again'), false, true); show('pause', false); }
+  function fell() { if (run.mission) return missionResult(false); run.fall++; run.fails++; state = 'over'; drop(); hud.hush(); au.play('stamp', 0.7); menu(G.DOWN[0], G.DOWN[1] + '\n\n' + (G.WHY[sim.why] || G.WHY.burn), run.n > 1 ? tr('retry', { n: run.n }) : tr('again'), false, true); show('pause', false); }
   const tally = () => { run.hit += sim.stat.hit; run.time += sim.stat.time; };
-  function next() { tally(); run.fails = 0; veil(() => enter(sim.n + 1)); }
+  function next() { if (run.mission) return missionResult(true); tally(); run.fails = 0; veil(() => enter(sim.n + 1)); }
   const li = (i) => { const [t, r, n] = G.WISH[i], e = document.createElement('li'); const a = document.createElement('span'), b = document.createElement('i'), c = document.createElement('small'); a.textContent = t; b.textContent = G.STAMP[r]; b.className = 'st s' + r; c.textContent = n; e.append(a, b, c); return e; };
   function result() {
     tally(); state = 'result'; hud.hush(); show('pause', false); show('result', true); store.set('run', null); const R = G.RANK[run.fall ? (run.fall <= 2 ? 2 : 3) : run.hit <= 3 ? 0 : 1], n = run.got.length, c = [0, 0, 0]; for (const i of run.got) c[G.WISH[i][1]]++;
@@ -53,7 +77,7 @@
   }
   function pages() { show('pages', true); const L = $('bl'); L.innerHTML = ''; $('bn').textContent = tr('book.count', { n: book.size, all: G.WISH.length }); G.WISH.forEach((_, i) => book.has(i) && L.appendChild(li(i))); if (book.size < G.WISH.length) { const e = document.createElement('li'); e.className = 'no'; e.textContent = tr('book.left', { n: G.WISH.length - book.size }); L.appendChild(e); } L.scrollTop = 0; }
   const press = (id, f) => { $(id).onclick = () => { if (busy) return; au.unlock(); au.play('click', 0.7); f(); }; };
-  press('start', () => veil(() => begin())); press('cont', () => { const o = store.get('run', null); if (!o) return; mine = G.MINE[o.mine] ? o.mine : 0; write(); veil(() => begin(o.n, { n: o.n, level: o.level, got: (o.got || []).filter((i) => G.WISH[i]), base: [], fall: o.fall || 0, fails: 0, hit: o.hit || 0, time: o.time || 0 })); }); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); veil(() => begin()); }); press('m3', () => { au.pause(false); veil(toTitle); }); press('r1', () => veil(() => begin())); press('r2', () => veil(toTitle)); press('re', () => tags(true)); press('book', pages); press('b1', () => show('pages', false)); press('set', settings);
+  press('start', () => veil(() => begin())); if ($('mission')) press('mission', () => veil(beginMission)); press('cont', () => { const o = store.get('run', null); if (!o) return; mine = G.MINE[o.mine] ? o.mine : 0; write(); veil(() => begin(o.n, { n: o.n, level: o.level, got: (o.got || []).filter((i) => G.WISH[i]), base: [], fall: o.fall || 0, fails: 0, hit: o.hit || 0, time: o.time || 0 })); }); press('pause', pause); press('m1', resume); press('m2', () => { au.pause(false); veil(run?.mission ? beginMission : () => begin()); }); press('m3', () => { au.pause(false); veil(toTitle); }); press('r1', () => veil(() => begin())); press('r2', () => veil(toTitle)); press('re', () => tags(true)); press('book', pages); press('b1', () => show('pages', false)); press('set', settings);
   for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => { if (au && state !== 'pause') au.unlock(); }, { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); if (state === 'play' && !busy) pause(); else au && au.pause(true); } else if (state !== 'pause') { au && au.pause(false); last = 0; } });
 
@@ -64,7 +88,7 @@
     if (t === 'hit') { hold(0.11, 0.06); P('thud', 1); P('rip', 0.7); buzz([70, 30, 40]); combo = 0; if (e.why === 'heron') P('squawk', 0.8); if (e.why === 'storm') P('zap', 0.9); if (e.why === 'net') { P('swing', 0.6); after(0.5, () => voice('mayor', 'hit')); } after(0.12, () => say('hit', true, e.why)); }
     else if (t === 'bug') { combo = comboT > 0 ? combo + 1 : 0; comboT = 1; P('bug', 0.42, { rate: Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, combo)] / 12) * 0.75, echo: 1 }); }
     else if (t === 'pack') { P('paper', 0.9); P('bell', 0.4, { rate: 1.19 }); buzz(14); hud.pop(tr('pop.paper'), view.scr.x, view.scr.y - ppm() * 2, 30, '#ffd98c'); if (rnd() < 0.5) say('pack'); }
-    else if (t === 'wish') { const free = G.WISH.map((_, i) => i).filter((i) => !run.got.includes(i)), nu = free.filter((i) => !book.has(i)), L = nu.length ? nu : free, i = L[(rnd() * L.length) | 0]; run.got.push(i); book.add(i); store.set('book', [...book]); hud.wish(G.WISH[i][0]); $('live').textContent = G.WISH[i][0]; P('paper', 0.7); P('bell', 0.7, { rate: 0.75, echo: 1 }); P('bell', 0.4, { rate: 1.125, at: au.later(0.12), echo: 1 }); buzz([12, 30, 12]); }
+    else if (t === 'wish') { const free = G.WISH.map((_, i) => i).filter((i) => !run.got.includes(i)), nu = free.filter((i) => !book.has(i)), L = nu.length ? nu : free, i = L[(rnd() * L.length) | 0]; run.got.push(i); if (!run.mission) { book.add(i); store.set('book', [...book]); } hud.wish(G.WISH[i][0]); $('live').textContent = G.WISH[i][0]; P('paper', 0.7); P('bell', 0.7, { rate: 0.75, echo: 1 }); P('bell', 0.4, { rate: 1.125, at: au.later(0.12), echo: 1 }); buzz([12, 30, 12]); }
     else if (t === 'wind') { P('swing', 0.7, { rate: 0.6 }); once('wind'); say('wind'); buzz(12); } else if (t === 'steam' || t === 'warm') { P('swing', 0.5, { rate: 0.5 }); once(t); say(t); if (t === 'warm' && rnd() < 0.5) after(2.6, () => voice('crowd', 'warm')); }
     else if (t === 'shelter') { once('shelter'); after(1, () => say('shelter')); } else if (t === 'raincloud') { if (!sim.under) once('raincloud'); } else if (t === 'wet') { say('wet', true); buzz(20); if (told.raincloud) hud.tell('raincloud', 2.6); }
     else if (t === 'train') { P('whistle', 0.8, { echo: 1 }); buzz([30, 40, 30]); once('train', 4); after(2, () => say('train')); } else if (t === 'tunnel') { P('whistle', 0.9, { echo: 1 }); hud.tell('tunnel', 3); }
@@ -112,6 +136,6 @@
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const b = $('err'); b.hidden = false; b.textContent = tr('contextLost'); });
   }
   const fitSoon = () => { view.w = document.documentElement.clientWidth || innerWidth; view.h = document.documentElement.clientHeight || innerHeight; hud.size(view.w, view.h, globalThis.devicePixelRatio || 1, inset()); };
-  G.api = { begin, enter, get state() { return state; }, get sim() { return sim; }, get run() { return run; }, get wait() { return wait; }, get busy() { return busy; } };
+  G.api = { flightMissions: true, begin, enter, get state() { return state; }, get sim() { return sim; }, get run() { return run; }, get wait() { return wait; }, get busy() { return busy; } };
   boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = tr('error.boot', { detail: String((e && e.message) || e).slice(0, 140) }); show('lp', true); if (globalThis.console) console.error(e); });
 })();
