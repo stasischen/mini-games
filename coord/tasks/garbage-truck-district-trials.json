@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "garbage-truck-district-trials",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Short district garbage truck trials",
+  "state": "doing",
+  "branch": "codex/garbage-truck-district-trials",
+  "pr": null,
+  "brief": "coord/tasks/specs/garbage-truck-district-trials.md",
+  "next": "Implement short randomized district checkpoints with collection, collision and time goals.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:38:57.508910+00:00",
+  "updatedBy": "codex"
+}
