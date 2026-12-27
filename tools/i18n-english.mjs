@@ -9,6 +9,8 @@ export function compare(zh, en, path) {
     const selfName = path.endsWith('.settings.languages.zh-Hant') &&
       en.value === zh.value && en.value === '繁體中文';
     assert(zh.value === '' ? en.value === '' : en.value.trim() && (selfName || !/\p{Script=Han}/u.test(en.value)), path + ' expected English');
+  } else if (['NumericLiteral', 'BooleanLiteral'].includes(zh.type)) {
+    assert.equal(en.value, zh.value, path + ' fixed value');
   } else if (zh.type === 'ArrayExpression') {
     assert.equal(en.elements.length, zh.elements.length, path);
     zh.elements.forEach((v,i) => compare(v,en.elements[i],path+'['+i+']'));
@@ -71,15 +73,16 @@ export function auditEnglish(home) {
         const range=document.createRange();
         range.selectNodeContents(n);
         const box=el.closest('button,a,.card,#banner,#hint');
-        // A scrollable dialog can extend vertically, but every line must be reachable.
-        let bounds=screen;
-        const dialog=el.closest('dialog[open]');
-        if (dialog && /^(auto|scroll)$/.test(getComputedStyle(dialog).overflowY)) {
-          const r=dialog.getBoundingClientRect();
-          const top=r.top+dialog.clientTop-dialog.scrollTop;
-          const left=r.left+dialog.clientLeft;
-          bounds={left,right:left+dialog.clientWidth,top,bottom:top+dialog.scrollHeight};
-          if (outside(r,screen)) issues.add('dialog: '+dialog.id);
+        // Text within a scrollable list or dialog may extend below its viewport.
+        // It still must fit its reachable content and the viewport must be on screen.
+        let bounds=screen, scroll=el.parentElement;
+        while (scroll && !/^(auto|scroll)$/.test(getComputedStyle(scroll).overflowY)) scroll=scroll.parentElement;
+        if (scroll && scroll !== document.body && scroll !== document.documentElement) {
+          const r=scroll.getBoundingClientRect();
+          const top=r.top+scroll.clientTop-scroll.scrollTop;
+          const left=r.left+scroll.clientLeft;
+          bounds={left,right:left+scroll.clientWidth,top,bottom:top+scroll.scrollHeight};
+          if (outside(r,screen)) issues.add('scroll: '+scroll.id);
         }
         for (const rect of range.getClientRects()) {
           if (!rect.width || !rect.height) continue;
