@@ -85,6 +85,24 @@
   G.SEEDS = [1, 2, 3, 5, 8, 13];
   G.LENGTH = 690; // 走到碼頭邊
   G.STAGES.forEach((q, i) => (q.s = i === G.STAGES.length - 1 ? G.LENGTH : G.CFG.first + i * G.CFG.gap));
+  // 挑戰用熟悉的物件和組合，但每次路口順序、位置不同。
+  G.challengeStages = seed => {
+    const random = G.rng(seed), order = G.STAGES.slice(4, 9);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const stages = [...G.STAGES.slice(0, 4), ...order, G.STAGES[9]];
+    return stages.map((source, i) => {
+      const flip = random() < .5 ? -1 : 1, shift = (random() - .5) * 1.2;
+      const q = { ...source, s: G.STAGES[i].s, roof: flip < 0 ? source.roof.slice().reverse() : source.roof.slice() };
+      for (const k of ['pin', 'gas', 'box', 'cuke', 'road', 'van', 'winch']) {
+        if (source[k]) q[k] = source[k].map(([x, s]) => [flip * x, s + (k === 'pin' || k === 'winch' ? shift : 0)]);
+      }
+      if (i >= 4 && q.paws > 2) q.paws--;
+      return q;
+    });
+  };
   G.CHECKS = [0, 3, 6]; // 命用完從哪幾個路口重來
 
   // 鏡頭。aim 是路口：低低地從貓頭後面看出去；walk 是散步：拉遠看整隻貓

@@ -1,4 +1,8 @@
 MGI18N.add('giant-cat', 'en', {
+  "challenge.name": "Street Challenge",
+  "challenge.best": "3 lives · Random blocks · Best {count}/10",
+  "challenge.result": "Cleared {count} blocks · Best {best}/10",
+  "challenge.local": "Three lives challenge · Local record",
   "board.value": "Time: {time}s",
   "board.rule": "Clear on Normal to rank",
   "board.range": "Time out of range; no ranking",

@@ -7,7 +7,8 @@
   const inGap = (s) => G.STAGES.some((q) => q.id !== 'dock' && s > q.s + 53 && s < q.s + 66); // 橫的那條路
 
   // ── 蓋一條街：房子和屋頂上的東西
-  G.town = function (seed) {
+  G.town = function (seed, challengeSeed = null) {
+    const stages = challengeSeed == null ? G.STAGES : G.challengeStages(challengeSeed);
     const R = G.rng(seed), rr = (a, b) => a + (b - a) * R(), lots = [[], []], props = []; let id = 0; const ST = C.street;
     const zone = (s) => G.ZONES.find((z) => s < z.e) || G.ZONES[2];
     const put = (k, side, x, s, y, o = {}) => { const p = { id: id++, k, side, x, s, s0: s, y: y + K[k].h / 2, base: y, r: K[k].r, yaw: rr(-0.15, 0.15), tint: R(), st: 0, ...o }; props.push(p); return p; };
@@ -28,7 +29,7 @@
     for (const q of G.STAGES) if (q.s < 450) for (let i = 0, n = 9; i < n; i++) { const u = (i / (n - 1)) * 2 - 1; put('lantern', 2, u * (ST - 1.6), q.s + 63, 8.75 - (1 - u * u) * 1.6, { yaw: 0 }); }
     // 路口裡的大東西
     const T = R; // 每個路口的東西位置固定，只有房子會變
-    G.STAGES.forEach((q, n) => {
+    stages.forEach((q, n) => {
       const add = (k, x, s, o) => put(k, 3, x, q.s + s, 0, { n, x0: x, sq: 0, lean: 0, yaw: 0, ...o }), D = C.shed;
       // 兩邊的鐵皮屋，水塔和手搖飲大杯站在屋頂上；小貨車停在馬路上。這些貓掌構得到
       q.roof.forEach((k, i) => { const sg = i ? 1 : -1; add('shed', sg * (ST + D.x) / 2, (D.s0 + D.s1) / 2, { sg, tint: (n * 0.27 + i * 0.4) % 1 }); if (k) { const p = add(k, sg * 6.4, 14.6, { ammo: true, yaw: (T() - 0.5) * 0.5, tint: T() }); p.base = D.h; p.y = D.h + K[k].h / 2; } });
@@ -39,15 +40,15 @@
     });
     props.sort((a, b) => a.s0 - b.s0);
     const map = [0, 1].map((sd) => { const a = []; for (let m = -70; m < 720; m++) a.push(inGap(m + 0.5) ? null : lots[sd].find((q) => m + 0.5 >= q.s0 && m + 0.5 < q.s1) || null); return a; });
-    return { lots, props, map, seed };
+    return { lots, props, map, seed, stages };
   };
 
   // 鏡頭：z 是 0（散步）到 1（路口）
   G.camAt = (cat, aspect, q) => { const c = aspect < 0.9 ? G.CAMS.port : G.CAMS.land, z = ss(clamp(cat.zoom, 0, 1)), a = c.walk, b = c.aim, o = q || {}; o.x = cat.x * 0.35; o.y = mix(a.up, b.up, z); o.s = cat.s - mix(a.back, b.back, z); o.pitch = mix(a.pitch, b.pitch, z); o.fov = mix(a.fov, b.fov, z); if (aspect < 0.44) o.fov = 2 * Math.atan(Math.tan((o.fov * Math.PI) / 360) * Math.min(1.12, 0.462 / aspect)) * 57.29578; o.sp = Math.sin(o.pitch); o.cp = Math.cos(o.pitch); o.T = Math.tan((o.fov * Math.PI) / 360); o.a = aspect; o.sink = c.sink * z; o.size = mix(1, c.size, z); return o; };
 
   G.Sim = class {
-    constructor(level = 'normal', from = 0, seed = 1, aspect = 390 / 844) {
-      this.level = level; this.lv = G.LEVELS[level]; this.R = G.rng(seed * 7919 + 13); this.town = G.town(seed); this.props = this.town.props; this.aspect = aspect; for (const p of this.props) p.o = { x: p.x, y: p.y, s: p.s, st: p.st, yaw: p.yaw };
+    constructor(level = 'normal', from = 0, seed = 1, aspect = 390 / 844, challengeSeed = null) {
+      this.challenge = challengeSeed != null; this.level = this.challenge ? 'normal' : level; this.lv = this.challenge ? { ...G.LEVELS.normal, lives: 3 } : G.LEVELS[level]; this.R = G.rng(seed * 7919 + 13); this.town = G.town(seed, challengeSeed); this.stages = this.town.stages; this.props = this.town.props; this.aspect = aspect; for (const p of this.props) p.o = { x: p.x, y: p.y, s: p.s, st: p.st, yaw: p.yaw };
       this.t = 0; this.mt = 0; this.x = 0; this.v = 0; this.y = 0; this.zoom = 1; this.ev = []; this.bodies = []; this.bill = {}; this.cost = 0; this.lives = this.lv.lives; this.fish = []; this.fails = 0; this.tries = 0; this.best = 0; this.hold = null; this.grab = null; this.acts = []; this.lo = 0; this.shots = 0; this.uses = {};
       this.paws = [0, 1].map((i) => ({ i, dn: false, on: false, g: [0, 0], o: [0, 0], tr: [], w: [i ? 6 : -6, 1, 0], k: 0, end: 0, read: null, rk: 0, turn: 0, len: 0 }));
       this.enter(from); this.cam = G.camAt(this, aspect); while (this.lo < this.props.length && this.props[this.lo].s0 < this.s - 30) this.lo++;
@@ -57,16 +58,16 @@
     lot(x, s) { const i = Math.floor(s + 70), a = this.town.map[x > 0 ? 1 : 0]; return i >= 0 && i < a.length && s < 698 ? a[i] : null; }
     H(x, s) { const a = Math.abs(x), D = C.shed; if (s > 742) return -1.5; if (a > D.x && a < C.street && s > this.q.s + D.s0 && s < this.q.s + D.s1 && !this.crushed) return D.h; if (a < C.street || a > C.row + 13) return 0; const L = this.lot(x, s); return !L ? 0 : a > C.row ? L.h * 0.72 : L.h; }
     get free() { return this.mode === 'aim' && !this.hold; }
-    can(m) { return G.MOVES.indexOf(m) <= this.n; } // 還沒教的打法先不開
+    can(m) { return this.challenge || G.MOVES.indexOf(m) <= this.n; } // 還沒教的打法先不開
     get progress() { return clamp(this.s / G.LENGTH, 0, 1); }
 
     // ── 一個路口
-    enter(n) { this.n = n; this.q = G.STAGES[n]; this.s = this.q.s; this.v = 0; this.fails = 0; this.reset(true); }
+    enter(n) { this.n = n; this.q = this.stages[n]; this.s = this.q.s; this.v = 0; this.fails = 0; this.reset(true); }
     reset(first) {
       this.items = this.props.filter((p) => p.n === this.n); this.bodies = this.bodies.filter((b) => b.n !== this.n && b.st === 1);
       for (const p of this.items) Object.assign(p, p.o, { q: null, sq: 0, lean: 0, w: null, down: false, fuse: 0, life: 0, hitT: 0, held: 0, air: null, shot: 0 });
       // 給的掌數不會比能打的東西多，所以永遠有東西可以打
-      this.paw = Math.max(1, Math.min(this.items.filter((p) => p.ammo).length, this.q.paws + this.lv.paws + (this.fails >= 3 && this.level !== 'hard' ? 1 : 0))); this.paw0 = this.paw; this.goals = this.items.filter((p) => p.goal).length; this.left = this.goals; this.chain = 0; this.idle = 0; this.open = 0; this.hold = null; this.grab = null; this.acts = []; this.seenBad = false; this.crushed = false; this.lastT = this.t; this.set('aim'); this.say('stage', { n: this.n, first });
+      this.paw = Math.max(1, Math.min(this.items.filter((p) => p.ammo).length, this.q.paws + this.lv.paws + (!this.challenge && this.fails >= 3 && this.level !== 'hard' ? 1 : 0))); this.paw0 = this.paw; this.goals = this.items.filter((p) => p.goal).length; this.left = this.goals; this.chain = 0; this.idle = 0; this.open = 0; this.hold = null; this.grab = null; this.acts = []; this.seenBad = false; this.crushed = false; this.lastT = this.t; this.set('aim'); this.say('stage', { n: this.n, first });
       for (const w of this.paws) { w.on = false; w.end = 0; w.tr.length = 0; w.slam = null; w.read = null; }
     }
 
@@ -207,7 +208,7 @@
       else if (this.mode === 'clear') { this.open = clamp((this.mt - 0.3) / 0.4, 0, 1); if (this.mt > (this.q.id === 'dock' ? 1.4 : 1.15)) { if (this.q.id === 'dock') { this.set('ready'); this.say('ready'); for (const w of this.paws) w.dn = false; } else { this.set('walk'); this.say('walk'); } } }
       else if (this.mode === 'fail') { if (this.mt > 0.65) this.reset(); }
       else if (this.mode === 'walk') {
-        const to = G.STAGES[this.n + 1].s, d = to - this.s; this.zoom = clamp(this.zoom + (d < 24 ? 1 : -1) * dt / 0.7, 0, 1); const want = Math.min(C.walk, 3 + d * 1.5); this.v += (want - this.v) * Math.min(1, dt * 4); this.s = Math.min(to, this.s + this.v * dt);
+        const to = this.stages[this.n + 1].s, d = to - this.s; this.zoom = clamp(this.zoom + (d < 24 ? 1 : -1) * dt / 0.7, 0, 1); const want = Math.min(C.walk, 3 + d * 1.5); this.v += (want - this.v) * Math.min(1, dt * 4); this.s = Math.min(to, this.s + this.v * dt);
         for (const e of this.items) if (e.st === 0 && e.k === 'shed') { if (e.s < this.s + 9) { this.crushed = true; this.count(e); this.end(e, 'break'); this.say('crush', { e }); } } else if (e.st === 0 && e.k !== 'arm' && e.s < this.s + 9) { this.launch(e, (e.x >= 0 ? 1 : -1) * 20, 9, 8); this.count(e); this.say('kick', { e }); }
         if (d < 0.06) { this.enter(this.n + 1); }
       }
