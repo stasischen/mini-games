@@ -22,6 +22,8 @@ if (!window.MGI18N?.has('sea-survivor') || MGI18N.boardLabels !== 'sea-survivor'
   return;
 }
 const { t: tr, get: words } = MGI18N;
+// English wraps by word; Traditional Chinese drawing is unchanged.
+const EN = MGI18N.lang === 'en';
 // ---------- 共用小工具：畫面縮放、文字、按鈕、聲音、輸入 ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -76,7 +78,7 @@ function T(s, x, y, size, o = {}, c = ctx) {
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of (EN ? para.match(/\S+\s*/g) || [] : para)) { if (c.measureText(EN ? (line + ch).trimEnd() : line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -831,7 +833,7 @@ function titleUI(dt) {
 }
 function shopUI() {
   ctx.fillStyle = '#2f7d4a'; fillScreen(); ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let x = 0; x < VW; x += 40) ctx.fillRect(x, 0, 20, VH); const x = CX - UW / 2 + 14, w = UW - 28; rr(x, 16, w, 64, 10); ink('#ffd23f', 4); T(tr('shopUI'), CX, 40, 29, { fill: '#c8352a', st: '#fff', lw: 6 }); T(tr('shopUI.2'), CX, 65, 12.5, { fill: INK, w: 700 }); T(tr('shopUI.3', { cash: SV.cash }), CX, 102, 20, { fill: '#ffd23f', st: INK, lw: 5 });
-  const H = Math.min(72, (VH - 214) / 6 - 8); SHOP.forEach((s, i) => { const y = 124 + i * (H + 8), l = upg(s.id), c = Math.round(s.c * (1 + l * .7)), mx = l >= s.m; rr(x, y, w, H, 12); ink('#fff6e2', 3); T(s.n, x + 14, y + H * .32, 18, { al: 'left', fill: INK }); T(s.d, x + 14, y + H * .7, 12.5, { al: 'left', fill: '#7a5a48', w: 700, max: w - 130 }); for (let q = 0; q < s.m; q++) { el(x + 24 + ctx.measureText('').width + 100 + q * 13, y + H * .32, 4, 4); ink(q < l ? '#ff7a2f' : '#e6dccb', 1.4); } button('buy' + i, x + w - 94, y + H / 2 - 20, 82, 36, mx ? tr('shopUI.4') : tr('shopUI.5', { c }), { size: 16, off: mx || SV.cash < c, r: 10 }); }); if (shopMsg) T(shopMsg, CX, VH - 78, 15, { fill: '#ffd23f', st: INK, lw: 4 }); button('back', CX - 90, VH - 62, 180, 46, tr('shopUI.back'), { fill: '#8d7a80', dk: '#5c4c50' });
+  const H = Math.min(72, (VH - 214) / 6 - 8); SHOP.forEach((s, i) => { const y = 124 + i * (H + 8), l = upg(s.id), c = Math.round(s.c * (1 + l * .7)), mx = l >= s.m; rr(x, y, w, H, 12); ink('#fff6e2', 3); T(s.n, x + 14, y + H * .32, 18, { al: 'left', fill: INK }); T(s.d, x + 14, y + H * .7, 12.5, { al: 'left', fill: '#7a5a48', w: 700, max: w - 130 }); ctx.font = EN ? `900 18px ${FONT}` : ctx.font; const nameW = EN ? ctx.measureText(s.n).width : 0; for (let q = 0; q < s.m; q++) { el((EN ? x + 24 + nameW : x + 24 + ctx.measureText('').width + 100) + q * 13, y + H * .32, 4, 4); ink(q < l ? '#ff7a2f' : '#e6dccb', 1.4); } button('buy' + i, x + w - 94, y + H / 2 - 20, 82, 36, mx ? tr('shopUI.4') : tr('shopUI.5', { c }), { size: 16, off: mx || SV.cash < c, r: 10 }); }); if (shopMsg) T(shopMsg, CX, VH - 78, 15, { fill: '#ffd23f', st: INK, lw: 4 }); button('back', CX - 90, VH - 62, 180, 46, tr('shopUI.back'), { fill: '#8d7a80', dk: '#5c4c50' });
 }
 function resultUI(dt) {
   R.t += dt; const t = R.t; dim(.72); const w = Math.min(UW - 40, 340), x = CX - w / 2, H = Math.min(VH - 128, 520), y = 26 + (1 - ease(t * 2.5)) * -H; ctx.save(); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + H); for (let i = 0; i < 17; i++) ctx.lineTo(x + w - (i + .5) * w / 17, y + H + (i % 2 ? 0 : 8)); ctx.lineTo(x, y + H); ctx.closePath(); ink('#fffdf4', 3);
@@ -847,7 +849,9 @@ function resultUI(dt) {
 function input() {
   let x = (KEY.ArrowRight || KEY.d || KEY.D ? 1 : 0) - (KEY.ArrowLeft || KEY.a || KEY.A ? 1 : 0), y = (KEY.ArrowDown || KEY.s || KEY.S ? 1 : 0) - (KEY.ArrowUp || KEY.w || KEY.W ? 1 : 0); if (x || y) { const d = hyp(x, y); IN.x = x / d; IN.y = y / d; joy = null; } else if (joy) { const dx = PTR.x - joy.x, dy = PTR.y - joy.y, d = hyp(dx, dy); if (d > 60) { joy.x = PTR.x - dx / d * 60; joy.y = PTR.y - dy / d * 60; } const k = Math.min(1, d / 34); IN.x = d ? dx / d * k : 0; IN.y = d ? dy / d * k : 0; if (d > 20 && G && G.t > 3) SV.moved = 1; } else IN.x = IN.y = 0;
 }
+const language = document.getElementById('language');
 function frame(dt) {
+  if (language) language.hidden = mode !== 'title' || !language.lang;
   clock += dt; if (typeof autoplay === 'function') autoplay(dt); else input();
   if (mode === 'title') { A.play(SONGS.title); return titleUI(dt); } if (mode === 'shop') { A.play(SONGS.title); return shopUI(); }
   if (mode === 'result') { A.play(null); world(0); return resultUI(dt); }
