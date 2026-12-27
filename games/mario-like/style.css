@@ -8,3 +8,6 @@ canvas{display:block;touch-action:none;outline:none}
 @media (min-aspect-ratio: 2/1) and (min-width: 800px){
   body > [data-game]{max-width:calc(50vw - 31vh - 12px)}
 }
+
+#language { top: 12px; left: 12px; }
+@media (orientation: portrait) { #language { top: 142px; left: auto; right: 8px; } }

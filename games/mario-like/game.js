@@ -77,7 +77,21 @@ function T(s, x, y, size, o = {}, c = ctx) {
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`;
+  const out = [];
+  if (MGI18N.lang === 'en') {
+    for (const paragraph of String(s).split('\n')) {
+      let line = '';
+      for (const word of paragraph.split(/\s+/)) {
+        const next = line ? line + ' ' + word : word;
+        if (line && c.measureText(next).width > max) { out.push(line); line = word; }
+        else line = next;
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+  for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -888,6 +902,8 @@ function resultUI(dt) {
 
 // ---------- 每一格、輸入 ----------
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) language.hidden = mode !== 'title' || !language.lang;
   clock += dt; const g = fxStep(dt); if (mode === 'title') { A.play(SONGS.title); shakeOn(); titleUI(dt); shakeOff(); fxDraw(); return; } if (mode === 'closet') { A.play(SONGS.title); return closetUI(); } if (mode === 'result') { A.play(SONGS.end); shakeOn(); resultUI(dt); shakeOff(); return; }
   if (!paused) { SONGS.play.bpm = 138 + near() * 44 + (G.phase === 'dash' ? 26 : 0); A.play(G.phase === 'dead' || G.phase === 'home' ? null : SONGS.play); if (g > 0) { step(g * (G.phase === 'dead' ? .8 : 1)); if (mode === 'result') { FX.p = []; FX.f = []; resultUI(0); return; } } if (near() > .3 && !A.gap('rn', .42)) sfx('rain', .03 + near() * .13); }
   world(paused ? 0 : dt); hud(dt); if (paused) { UI = []; pauseUI(msg('frame'), msg('frame.2'), !!SV.sound); }
