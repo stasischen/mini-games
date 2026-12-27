@@ -1,10 +1,10 @@
 # 目前交接
 
-更新：2026-12-26。以前的交接見 [history-until-20261222.md](history-until-20261222.md)。
+更新：2026-12-27。以前的交接見 [history-until-20261222.md](history-until-20261222.md)。
 
 ## 現在的樣子
 
-- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 28 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
+- 網站「巷口電動間」已上線：https://stasischen.github.io/mini-games/ ，共 29 個遊戲。清單見 [GAMES_IDEAS.md](../../GAMES_IDEAS.md)。
 - 公開 repo `stasischen/mini-games` 在 2026-12-18 從乾淨起點重建。更早的完整歷史與 PR 在私人的 `stasischen/mini-games-archive`。
 - `games/survivor/version.json` 目前是 `20261225g`。
 
@@ -46,7 +46,11 @@
 
 - 新增 3D 遊戲《阿公的車借我改》（`games/grandpa-scooter/`），依家長要求由雲端 Claude 製作，家長在私人試玩頁玩過，提示改好後說可以，同意放進清單。跟阿公借小綿羊，把電風扇、燙衣板、氣球、汽水裝上去，選膠帶、束帶或螺絲固定，再騎出去看會飛還是會散。六趟出門加一個隨便改，其中三趟回來要趕在驗車前把改裝藏好。模型、貼圖和聲音都由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。文字都在 `lang/zh-Hant.js`。`sw.js` 不用改，也還沒接排行榜。任務卡 `coord/tasks/grandpa-scooter.json`，測試怎麼跑見 `coord/tasks/specs/grandpa-scooter.md`。
 
+- 新增 3D 遊戲《天燈不想下來》（`games/sky-lantern/`），依家長要求由雲端 Claude 製作，家長在私人試玩頁玩過，說升降的手感剛好，同意放進清單。一盞脾氣很倔的天燈，按住點火往上、放開往下沉，穿過老街、火車山谷、雨雲、里長回收隊，飛到雲上的天上收件處，一局大約四分半。模型、貼圖和聲音都由程式產生；three.js r159（MIT）和一套切過字的字型（SIL OFL）放在遊戲資料夾裡。文字都在 `lang/zh-Hant.js`。`sw.js` 不用改，也還沒接排行榜。任務卡 `coord/tasks/sky-lantern.json`，測試怎麼跑見 `coord/tasks/specs/sky-lantern.md`。
+
 ## 還沒做或沒確認
+
+- 《天燈不想下來》我們只用 node 跑遊戲程式、真的畫出畫面、模擬觸控測過（直式和橫式都玩到結局），還沒在真的瀏覽器開過。真手機的順暢度、斷網重開和聲音都沒有測試紀錄。
 
 - 《阿公的車借我改》我們只用 node 跑遊戲程式、真的畫出畫面、模擬觸控測過（直式和橫式），還沒在真的瀏覽器開過。真手機的順暢度、斷網重開和聲音都沒有測試紀錄。
 

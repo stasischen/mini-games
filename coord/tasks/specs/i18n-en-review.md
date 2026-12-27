@@ -12,6 +12,8 @@
 | `welcome` | 選一個遊戲來玩吧！ | Pick a game and jump in! | 用 jump in 邀玩家馬上開玩。 |
 | `formosa-rush.title` | 狂飆福爾摩沙 | Formosa Rush | 沿用指定名，保留台灣意象。 |
 | `formosa-rush.desc` | 3D 賽車，在台北、九份、太魯閣和澎湖四條賽道上飆車。 | Race in 3D through Taipei, Jiufen, Taroko Gorge and the islands of Penghu. |  |
+| `sky-lantern.title` | 天燈不想下來 | Stay Lit | lit 同時是點著火和撐住不熄，留住倔脾氣。 |
+| `sky-lantern.desc` | 一盞脾氣很倔的天燈，按住點火、放開下沉，穿過雨夜山城飛到天上。 | Hold to burn and let go to sink as a stubborn sky lantern that won't come down for anyone. | 用誰來都不下來講倔脾氣。 |
 | `grandpa-scooter.title` | 阿公的車借我改 | Souped-Up Scooter | 用 souped-up 表達改裝升級，兩個 S 讓名字好記。 |
 | `grandpa-scooter.desc` | 幫阿公的小綿羊裝電風扇、綁氣球，騎出去看會飛還是會散。 | Strap a fan and balloons to Grandpa's scooter and see if it takes off or falls apart. | 把小綿羊說成速克達，保留飛起來或散架的懸念。 |
 | `dragon-king-shrimp.title` | 釣蝦場釣到龍王 | Reel Trouble | Reel 和 real 同音，釣蝦釣出大麻煩。 |
