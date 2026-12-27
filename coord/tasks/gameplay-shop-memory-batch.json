@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "gameplay-shop-memory-batch",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Quick prize boards and rotating food service challenges",
+  "state": "doing",
+  "branch": "codex/gameplay-shop-memory-batch",
+  "pr": null,
+  "brief": "coord/tasks/specs/gameplay-shop-memory-batch.md",
+  "next": "Integrate verified prize, breakfast and drink counter challenge modes.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:41:33.083912+00:00",
+  "updatedBy": "codex"
+}
