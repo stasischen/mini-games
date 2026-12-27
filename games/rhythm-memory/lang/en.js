@@ -432,5 +432,17 @@ MGI18N.add('rhythm-memory', 'en', {
   "pause.tip": "{day}  {tip}",
   "day.label": "{day}  {description}",
   "result.quote": "\"{comment}\"",
+  "trial.title": "Regulars challenge",
+  "trial.study": "Memorize today’s regulars and orders",
+  "trial.memory": "Regulars served from memory {n}/{goal}",
+  "trial.call": "Correct greetings {n}/{goal}",
+  "trial.start": "Open shop",
+  "trial.clear": "Trial cleared!",
+  "trial.fail": "Trial missed",
+  "trial.total": "Trials cleared: {n}",
+  "trial.new": "New regulars",
+  "trial.retry": "Try again",
   "listSeparator": ", "
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['rhythm-memory.en'] = 'regulars-1';

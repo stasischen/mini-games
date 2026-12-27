@@ -13,14 +13,19 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('rhythm-memory') || !MGI18N.has('score')) {
+const zhReady=()=>window.MGI18N?.contentVersions?.['rhythm-memory.zh-Hant']==='regulars-1';
+const enReady=()=>window.MGI18N?.lang!=='en'||MGI18N.contentVersions?.['rhythm-memory.en']==='regulars-1';
+if (!window.MGI18N?.has('rhythm-memory') || !MGI18N.has('score') || !zhReady() || !enReady()) {
   if (document.readyState !== 'loading') return mgLoadFailed();
+  window.breakfastPending=true;
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('rhythm-memory')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('rhythm-memory')||!zhReady()) document.write('<script src="lang/zh-Hant.js?v=20261228z"><\/script>');
+  if(!enReady())document.write('<script src="lang/en.js?v=20261228z"><\/script>');
   document.addEventListener('DOMContentLoaded', startRhythmMemory, { once: true });
   return;
 }
+window.breakfastPending=false;window.breakfastTrials=true;
 const { t: translateText, get: words } = MGI18N;
 // English wraps by word and lays a few signs out differently; Traditional Chinese drawing is unchanged.
 const EN = MGI18N.lang === 'en';
@@ -488,7 +493,40 @@ const gasArt = g => { rr(-30, -32, 60, 80, 18, g); ink('#a9b7bf', 3.4, INK, g); 
 const handArt = g => { g.beginPath(); g.moveTo(-5, 26); g.lineTo(-13, 10); g.quadraticCurveTo(-16, 3, -10, 3); g.lineTo(-5, 8); g.lineTo(-5, -13); g.quadraticCurveTo(-1, -20, 3, -13); g.lineTo(3, -1); g.quadraticCurveTo(8, -4, 10, 1); g.quadraticCurveTo(15, -1, 16, 4); g.quadraticCurveTo(20, 4, 19, 10); g.lineTo(15, 26); g.closePath(); ink('#fff', 3, INK, g); };
 
 // ---------- 遊戲規則（不碰畫面，機器人可以直接跑 step(dt)） ----------
-const SV = store('breakfast-v1', { day: 0, best: [], grade: [], snd: 1, aff: {}, call: {}, met: {}, sec: {}, yest: {}, tut: 0, runs: 0, hellT: 0 });
+const campaignSave = store('breakfast-v1', { day: 0, best: [], grade: [], snd: 1, aff: {}, call: {}, met: {}, sec: {}, yest: {}, tut: 0, runs: 0, hellT: 0 });
+let SV=campaignSave,trial=null,lastRoster=[];
+const trialSave=store('breakfast-regulars-v1',{clears:0});
+function trialValue(){return trial.kind==='memory'?Object.keys(G.st.good).length:G.st.callOk;}
+function trialLabel(n=0){return translateText('trial.'+trial.kind,{n,goal:trial.goal});}
+function chooseTrial(fresh){
+  if(fresh||!trial){
+    let roster=shuffle(REG_IDS.slice()).slice(0,4);
+    if(roster.every(id=>lastRoster.includes(id)))roster[3]=REG_IDS.find(id=>!roster.includes(id));
+    lastRoster=roster.slice();
+    const kind=trial?.kind==='memory'?'call':trial?.kind==='call'?'memory':pick(['memory','call']);
+    trial={roster,kind,goal:kind==='memory'?3:4};
+  }
+  SV=campaignSave;mode='trialBrief';G=null;paused=false;
+}
+function launchTrial(){
+  SV=JSON.parse(JSON.stringify(campaignSave));SV.save=()=>{};SV.tut=1;
+  const D={...DAYS[2],n:translateText('trial.title'),sub:trialLabel(),dur:72,old:trial.roster,neu:[],str:0,k:{usual:1},re:{usual:1,mod:.5},ev:[],pat:20,gap:5,callT:3};
+  start(2,Object.fromEntries(trial.roster.map(id=>[id,REGS[id].o])),D);
+}
+function leaveTrial(){trial=null;SV=campaignSave;}
+function trialBrief(){
+  fridge();panel(CX-174,VH*.10,348,VH*.68,{fill:'#fffdf0'});
+  T(translateText('trial.title'),CX,VH*.10+34,32,{fill:INK,max:310});
+  T(translateText('trial.study'),CX,VH*.10+78,17,{fill:INK,max:308});
+  for(let i=0;i<trial.roster.length;i++){
+    const r=REGS[trial.roster[i]],y=VH*.10+120+i*72;
+    T(r.n+' · '+callLabel(r.c),CX,y,20,{fill:C.red,max:310});
+    T(r.o.map(fname).join(' / '),CX,y+27,17,{fill:INK,max:302});
+  }
+  T(trialLabel(),CX,VH*.73,21,{fill:INK,max:310});
+  button('trialStart',CX-128,VH*.82,256,52,translateText('trial.start'),{size:24,fill:C.red,dk:'#8f2415'});
+  button('title',CX-110,VH*.91,220,42,translateText('resultUI.title'),{size:17});
+}
 let G = null, mode = 'title', paused = false, clock = 0, selD = Math.min(SV.day, 6), R = null, noteT = 0, noteFly = 0;
 const L = {};
 function lay() { const w = VW > 600 ? 640 : Math.min(VW, 430), ex = clamp(VH - 700, 0, 200), pad = 12 + ex * .05; L.w = w; L.x = CX - w / 2; L.wide = VW > 600; L.fh = 64 + ex * .09; L.gh = 124 + ex * .15; L.th = 60 + ex * .04; L.nh = 27; L.fy = VH - pad - 2 * L.fh - 9; L.gy = L.fy - 11 - L.gh; L.ty = L.gy - 9 - L.th; L.cy = L.ty - L.nh - 7; L.s = 2.24 + ex * .0032; L.tx = L.x + 8; L.tw = w - 16 - 74; L.cell = Math.min(52, (L.tw - 12) / 6); }
@@ -511,8 +549,8 @@ function prepDay(d) { // 昨天吃了什麼：存檔有就用，星期四以後�
 }
 function openDay(d) { const y = prepDay(d); G = null; NOTE = { d, y }; if (DAYS[d].note) { mode = 'note'; noteT = DAYS[d].note; noteFly = 0; A.play(SONGS.title); } else start(d, y); }
 let NOTE = null;
-function start(d, y) {
-  const D = DAYS[d]; const tutorial = d === 0 && !SV.tut; G = { d, D, tutorial, t: 0, real: 0, slots: [null, null, null], pans: [null, null, null, null], tray: [], hearts: 3, money: 0, combo: 0, best: 0, soul: 0, soulT: 0, next: 1.1, n: 0, sinceStr: 1, bag: d === 0 ? ['ol', 'twin', 'gym', 'late'] : null, seen: {}, last: {}, yest: y || prepDay(d), prev: null, ev: 0, loop: 0, jam: 0, gas: 0, gos: [], paper: null, relay: null, force: [], walk: [], milk: [], wc: 0, call: null, ban: null, over: 0, overT: 0, tut: tutorial ? 1 : 0, bibs: {}, served: 0, foods: {}, spat: null, tip: null, shy: 0, st: { ask: 0, wrong: 0, lost: 0, perf: 0, burn: 0, eat: 0, callOk: 0, callNo: 0, milk: 0, gos: 0, served: 0, asked: {}, good: {} } };
+function start(d, y, custom) {
+  const D = custom || DAYS[d]; const tutorial = d === 0 && !SV.tut; G = { d, D, tutorial, t: 0, real: 0, slots: [null, null, null], pans: [null, null, null, null], tray: [], hearts: 3, money: 0, combo: 0, best: 0, soul: 0, soulT: 0, next: 1.1, n: 0, sinceStr: 1, bag: d === 0 ? ['ol', 'twin', 'gym', 'late'] : null, seen: {}, last: {}, yest: y || prepDay(d), prev: null, ev: 0, loop: 0, jam: 0, gas: 0, gos: [], paper: null, relay: null, force: [], walk: [], milk: [], wc: 0, call: null, ban: null, over: 0, overT: 0, tut: tutorial ? 1 : 0, bibs: {}, served: 0, foods: {}, spat: null, tip: null, shy: 0, st: { ask: 0, wrong: 0, lost: 0, perf: 0, burn: 0, eat: 0, callOk: 0, callNo: 0, milk: 0, gos: 0, served: 0, asked: {}, good: {} } };
   if (D.sport) { const nos = shuffle([...Array(40)].map((_, i) => i + 1)); REG_IDS.forEach((id, i) => { G.bibs[id] = nos[i]; }); } if (!G.bag) G.bag = refill(true); mode = 'play'; paused = false; FX.p = []; FX.f = []; SV.runs++; banner(D.n, D.sub, 2.4); A.play(D.hell ? SONGS.hell : D.sport ? SONGS.sport : d >= 3 ? SONGS.busy : SONGS.day);
 }
 const banner = (s, sub = '', t = 2, c = '#ffd23f') => { if (G) G.ban = { s, sub, t, T: t, c }; };
@@ -606,6 +644,12 @@ function ask(i) { const c = G.slots[i]; if (!c || G.over || G.call || c.st !== '
 function soulOn() { if (G.soul < 1 || G.over || G.soulT > 0 || G.call) return false; G.soul = 0; G.soulT = 7; sfx('soul'); flash(.6, '#ffe9a0'); shake(9); banner(translateText('soulOn'), translateText('soulOn.2'), 2, '#ff8fb0'); return true; }
 function tutNext() { /* 教學的箭頭由畫面自己看狀態決定 */ }
 function finish() {
+  if(trial){
+    const n=trialValue(),win=G.win&&n>=trial.goal;
+    if(win){trialSave.clears++;trialSave.save();}
+    R={win,value:n,d:G.d,t:0};
+    mode='result';A.play(SONGS.title);if(!win)sfx('lose');return;
+  }
   const s = G.st, D = G.D; s.win = G.win; s.hell = D.hell; s.t = G.t; s.served = G.served; const nb = !(SV.best[G.d] >= G.money); const pb = SV.best[G.d] || 0; if (nb) SV.best[G.d] = G.money; if (D.hell && G.t > SV.hellT) SV.hellT = Math.round(G.t);
   const clean = G.served ? 1 - (s.ask + s.wrong + s.lost * 2) / (G.served + s.lost) : 0, gr = !G.win && !D.hell ? '丁' : clean > .9 ? '甲' : clean > .65 ? '乙' : '丙'; if (G.win) { for (const id in G.last) if (G.last[id].length) SV.yest[id] = G.last[id]; if (SV.day < 6 && G.d === SV.day) { SV.day++; } if (!SV.grade[G.d] || '甲乙丙丁'.indexOf(gr) < '甲乙丙丁'.indexOf(SV.grade[G.d])) SV.grade[G.d] = gr; }
   const news = REG_IDS.filter(id => aff(id) >= 10 && !SV.sec[id]); for (const id of news) SV.sec[id] = 1; const tt = TITLES.find(q => q[2](s)); const rv = []; for (const id of shuffle(Object.keys(G.seen))) { if (s.asked[id]) rv.unshift({ id, s: REGS[id].bad, bad: 1 }); else if (s.good[id]) rv.push({ id, s: REGS[id].good }); } const g1 = rv.filter(q => !q.bad), b1 = rv.filter(q => q.bad);
@@ -706,7 +750,7 @@ const dayTile = (x, y, w, h, s, o = {}) => { rr(x, y + 4, w, h, 7); ink('#5a3a2a
 const hhmm = m => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 function hud() {
   const x = L.x + 8, D = G.D; dayTile(x, 8, 36, 38, D.s, { col: D.hell ? C.red : INK }); const q = D.hell ? (G.t % 100) / 100 : clamp(G.t / D.dur, 0, 1), left = D.dur - G.t; rr(x + 43, 9, 92, 22, 7); ink('rgba(255,253,244,.95)', 2.4); if (!D.hell) { ctx.save(); rr(x + 43, 9, 92, 22, 7); ctx.clip(); ctx.fillStyle = left < 12 ? '#ff9a7a' : '#9fe0c8'; ctx.fillRect(x + 43, 9, 92 * q, 22); ctx.restore(); rr(x + 43, 9, 92, 22, 7); ink(null, 2.4); } T(D.hell ? translateText('hud', { value: Math.floor(G.t) }) : G.t >= D.dur ? translateText('hud.2') : hhmm(360 + q * 240), x + 89, 20.5, 15, { fill: INK }); for (let i = 0; i < 3; i++) stamp(fimg('E', i < G.hearts ? '' : 'burnt'), x + 156 + i * 28, 21, 0, i < G.hearts ? .58 + (G.hearts === 1 ? Math.sin(clock * 10) * .05 : 0) : .46);
-  const mx = L.x + L.w - 58; T('$' + G.money, mx, 22, 23, { al: 'right', fill: '#ffd23f', st: INK, lw: 6 }); if (G.combo > 1) T(translateText('hud.3', { combo: G.combo }), mx, 43, 14, { al: 'right', fill: '#8ff0c0', st: INK, lw: 4 }); pauseBtn(L.x + L.w - 49, 8);
+  const mx = L.x + L.w - 58; T(trial?trialLabel(trialValue()):'$' + G.money, mx, 22, trial?13:23, { al: 'right', fill: '#ffd23f', st: INK, lw: 6,max:trial?105:undefined }); if (G.combo > 1) T(translateText('hud.3', { combo: G.combo }), mx, 43, 14, { al: 'right', fill: '#8ff0c0', st: INK, lw: 4 }); pauseBtn(L.x + L.w - 49, 8);
   if (G.ban) { const b = G.ban, s = back((b.T - b.t) * 5), a = Math.min(1, b.t * 4); ctx.globalAlpha = a; ctx.save(); const lo = VH < 780; ctx.translate(CX, lo ? 59 : 74); ctx.scale(s, s); T(b.s, 0, 0, lo ? 27 : 30, { fill: b.c, st: INK, lw: lo ? 8 : 10, max: L.w - 30 }); if (b.sub) T(b.sub, 0, lo ? 24 : 28, lo ? 15 : 16, { st: INK, lw: 5, max: L.w - 30 }); ctx.restore(); ctx.globalAlpha = 1; }
 }
 function tutUI() {
@@ -751,7 +795,7 @@ function titleUI(dt) {
   // 選哪一天
   const by = cy + 24, n = 7, bw = Math.min(56, (Math.min(VW, 480) - 20) / 7 - 5), bh = Math.min(54, bw * 1.06), x0 = CX - (n * (bw + 5) - 5) / 2; DAYS.forEach((D, i) => { const lock = i > SV.day, sel = i === selD, X = x0 + i * (bw + 5), Y = by - (sel ? 5 : 0); zone('day' + i, X, by - 6, bw, bh + 12, lock); ctx.globalAlpha = lock ? .55 : 1; dayTile(X, Y, bw, bh, lock ? translateText('titleUI.4') : D.s, { fill: sel ? '#ffe27a' : '#fffdf4', top: i === 6 ? '#2b2b33' : C.red, col: i > 4 ? C.red : INK }); ctx.globalAlpha = 1; if (SV.grade[i]) { el(X + bw - 5, Y + bh - 4, 10, 10); ink(C.red, 2); T(gradeLabel(SV.grade[i]), X + bw - 5, Y + bh - 3.5, 12); } });
   const D = DAYS[selD], ty = by + bh + 22; T(translateText('day.label', { day: D.n, description: D.sub }), CX, ty, 16.5, { st: INK, lw: 5, max: VW - 24 }); const b = SV.best[selD]; T(D.hell ? (SV.hellT ? translateText('titleUI.5', { hellT: SV.hellT, value: b || 0 }) : translateText('titleUI.6')) : b ? translateText('titleUI.7', { b }) : translateText('titleUI.8'), CX, ty + 21, 14, { fill: '#ffe27a', st: INK, lw: 4.4 });
-  const gyy = ty + 38, rest = VH - gyy - 22, gh = clamp(rest - 64, 46, 66), sh2 = 44; button('go', CX - 130, gyy, 260, gh, translateText('titleUI.go'), { size: 28, fill: C.red, dk: '#8f2415' }); const sy = Math.min(gyy + gh + 15, VH - 28 - sh2); const bw3 = Math.min(118, (VW - 40) / 3); button('album', CX - bw3 * 1.5 - 8, sy, bw3, sh2, translateText('titleUI.album'), { size: 17, fill: '#3fa58a', dk: '#1d5f4d' }); button('snd', CX - bw3 / 2, sy, bw3, sh2, A.on ? translateText('titleUI.9') : translateText('titleUI.10'), { size: 17, fill: '#4a90d9', dk: '#26578c' }); button('home', CX + bw3 / 2 + 8, sy, bw3, sh2, translateText('titleUI.home'), { size: 16, fill: '#8a7078', dk: '#54424a' });
+  const gyy = ty + 38, rest = VH - gyy - 22, gh = clamp(rest - 64, 46, 66), sh2 = 44; button('go', CX - 174, gyy, 170, gh, translateText('titleUI.go'), { size: 28, fill: C.red, dk: '#8f2415' }); button('trial',CX+4,gyy,170,gh,translateText('trial.title'),{size:20,fill:'#3fa58a',dk:'#1d5f4d'}); const sy = Math.min(gyy + gh + 15, VH - 28 - sh2); const bw3 = Math.min(118, (VW - 40) / 3); button('album', CX - bw3 * 1.5 - 8, sy, bw3, sh2, translateText('titleUI.album'), { size: 17, fill: '#3fa58a', dk: '#1d5f4d' }); button('snd', CX - bw3 / 2, sy, bw3, sh2, A.on ? translateText('titleUI.9') : translateText('titleUI.10'), { size: 17, fill: '#4a90d9', dk: '#26578c' }); button('home', CX + bw3 / 2 + 8, sy, bw3, sh2, translateText('titleUI.home'), { size: 16, fill: '#8a7078', dk: '#54424a' });
 }
 function youArt(g, t) { folk(g, { hair: 'side', hc: '#5b3320', top: 'apron', tc: '#ffc62e', tc2: '#fffdf4', txt: translateText('youArt.txt'), mood: 'scared', t, look: Math.sin(t * 1.3) * .8, sweat: 1, armL: 2.3, armR: -.85, bot: 'pants', bc: '#4a5a80', hold: q => { q.save(); q.scale(.46, .46); q.rotate(-1.25); spatArt(q); q.restore(); } }); for (const [x, a] of [[-10, 2.3], [10, -.85]]) { const c = Math.cos(a), s = Math.sin(a); line([[x + c * 4, -38 + s * 4], [x + c * 11, -38 + s * 11]], 9.4, INK, g); line([[x + c * 4, -38 + s * 4], [x + c * 11, -38 + s * 11]], 6.8, '#ff8fb0', g); for (const k of [5, 9]) { el(x + c * k, -38 + s * k, 1.1, 1.1, 0, g); g.fillStyle = '#fff'; g.fill(); } } }
 
@@ -767,6 +811,15 @@ function albumUI() {
 // ---------- 結算：早點單 ----------
 function zheng(x, y, n, s, c = C.red) { if (EN) { for (let k = 0; k * 5 < n && k < 3; k++) { const X = x + k * s * 1.4; for (let i = 0; i < Math.min(4, n - k * 5); i++) line([[X + i * s * .28, y], [X + i * s * .28, y + s]], 2, c); if (n - k * 5 >= 5) line([[X - s * .14, y + s * .8], [X + s, y + s * .2]], 2, c); } return; } const S = [[0, 0, 1, 0], [.52, 0, .52, 1], [.52, .5, .92, .47], [.18, .45, .18, 1], [-.06, 1, 1.06, .98]]; for (let k = 0; k * 5 < n && k < 5; k++) for (let i = 0; i < Math.min(5, n - k * 5); i++) { const q = S[i], X = x + k * s * 1.4; line([[X + q[0] * s, y + q[1] * s], [X + q[2] * s, y + q[3] * s]], 2.4, c); } }
 function resultUI(dt) {
+  if(trial){
+    fridge();panel(CX-174,VH*.22,348,210,{fill:'#fffdf0'});
+    T(translateText(R.win?'trial.clear':'trial.fail'),CX,VH*.22+38,32,{fill:R.win?'#176044':C.red,max:310});
+    T(trialLabel(R.value),CX,VH*.22+98,22,{fill:INK,max:306});
+    T(translateText('trial.total',{n:trialSave.clears}),CX,VH*.22+160,22,{fill:INK,max:306});
+    button('again',CX-174,VH-155,170,58,translateText('trial.retry'),{size:22});
+    button('trial',CX+4,VH-155,170,58,translateText('trial.new'),{size:20,fill:'#3fa58a',dk:'#1d5f4d'});
+    button('title',CX-128,VH-84,256,52,translateText('resultUI.title'),{size:22});return;
+  }
   const r = R, D = DAYS[r.d]; r.t += dt; const t = r.t; tiles(ctx, -bleedX, -bleedY, fullWidth, fullHeight, 30, '#e2ebe4', '#f8fcf9'); for (let i = 0; i < 9; i++) stamp(fimg(FORDER[i]), (i * 137 + 40) % VW, (i * 211 + 60) % VH, i, .9); ctx.fillStyle = 'rgba(31,59,54,.35)'; fillScreen();
   const w = Math.min(L.w - 18, 420), x = CX - w / 2, bh = 74, h = Math.min(VH - bh - 24, 534 + (r.news.length ? 36 : 0)), y0 = Math.max(12, (VH - bh - h) / 2), y = y0 + (1 - ease(t / .35)) * 500; ctx.save(); ctx.translate(CX, y + h / 2); ctx.rotate(-.006); ctx.translate(-CX, -y - h / 2); rr(x + 4, y + 7, w, h, 3); ctx.fillStyle = 'rgba(20,20,10,.4)'; ctx.fill(); ctx.beginPath(); ctx.moveTo(x, y + 6); for (let i = 0; i <= 30; i++) ctx.lineTo(x + w * i / 30, y + (i % 2 ? 0 : 6)); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ink('#fff4f2', 3);
   const red = '#d43a2c'; T(translateText('resultUI'), CX, y + 32, 28, { fill: red }); T(translateText('resultUI.2', { name: D.n }), x + 16, y + 58, 14, { al: 'left', fill: red, w: 700 }); T(r.hell ? translateText('resultUI.3', { value: Math.floor(r.time) }) : r.win ? translateText('resultUI.4') : translateText('resultUI.5'), x + w - 16, y + 58, 14, { al: 'right', fill: red, w: 700 });
@@ -781,8 +834,8 @@ function resultUI(dt) {
 
 // ---------- 主迴圈與輸入 ----------
 const language = document.getElementById('language');
-function frame(dt) { clock += dt; if (language) language.hidden = mode !== 'title' || !language.lang; if (mode === 'title') { A.play(SONGS.title); titleUI(dt); fxStep(dt); fxDraw(); } else if (mode === 'note') noteUI(dt); else if (mode === 'play') play(dt); else if (mode === 'album') albumUI(); else if (mode === 'result') resultUI(dt); if (mode === 'play' && !G.fly && UI.length === 0) return; }
-const setSnd = () => { SV.snd = A.on ? 0 : 1; A.mute(!!SV.snd); SV.save(); }, pauseOn = () => { if (mode === 'play' && !paused && !G.over) { paused = true; pauseTip = pick(TIPS); A.play(null); } }, songNow = () => { const D = G.D; A.play(D.hell ? SONGS.hell : D.sport ? SONGS.sport : G.d >= 3 ? SONGS.busy : SONGS.day); };
+function frame(dt) { clock += dt; if (language) language.hidden = mode !== 'title' || !language.lang; if (mode === 'title') { A.play(SONGS.title); titleUI(dt); fxStep(dt); fxDraw(); } else if(mode==='trialBrief')trialBrief(); else if (mode === 'note') noteUI(dt); else if (mode === 'play') play(dt); else if (mode === 'album') albumUI(); else if (mode === 'result') resultUI(dt); if (mode === 'play' && !G.fly && UI.length === 0) return; }
+const setSnd = () => { SV.snd = A.on ? 0 : 1; A.mute(!!SV.snd);campaignSave.snd=SV.snd;campaignSave.save(); }, pauseOn = () => { if (mode === 'play' && !paused && !G.over) { paused = true; pauseTip = pick(TIPS); A.play(null); } }, songNow = () => { const D = G.D; A.play(D.hell ? SONGS.hell : D.sport ? SONGS.sport : G.d >= 3 ? SONGS.busy : SONGS.day); };
 function onUI(id) {
   if (host && id === 'home') {
     if (mode === 'title') host.exit();
@@ -790,11 +843,11 @@ function onUI(id) {
   }
   if (id[0] === 'f' && FOOD[id[1]] && id.length === 2) return addFood(id[1]); if (/^p\d$/.test(id)) return tapPan(+id[1]); if (/^t\d$/.test(id)) return eatTray(+id[1]); if (/^c\d$/.test(id)) return give(+id[1]); if (/^q\d$/.test(id)) return ask(+id[1]); if (/^call\d$/.test(id)) return callDone(+id[4]);
   if (/^g\d$/.test(id)) { const q = G.gos[+id[1]]; if (q) { G.gos.splice(+id[1], 1); G.st.gos++; G.money += 2; sfx('pop'); sfx('blab'); pop(pick(YEAH), q.x, q.y, '#fff', 24); spark(q.x, q.y, 10, ['#fff', '#ffe27a', '#ffb0c0']); } return; } if (id === 'paper') { if (G.paper && !G.paper.out) { G.paper.out = .001; sfx('paper'); pop(translateText('onUI'), CX, L.gy + 30, '#fff', 22); } return; } if (id === 'relay') { if (G.relay && !G.relay.cheer && !G.relay.did) { G.relay.cheer = 1; sfx('hey'); pop(translateText('onUI.2'), clamp(G.relay.x, 50, VW - 50), L.cy - 40, '#ffd23f', 26); } return; } if (id === 'soul') return soulOn();
-  sfx('click'); if (id === 'pause') pauseOn(); else if (id === 'resume') { paused = false; songNow(); } else if (id === 'sound' || id === 'snd') setSnd(); else if (id === 'quit' || id === 'title') { mode = 'title'; paused = false; titleT = 0; selD = Math.min(SV.day, 6); G = null; FX.p = []; FX.f = []; } else if (id === 'go') openDay(selD); else if (id === 'again') openDay(mode === 'result' ? R.d : G.d); else if (id === 'next') { selD = R.d + 1; openDay(R.d + 1); } else if (id.startsWith('day')) { selD = +id.slice(3); sfx('pop'); } else if (id === 'home') goHome(); else if (id === 'album') { albBack = mode; mode = 'album'; const n = R && mode && R.news && R.news[0]; albSel = n || REG_IDS.find(q => SV.met[q]) || 'ol'; } else if (id === 'back') { mode = albBack; if (mode === 'result') R.t = Math.max(R.t, 3); } else if (id === 'ready') { if (!noteFly) { noteFly = .001; sfx('wind'); } } else if (id.startsWith('al_')) { albSel = id.slice(3); sfx('say'); }
+  sfx('click'); if (id === 'pause') pauseOn(); else if (id === 'resume') { paused = false; songNow(); } else if (id === 'sound' || id === 'snd') setSnd(); else if (id === 'trial') chooseTrial(true); else if(id==='trialStart')launchTrial(); else if (id === 'quit' || id === 'title') { leaveTrial();mode = 'title'; paused = false; titleT = 0; selD = Math.min(SV.day, 6); G = null; FX.p = []; FX.f = []; } else if (id === 'go') openDay(selD); else if (id === 'again') {if(trial)chooseTrial(false);else openDay(mode === 'result' ? R.d : G.d);} else if (id === 'next') { selD = R.d + 1; openDay(R.d + 1); } else if (id.startsWith('day')) { selD = +id.slice(3); sfx('pop'); } else if (id === 'home') goHome(); else if (id === 'album') { albBack = mode; mode = 'album'; const n = R && mode && R.news && R.news[0]; albSel = n || REG_IDS.find(q => SV.met[q]) || 'ol'; } else if (id === 'back') { mode = albBack; if (mode === 'result') R.t = Math.max(R.t, 3); } else if (id === 'ready') { if (!noteFly) { noteFly = .001; sfx('wind'); } } else if (id.startsWith('al_')) { albSel = id.slice(3); sfx('say'); }
 }
 const onHide = () => pauseOn();
 function onKey(k) {
-  const q = k.length === 1 ? k.toLowerCase() : k; if (mode === 'title') { if (k === 'Enter' || k === ' ') onUI('go'); else if (k === 'ArrowLeft') selD = Math.max(0, selD - 1); else if (k === 'ArrowRight') selD = Math.min(SV.day, 6, selD + 1); else return false; return true; } if (mode === 'note') { if (k === 'Enter' || k === ' ') { onUI('ready'); return true; } return false; } if (mode === 'result') { if (k === 'Enter' || k === ' ') { onUI(R.win && R.d < 6 ? 'next' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'album') { if (k === 'Escape' || k === 'Enter') { onUI('back'); return true; } return false; }
+  const q = k.length === 1 ? k.toLowerCase() : k; if (mode === 'title') { if (k === 'Enter' || k === ' ') onUI('go'); else if (k === 'ArrowLeft') selD = Math.max(0, selD - 1); else if (k === 'ArrowRight') selD = Math.min(SV.day, 6, selD + 1); else return false; return true; } if(mode==='trialBrief'){if(k==='Enter'||k===' ')launchTrial();else if(k==='Escape')onUI('title');else return false;return true;} if (mode === 'note') { if (k === 'Enter' || k === ' ') { onUI('ready'); return true; } return false; } if (mode === 'result') { if (k === 'Enter' || k === ' ') { onUI(R.win && R.d < 6 ? 'next' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'album') { if (k === 'Escape' || k === 'Enter') { onUI('back'); return true; } return false; }
   if (mode !== 'play') return false; KEYED = 1; if (q === 'Escape' || q === 'p') { paused ? onUI('resume') : pauseOn(); return true; } if (paused) return false; if (G.call) { if (q === 'ArrowLeft') callDone(0); else if (q === 'ArrowRight') callDone(1); else return false; return true; }
   if (q >= '0' && q <= '9') { const f = foods()[(+q + 9) % 10]; if (f) addFood(f); return true; } let i = 'qwer'.indexOf(q); if (i >= 0) { tapPan(i); return true; } i = 'asd'.indexOf(q); if (i >= 0) { give(i); return true; } i = 'zxc'.indexOf(q); if (i >= 0) { ask(i); return true; } if (q === ' ') { if (G.paper) onUI('paper'); else if (G.gos.length) onUI('g0'); else soulOn(); return true; } if (q === 'Backspace') { eatTray(G.tray.length - 1); return true; } if (q === 'Enter') { soulOn(); return true; } return false;
 }
