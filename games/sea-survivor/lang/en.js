@@ -267,5 +267,16 @@ MGI18N.add('sea-survivor', 'en', {
   "calendar": "23",
   "bonus": "+500",
   "warning": "!",
+  "trial.title": "Equipment trial",
+  "trial.goal": "Defeat {n}/{goal} pests",
+  "trial.time": "Survive until time runs out",
+  "trial.loadout": "Only {a} + {b}",
+  "trial.clear": "Trial cleared!",
+  "trial.fail": "Trial missed",
+  "trial.clears": "Trials cleared: {n}",
+  "trial.new": "New trial",
+  "trial.retry": "Try again",
   "step.snack": "{snack}!"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['sea-survivor.en'] = 'equipment-1';

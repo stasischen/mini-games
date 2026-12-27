@@ -142,7 +142,7 @@ MGI18N.add('score', 'zh-Hant', {
 </script>
 <script src="lang/zh-Hant.js?v=9"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('sea-survivor') || MGI18N.boardLabels !== 'sea-survivor') {
+if (!MGI18N.has('sea-survivor') || MGI18N.boardLabels !== 'sea-survivor' || MGI18N.contentVersions?.["sea-survivor.zh-Hant"] !== "equipment-1") {
 MGI18N.add('sea-survivor', 'zh-Hant', {
   "board.value": "通關時間 {time} 秒",
   "board.rule": "打倒三樓套房的頭目才會上榜",
@@ -520,12 +520,24 @@ MGI18N.add('sea-survivor', 'zh-Hant', {
   "calendar": "23",
   "bonus": "+500",
   "warning": "!",
+  "trial.title": "限定武器挑戰",
+  "trial.goal": "擊退 {n}/{goal} 隻",
+  "trial.time": "存活到倒數結束",
+  "trial.loadout": "限定 {a}＋{b}",
+  "trial.clear": "挑戰成功！",
+  "trial.fail": "挑戰未達標",
+  "trial.clears": "通關 {n} 次",
+  "trial.new": "下一個挑戰",
+  "trial.retry": "再試一次",
   "step.snack": "{snack}！"
 });
 MGI18N.boardLabels = 'sea-survivor';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['sea-survivor.zh-Hant'] = 'equipment-1';
 }
 </script>
 <script>MGI18N.load(['en'])</script>
+<script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['sea-survivor.en']!=='equipment-1')document.write('<script src="lang/en.js?v=20261228aa"><\/script>');</script>
 <script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
 <script src="../../lang/switch.js"></script>
@@ -541,6 +553,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261228en" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228aa" onload="if(!window.pestTrials&&!window.mgLoadBlocked&&!window.pestPending)showLoadError()" onerror="showLoadError()"></script>
 </body>
 </html>
