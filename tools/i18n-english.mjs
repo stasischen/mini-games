@@ -8,7 +8,7 @@ export function compare(zh, en, path) {
     assert.deepEqual(slots(en), slots(zh), path + ' placeholders');
     const selfName = path.endsWith('.settings.languages.zh-Hant') &&
       en.value === zh.value && en.value === '繁體中文';
-    assert(en.value.trim() && (selfName || !/\p{Script=Han}/u.test(en.value)), path + ' expected English');
+    assert(zh.value === '' ? en.value === '' : en.value.trim() && (selfName || !/\p{Script=Han}/u.test(en.value)), path + ' expected English');
   } else if (zh.type === 'ArrayExpression') {
     assert.equal(en.elements.length, zh.elements.length, path);
     zh.elements.forEach((v,i) => compare(v,en.elements[i],path+'['+i+']'));

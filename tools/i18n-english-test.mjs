@@ -13,4 +13,6 @@ for (const args of [
   ['settings.languages', 'en', '繁體中文', '繁體中文'],
   ['settings.help', 'zh-Hant', '繁體中文', '繁體中文'],
 ]) assert.throws(() => compareName(...args), /expected English/);
-console.log('PASS language self-name and 4 negative cases');
+compareName('cue', 'jump', '', '');
+assert.throws(() => compareName('cue', 'jump', '', 'Jump'), /expected English/);
+console.log('PASS language self-name, empty cue preservation and 5 negative cases');

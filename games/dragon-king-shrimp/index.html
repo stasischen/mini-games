@@ -274,7 +274,7 @@ MGI18N.boardLabels = 'dragon-king-shrimp';
 <meta name="theme-color" content="#06161b">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
 <link rel="preload" href="font/shrimp.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css?v=20261228a">
 </head>
 <body>
 <canvas id="view" aria-label="遊戲畫面" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
@@ -283,6 +283,7 @@ MGI18N.boardLabels = 'dragon-king-shrimp';
 <button id="pause" data-i18n="pause" data-i18n-attr="aria-label" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
 
 <div id="title" hidden>
+  <button id="language" type="button" hidden></button>
   <div class="logo"><h1><span data-i18n="logo.pond"></span><strong data-i18n="logo.dragon" style="font:inherit"></strong></h1><p data-i18n="intro"></p></div>
   <div class="panel">
     <div class="seg" id="lv" role="group" data-i18n="difficulty" data-i18n-attr="aria-label"></div>
@@ -302,7 +303,11 @@ MGI18N.boardLabels = 'dragon-king-shrimp';
 
 <div id="load"><h1 data-i18n="title"></h1><div id="bar"><i></i></div><p id="lt" data-i18n="loading"></p><a class="portal" id="lp" href="../../" hidden data-i18n="portal"></a></div>
 <div id="err" hidden></div>
+<script>MGI18N.dragonSpeechSource = MGI18N.get('SAY')</script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <script>
   // 不管哪裡出錯，都說清楚，不留一片空白
   window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon|score-client/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
@@ -334,7 +339,7 @@ function showLoadError() {
 <script src="js/audio.js"></script>
 <script src="js/words.js?v=20261226a"></script>
 <script src="js/hud.js?v=20261226a"></script>
-<script src="js/main.js?v=20261227e"></script>
+<script src="js/main.js?v=20261228a"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.
