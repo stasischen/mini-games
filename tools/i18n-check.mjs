@@ -62,8 +62,11 @@ function fallbacks(src, file) {
       path === resolve(dir,'lang/zh-Hant.js') ? slug : undefined;
     if (scope === undefined) return tag;
     seen.push(scope);
-    const condition = scope ? "!MGI18N.has('" + scope + "')" : '!window.MGI18N';
+    let condition = scope ? "!MGI18N.has('" + scope + "')" : '!window.MGI18N';
     const code = read(path).trimEnd().replace(/<\/script/gi, m => '<\\/' + m.slice(2));
+    // A failed fetch may return a registered but older dictionary from the worker.
+    if (scope === slug && code.includes('MGI18N.boardLabels ='))
+      condition += " || MGI18N.boardLabels !== '" + slug + "'";
     return tag + '\n<script data-mg-fallback>\nif (' + condition + ') {\n' + code + '\n}\n</script>';
   });
   if ((file === 'index.html' || seen.length) &&
@@ -311,6 +314,9 @@ try {
   execFileSync('git',['archive','origin/main','-o',resolve(out,'base.tar')]);
   execFileSync('tar',['-xf',out+'/base.tar','-C',base]);
   rmSync(out+'/base.tar');
+  const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
+    JSON.parse(read('coord/score-boards/one-board-b.json'))[slug];
+  const addedRow = boardChange?.public==='best' && !read(base+'/'+dir+'/game.js').includes("tr('board.value'");
   const urls=[await serve(base),await serve('.')];
   browser=await chromium.launch({args:['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   for(const [width,height] of [[390,844],[844,390]]) {
@@ -322,6 +328,21 @@ try {
       page.on('pageerror',e=>fail(e.message));
       page.on('console',m=>{if(m.type()==='error')fail(m.text())});
       await page.addInitScript(fixed);
+      if(boardChange) {
+        // Compare the game itself. The score suites exercise the nickname overlay separately.
+        await page.route('**/score-client.js',r=>r.fulfill({contentType:'text/javascript',body:'window.GameCabinet={submit(){}}'}));
+      }
+      if(addedRow && version==='after') {
+        // Only the new receipt line has no baseline. Keep qps and score screenshots intact.
+        const labels=[...dictionaries.get(slug)].filter(([id])=>id.startsWith('board.')).map(([,node])=>node.value);
+        await page.addInitScript(labels=>{
+          const draw=CanvasRenderingContext2D.prototype.fillText;
+          CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+            if(!labels.some(label=>label.replace(/\{\w+\}/,String(text).match(/[\d.]+/)?.[0])===text))
+              return draw.call(this,text,...args);
+          };
+        },labels);
+      }
       if(slug==='breakout') await page.route('**/game.js*',async r=>{
         const response=await r.fetch();
         const hook=`window.inspectGame=()=>{
@@ -385,7 +406,7 @@ try {
           console.log(width,'old save read by game: identical');
           await restored.close();
         }
-      } else if(scenes) await scenes.play(page,shot);
+      } else if(scenes) await scenes.play(page,shot,{before});
       else if(!home) fail('Only title tested. Add '+custom+' for gameplay.');
       assert.deepEqual(names,[...originals.keys()]);
       await page.close();

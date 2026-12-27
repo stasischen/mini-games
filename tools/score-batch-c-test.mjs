@@ -1,7 +1,8 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_SERVER=/path/to/api/server.py node tools/score-batch-c-test.mjs
-import { configure } from './score-config.mjs';
+import { configure, active, single } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -20,7 +21,7 @@ const config=join(copy,'games.json');
 const boards=configure(config,["garden", "clown-catch", "racing", "memory-flip", "neon-racer"]);
 const games=Object.keys(boards);
 assert.equal(games.length,5);
-assert.equal(Object.values(boards).flatMap(Object.keys).length,22);
+assert.equal(Object.values(boards).flatMap(Object.keys).length,23);
 const selected=process.argv.length>2 ? process.argv.slice(2) : games;
 assert.ok(selected.every(g=>games.includes(g)));
 const pass = (...args) => console.log('PASS', ...args);
@@ -46,9 +47,17 @@ function play(slug,style) {
   const weak=style==='weak', fail=style==='fail';
   if(mode!=='play') throw Error(mode);
   window.resetSeed(53);
-  if(slug==='racing' && !G.st.loop && !fail) {
+  const full=style==='full' || style==='latePunch';
+  if(full){
+    clock=0; // Crossing traffic oscillates with the animation clock, independent of G.gt.
+    // Both queues consume random draws across runs, so start with a fresh deck.
+    VQ.length=0;
+    for(const key of Object.keys(MQ)) delete MQ[key];
+    window.resetSeed(1);
+    newRun(0);
+  } else if(slug==='racing' && !G.st.loop && !fail) {
     G.goal=650;
-    if(weak) Object.assign(G.Js[0],{y:450,seen:1,st:0,n:5});
+    if(style==='fine') Object.assign(G.Js[0],{y:450,seen:1,st:0,n:5});
   }
   if(slug==='neon-racer' && !G.st.hell && !fail) {
     G.endX=G.dist0+320;
@@ -78,7 +87,15 @@ function play(slug,style) {
     } else if(slug==='racing') {
       G.hold=!fail || i<20;
       if(G.st.loop && weak && i>45) G.hold=false;
-      if(['park','lift'].includes(G.phase) || (G.phase==='punch' && Math.abs(G.F.x)<12)) onKey(' ');
+      if(full){
+        const j=G.Js.find(q=>!q.done);
+        G.tx=j?.t && j.y-G.y<800?275:62;
+        if(j && !j.x && j.st===0 && j.y-G.y<75+G.v**2/1250) G.hold=false;
+        if(G.v>320 && G.ents.some(e=>e.k==='cam' && e.y>G.y && e.y-G.y<185)) G.hold=false;
+        if(G.offer) onUI('helpY');
+      }
+      if(G.phase==='park' && (!full || Math.abs(G.F.x-slotX(G.F.gap)+CX)<15)
+          || G.phase==='lift' || (G.phase==='punch' && (style!=='latePunch' || G.F.t>2) && Math.abs(G.F.x)<12)) onKey(' ');
     } else {
       G.gas=(!fail && !(weak && G.st.hell && i>30)) || i<15;
       if(weak && !G.st.hell && i%7===0) onKey('h');
@@ -95,7 +112,7 @@ function play(slug,style) {
   try {
     for(let j=0;j<5;j++) { text.length=0; UI=[]; frame(.8); }
   } finally { delete ctx.fillText; }
-  return {text:text.join(' ').replaceAll(',',''),win:!!R.win,level:R.li??R.si};
+  return {elapsed:slug==='racing'?G.punchT-T0:null,fine:R.fine,text:text.join(' ').replaceAll(',',''),win:!!R.win,level:R.li??R.si};
 }
 
 const keys={garden:'onion-king-v1','clown-catch':'grandma-feast-v1',racing:'clock-in-v1',
@@ -124,6 +141,7 @@ async function open(slug,on,index=0,width=390,tutorial=false) {
   await p.addInitScript(({api,key,tutorial})=>{
     if(api) window.__CABINET_TEST_API__=api;
     localStorage.setItem(key,JSON.stringify({open:key==='cabbage-truck-v1'?5:3,stage:3,sound:0,tut:key==='poke-box-v1'?{steal:!tutorial}:Number(!tutorial)}));
+    if(key==='clock-in-v1') window.AudioContext=window.webkitAudioContext=undefined;
     window.RIG=true;
     let seed=41;
     window.resetSeed=value=>{ seed=value; };
@@ -144,30 +162,38 @@ async function open(slug,on,index=0,width=390,tutorial=false) {
 }
 
 async function round({p,slug,index},style='good') {
-  const {text,win,level}=await p.evaluate(a=>window.play(...a),[slug,style]);
+  const {text,win,level,elapsed,fine}=await p.evaluate(a=>window.play(...a),[slug,style]);
   assert.equal(level,index,slug+' '+text);
-  const board=Object.keys(boards[slug])[index];
+  const board=Object.keys(active[slug])[index];
   const calls=await p.evaluate(()=>calls.splice(0));
-  if(slug==='neon-racer' && board==='hell' && style==='weak') assert.ok(text.includes('神轎巡了 0.00 公里'));
+  if(!board || style==='fine') {
+    if(['garden','clown-catch','memory-flip'].includes(slug))
+      return checkUnranked(p,slug,Object.keys(boards[slug])[index],calls,text);
+    if(style==='fine') assert.ok(win && fine>0,text);
+    if(slug==='racing') assert.match(text,/週一零罰款打卡才會上榜/);
+    assert.deepEqual(calls,[]);
+    assert.equal(await p.locator('input').count(),0);
+    return;
+  }
   if(style==='fail') {
     assert.ok(!win);
     if(slug==='memory-flip') assert.match(text,/得意程度 0/);
     assert.deepEqual(calls,[]);
     return;
   }
-  const meters=boards[slug][board].unit==='公尺';
-  const re=meters?/(\d+\.\d\d) *公里/:{
+
+  const re={
     garden:/總共賣了 \$(\d+)/,'clown-catch':/飯塔最高 (\d+) 公分/,
-    racing:/今天上班淨賺 ([+-]?\d+)/,'memory-flip':/得意程度 (\d+)/,'neon-racer':/實領 \$(\d+)/
+    racing:/打卡用時 (\d+\.\d{2}) 遊戲秒/,'memory-flip':/得意程度 (\d+)/,'neon-racer':/實領 \$(\d+)/
   }[slug];
   const n=Number(text.match(re)?.[1]);
   assert.ok(Number.isFinite(n),text);
-  if(!meters && ['racing','neon-racer'].includes(slug)) assert.ok(win,text);
-  if(slug==='racing' && !meters) {
-    const charges=Array.from(text.split('全勤獎')[1].split('今天上班淨賺')[0].matchAll(/-(\d+)/g));
-    assert.equal(charges.reduce((v,m)=>v+Number(m[1]),0),1000-n,text);
+  if(['racing','neon-racer'].includes(slug)) assert.ok(win,text);
+  const score=slug==='racing'?Math.round(n*100):n;
+  if(slug==='racing') {
+    assert.equal(fine,0);
+    assert.equal(score,Math.round(elapsed*100));
   }
-  const score=meters?Math.round(n*1000):slug==='racing'?1000-n:n;
   assert.deepEqual(calls,[[slug,score,{board}]],text);
   return score;
 }
@@ -194,20 +220,29 @@ async function check(slug) {
   assert.deepEqual(await off.p.evaluate(()=>Object.keys(localStorage)),[keys[slug]]);
   await close(off);
   pass(slug,'off',score,'no external requests, prompt, new keys or errors');
-  if(['garden','racing','memory-flip'].includes(slug)){
+  if(['garden','racing','memory-flip','neon-racer'].includes(slug)){
     const game=await open(slug,true,0,390,true);
     const result=await game.p.evaluate(slug=>window.play(slug,'good'),slug);
     assert.equal(result.level,0);
-    if(slug==='racing') assert.ok(result.win);
+    if(['racing','neon-racer'].includes(slug)) assert.ok(result.win);
     assert.deepEqual(await game.p.evaluate(()=>calls),[]);
     assert.equal(await game.input.count(),0);
     await close(game);
     pass(slug,'tutorial no submission');
   }
   const expected=[];
-  for(const [index,board] of Object.keys(boards[slug]).entries()) {
+  if(single[slug]) {
+    for(const [index,id] of Object.keys(boards[slug]).entries()) {
+      if(id==='best' || (!index && slug!=='racing')) continue;
+      const game=await open(slug,true,index);
+      await round(game,index?'good':'fine');
+      await close(game);
+      pass(slug,index?'other stage '+id:'fined win','no submission or prompt');
+    }
+  }
+  for(const [index,board] of Object.keys(active[slug]).entries()) {
     const game=await open(slug,true,index), {p,input}=game;
-    const first=await round(game);
+    const first=await round(game,slug==='racing'?'full':'good');
     await input.pressSequentially('C1 r');
     await input.press('Enter');
     await p.evaluate(()=>window.pending);
@@ -215,7 +250,7 @@ async function check(slug) {
     assert.deepEqual(rows(slug),expected);
     pass(slug,board,'screen = DB',first);
     await replay(game);
-    const second=await round(game,'weak');
+    const second=await round(game,slug==='racing'?'latePunch':'weak');
     await p.evaluate(()=>window.pending);
     expected.push({board,score:second});
     assert.deepEqual(rows(slug),expected);

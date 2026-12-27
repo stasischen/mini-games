@@ -70,7 +70,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "生日蛋糕・收入",
@@ -78,7 +79,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv4": {
       "name": "電風扇・收入",
@@ -86,7 +88,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv5": {
       "name": "雙人床墊・收入",
@@ -94,7 +97,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "加班到天亮・距離",
@@ -102,7 +106,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "公尺",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "pigeon-street": {
@@ -120,7 +125,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "件",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "星期三・投訴",
@@ -128,7 +134,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "件",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv4": {
       "name": "星期四・投訴",
@@ -136,7 +143,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "件",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "night-shift": {
@@ -278,7 +286,8 @@
       "max": 200000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "團購日業績",
@@ -286,7 +295,8 @@
       "max": 200000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "週年慶買一送一業績",
@@ -294,7 +304,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     }
   },
   "mario-like": {
@@ -312,7 +323,8 @@
       "max": 5000,
       "higher": true,
       "unit": "件",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "夜市屋頂乾衣",
@@ -320,7 +332,8 @@
       "max": 5000,
       "higher": true,
       "unit": "件",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "颱風天距離",
@@ -328,7 +341,8 @@
       "max": 10000000,
       "higher": true,
       "unit": "公尺",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "rhythm-memory": {
@@ -346,7 +360,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "星期三收入",
@@ -354,7 +369,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv4": {
       "name": "星期四收入",
@@ -362,7 +378,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv5": {
       "name": "星期五收入",
@@ -370,7 +387,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv6": {
       "name": "星期六收入",
@@ -378,7 +396,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "開學日存活時間",
@@ -386,7 +405,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     }
   },
   "pet-care": {
@@ -404,7 +424,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "中元普渡損失",
@@ -412,7 +433,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "除夕夜存活時間",
@@ -420,7 +442,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
     }
   },
   "piano": {
@@ -430,7 +453,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "elise-easy": {
       "name": "給愛麗絲・小聲點",
@@ -438,7 +462,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "elise-hard": {
       "name": "給愛麗絲・吵到報警",
@@ -446,7 +471,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "nakasi-normal": {
       "name": "夜市那卡西・正常吵",
@@ -454,7 +480,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "nakasi-easy": {
       "name": "夜市那卡西・小聲點",
@@ -462,7 +489,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "nakasi-hard": {
       "name": "夜市那卡西・吵到報警",
@@ -470,7 +498,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "crossing-normal": {
       "name": "平交道進行曲・正常吵",
@@ -478,7 +507,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "crossing-easy": {
       "name": "平交道進行曲・小聲點",
@@ -486,7 +516,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "crossing-hard": {
       "name": "平交道進行曲・吵到報警",
@@ -494,7 +525,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "rain-normal": {
       "name": "午後收衫歌・正常吵",
@@ -502,7 +534,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "rain-easy": {
       "name": "午後收衫歌・小聲點",
@@ -510,7 +543,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "rain-hard": {
       "name": "午後收衫歌・吵到報警",
@@ -518,7 +552,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "piano-normal": {
       "name": "練到第一百遍・正常吵",
@@ -526,7 +561,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "piano-easy": {
       "name": "練到第一百遍・小聲點",
@@ -534,7 +570,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "piano-hard": {
       "name": "練到第一百遍・吵到報警",
@@ -542,7 +579,8 @@
       "max": 13000,
       "higher": true,
       "unit": "分貝",
-      "format": "seconds"
+      "format": "seconds",
+      "hidden": true
     },
     "hell": {
       "name": "里長廣播存活時間",
@@ -550,7 +588,16 @@
       "max": 10000000,
       "higher": true,
       "unit": "",
-      "format": "tenths"
+      "format": "tenths",
+      "hidden": true
+    },
+    "best": {
+      "name": "給愛麗絲・演奏總分",
+      "min": 0,
+      "max": 1000000,
+      "higher": true,
+      "unit": "分",
+      "format": "integer"
     }
   },
   "garden": {
@@ -568,7 +615,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "強烈颱風・總收入",
@@ -576,7 +624,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "雙颱共伴・總收入",
@@ -584,7 +633,8 @@
       "max": 10000000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     }
   },
   "clown-catch": {
@@ -602,7 +652,8 @@
       "max": 10000,
       "higher": true,
       "unit": "公分",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "年夜飯圓桌・飯塔最高",
@@ -610,7 +661,8 @@
       "max": 10000,
       "higher": true,
       "unit": "公分",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "聽說你要減肥・飯塔最高",
@@ -618,7 +670,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "公分",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "racing": {
@@ -628,7 +681,8 @@
       "max": 200000,
       "higher": false,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv2": {
       "name": "週三・打卡罰款",
@@ -636,7 +690,8 @@
       "max": 200000,
       "higher": false,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "週五・打卡罰款",
@@ -644,7 +699,8 @@
       "max": 200000,
       "higher": false,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "補班的週六・里程",
@@ -652,7 +708,16 @@
       "max": 100000000,
       "higher": true,
       "unit": "公尺",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
+    },
+    "best": {
+      "name": "週一・零罰款打卡時間",
+      "min": 1,
+      "max": 84000,
+      "higher": false,
+      "unit": "遊戲秒",
+      "format": "seconds"
     }
   },
   "memory-flip": {
@@ -670,7 +735,8 @@
       "max": 100000,
       "higher": true,
       "unit": "分",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "夜市三隻手・得意程度",
@@ -678,7 +744,8 @@
       "max": 100000,
       "higher": true,
       "unit": "分",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "柑仔店祖師爺・得意程度",
@@ -686,7 +753,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "分",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "neon-racer": {
@@ -704,7 +772,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "一車雞・實領",
@@ -712,7 +781,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv4": {
       "name": "載阿公・實領",
@@ -720,7 +790,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv5": {
       "name": "辦桌菜・實領",
@@ -728,7 +799,8 @@
       "max": 100000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "神轎鑼鼓隊・里程",
@@ -736,7 +808,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "公尺",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "sea-survivor": {
@@ -746,7 +819,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "隻",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv2": {
       "name": "頂樓加蓋・擊殺",
@@ -754,7 +828,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "隻",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "阿嬤家灶腳・擊殺",
@@ -762,7 +837,8 @@
       "max": 1000000,
       "higher": true,
       "unit": "隻",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "颱風夜・存活",
@@ -770,7 +846,16 @@
       "max": 31536000,
       "higher": true,
       "unit": "",
-      "format": "time"
+      "format": "time",
+      "hidden": true
+    },
+    "best": {
+      "name": "三樓套房・通關時間",
+      "min": 18000,
+      "max": 360000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
     }
   },
   "tower-defense": {
@@ -780,7 +865,8 @@
       "max": 2000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv2": {
       "name": "廟口夜市・營業額",
@@ -788,7 +874,8 @@
       "max": 2000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "lv3": {
       "name": "河濱大夜市・營業額",
@@ -796,7 +883,8 @@
       "max": 2000000,
       "higher": true,
       "unit": "",
-      "format": "money"
+      "format": "money",
+      "hidden": true
     },
     "hell": {
       "name": "地獄跨年夜・波次",
@@ -804,7 +892,16 @@
       "max": 1000,
       "higher": true,
       "unit": "波",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
+    },
+    "best": {
+      "name": "小巷夜市・全收通關時間",
+      "min": 1,
+      "max": 60000,
+      "higher": false,
+      "unit": "秒",
+      "format": "seconds"
     }
   },
   "breakout": {
@@ -822,7 +919,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "",
-      "format": "tenths"
+      "format": "tenths",
+      "hidden": true
     },
     "lv3": {
       "name": "橋上的卡拉OK・通關時間",
@@ -830,7 +928,8 @@
       "max": 8640000,
       "higher": false,
       "unit": "",
-      "format": "tenths"
+      "format": "tenths",
+      "hidden": true
     },
     "hell": {
       "name": "一百零一層的家・拆除面積",
@@ -838,7 +937,8 @@
       "max": 100000000,
       "higher": true,
       "unit": "坪",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "block-grid": {
@@ -890,7 +990,8 @@
       "max": 50000,
       "higher": true,
       "unit": "張",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "海邊・兌換券",
@@ -898,7 +999,8 @@
       "max": 50000,
       "higher": true,
       "unit": "張",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "hell": {
       "name": "地獄・撐過牆數",
@@ -906,7 +1008,8 @@
       "max": 100000,
       "higher": true,
       "unit": "面",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "banquet-turf": {
@@ -1022,7 +1125,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv3": {
       "name": "颱風夜・新增粉絲",
@@ -1030,7 +1134,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv4": {
       "name": "中秋烤肉・新增粉絲",
@@ -1038,7 +1143,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv5": {
       "name": "廟口大拜拜・新增粉絲",
@@ -1046,7 +1152,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv6": {
       "name": "元宵放天燈・新增粉絲",
@@ -1054,7 +1161,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     },
     "lv7": {
       "name": "跨年倒數・新增粉絲",
@@ -1062,7 +1170,8 @@
       "max": 1000000000,
       "higher": true,
       "unit": "人",
-      "format": "integer"
+      "format": "integer",
+      "hidden": true
     }
   },
   "dragon-king-shrimp": {
@@ -1089,6 +1198,16 @@
       "higher": false,
       "unit": "",
       "format": "time"
+    }
+  },
+  "formosa-rush": {
+    "main": {
+      "name": "信義不夜城・計時挑戰",
+      "min": 600,
+      "max": 18000,
+      "higher": false,
+      "unit": "",
+      "format": "tenths"
     }
   }
 }

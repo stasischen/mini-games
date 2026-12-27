@@ -1,5 +1,6 @@
 // 粒子：火花、煙、紅紙屑。軌跡在顯示卡裡算，每顆只上傳一次。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), T3 = THREE;
   // 只上傳有變的那一段
   G.range = (b, a, n) => { b.clearUpdateRanges(); if (n > 0) { b.addUpdateRange(a, n); b.needsUpdate = true; } };

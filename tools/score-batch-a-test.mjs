@@ -1,7 +1,8 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API=/path/to/api node tools/score-batch-a-test.mjs
-import { configure } from './score-config.mjs';
+import { configure, batchB } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -128,6 +129,7 @@ async function open(slug,on,query='') {
   await p.goto(url);
   await p.waitForFunction(()=>window.GameCabinet&&(window.G?.api?.on()==='title'||window.__app?.scr==='title'||window.shiftTest||typeof startGame==='function'));
   // 保留 HUD 與畫面輸入，略過兩次操作之間反覆繪製的 3D 背景。
+  if([delivery,pigeon].includes(slug)) await p.locator('#l').waitFor({state:'hidden'});
   if(slug===pigeon){
     await p.waitForFunction(()=>__app.fr>0);
     await p.evaluate(()=>{__app.r.render=()=>{}});
@@ -239,7 +241,12 @@ async function round({p,slug},board='main',worse=false,skip='') {
   }
   if(!skip)assert.ok(Number.isSafeInteger(score)&&score>=0,slug+' '+board+' '+score);
   const calls=await p.evaluate(()=>calls.splice(0));
-  assert.deepEqual(calls,skip?[]:[[slug,score,{board}]]);
+  if(!skip && batchB[slug]?.hidden.includes(board)) {
+    await checkUnranked(p,slug,board,calls,await p.evaluate(()=>lines.join('|')));
+  } else if(skip) {
+    assert.deepEqual(calls,[]);
+    if([delivery,pigeon].includes(slug)) assert.equal(await input(p).count(),0);
+  } else assert.deepEqual(calls,[[slug,score,{board}]]);
   return score;
 }
 
@@ -274,7 +281,13 @@ async function live(slug){
   api=backend.url+'/games/api/';
   const ctx=await open(slug,true), {p,errors,posts}=ctx;
   let count=0;
-  for(const board of Object.keys(boards[slug])){
+  // Test unranked results before the first rank toast appears.
+  for(const board of batchB[slug]?.hidden ?? []){
+    await round(ctx,board);
+    assert.equal(posts.length,0);
+    pass(slug,board,'no submission or prompt');
+  }
+  for(const board of batchB[slug]?['main']:Object.keys(boards[slug])){
     // 每個榜使用一個乾淨的測試裝置，兩局共用同一個身分。
     await p.evaluate(()=>{localStorage.removeItem('score:device');localStorage.removeItem('score:name')});
     const first=await round(ctx,board);

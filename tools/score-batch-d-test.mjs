@@ -1,7 +1,8 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs, checkScore } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API_DIR=/path/to/api node tools/score-batch-d-test.mjs
-import { configure } from './score-config.mjs';
+import { configure, active, single } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -69,11 +70,48 @@ function play(slug,level,invalid=false,seed=17) {
   }
   try {
     newRun(level);
-    if(slug==='tower-defense'){ build(0,'sausage'); nextWave(); }
+    let ticks=0;
+    if(slug==='tower-defense'){
+      for(let i=0;i<75;i++) step(.04); // three seconds before opening
+      build(0,'sausage'); nextWave();
+      paused=true; frame(.04); paused=false;
+      SV.x2=1; frame(.04); ticks=2;
+      if(Math.abs(G.t-3.08)>1e-7) throw Error('pause/speed '+G.t);
+    }
     for(let i=0;i<16000 && mode!=='result';i++){
-      if(mode==='level') choose(0);
-      if(slug==='sea-survivor') fxTick(.04);
-      if(slug==='tower-defense' && !G.armCd) grab(G.cust.find(c=>c.st==='walk'));
+      if(slug==='sea-survivor'){
+        if(mode==='level'){
+          const order=['coil','racket','slipper','duster','amulet','fan','vacuum','soup','drink'];
+          const ranks=G.cards.map(c=>c.t==='evo'?-1:order.includes(c.k)?order.indexOf(c.k):99);
+          choose(invalid || level ? 0 : ranks.indexOf(Math.min(...ranks)));
+        }
+        if(!invalid && !level && i%4===0){
+          callMom();
+          let best=-Infinity;
+          for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
+            const x=G.p.x+44*dx,y=G.p.y+44*dy;
+            if(x<35 || x>825 || y<80 || y>1080 || inItem(x,y,11)) continue;
+            const dist=o=>Math.hypot(o.x-x,o.y-y);
+            let score=-Math.hypot(x-430,y-560)/320;
+            for(const b of G.bugs) score-=Math.max(0,115-dist(b))**2/1100;
+            for(const d of G.drops) if(!d.mag) score+=160/(dist(d)+32);
+            if(score>best){best=score; IN.x=dx; IN.y=dy;}
+          }
+        }
+        fxTick(.04);
+      }
+      if(slug==='tower-defense'){
+        if(!G.end) ticks++;
+        if(!level && i%10===0){
+          const spot=G.sp.find(s=>!s.k) || G.sp.find(s=>s.lv<3);
+          if(spot && G.cash>=300){
+            if(spot.k) upgrade(spot.i);
+            else build(spot.i,G.L.st[Number('14355545545555'[spot.i])-1]);
+          }
+          for(const k of G.L.sk) if(!G.sk[k]) skill(k);
+        }
+        if(!G.armCd) grab(G.cust.find(c=>c.st==='walk'));
+      }
       if(slug==='breakout'){
         launch();
         // 加速球的飛行，導向房間、頭目或落空，碰撞仍由 ballStep 處理。
@@ -103,7 +141,7 @@ function play(slug,level,invalid=false,seed=17) {
     clock+=3;
     // 讓結算動畫走完，再從實際繪製的文字讀值。
     for(let i=0;i<4;i++){ UI=[]; frame(.8); }
-    return R.win;
+    return {win:R.win,leak:R.leak,raw:slug==='tower-defense'?ticks*4:Math.round(G.t*100)};
   } finally {Math.random=random;}
 }
 
@@ -124,7 +162,7 @@ async function open(slug,api,width=390,tutorial=false){
     // 先放比實測更好的舊紀錄，誤送歷史最佳會與畫面不符。
     const old={
       'it-flies-v1':{best:{flat:{k:800,t:500}}},
-      'night-stall-v1':{best:{alley:100000}},
+      'night-stall-v1':{tut:+!tutorial,best:{alley:100000}},
       'demolition-v1':{win:{apt:10}},
       'moms-fridge-v1':{tut:{drag:!tutorial},best:{week:30}},
       'crooked-gun-v1':{best:{school:900}}
@@ -152,11 +190,6 @@ function readScore(slug,level,lines){
   const after=label=>{const i=lines.lastIndexOf(label);assert.ok(i>=0,label+JSON.stringify(lines));return lines[i+1];};
   const match=re=>lines.join('|').match(re).slice(1).map(Number);
   const endless=level===3;
-  if(slug==='sea-survivor'){
-    if(!endless)return parseInt(after('打死'));
-    const [m,s]=match(/撐了 (\d+):(\d+)/);return m*60+s;
-  }
-  if(slug==='tower-defense')return endless?parseInt(after('撐到')):Number(after('今天總共掏出').replace(/[$,]/g,''));
   if(slug==='breakout'){
     if(endless)return parseInt(after('拆除面積'));
     const [m,s,t]=match(/施工時間\|(\d+) 分 (\d+)\.(\d) 秒/);return m*600+s*10+t;
@@ -165,13 +198,34 @@ function readScore(slug,level,lines){
   return endless?match(/撐過 (\d+) 面牆/)[0]:Number(after('兌換券'));
 }
 async function round(page,slug,level=0,invalid=false){
-  const seed=level===2&&!invalid?({'block-grid':19,'bubble-pop':22}[slug]||17):17;
-  const {win,text}=await page.evaluate(args=>{
-    const win=play(...args);lines.length=0;
-    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({win,text:lines}))));
+  const seed=slug==='tower-defense' && !level ? (invalid?3:1) : level===2&&!invalid?({'block-grid':19,'bubble-pop':22}[slug]||17):17;
+  const {win,text,leak,raw}=await page.evaluate(args=>{
+    const result=play(...args);lines.length=0;
+    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({...result,text:lines}))));
   },[slug,level,invalid,seed]);
   assert.equal(await page.evaluate(()=>state()),'result');
+  if(level && !invalid && single[slug]?.public==='main'){
+    if(slug==='breakout' && level!==3) assert.ok(win);
+    return checkUnranked(page,slug,Object.keys(games[slug])[level],await page.evaluate(()=>calls),text.join('|'));
+  }
+  if(single[slug]?.public==='best'){
+    const sea=slug==='sea-survivor';
+    if(level || invalid) {
+      if(invalid) assert.ok(sea?!win:win && leak>0);
+      assert.ok(text.includes(sea?'打倒三樓套房的頭目才會上榜':'小巷夜市全收通關才上榜'),text.join('|'));
+      assert.equal(await page.locator('[data-game]').count(),0);
+      assert.deepEqual(await page.evaluate(()=>calls),[]);
+      return;
+    }
+    assert.ok(win && !leak,text.join('|'));
+    if(text.includes('教學局不上榜')) return;
+    const match=text.join('|').match(sea?/通關時間 (\d+\.\d{2}) 秒/:/全收通關 (\d+\.\d{2}) 秒/);
+    assert.ok(match,text.join('|'));
+    assert.equal(Math.round(Number(match[1])*100),raw);
+    return raw;
+  }
   if(invalid){
+    assert.equal(await page.locator('[data-game]').count(),0);
     assert.ok(!win);
     if(slug==='breakout')assert.equal(parseInt(text[text.lastIndexOf('拆除面積')+1])>0,level===0);
     return;
@@ -205,7 +259,7 @@ async function check(slug){
     assert.equal(await off.page.locator('[data-game]').count(),0);
     assert.deepEqual(off.outside,[]);assert.deepEqual(off.errors,[]);
     await off.page.close();pass(slug,'off: external=0 prompt=0 newKeys=0 errors=0');
-    if(slug==='block-grid'){
+    if(['block-grid','tower-defense'].includes(slug)){
       const {page,posts,errors}=await open(slug,api,390,true);
       await round(page,slug);
       assert.deepEqual(await page.evaluate(()=>calls),[]);
@@ -215,7 +269,16 @@ async function check(slug){
       pass(slug,'tutorial no submission');
     }
     const expected=[];
-    for(const [level,board] of Object.keys(games[slug]).entries()){
+    if(single[slug]){
+      for(const level of single[slug].public==='best'?[0,1,2,3]:[1,2,3]){
+        const {page,errors,posts}=await open(slug,api);
+        await round(page,slug,level,!level);
+        assert.deepEqual([...errors,...posts],[]);
+        await page.close();
+        pass(slug,level?'other stage '+level:'ineligible','no submission or prompt');
+      }
+    }
+    for(const [level,board] of Object.keys(active[slug]).entries()){
       const {page,posts,errors}=await open(slug,api);
       const score=await round(page,slug,level);
       const input=page.locator('input');

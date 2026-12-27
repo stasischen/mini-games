@@ -2,21 +2,813 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>8:59｜還有一分鐘打卡，前面還有七個紅綠燈</title>
-<meta name="description" content="全勤獎一千塊，罰單一張一千八。騎機車鑽過公車、計程車、廟會和睡在路中間的狗，趕在九點前打到卡。">
+<title data-i18n="title">8:59｜還有一分鐘打卡，前面還有七個紅綠燈</title>
+<meta name="description" content="全勤獎一千塊，罰單一張一千八。騎機車鑽過公車、計程車、廟會和睡在路中間的狗，趕在九點前打到卡。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#3b3f4a">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<canvas id="game" role="img" aria-label="8:59，騎機車趕上班打卡的閃避遊戲。按住催油門，放開煞車，左右滑動鑽車縫"></canvas>
+<canvas id="game" role="img" aria-label="8:59，騎機車趕上班打卡的閃避遊戲。按住催油門，放開煞車，左右滑動鑽車縫" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=10"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('racing') || MGI18N.boardLabels !== 'racing') {
+MGI18N.add('racing', 'zh-Hant', {
+  "board.value": "打卡用時 {time} 遊戲秒",
+  "board.rule": "週一零罰款打卡才會上榜",
+  "board.practice": "教學局不上榜",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "title": "8:59｜還有一分鐘打卡，前面還有七個紅綠燈",
+  "description": "全勤獎一千塊，罰單一張一千八。騎機車鑽過公車、計程車、廟會和睡在路中間的狗，趕在九點前打到卡。",
+  "appTitle": "巷口電動間",
+  "canvasLabel": "8:59，騎機車趕上班打卡的閃避遊戲。按住催油門，放開煞車，左右滑動鑽車縫",
+  "pauseUI.resume": "繼續",
+  "pauseUI.again": "重來",
+  "soundOn": "聲音開",
+  "soundOff": "聲音關",
+  "pauseUI.quit": "回標題",
+  "STAGES.d": "週一",
+  "STAGES.n": "週一，太陽很大",
+  "STAGES.sub": "鬧鐘響了五次，你關了五次",
+  "STAGES.yi": "宜：早睡",
+  "STAGES.ji": "忌：再五分鐘",
+  "STAGES.d.2": "週三",
+  "STAGES.n.2": "週三，雨下在你頭上",
+  "STAGES.sub.2": "雨衣在車廂裡，也是溼的",
+  "STAGES.yi.2": "宜：請假",
+  "STAGES.ji.2": "忌：白鞋子",
+  "STAGES.d.3": "週五",
+  "STAGES.n.3": "週五，神明也上班",
+  "STAGES.sub.3": "遶境路線剛好是你的路線",
+  "STAGES.yi.3": "宜：出巡",
+  "STAGES.ji.3": "忌：趕時間",
+  "STAGES.d.4": "週六",
+  "STAGES.n.4": "補班的週六",
+  "STAGES.sub.4": "別人在睡覺，你在找公司",
+  "STAGES.yi.4": "宜：睡覺",
+  "STAGES.ji.4": "忌：看行事曆",
+  "PH.speed.n": "測速照相",
+  "PH.speed.s": "風把臉吹成別人的",
+  "PH.red.n": "闖紅燈",
+  "PH.red.s": "你有看到，你也知道你有看到",
+  "PH.lane.n": "禁行機車",
+  "PH.lane.s": "熱心民眾提供",
+  "PH.left.n": "直接左轉",
+  "PH.left.s": "那個格子不是畫好看的",
+  "PH.ped.n": "沒讓行人",
+  "PH.ped.s": "阿嬤也拍了一張，比較清楚",
+  "PH.crash.n": "親到保險桿",
+  "PH.crash.s": "近到看得見對方的定期定額",
+  "PH.door.n": "車門之吻",
+  "PH.door.s": "他說歹勢，然後把門關上",
+  "PH.dog.n": "全路公敵",
+  "PH.dog.s": "狗沒事。你有事",
+  "PH.water.n": "免費洗臉",
+  "PH.water.s": "早上那次不算",
+  "PH.crack.n": "鞭炮妝",
+  "PH.crack.s": "眉毛先去上班了",
+  "PH.hole.n": "騰空一秒",
+  "PH.hole.s": "牙齒跟屁股都有感",
+  "PH.pee.n": "大冰奶後遺症",
+  "PH.pee.s": "你現在最需要的不是打卡",
+  "PH.jam.n": "不好意思借過",
+  "PH.jam.s": "整座橋都認識你了",
+  "PH.late.n": "九點整",
+  "PH.late.s": "靈魂已經先下班",
+  "SAY.crash": [
+    "看路啦！",
+    "我才剛牽車！",
+    "你家瓦斯沒關喔",
+    "烤漆很貴！",
+    "有保險嗎",
+    "叫你們經理出來"
+  ],
+  "SAY.me": [
+    "歹勢歹勢！",
+    "我趕打卡！",
+    "我沒事！",
+    "眼鏡！我沒戴眼鏡",
+    "全勤獎！"
+  ],
+  "SAY.honk": [
+    "叭叭！",
+    "走啦！",
+    "綠燈了啦",
+    "睡著喔",
+    "借過！"
+  ],
+  "SAY.taxi": [
+    "有客人！",
+    "小姐去哪裡",
+    "同學要坐車嗎"
+  ],
+  "SAY.fare": [
+    "這邊這邊！",
+    "司機！",
+    "我趕時間！"
+  ],
+  "SAY.door": [
+    "啊，歹勢",
+    "我沒看到",
+    "我只是拿個東西",
+    "你怎麼騎這麼快"
+  ],
+  "SAY.bus": [
+    "嗶嗶，靠站",
+    "我大你小",
+    "下車請刷卡"
+  ],
+  "SAY.tri": [
+    "按什麼按",
+    "我載的比你貴",
+    "慢慢來比較快",
+    "你急你先飛"
+  ],
+  "SAY.wrong": [
+    "我很快就到了啦",
+    "我家在那邊",
+    "是你逆向吧",
+    "早安啊"
+  ],
+  "SAY.phone": [
+    "喂？我在騎車",
+    "沒有很吵啊",
+    "你說什麼？",
+    "我快到了（才出門）"
+  ],
+  "SAY.turner": [
+    "我心裡有打燈",
+    "啊，是這條",
+    "導航說右轉"
+  ],
+  "SAY.work": [
+    "小心一點啊",
+    "那邊要再深一點",
+    "我覺得挖錯了",
+    "中午吃什麼",
+    "不急不急",
+    "他挖得不錯"
+  ],
+  "SAY.dig": [
+    "你們也來挖啊"
+  ],
+  "SAY.dog": [
+    "那是大家的狗"
+  ],
+  "SAY.drop": [
+    "有東西掉了嗎？",
+    "應該沒掉吧",
+    "輕了好多"
+  ],
+  "SAY.water": [
+    "雨天也要灑，規定"
+  ],
+  "SAY.parade": [
+    "借過，神明要過",
+    "少年仔別衝",
+    "跟著走最快",
+    "要不要吃平安糕"
+  ],
+  "SAY.lady": [
+    "年輕人在趕什麼",
+    "早安，吃飽沒"
+  ],
+  "SAY.jam": [
+    "欸欸欸",
+    "擠什麼",
+    "哩賀",
+    "腳！我的腳！",
+    "你也九點喔"
+  ],
+  "SAY.ped": [
+    "我慢慢走",
+    "哎唷喂"
+  ],
+  "SAY.start": [
+    "起步成功！",
+    "衝啦！",
+    "綠燈起步王"
+  ],
+  "SAY.thread": [
+    "鑽！",
+    "再鑽！",
+    "好窄！",
+    "縮小腹！",
+    "貼壁功！",
+    "無敵鑽！"
+  ],
+  "SAY.lose.egg": "蛋餅！",
+  "SAY.lose.milk": "冰奶！",
+  "SAY.lose.cake": "蘿蔔糕！",
+  "SAY.pee": [
+    "不行了",
+    "忍住",
+    "想別的事"
+  ],
+  "MSG.start": [
+    "媽媽",
+    "安全帽有沒有戴"
+  ],
+  "MSG.start.2": [
+    "媽媽",
+    "早餐要吃，不要用騎的吃"
+  ],
+  "MSG.start.3": [
+    "主管",
+    "早安，九點開會喔"
+  ],
+  "MSG.a": [
+    "主管",
+    "你到哪了"
+  ],
+  "MSG.a.2": [
+    "媽媽",
+    "騎慢一點，慢慢來"
+  ],
+  "MSG.a.3": [
+    "同事",
+    "老闆今天提早來"
+  ],
+  "MSG.a.4": [
+    "主管",
+    "大家都到了，剩你"
+  ],
+  "MSG.a.5": [
+    "媽媽",
+    "中午有便當嗎"
+  ],
+  "MSG.a.6": [
+    "同事",
+    "他在看你的座位"
+  ],
+  "MSG.a.7": [
+    "主管",
+    "訊息已讀，人未到？"
+  ],
+  "MSG.a.8": [
+    "同事",
+    "我幫你開電腦了"
+  ],
+  "MSG.b": [
+    "同事",
+    "他走過來了"
+  ],
+  "MSG.b.2": [
+    "主管",
+    "不用急，我看著時鐘"
+  ],
+  "MSG.b.3": [
+    "媽媽",
+    "遲到就遲到，命比較重要"
+  ],
+  "MSG.b.4": [
+    "同事",
+    "快，他在摸打卡鐘"
+  ],
+  "MSG.b.5": [
+    "主管",
+    "全勤獎我先收著"
+  ],
+  "MSG.b.6": [
+    "同事",
+    "我幫你說你在廁所"
+  ],
+  "MSG.rain": [
+    "媽媽",
+    "下雨了，雨衣有沒有帶"
+  ],
+  "MSG.sun": [
+    "媽媽",
+    "雨停了，雨衣要晾"
+  ],
+  "MSG.fest": [
+    "媽媽",
+    "看到神明要拜拜"
+  ],
+  "MSG.hell": [
+    "主管",
+    "公司搬家了，新地址傳你"
+  ],
+  "MSG.hell.2": [
+    "主管",
+    "又搬了，這次比較近"
+  ],
+  "MSG.hell.3": [
+    "主管",
+    "房東漲價，再搬一次"
+  ],
+  "MSG.hell.4": [
+    "主管",
+    "搬去隔壁棟，要繞一圈"
+  ],
+  "MSG.hell.5": [
+    "主管",
+    "新辦公室有窗戶"
+  ],
+  "MSG.late": [
+    "主管",
+    "不用急了，慢慢來"
+  ],
+  "MSG.late.2": [
+    "主管",
+    "九點了，辛苦你"
+  ],
+  "STICK": [
+    "新手上路",
+    "寶寶在車上",
+    "別再靠近",
+    "我也遲到",
+    "內有好多人",
+    "貸款還沒繳",
+    "不要叭我",
+    "平安是福"
+  ],
+  "SHOP": [
+    "五金行",
+    "早餐",
+    "牙科",
+    "鎖印",
+    "補習班",
+    "鍋貼",
+    "電器行",
+    "影印",
+    "素食",
+    "修鞋",
+    "機車行",
+    "豆漿"
+  ],
+  "TIPS": [
+    "看到黃線的車縫就鑽，越鑽越快",
+    "測速照相前放開手指，過了再催",
+    "左轉要去待轉格，直接轉要六百",
+    "前面有人招手，計程車就會煞車",
+    "車門縫發紅光，就是要開了",
+    "紅燈鑽到最前面，綠燈瞬間按住會起步加速",
+    "大冰奶很快，後果也很快",
+    "狗不會讓你，狗從來不讓"
+  ],
+  "TWIST.h": "打卡鐘故障",
+  "TWIST.p": [
+    "即日起請改用手寫",
+    "時間自己填，憑良心"
+  ],
+  "TWIST.me": "那我在趕什麼",
+  "TWIST.h.2": "停班停課",
+  "TWIST.p.2": [
+    "今日大雨達停班標準",
+    "已於八點五十九分發布"
+  ],
+  "TWIST.me.2": "我人都到了",
+  "TWIST.h.3": "今天彈性放假",
+  "TWIST.p.3": [
+    "上禮拜開會有說",
+    "你那時候在看手機"
+  ],
+  "TWIST.me.3": "難怪停車位這麼多",
+  "TTL": "全路公敵",
+  "TTL.2": "你知道你做了什麼",
+  "TTL.3": "代打者的共犯",
+  "TTL.4": "請人打卡被抓到",
+  "TTL.5": "搬家公司員工",
+  "TTL.6": "補班日到過四個新地址",
+  "TTL.7": "找不到公司的人",
+  "TTL.8": "補班日到過兩個新地址",
+  "TTL.9": "模範駕駛（稀有）",
+  "TTL.10": "準時，零罰單，零碰撞",
+  "TTL.11": "守法的社畜",
+  "TTL.12": "準時而且沒有罰單",
+  "TTL.13": "壓線之神",
+  "TTL.14": "最後三秒才打到卡",
+  "TTL.15": "早到的陌生人",
+  "TTL.16": "八點五十七分前打卡",
+  "TTL.17": "國庫的好朋友",
+  "TTL.18": "罰單超過六千",
+  "TTL.19": "測速照相模特兒",
+  "TTL.20": "同一趟拍三張以上",
+  "TTL.21": "紙片人",
+  "TTL.22": "鑽車縫四十次",
+  "TTL.23": "整座橋的朋友",
+  "TTL.24": "在橋上撞到十個人",
+  "TTL.25": "人形保險桿",
+  "TTL.26": "撞了十次以上",
+  "TTL.27": "骨牌大師",
+  "TTL.28": "推倒整排機車",
+  "TTL.29": "電梯裡的狠角色",
+  "TTL.30": "把同事請出電梯",
+  "TTL.31": "神明罩的",
+  "TTL.32": "鑽過轎子底下",
+  "TTL.33": "膀胱比全勤硬",
+  "TTL.34": "喝了冰奶還撐到公司",
+  "TTL.35": "早餐都在路上",
+  "TTL.36": "早餐全部掉光",
+  "TTL.37": "全勤戰士",
+  "TTL.38": "準時打到卡",
+  "TTL.39": "差一個紅綠燈",
+  "TTL.40": "到公司附近才九點",
+  "TTL.41": "塞車受害者",
+  "TTL.42": "遲到了，再試一次",
+  "ugly": "急",
+  "scoot": "熱",
+  "hero": "全勤",
+  "carArt": "回廠",
+  "carArt.2": "慢慢來",
+  "carArt.3": "準時上班好心情",
+  "carArt.4": "灑水中",
+  "carArt.5": "洗臉",
+  "carArt.6": "專業搬家",
+  "carArt.7": "計程車",
+  "carArt.8": "空車",
+  "carSide": "大家都比你早出門",
+  "PROP.tri": "紙",
+  "PROP.tri.2": "易碎",
+  "PROP.tri.3": "慢",
+  "PROP.lid": "水",
+  "PROP.milk": "大冰",
+  "PROP.charm": "平",
+  "PROP.charm.2": "安",
+  "PROP.sign50": "測速照相",
+  "PROP.stop": "公車",
+  "PROP.workb": "施工中 抱歉",
+  "SEC.warn": "施工",
+  "SEC.warn.2": "逆向",
+  "SEC.warn.3": "狗",
+  "SEC.warn.4": "遶境",
+  "SEC": "機車瀑布",
+  "newRun": "今天不是週六嗎",
+  "newRun.2": [
+    "安全帽！",
+    "雨衣！",
+    "早餐！"
+  ],
+  "bonk": "平安符擋掉了",
+  "bonk.2": [
+    "砰！",
+    "哐！",
+    "碰！"
+  ],
+  "scrape": "擦到！",
+  "honk": "蛤？你說什麼",
+  "honk.2": "（翻身）",
+  "useItem": "大冰奶！",
+  "useItem.2": "一路綠燈",
+  "useItem.3": "媽媽的平安符",
+  "putCoat": "等我一下下",
+  "act": "免費洗臉",
+  "step": "想上廁所",
+  "step.2": "忍過去了",
+  "step.3": "穿好了",
+  "lightStep": "待轉中",
+  "moveOffice": "公司搬家了",
+  "touch": "平安符救了你跟牠",
+  "touch.2": [
+    "你怎麼這樣",
+    "牠在睡覺耶",
+    "拍下來了"
+  ],
+  "touch.3": "彈！",
+  "touch.4": "我的早餐！",
+  "touch.5": "滑！",
+  "touch.6": "用雨傘敲你喔",
+  "touch.7": "好乖，沒拍到",
+  "touch.8": "鑽轎底保平安",
+  "ITEMS.egg.n": "早餐",
+  "ITEMS.hat.n": "安全帽",
+  "ITEMS.pc.n": "筆電",
+  "ITEMS.umb.n": "雨傘",
+  "ITEMS.mate.n": "同事",
+  "startFinal": "停車",
+  "startLift": "超重！",
+  "startPunch": "打卡！",
+  "tapFinal": "硬擠進去了",
+  "tapFinal.2": "骨牌！",
+  "tapFinal.3": [
+    "插歪了",
+    "插反了",
+    "卡住了",
+    "手在抖"
+  ],
+  "throwItem": "你先等下一班",
+  "ground": "禁行機車",
+  "ground.2": "機車",
+  "ground.3": "機車停等",
+  "ground.4": "待轉格",
+  "ground.5": "兩段式左轉",
+  "ground.6": "直接左轉 罰六百",
+  "ground.7": "公司到了",
+  "lampPost": "本公司已搬遷",
+  "lampPost.2": "請繼續往前騎",
+  "lampPost.3": [
+    "趕時路",
+    "遲到街",
+    "五分鐘路",
+    "快到了路",
+    "再睡一下街",
+    "來不及路",
+    "打卡大道"
+  ],
+  "drawEnt": "？",
+  "drawEnt.2": "要炸了",
+  "parade.txt": "進香",
+  "parade": "可以鑽",
+  "parade.flag.txt": "進香",
+  "parade.2": "平安",
+  "drawHero": "叭！",
+  "hud": "罰單",
+  "hud.2": "0 元",
+  "hud.3": "公司",
+  "hud.4": "前面",
+  "hud.5": "司",
+  "hud.6": "搬家 {moves} 次　{value} 公里",
+  "hud.7": "同事：要不要我幫你打卡？",
+  "hud.8": "公司不准，被抓到就沒了",
+  "hud.helpY": "好，拜託了",
+  "hud.helpN": "不用，我騎得到",
+  "hud.9": "{value} 公里",
+  "hud.10": "有人幫你打卡",
+  "hud.horn": "叭",
+  "hud.coat": "穿雨衣",
+  "hud.sub": "停一下就好",
+  "hud.label": "忍住",
+  "hud.11": "這條禁行機車",
+  "hud.12": "左右滑，鑽車縫",
+  "hud.13": "紅燈，放開就煞車",
+  "hud.14": "綠燈，按住！",
+  "hud.15": "左轉要去右邊的待轉格",
+  "ready": "按住＝催油門　放開＝煞車",
+  "photoCard": "？",
+  "photoCard.2": "{value}　{name}",
+  "photoCard.3": "還沒拍到",
+  "photoCard.4": "總會有機會的",
+  "photoUI": "罰 {value} 元",
+  "parkUI": "準點企業大樓",
+  "parkUI.2": "慢",
+  "parkUI.3": "對準空位，點一下硬擠",
+  "parkUI.4": "停歪了會推倒整排",
+  "parkUI.5": "歹勢歹勢歹勢歹勢",
+  "liftUI": "七樓 上",
+  "liftUI.2": "超重",
+  "liftUI.3": "我也要上去",
+  "liftUI.4": "超重 {value} 公斤，丟掉什麼？",
+  "liftUI.5": "{kg} 公斤",
+  "liftUI.6": "關門了，快關啊",
+  "itemArt": "未存檔",
+  "punchUI": "準點牌打卡鐘",
+  "punchUI.2": "出勤卡",
+  "punchUI.3": "準時！",
+  "punchUI.4": "對準卡槽，點！",
+  "twistUI": "公告",
+  "twistUI.2": "準點企業 人資部",
+  "twistUI.3": "點一下",
+  "caughtUI": "這張卡，剛剛打過了",
+  "caughtUI.2": "代打卡 被抓包",
+  "verdict": "那隻狗在公司也很有名",
+  "verdict.2": "他坐你旁邊，現在換位子了",
+  "verdict.3": "搬到這麼遠你還跟來，辛苦",
+  "verdict.4": "新公司說沒聽過你",
+  "verdict.5": "放心，公司也還沒找到公司",
+  "verdict.6": "你在樓下的時候，我看到你了",
+  "verdict.7": "半路上也是一種在路上",
+  "verdict.8": "你家離公司有這麼遠嗎",
+  "verdict.9": "電梯那位同事坐你對面",
+  "verdict.10": "國家感謝你，公司不感謝",
+  "verdict.11": "準時是準時，但是值得嗎",
+  "verdict.12": "全勤拿到了，也交出去了",
+  "verdict.13": "樓下有人在找機車的主人",
+  "verdict.14": "你的機車還好嗎？你呢？",
+  "verdict.15": "不錯，明天也要這樣",
+  "resultUI": "出勤卡",
+  "resultUI.2": "{d}　部門：還在路上",
+  "resultUI.3": "前天",
+  "resultUI.4": "鬧鐘壞了",
+  "resultUI.5": "昨天",
+  "resultUI.6": "鬧鐘修好了",
+  "resultUI.7": "今天",
+  "resultUI.8": "{value}公里",
+  "resultUI.9": "公司搬了 {moves} 次",
+  "resultUI.10": "全勤獎",
+  "resultUI.11": "沒了",
+  "resultUI.12": "其他罰單",
+  "resultUI.13": "罰單",
+  "resultUI.14": "今天上班淨賺",
+  "resultUI.15": [
+    "掉光",
+    "剩冰奶的吸管",
+    "剩一半",
+    "完整"
+  ],
+  "resultUI.16": "鑽車縫 {near} 次　最多連 {maxC}　撞 {hits} 次",
+  "resultUI.17": "早餐：{value}　筆電：在一樓",
+  "resultUI.18": "早餐：{value}",
+  "resultUI.19": "主管：{value}",
+  "resultUI.20": "新紀錄",
+  "resultUI.21": "最遠 {value} 公里",
+  "resultUI.22": "最佳 {value}{value2}",
+  "resultUI.23": "新稱號：{value}",
+  "resultUI.24": "去上{d}的班",
+  "resultUI.25": "明天再來",
+  "resultUI.26": "馬上再騎",
+  "resultUI.title": "回標題",
+  "resultUI.27": "小提醒：{tip}",
+  "titleUI": [
+    "讓一下讓一下",
+    "蛋餅！我的蛋餅！",
+    "全勤獎一千塊",
+    "綠燈綠燈綠燈"
+  ],
+  "titleUI.2": "還有一分鐘打卡，還有七個紅綠燈",
+  "titleUI.3": "準時",
+  "titleUI.4": "先把{d}騎到公司",
+  "titleUI.5": "最遠 {value} 公里，公司搬了 {mv} 次",
+  "titleUI.6": "最佳：{value} 打卡，淨賺 {value2}{value3}",
+  "titleUI.7": "還沒輪到",
+  "titleUI.8": "出門！",
+  "titleUI.home": "回電動間",
+  "titleUI.album": "醜照 {ap}／{length}",
+  "titleUI.9": "聲音開",
+  "titleUI.10": "聲音關",
+  "albumUI": "醜照相簿",
+  "albumUI.2": "稱號",
+  "albumUI.3": "這張還沒拍到",
+  "albumUI.4": "點一張照片來看",
+  "albumUI.5": "再去路上晃晃",
+  "albumUI.6": "每種出糗都會留下一張",
+  "albumUI.title": "闔起來",
+  "pauseScreen": "路邊暫停",
+  "pauseScreen.2": "現實中的時間不會停喔",
+  "pauseScreen.resume": "繼續騎",
+  "pauseScreen.again": "重新出門",
+  "pauseScreen.3": "聲音開",
+  "pauseScreen.4": "聲音關",
+  "pauseScreen.quit": "回標題",
+  "frame": "九點了",
+  "frame.2": "差一點點，也是差",
+  "dogUI": "你撞到狗了",
+  "dogUI.2": "（牠沒事，換個姿勢繼續睡）",
+  "dogUI.3": "但是你不用去上班了",
+  "onUI": [
+    "同事",
+    "打好了，你慢慢來"
+  ],
+  "onUI.2": [
+    "同事",
+    "好，那我去買咖啡"
+  ],
+  "speeding": "時速超過五十",
+  "sleep": "Z",
+  "silence": "……",
+  "speedLimit": "50",
+  "route": "8",
+  "logo": "8:59",
+  "plate": "859",
+  "result.tickets": "{name} ×{count}",
+  "combo": "{label}×{count}",
+  "album.progress": "{earned}／{total}"
+});
+MGI18N.boardLabels = 'racing';
+}
+</script>
+<script>MGI18N.apply()</script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js"></script>
-<script src="game.js?v=6"></script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=10" onerror="showLoadError()"></script>
 </body>
 </html>

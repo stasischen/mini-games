@@ -4,10 +4,10 @@ import { chromium } from 'playwright';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
-import { all } from './score-config.mjs';
+import { all, single, batchB } from './score-config.mjs';
 
 const tmp=mkdtempSync(join(tmpdir(),'score-offline-'));
 console.log('Evidence',tmp);
@@ -24,12 +24,14 @@ try {
     const url=origin+'/games/'+slug+'/';
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await guard(page.context());
+    const rushFont = url => slug==='formosa-rush' && url.hostname==='fonts.googleapis.com';
+    await page.route(rushFont,r=>r.fulfill({contentType:'text/css',body:''}));
     const errors=[];
     page.on('console',m=>{if(m.type()==='error') errors.push(m.location().url+' '+m.text())});
     page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure().errorText));
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>{
-      if(/^https?:/.test(r.url()) && new URL(r.url()).origin!==origin) errors.push(r.url());
+      if(/^https?:/.test(r.url()) && new URL(r.url()).origin!==origin && !rushFont(new URL(r.url()))) errors.push(r.url());
     });
     try {
       await page.goto(url,{waitUntil:'networkidle'});
@@ -42,6 +44,18 @@ try {
         }
         return !!await caches.match('/score-client.js');
       });
+      // Simulate an old dictionary without the new result text.
+      const note=batchB[slug]?.hidden.length && slug!=='xiaxia-live';
+      if(note || single[slug]?.public==='best'){
+        const file='games/'+slug+'/lang/zh-Hant.js';
+        const old=execFileSync('git',['show','origin/main:'+file],{encoding:'utf8'});
+        await page.evaluate(async ({file,old})=>{
+          const key=location.origin+'/'+file;
+          const cache=await caches.open((await caches.keys())[0]);
+          if(!await cache.match(key)) throw Error('Uncached '+file);
+          await cache.put(key,new Response(old,{headers:{'Content-Type':'text/javascript; charset=utf-8'}}));
+        },{file,old});
+      }
       await page.context().setOffline(true);
       const cached=[];
       page.on('response',r=>{if(r.fromServiceWorker() && r.ok()) cached.push(new URL(r.url()).pathname)});
@@ -57,10 +71,15 @@ try {
         if(game==='xiaxia-live') return window.G?.ready && G.api.on()==='title';
         if(game==='giant-cat') return window.G?.api?.on()==='title' && document.querySelector('#load').hidden;
         if(game==='pigeon-street' || game==='typhoon-delivery') return window.__app?.scr==='title' && document.querySelector('#l').style.display==='none';
+        if(game==='formosa-rush') return !!window.__rush && !!document.querySelector('#title.on');
         if(game==='dog-run') return window.__game?.st==='title';
         if(game==='garbage-truck' || game==='dinosaur-judge') return window.__g?.mode==='title';
         return true;
       },slug);
+      if(note || single[slug]?.public==='best'){
+        assert.equal(await page.evaluate(()=>MGI18N.boardLabels),slug);
+        assert.ok(await page.evaluate(key=>MGI18N.t(key)!==key && !window.mgLoadBlocked,note?'board.note':'board.value'));
+      }
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       await page.screenshot({path:join(tmp,slug+'.png')});
       assert.deepEqual(errors,[]);

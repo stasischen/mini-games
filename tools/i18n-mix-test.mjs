@@ -27,7 +27,7 @@ const served=new Set();
 // The browser, including the service worker, talks to one origin throughout.
 // A broken TCP connection exercises fetch's rejection path. A 404 would not.
 const server=createServer((req,res)=>{
-  let file=new URL(req.url,'http://localhost').pathname;
+  let file=new URL(req.url,'http://localhost').pathname.replaceAll('%20',' ');
   if(file.endsWith('/')) file+='index.html';
   if(!/^\/(?:assets\/|games\/|lang\/|[\w.-]+$)/.test(file)) return res.writeHead(404).end();
   if(mode==='fault' && dropPage && file===entry) {
@@ -42,6 +42,14 @@ const server=createServer((req,res)=>{
     return;
   }
   if(file==='/favicon.ico') return res.writeHead(204).end();
+  // Chrome's browser-process SW update check can bypass context.setOffline.
+  // Cut the connection before serving any data. Keep the served.size assertion.
+  if ((mode === 'offline' || mode === 'disconnected') && file === '/sw.js'
+      && req.headers['service-worker'] === 'script') {
+    console.log('Blocked offline SW update',mode);
+    req.socket.destroy();
+    return;
+  }
   const useOld=mode==='warm' || (mode==='old-html' && file===entry)
     || (mode==='old-js' && file.endsWith('.js') && existsSync(old+file))
     || (mode==='score-only' && file.startsWith(path))
@@ -263,6 +271,8 @@ async function scenario(name, target=null) {
         } else await exercise(page,label);
         if(expected==='current') {
           assert(await page.evaluate(game=>window.MGI18N?.has(game),slug),'no dictionary');
+          if(slug==='formosa-rush' && step!=='old-js')
+            assert(await page.evaluate(()=>MGI18N.has('score') && !!window.GameCabinet?.submit),'no score UI');
           assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-i18n]')].filter(el=>
             (el.dataset.i18nAttr?el.getAttribute(el.dataset.i18nAttr):el.textContent)===el.dataset.i18n
           ).map(el=>el.dataset.i18n)),[]);
@@ -307,7 +317,7 @@ try {
   } else console.log('N/A mixed',slug,'no external localized entry in old HTML');
   for(const name of ['old-html','old-js',...(slug==='breakout'?['score-only']:[]),'fresh'])
     await scenario(name);
-  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,slug==='breakout' && '/lang/score/zh-Hant.js'].filter(Boolean))
+  for(const file of [path+'lang/zh-Hant.js','/i18n.js',main,entry,english,['breakout','formosa-rush'].includes(slug) && '/lang/score/zh-Hant.js'].filter(Boolean))
     await scenario('warm',file);
 } finally {
   await browser?.close();

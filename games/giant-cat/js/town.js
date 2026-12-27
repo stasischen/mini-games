@@ -1,5 +1,37 @@
 // 用程式捏的老街：房子、屋頂上的東西、機車、居民、港口、虱目魚氣球。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
+  // mg-recovery begin
+  function mgLoadFailed() {
+    if (window.mgLoadBlocked) return;
+    window.mgLoadBlocked = true;
+    const box = document.createElement('dialog');
+    box.id = 'mgLoadError';
+    box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+    box.oncancel = e => e.preventDefault();
+    (document.body || document.documentElement).append(box);
+    box.showModal();
+    window.addEventListener('online', () => location.reload(), {once:true});
+  }
+  // mg-recovery end
+  if (!globalThis.MGI18N?.has('giant-cat') || !MGI18N.has('score')) {
+    if (!window.gameReady) {
+      window.gameReady = import('./legacy.js').catch(mgLoadFailed);
+      // Old main consumes View.load() one step at a time. Hold its first
+      // texture step until the dictionary and all queued initializers finish.
+      document.querySelector('script[src^="js/main.js"]').addEventListener('load', () => {
+        if (!window.G.api) return;
+        const view = window.G.View.prototype, load = view.load;
+        let done = false, error;
+        window.gameReady.then(() => { done = true; }, e => { error = e; });
+        view.load = function* (...args) {
+          while (!done) { if (error) throw error; yield 0; }
+          view.load = load;
+          yield* load.apply(this, args);
+        };
+      }, { once: true });
+    }
+  }
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG;
   const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E3 = new THREE.Euler(), V3 = new THREE.Vector3(), S3 = new THREE.Vector3(), C3 = new THREE.Color(), N3 = new THREE.Matrix3();
 
@@ -155,7 +187,7 @@
 
   // 無人機、紙箱、魚
   G.droneGeo = () => { const b = new G.Builder(); b.ball(1.25, 0, 0, 0, 0xf4f6fa, [1.25, 0.6, 1.25]).box(2.7, 0.26, 2.0, 0, 0, 0, 0x2b57a8).ball(0.5, 0, -0.5, -0.8, 0x1c2430); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(2.4, 0.2, 0.26, x * 1.45, 0.12, z * 1.45, 0x3a4048, [0, x * z > 0 ? -0.785 : 0.785, 0]).cyl(0.2, 0.5, x * 2.2, 0.3, z * 2.2, 0x3a4048); for (const [x, c] of [[-0.7, 0xff3020], [0.7, 0x3070ff]]) b.ball(0.34, x, 0.72, 0, c, [1.2, 1, 1], 2.6); return b.build(); };
-  G.boxModel = () => { const [c, x] = [document.createElement('canvas')].map((c) => { c.width = 512; c.height = 256; return [c, c.getContext('2d')]; })[0]; x.fillStyle = '#c99559'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${i % 2 ? '255,225,170' : '90,50,20'},.07)`; x.fillRect(0, (i * 37) % 256, 512, 2); } x.fillStyle = 'rgba(240,215,160,.75)'; x.fillRect(0, 0, 512, 34); x.fillStyle = '#7a3a1c'; x.font = G.F(86); x.textAlign = 'center'; x.fillText('貓貓最愛', 256, 128); x.font = G.F(44); x.fillText('這面朝上　↑↑', 256, 200); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshLambertMaterial({ map: t }), n = new THREE.MeshLambertMaterial({ color: 0xb98348, side: THREE.DoubleSide }), g = new THREE.Group(), W = 13, H = 7.5, D = 11; const add = (w, h, d, px, py, pz, M, r = [0, 0, 0]) => { const q = new THREE.Mesh(G.geo.box, M); q.scale.set(w, h, d); q.position.set(px, py, pz); q.rotation.set(...r); q.castShadow = q.receiveShadow = true; g.add(q); return q; }; add(W, H, 0.3, 0, H / 2, D / 2, m); add(W, H, 0.3, 0, H / 2, -D / 2, m); add(0.3, H, D, W / 2, H / 2, 0, n); add(0.3, H, D, -W / 2, H / 2, 0, n); add(W, 0.2, 4.4, 0, H + 0.9, D / 2 + 1.9, n, [0.45, 0, 0]); add(W, 0.2, 4.4, 0, H + 0.9, -D / 2 - 1.9, n, [-0.45, 0, 0]); add(4.4, 0.2, D, W / 2 + 1.9, H + 0.9, 0, n, [0, 0, -0.45]); add(4.4, 0.2, D, -W / 2 - 1.9, H + 0.9, 0, n, [0, 0, 0.45]); return g; };
+  G.boxModel = () => { const [c, x] = [document.createElement('canvas')].map((c) => { c.width = 512; c.height = 256; return [c, c.getContext('2d')]; })[0]; x.fillStyle = '#c99559'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${i % 2 ? '255,225,170' : '90,50,20'},.07)`; x.fillRect(0, (i * 37) % 256, 512, 2); } x.fillStyle = 'rgba(240,215,160,.75)'; x.fillRect(0, 0, 512, 34); x.fillStyle = '#7a3a1c'; x.font = G.F(86); x.textAlign = 'center'; x.fillText(MGI18N.t('box.favorite'), 256, 128); x.font = G.F(44); x.fillText(MGI18N.t('box.up'), 256, 200); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshLambertMaterial({ map: t }), n = new THREE.MeshLambertMaterial({ color: 0xb98348, side: THREE.DoubleSide }), g = new THREE.Group(), W = 13, H = 7.5, D = 11; const add = (w, h, d, px, py, pz, M, r = [0, 0, 0]) => { const q = new THREE.Mesh(G.geo.box, M); q.scale.set(w, h, d); q.position.set(px, py, pz); q.rotation.set(...r); q.castShadow = q.receiveShadow = true; g.add(q); return q; }; add(W, H, 0.3, 0, H / 2, D / 2, m); add(W, H, 0.3, 0, H / 2, -D / 2, m); add(0.3, H, D, W / 2, H / 2, 0, n); add(0.3, H, D, -W / 2, H / 2, 0, n); add(W, 0.2, 4.4, 0, H + 0.9, D / 2 + 1.9, n, [0.45, 0, 0]); add(W, 0.2, 4.4, 0, H + 0.9, -D / 2 - 1.9, n, [-0.45, 0, 0]); add(4.4, 0.2, D, W / 2 + 1.9, H + 0.9, 0, n, [0, 0, -0.45]); add(4.4, 0.2, D, -W / 2 - 1.9, H + 0.9, 0, n, [0, 0, 0.45]); return g; };
 
   // 虱目魚氣球：長 38 公尺，頭朝左
   G.fishGeo = () => {

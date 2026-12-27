@@ -1,4 +1,5 @@
 // 模擬玩家估難度：node tools/run.js 場數。印出每個場地、每種難度、每種玩家拿第一的比例
+require('./words.cjs')();
 globalThis.G = {}; require('../js/config.js'); require('../js/sim.js');
 const n = +process.argv[2] || 30, P = { 新手: { bite: 0.15, care: 0.5, react: 0.45, greed: 0.8 }, 一般: { bite: 0.7, care: 1.1, react: 0.25, greed: 1 }, 熟手: { bite: 1.4, care: 1.3, react: 0.12, greed: 1.15 }, 貪心: { bite: 0, care: 0, react: 0.25, greed: 2 } };
 const only = process.argv[3], ov = process.argv[4]; let VS = G.VENUES.map((_, i) => i); if (ov) VS = [+ov];

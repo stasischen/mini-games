@@ -1,5 +1,6 @@
 // 龍王：捏好的頭和下巴，身體是一條沿著曲線的管子，鱗片在著色器裡一片一片算。還有釣蝦的人、竿子和線。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), N = 14, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, V = () => new THREE.Vector3();
   const SPL = `uniform vec3 P[${N}]; uniform vec3 Q[${N}]; vec3 cr(vec3 a,vec3 b,vec3 c,vec3 d,float t){ return .5*((2.*b)+(-a+c)*t+(2.*a-5.*b+4.*c-d)*t*t+(-a+3.*b-3.*c+d)*t*t*t); }
     void spl(float t,out vec3 p,out vec3 T,out vec3 S,out vec3 U){ float f=clamp(t,0.,.9999)*float(${N - 1}); int i=int(f); float u=f-float(i); int a=i>0?i-1:0,c=i+1,d=i<${N - 2}?i+2:${N - 1}; p=cr(P[a],P[i],P[c],P[d],u); vec3 q=cr(P[a],P[i],P[c],P[d],u+.03); T=normalize(q-p+1e-5); S=normalize(mix(Q[i],Q[c],u)); S=normalize(S-T*dot(S,T)); U=cross(S,T); }`;

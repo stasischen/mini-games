@@ -2,21 +2,655 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>整條巷子都在吵｜晚上七點，噪音剛好在同一拍</title>
-<meta name="description" content="阿嬤剁肉、阿伯按叭噗、小孩吹直笛。按下每一戶的電鈴，讓整條巷子的噪音剛好湊成一首歌。">
+<title data-i18n="title">整條巷子都在吵｜晚上七點，噪音剛好在同一拍</title>
+<meta name="description" content="阿嬤剁肉、阿伯按叭噗、小孩吹直笛。按下每一戶的電鈴，讓整條巷子的噪音剛好湊成一首歌。" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#2a2150">
 <link rel="icon" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="../../register-sw.js"></script>
 <script src="../../score-client.js" defer></script>
 </head>
 <body>
-<canvas id="game" role="img" aria-label="整條巷子都在吵，四個電鈴的節奏小遊戲。符號掉到雨遮上的時候，按下面那一戶的電鈴"></canvas>
-<script src="game.js?v=6"></script>
+<canvas id="game" role="img" aria-label="整條巷子都在吵，四個電鈴的節奏小遊戲。符號掉到雨遮上的時候，按下面那一戶的電鈴" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=10"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('piano') || MGI18N.boardLabels !== 'piano') {
+MGI18N.add('piano', 'zh-Hant', {
+  "board.value": "演奏總分 {score} 分",
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  "title": "整條巷子都在吵｜晚上七點，噪音剛好在同一拍",
+  "description": "阿嬤剁肉、阿伯按叭噗、小孩吹直笛。按下每一戶的電鈴，讓整條巷子的噪音剛好湊成一首歌。",
+  "appTitle": "巷口電動間",
+  "canvasLabel": "整條巷子都在吵，四個電鈴的節奏小遊戲。符號掉到雨遮上的時候，按下面那一戶的電鈴",
+  "pauseUI.resume": "繼續",
+  "pauseUI.again": "重來",
+  "soundOn": "聲音開",
+  "soundOff": "聲音關",
+  "pauseUI.quit": "回標題",
+  "HH.chop.n": "剁肉的阿嬤",
+  "HH.chop.b": "剁肉",
+  "HH.chop.s": "剁！",
+  "HH.chop.q": "兩個人吃飯，剁了八斤。",
+  "HH.horn.n": "賣叭噗的阿伯",
+  "HH.horn.b": "叭噗",
+  "HH.horn.s": "叭噗！",
+  "HH.horn.q": "冬天也賣，沒人敢問。",
+  "HH.flute.n": "吹直笛的小孩",
+  "HH.flute.b": "直笛",
+  "HH.flute.s": "嗶！",
+  "HH.flute.q": "明天要考，今天才找到笛子。",
+  "HH.dog.n": "旺來",
+  "HH.dog.b": "狗",
+  "HH.dog.s": "汪！",
+  "HH.dog.q": "看到自己的尾巴也叫。",
+  "HH.mj.n": "洗牌四人組",
+  "HH.mj.b": "洗牌",
+  "HH.mj.s": "嘩啦",
+  "HH.mj.q": "說好最後一圈，說了四次。",
+  "HH.mic.n": "開演唱會的阿姨",
+  "HH.mic.b": "歡唱",
+  "HH.mic.s": "喔～",
+  "HH.mic.q": "麥克風是撿到寶，自己買的。",
+  "HH.wok.n": "只會一道菜的爸爸",
+  "HH.wok.b": "炒菜",
+  "HH.wok.s": "鏘！",
+  "HH.wok.q": "火很大，菜還是生的。",
+  "HH.chair.n": "永遠在拖椅子的人",
+  "HH.chair.b": "拖椅子",
+  "HH.chair.s": "嘎～",
+  "HH.chair.q": "沒人看過本人。樓上其實是頂樓。",
+  "HH.bell.n": "住平交道旁邊的人",
+  "HH.bell.b": "平交道",
+  "HH.bell.s": "噹！",
+  "HH.bell.q": "他說他習慣了，他沒有。",
+  "HH.moto.n": "發不動的機車",
+  "HH.moto.b": "發動",
+  "HH.moto.s": "噗噗",
+  "HH.moto.q": "踩了二十年，還差一腳。",
+  "HH.shut.n": "拉鐵門的老闆",
+  "HH.shut.b": "鐵捲門",
+  "HH.shut.s": "喀啦",
+  "HH.shut.q": "每天只開一半，沒說為什麼。",
+  "HH.net.n": "修紗窗的車",
+  "HH.net.b": "修紗窗",
+  "HH.net.s": "換玻璃",
+  "HH.net.q": "修理紗窗、紗門、換玻璃。",
+  "HH.drip.n": "接漏水的阿公",
+  "HH.drip.b": "漏水",
+  "HH.drip.s": "滴！",
+  "HH.drip.q": "水桶有七個，都有名字。",
+  "HH.ac.n": "拍冷氣的大叔",
+  "HH.ac.b": "拍冷氣",
+  "HH.ac.s": "砰！",
+  "HH.ac.q": "拍了會好，所以不用修。",
+  "HH.quilt.n": "打棉被的媽媽",
+  "HH.quilt.b": "打棉被",
+  "HH.quilt.s": "啪！",
+  "HH.quilt.q": "棉被沒有做錯事。",
+  "HH.gas.n": "送瓦斯的大哥",
+  "HH.gas.b": "瓦斯",
+  "HH.gas.s": "鏗！",
+  "HH.gas.q": "五樓，沒電梯，一次兩桶。",
+  "HH.piano.n": "練鋼琴的小孩",
+  "HH.piano.b": "鋼琴",
+  "HH.piano.s": "登！",
+  "HH.piano.q": "同一個音，錯到第三年。",
+  "HH.cat.n": "半夜不睡的貓",
+  "HH.cat.b": "貓",
+  "HH.cat.s": "喵～",
+  "HH.cat.q": "牠沒事，牠只是想講。",
+  "HH.drill.n": "永遠在裝潢的人",
+  "HH.drill.b": "電鑽",
+  "HH.drill.s": "滋滋滋",
+  "HH.drill.q": "搬來六年，還沒裝好。",
+  "HH.sneeze.n": "打噴嚏的阿公",
+  "HH.sneeze.b": "噴嚏",
+  "HH.sneeze.s": "哈啾！",
+  "HH.sneeze.q": "一個噴嚏，三樓感應燈會亮。",
+  "TRACKS.n": "給愛麗絲",
+  "TRACKS.sub": "一聽到就想下樓倒垃圾",
+  "TRACKS.by": "貝多芬 1810",
+  "TRACKS.tip": "符號碰到雨遮，按那一戶的電鈴",
+  "TRACKS.n.2": "夜市那卡西",
+  "TRACKS.sub.2": "樓下辦桌，樓上也沒閒著",
+  "TRACKS.by.2": "自編",
+  "TRACKS.tip.2": "長的要按住，兩個一起就一起按",
+  "TRACKS.n.3": "平交道進行曲",
+  "TRACKS.sub.3": "火車會擋住你，不會等你",
+  "TRACKS.tip.3": "火車會擋住，用聽的",
+  "TRACKS.n.4": "午後收衫歌",
+  "TRACKS.sub.4": "下雨了！誰家的棉被！",
+  "TRACKS.tip.4": "看到棉被就連打",
+  "TRACKS.n.5": "練到第一百遍",
+  "TRACKS.sub.5": "那個音，今天會對嗎？",
+  "TRACKS.tip.5": "嬰兒睡著了，千萬不要按",
+  "TRACKS.n.6": "里長廣播",
+  "TRACKS.sub.6": "全部的人一起吵，吵到停電為止",
+  "TRACKS.by.3": "無盡連唱",
+  "TRACKS.tip.6": "里長說什麼就會發生什麼",
+  "DIFF.n": "小聲點",
+  "DIFF.d": "手指比較閒",
+  "DIFF.n.2": "正常吵",
+  "DIFF.d.2": "平常就這樣",
+  "DIFF.n.3": "吵到報警",
+  "DIFF.d.3": "音符全上",
+  "SAY.crowd.elise": [
+    "車來了嗎？",
+    "我聽到了！",
+    "快點快點！",
+    "廚餘誰的？",
+    "等我穿拖鞋！",
+    "今天收紙類嗎？",
+    "垃圾袋破了啦",
+    "回收要分開喔",
+    "車呢？"
+  ],
+  "SAY.crowd.nakasi": [
+    "再來一首！",
+    "這桌我請！",
+    "我雞排掉了",
+    "老闆，加麵！",
+    "比現場還吵",
+    "新郎是哪位？",
+    "跳啦跳啦"
+  ],
+  "SAY.crowd.crossing": [
+    "柵欄怎麼不升",
+    "我上班遲到了",
+    "這班火車好長",
+    "推過去啦",
+    "噹到我會唱了",
+    "我便當涼了"
+  ],
+  "SAY.crowd.rain": [
+    "誰的內褲飛走了",
+    "傘開花了",
+    "棉被又濕了",
+    "早知道不洗車",
+    "襪子剩一隻",
+    "收衣服啦！"
+  ],
+  "SAY.crowd.piano": [
+    "我明天要上班",
+    "我會背了",
+    "耳塞借我",
+    "拜託彈對一次",
+    "羊數到九千了",
+    "他還小，忍一下"
+  ],
+  "SAY.crowd.hell": [
+    "里長沒關麥克風",
+    "有交里民費嗎",
+    "這是在演習嗎",
+    "我只是路過",
+    "請問投票在這嗎"
+  ],
+  "SAY.bad.elise": [
+    "車走了啦！",
+    "白下樓了",
+    "又追不到了"
+  ],
+  "SAY.bad.nakasi": [
+    "換人唱好不好",
+    "走音了啦",
+    "麥克風關掉！"
+  ],
+  "SAY.bad.crossing": [
+    "是熄火了嗎",
+    "火車在笑你"
+  ],
+  "SAY.bad.rain": [
+    "又濕了啦！",
+    "白收了"
+  ],
+  "SAY.bad.piano": [
+    "又來了……",
+    "重彈，從頭"
+  ],
+  "SAY.bad.hell": [
+    "里長生氣了",
+    "亂成一團"
+  ],
+  "SAY.shut": [
+    "三更半夜！",
+    "我小孩在睡！",
+    "有完沒完！",
+    "幾點了啦！",
+    "關窗！",
+    "我要貼公告！",
+    "你練幾年了？",
+    "樓上的！",
+    "嘖。"
+  ],
+  "SAY.join": [
+    "這首我會！",
+    "等我拿鍋子",
+    "算我一個",
+    "反正睡不著",
+    "我也要吵",
+    "好啦我加入",
+    "借過，我會打拍子"
+  ],
+  "SAY.mgr": [
+    "我要拉總開關了",
+    "最後一次警告",
+    "我手已經在上面了"
+  ],
+  "SAY.baby": [
+    "哇啊啊啊啊！",
+    "剛剛才哄睡的！"
+  ],
+  "SAY.wrong": [
+    "又是那個音！",
+    "錯了啦！",
+    "每次都這裡！"
+  ],
+  "SAY.full": [
+    "整棟樓都起來了！",
+    "地基在跳！"
+  ],
+  "SAY.end.elise": [
+    "垃圾車沒來",
+    "剛剛是你們在吵"
+  ],
+  "SAY.end.nakasi": [
+    "安可！",
+    "……安可要另外算錢"
+  ],
+  "SAY.end.crossing": [
+    "柵欄升起來了",
+    "大家都忘記要去哪裡"
+  ],
+  "SAY.end.rain": [
+    "雨停了",
+    "衣服剛好全部濕透"
+  ],
+  "SAY.end.piano": [
+    "他彈對了！",
+    "整棟樓哭成一團"
+  ],
+  "SAY.cast.swap": "兩戶請交換位置",
+  "SAY.cast.shake": "防震演習，自己抓穩",
+  "SAY.cast.fast": "請加快腳步",
+  "SAY.cast.slow": "請放慢腳步",
+  "SAY.cast.dark": "節約用電，關燈一下",
+  "SAY.cast.train": "火車改走這條巷子",
+  "SAY.cast.sheet": "樓上的床單請收好",
+  "DOC.win": [
+    "音準有待加強，團結值得肯定。",
+    "本會不反對，但請不要每天。",
+    "隔壁社區來電詢問報名方式。",
+    "已有三戶要求加開早場。",
+    "建議下次先通知，我會請假。"
+  ],
+  "DOC.good": [
+    "老實說，我在警衛室跟著唱。",
+    "管理費照收，但這場免費。",
+    "請問可以錄起來當門鈴嗎？"
+  ],
+  "DOC.fail": [
+    "總開關是我拉的，不用查了。",
+    "電梯裡還有人，請大家安靜。",
+    "再有下次，改廣播健康操。",
+    "已將各位的電鈴改成震動。"
+  ],
+  "DOC.hell": [
+    "里長，麥克風可以還我了嗎？",
+    "本會管不動，本會先搬走。"
+  ],
+  "DOC.slip.elise": [
+    "我拿著垃圾站了二十分鐘。",
+    "車沒來，但我有跳到舞。",
+    "廚餘在我手上，誰負責？"
+  ],
+  "DOC.slip.nakasi": [
+    "我以為樓下真的有辦桌。",
+    "紅包我包了，人呢？",
+    "椅子到底要拖去哪裡？"
+  ],
+  "DOC.slip.crossing": [
+    "我家沒有平交道。",
+    "修紗窗的，你上次沒來。",
+    "那台機車我買，你別再踩。"
+  ],
+  "DOC.slip.rain": [
+    "我的棉被做錯了什麼？",
+    "撿到內褲一件，藍色。",
+    "漏水的是我家，不是樂器。"
+  ],
+  "DOC.slip.piano": [
+    "拜託，換一首練。",
+    "貓不是我們家的。",
+    "裝潢六年了，好歹讓我看看。"
+  ],
+  "DOC.slip.hell": [
+    "我戴了耳塞，還是聽到里長。",
+    "請問現在是第幾里？",
+    "我搬來才第一天。"
+  ],
+  "TITLES.n": "嬰兒的鬧鐘",
+  "TITLES.n.2": "電鈴推銷員",
+  "TITLES.n.3": "里長候補第一位",
+  "TITLES.n.4": "廣播聽到會背",
+  "TITLES.n.5": "無辜的里民",
+  "TITLES.n.6": "還沒開麥就下台",
+  "TITLES.n.7": "開窗就被罵",
+  "TITLES.n.8": "差一句就擾民成功",
+  "TITLES.n.9": "跳電元凶",
+  "TITLES.n.10": "被公告點名的人",
+  "TITLES.n.11": "整條巷子的指揮",
+  "TITLES.n.12": "零投訴演奏家",
+  "TITLES.n.13": "阿嬤認證絕對音感",
+  "TITLES.n.14": "低空飛過管委會",
+  "TITLES.n.15": "慢半拍的樓上",
+  "TITLES.n.16": "急著倒垃圾的人",
+  "TITLES.n.17": "椅子拖到一半",
+  "TITLES.n.18": "整棟樓的鬧鐘",
+  "TITLES.n.19": "差不多就好派",
+  "TITLES.n.20": "斷斷續續的鄰居",
+  "TITLES.n.21": "有認證的噪音",
+  "PR": "中",
+  "PR.2": "瓦",
+  "DR": "叭噗",
+  "DR.2": "？",
+  "room": "福",
+  "J": "準！",
+  "J.2": "還行",
+  "J.3": "吵死了",
+  "hit": "整棟大合奏！",
+  "hit.2": "分數加成，地基自己負責",
+  "event": "垃圾車來了！",
+  "event.2": "（那是阿伯的叭噗）",
+  "event.3": "上菜！",
+  "event.4": "佛跳牆，請小心燙",
+  "event.5": "熄燈時間",
+  "event.6": "管委會說十點要關燈",
+  "step": "換班！",
+  "step.2": "下一首：{name}",
+  "DO": [
+    "Do",
+    "Re",
+    "Mi",
+    "Fa",
+    "Sol",
+    "La",
+    "Si",
+    "Do"
+  ],
+  "quiltNote": "連打！",
+  "quiltNote.2": "準備連打",
+  "notesDraw": "噓",
+  "notesDraw.2": "錯",
+  "ocDraw": "誰家的床單！",
+  "bellPad": "對講機",
+  "bellPad.2": "請勿一次按四戶",
+  "bellPad.3": "收信請自取",
+  "bellPad.4": "（管委會）",
+  "hud": "管理員耐性",
+  "hud.2": "分貝",
+  "hud.3": "{value} 秒",
+  "comboDraw": "整棟大合奏",
+  "comboDraw.2": "{value} 戶在吵",
+  "castDraw": "里長廣播",
+  "playDraw": "關燈中，用聽的",
+  "playDraw.2": "哇啊！",
+  "playDraw.3": "還沒！",
+  "playDraw.4": "放太早",
+  "playDraw.5": "跳電了",
+  "playDraw.6": "我拉的。",
+  "tutor": "按「{b}」！",
+  "tutor.2": "掉到圈圈裡，就按那一戶的電鈴",
+  "titleScene": [
+    "才七點啊！",
+    "誰在拖椅子！",
+    "我住頂樓欸？",
+    "我只是想睡！"
+  ],
+  "title.2": "整條巷子",
+  "title.3": "都在吵",
+  "title.4": "？？？",
+  "title.5": "先把「{name}」吵完",
+  "title.6": "最久吵了 {value} 秒",
+  "title.7": "最吵 {b} 分貝",
+  "title.8": "還沒有人投訴",
+  "title.prev": "◀",
+  "title.next": "▶",
+  "title.9": "里長只有一種音量",
+  "title.10": "開麥克風",
+  "title.11": "開始吵",
+  "title.home": "回電動間",
+  "title.free": "自由吵",
+  "title.album": "住戶名冊",
+  "title.12": "聲音開",
+  "title.13": "聲音關",
+  "album": "得過的稱號",
+  "album.2": "住戶名冊",
+  "album.3": "？？？",
+  "album.4": "？",
+  "album.5": "還沒見過這一戶",
+  "album.6": "去巷子裡跟他們一起吵",
+  "album.7": "一起吵過 {value} 次，吵出名了",
+  "album.8": "一起吵過 {value} 次",
+  "album.9": "看住戶",
+  "album.10": "稱號 {length}/{length2}",
+  "album.title": "回標題",
+  "freeDraw": "自由吵",
+  "freeDraw.2": "隨便按，沒有人打分數",
+  "freeDraw.3": "錄音中，再按就停",
+  "freeDraw.4": "再疊一層",
+  "freeDraw.5": "錄八拍",
+  "freeDraw.fclr": "全部安靜",
+  "freeDraw.fpg": "換一批人",
+  "freeDraw.title": "回標題",
+  "result": "公　　告",
+  "result.2": "巷管字第 {no} 號",
+  "result.3": "本巷連續 {value} 秒，全體一起吵鬧。",
+  "result.4": "晚間七點，本巷以剁肉等方式演奏《{name}》。",
+  "result.5": "《{name}》演到一半，全巷跳電。",
+  "result.6": "近日有住戶反映：",
+  "result.7": "晚間七點，本巷以{value}等方式演奏《{name}》。",
+  "result.8": "現場音量",
+  "result.9": "{value} 分貝（新紀錄）",
+  "result.10": "{value} 分貝",
+  "result.11": "加入演奏",
+  "result.12": "{join} 戶（整棟）",
+  "result.13": "{join} 戶",
+  "result.14": "準／還行／吵死了",
+  "result.15": "撐了多久",
+  "result.16": "最長沒被罵",
+  "result.17": "{value} 秒（新紀錄）",
+  "result.18": "{value} 秒",
+  "result.19": "{maxc} 下",
+  "result.20": "稱號",
+  "result.21": "管理員：",
+  "result.22": "新稱號！",
+  "result.23": "已經",
+  "result.24": "總開",
+  "result.25": "很吵",
+  "result.26": "關閉",
+  "result.27": "對好了，再試一次",
+  "result.28": "你平均慢了 {value} 毫秒，幫我對拍",
+  "result.29": "你平均快了 {value} 毫秒，幫我對拍",
+  "result.30": "新曲目：{open}",
+  "result.again": "再吵一次",
+  "result.nextL": "下一首",
+  "result.31": "再吵一次",
+  "result.32": "復電，再來",
+  "result.title": "回標題",
+  "result.album": "住戶名冊",
+  "slip": "三樓",
+  "slip.2": "五樓",
+  "FLY": "此貓沒有走失",
+  "FLY.2": "牠只是很吵",
+  "FLY.3": "徵椅子腳套",
+  "FLY.4": "急！樓下全體",
+  "FLY.5": "修紗窗",
+  "FLY.6": "本人明天才來",
+  "FLY.7": "裝潢公告",
+  "FLY.8": "再六年就好",
+  "FLY.9": "鋼琴便宜賣",
+  "FLY.10": "（媽媽貼的）",
+  "FLY.11": "車位出租",
+  "FLY.12": "鐵門開一半",
+  "pauseDraw": "全巷安靜",
+  "pauseDraw.2": "……五秒後有人會咳嗽",
+  "pauseDraw.3": "對拍：覺得慢半拍再調",
+  "pauseDraw.om": "－",
+  "pauseDraw.op": "＋",
+  "pauseDraw.4": "毫秒",
+  "calendar": "22",
+  "play.keys": [
+    "D",
+    "F",
+    "J",
+    "K"
+  ],
+  "result.hits": "{perfect}／{good}／{miss}",
+  "listSeparator": "、"
+});
+MGI18N.boardLabels = 'piano';
+}
+</script>
+<script>MGI18N.apply()</script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<script src="game.js?v=10" onerror="showLoadError()"></script>
 </body>
 </html>

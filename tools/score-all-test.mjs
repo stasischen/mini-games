@@ -6,10 +6,25 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { all } from './score-config.mjs';
+import { active, batchA, batchB } from './score-config.mjs';
 
-const suites=['core','batch-a','batch-b','batch-c','batch-d','new','offline'];
-const selected=process.argv.length>2 ? process.argv.slice(2) : suites;
+const suites=['core','batch-a','batch-b','batch-c','batch-d','new','rush','offline'];
+const batch=process.argv.length===3 && process.argv[2]==='one-board-a' ? {
+  'batch-b':['rhythm-memory','pet-care','piano'],
+  'batch-c':['racing','neon-racer'],
+  'batch-d':['sea-survivor','tower-defense'],
+  offline:Object.keys(batchA)
+} : process.argv.length===3 && process.argv[2]==='one-board-b' ? {
+  core:[],
+  'batch-a':['typhoon-delivery','pigeon-street'],
+  'batch-b':['ice-cream-stacker','mario-like'],
+  'batch-c':['garden','clown-catch','memory-flip'],
+  'batch-d':['breakout','bubble-pop'],
+  new:['xiaxia-live'],
+  offline:Object.keys(batchB)
+} : null;
+const all=batch ? Object.fromEntries(batch.offline.map(slug=>[slug,active[slug]])) : active;
+const selected=batch ? Object.keys(batch) : process.argv.length>2 ? process.argv.slice(2) : suites;
 assert.ok(selected.every(name=>suites.includes(name)),suites.join(', '));
 console.log('Games',Object.keys(all).length,'boards',Object.values(all).flatMap(Object.keys).length);
 const tmp=mkdtempSync(join(tmpdir(),'score-reports-'));
@@ -26,7 +41,7 @@ for (const suite of selected) {
   }
   console.log('Running',suite);
   const report=join(tmp,suite+'.json');
-  const result=spawnSync(process.execPath,['tools/score-'+suite+'-test.mjs'],{stdio:'inherit',env:{...process.env,SCORE_REPORT:report}});
+  const result=spawnSync(process.execPath,['tools/score-'+suite+'-test.mjs',...(batch?.[suite]||[])],{stdio:'inherit',env:{...process.env,SCORE_REPORT:report}});
   if(result.error) throw result.error;
   if(result.status!==0) process.exitCode=1;
   const data=JSON.parse(readFileSync(report));
@@ -38,7 +53,7 @@ for (const suite of selected) {
 
 console.log('Total official',requests,'unintercepted',missed,'validated',checked,'local boards',boards.size);
 assert.equal(missed,0);
-if(suites.every(name=>selected.includes(name))) {
+if(batch || suites.every(name=>selected.includes(name))) {
   const expected=Object.entries(all).flatMap(([slug,b])=>Object.keys(b).map(id=>slug+'/'+id));
   assert.deepEqual([...boards].sort(),expected.sort());
 }

@@ -1,5 +1,6 @@
 // 主播呷呷：一隻穿山甲。鱗片、花布肚兜、藍白拖，害羞會捲成一顆球。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), T = THREE, { mix, clamp, ss, rr } = G;
   const HR = [1.16, 1.02, 1.0], BR = [0.96, 1.16, 0.84];
   const lerpC = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), clamp(t)).getHexString();

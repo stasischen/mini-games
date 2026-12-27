@@ -1,6 +1,7 @@
 // 規則。只算數字，不碰畫面和聲音，可以單獨用 node 跑。
 // 三個動作從頭用到尾：按住拉、放手放線、往上甩。第三關多一個畫圈。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), C = G.CFG, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), to = (v, t, k) => v + (t - v) * k;
   G.Sim = class {
     constructor(level = 'normal', stage = 1, rnd = Math.random, extra = 0) {

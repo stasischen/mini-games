@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>超商大夜班</title>
+<title data-i18n="title">超商大夜班</title>
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/site-icon-192.png">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -18,16 +18,745 @@ body{display:flex;justify-content:center;align-items:center;touch-action:none;-w
 canvas{display:block;touch-action:none;outline:none}
 #portal{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:7px 14px;border:3px solid #10222b;border-radius:20px;background:#fff;box-shadow:0 5px 0 #10222b;color:#10222b;font:900 16px/1.4 NightShift,sans-serif;text-decoration:none;touch-action:manipulation}
 #portal[hidden],#turn[hidden]{display:none}
-#turn{display:none;position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));top:50%;white-space:nowrap;padding:10px 12px;transform:translateY(-50%);border:3px solid #10222b;border-radius:16px;background:#ffd35a;color:#10222b;font:900 16px/1.45 NightShift,sans-serif;text-align:center}
+#turn{display:none;position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));top:50%;white-space:pre;padding:10px 12px;transform:translateY(-50%);border:3px solid #10222b;border-radius:16px;background:#ffd35a;color:#10222b;font:900 16px/1.45 NightShift,sans-serif;text-align:center}
 @media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{display:block}}
 @media (orientation:landscape){[data-game="night-shift"]{max-width:min(48vw,max(280px,50vw - 31vh - 12px))}}
 </style>
 <script defer src="../../score-client.js"></script>
 </head>
 <body>
-<a id="portal" href="../../">回電動間</a>
-<div id="turn">手機拿直的<br>畫面比較大</div>
-<canvas id="game" role="img" aria-label="超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力，Esc 暫停。"></canvas>
+<a id="portal" href="../../" data-i18n="portal"></a>
+<div id="turn" data-i18n="turn"></div>
+<canvas id="game" role="img" data-i18n="canvasLabel" data-i18n-attr="aria-label" aria-label="超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力，Esc 暫停。"></canvas>
+<script src="../../i18n.js?v=1"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="../../lang/score/zh-Hant.js?v=1"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=1"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('night-shift')) {
+MGI18N.add('night-shift', 'zh-Hant', {
+  "guests.micro.name.1": "微波哥",
+  "guests.micro.say.1": "這個便當幫我微波，但是不要熱的。",
+  "guests.micro.r.1": "好的，幫您微波零秒。",
+  "guests.micro.r.2": "嗯，溫度剛好。",
+  "guests.micro.r.3": "那你要的是冰箱。",
+  "guests.micro.r.4": "對，冰箱也幫我微波。",
+  "guests.micro.r.5": "我把微波爐冰起來給你。",
+  "guests.micro.r.6": "……可以刷條碼嗎？",
+  "guests.coin.name.1": "一元阿伯",
+  "guests.coin.say.1": "總共八十八？我付八十八個一元，你慢慢數。",
+  "guests.coin.r.1": "一、二、三、四……",
+  "guests.coin.r.2": "啊，我好像帶到遊戲代幣。",
+  "guests.coin.r.3": "我用秤的比較快。",
+  "guests.coin.r.4": "那要扣掉桶子的重量喔！",
+  "guests.coin.r.5": "好，我找你八十八個一元。",
+  "guests.coin.r.6": "（蹲下來重新數）",
+  "guests.toilet.name.1": "廁所評論家",
+  "guests.toilet.say.1": "我不買東西，但你們廁所我只給三星。",
+  "guests.toilet.r.1": "謝謝指教，馬上改進。",
+  "guests.toilet.r.2": "衛生紙也太薄，兩星。",
+  "guests.toilet.r.3": "隔壁公園的比較適合你。",
+  "guests.toilet.r.4": "公園沒有冷氣耶。",
+  "guests.toilet.r.5": "廁所今天也想休息。",
+  "guests.toilet.r.6": "那我在門口等它睡醒。",
+  "guests.parcel.name.1": "取貨小姐",
+  "guests.parcel.say.1": "我要取貨。名字忘了，手機忘了，買什麼也忘了。",
+  "guests.parcel.r.1": "沒關係，我一箱一箱拆給您看。",
+  "guests.parcel.r.2": "啊，我是寄到隔壁那間。",
+  "guests.parcel.r.3": "那妳記得自己住哪嗎？",
+  "guests.parcel.r.4": "……我住哪？",
+  "guests.parcel.r.5": "恭喜，這四十箱都是妳的。",
+  "guests.parcel.r.6": "真的假的！我開車來！",
+  "guests.phone.name.1": "講電話的",
+  "guests.phone.say.1": "對……對……不是，我在跟他講。對，就是你，快點。",
+  "guests.phone.r.1": "請問是在跟我說嗎？",
+  "guests.phone.r.2": "不是你！……欸你怎麼不理我？",
+  "guests.phone.r.3": "（拿香蕉）喂？這裡有個沒禮貌的。",
+  "guests.phone.r.4": "他也在跟你講電話喔？",
+  "guests.phone.r.5": "電話給我，我跟你媽講。",
+  "guests.phone.r.6": "媽，店員要跟妳講。",
+  "guests.drunk.name.1": "應酬大哥",
+  "guests.drunk.say.1": "老闆！三杯雞一份，再炒個高麗菜！",
+  "guests.drunk.r.1": "不好意思，我們只有三明治。",
+  "guests.drunk.r.2": "那三明治炒大火一點。",
+  "guests.drunk.r.3": "熱炒店在對面，你走錯了。",
+  "guests.drunk.r.4": "那對面那個是誰？",
+  "guests.drunk.r.5": "三杯來了：熱水、溫水、冰水。",
+  "guests.drunk.r.6": "好！兄弟乾杯！",
+  "guests.receipt.name.1": "發票阿姨",
+  "guests.receipt.say.1": "我發票有中獎，可是跟褲子一起洗掉了。",
+  "guests.receipt.r.1": "我幫您慢慢拼。",
+  "guests.receipt.r.2": "拼出來怎麼是火鍋店集點卡？",
+  "guests.receipt.r.3": "那獎金也洗掉了。",
+  "guests.receipt.r.4": "我這樣算洗錢嗎？",
+  "guests.receipt.r.5": "恭喜，您中了衛生紙。",
+  "guests.receipt.r.6": "幾抽的？",
+  "guests.egg.name.1": "茶葉蛋評審",
+  "guests.egg.say.1": "這鍋茶葉蛋，每一顆都裂得沒有靈魂。",
+  "guests.egg.r.1": "我再幫您挑一顆。",
+  "guests.egg.r.2": "這顆靈魂太多，我會怕。",
+  "guests.egg.r.3": "你敲破的都算你的。",
+  "guests.egg.r.4": "那我沒敲破的算誰的？",
+  "guests.egg.r.5": "它剛剛說也不喜歡你。",
+  "guests.egg.r.6": "（對著蛋）我們談談。",
+  "guests.live.name.1": "直播主",
+  "guests.live.say.1": "家人們看！店員你表情再累一點，好不好？",
+  "guests.live.r.1": "我本來就這麼累。",
+  "guests.live.r.2": "哇好真實，再來一次！",
+  "guests.live.r.3": "肖像權一張五百。",
+  "guests.live.r.4": "那拍半邊臉，兩百五。",
+  "guests.live.r.5": "換我拍妳。一、二、結帳。",
+  "guests.live.r.6": "等等！我閉眼睛！",
+  "guests.points.name.1": "集點魔人",
+  "guests.points.say.1": "我差一點就集滿。你不給，我就站在這。",
+  "guests.points.r.1": "好，我自己掏錢買給您。",
+  "guests.points.r.2": "那順便再差九點。",
+  "guests.points.r.3": "你人生也是差一點。",
+  "guests.points.r.4": "對，就差你這一點。",
+  "guests.points.r.5": "（貼他額頭）滿了，你是贈品。",
+  "guests.points.r.6": "那我值幾點？",
+  "guests.cool.name.1": "吹冷氣的",
+  "guests.cool.say.1": "我沒有要買，我來把汗吹乾再出去流。",
+  "guests.cool.r.1": "請慢慢吹。",
+  "guests.cool.r.2": "風可以往左一點嗎？",
+  "guests.cool.r.3": "冷氣一分鐘十塊。",
+  "guests.cool.r.4": "那我只吹，不吸。",
+  "guests.cool.r.5": "好，我改開暖氣。",
+  "guests.cool.r.6": "喔，冬天了。",
+  "guests.coffee.name.1": "咖啡碩士",
+  "guests.coffee.say.1": "大杯熱美式，去冰、去熱、去咖啡。",
+  "guests.coffee.r.1": "好的，這杯是空氣。",
+  "guests.coffee.r.2": "會不會裝太滿？",
+  "guests.coffee.r.3": "你直接回家最快。",
+  "guests.coffee.r.4": "回家可以加奶嗎？",
+  "guests.coffee.r.5": "來，這是您的杯蓋。",
+  "guests.coffee.r.6": "我有說要去蓋！",
+  "guests.way.name.1": "問路大哥",
+  "guests.way.say.1": "請問一下，離這裡最近的超商在哪？",
+  "guests.way.r.1": "就是……這裡。",
+  "guests.way.r.2": "太遠了，有沒有近一點的？",
+  "guests.way.r.3": "出門直走，不要回頭。",
+  "guests.way.r.4": "好，到了我走回來跟你說。",
+  "guests.way.r.5": "你就是超商。",
+  "guests.way.r.6": "那我現在打烊。",
+  "guests.taste.name.1": "試吃姊",
+  "guests.taste.say.1": "關東煮可以試吃嗎？我每一種都不確定。",
+  "guests.taste.r.1": "湯可以喝一小口。",
+  "guests.taste.r.2": "（喝光整鍋）嗯，淡了點。",
+  "guests.taste.r.3": "試吃一支二十。",
+  "guests.taste.r.4": "那我先試吃「試吃」就好。",
+  "guests.taste.r.5": "我也不確定，我們一起餓。",
+  "guests.taste.r.6": "（一起沉默三分鐘）",
+  "guests.print.name.1": "影印教授",
+  "guests.print.say.1": "我要影印一張，放大到可以貼滿整面牆。",
+  "guests.print.r.1": "好的，請問您家的牆多大？",
+  "guests.print.r.2": "我家沒有牆，所以才要印。",
+  "guests.print.r.3": "您直接搬影印機比較快。",
+  "guests.print.r.4": "那插座可以一起放大嗎？",
+  "guests.print.r.5": "（印自己的臉）這張送您。",
+  "guests.print.r.6": "眼袋可以調淡一點嗎？",
+  "guests.pay.name.1": "繳費大姊",
+  "guests.pay.say.1": "我要繳電費，帳單忘了帶，你幫我猜多少。",
+  "guests.pay.r.1": "請問您大概用了多少電？",
+  "guests.pay.r.2": "我都摸黑，應該很少。",
+  "guests.pay.r.3": "猜錯的話，你要補差額嗎？",
+  "guests.pay.r.4": "那你猜便宜一點。",
+  "guests.pay.r.5": "九十九萬，刷卡嗎？",
+  "guests.pay.r.6": "這麼準！你是電表喔？",
+  "guests.coach.name.1": "健身教練",
+  "guests.coach.say.1": "茶葉蛋十顆，蛋白給我，蛋黃你留著。",
+  "guests.coach.r.1": "好的，我一顆一顆幫您剝。",
+  "guests.coach.r.2": "蛋殼也給我，那是鈣。",
+  "guests.coach.r.3": "你吃盤子好了，更低脂。",
+  "guests.coach.r.4": "一個盤子幾克蛋白質？",
+  "guests.coach.r.5": "蛋黃說它也想練。",
+  "guests.coach.r.6": "好！叫它先暖身！",
+  "guests.fate.name.1": "算命老師",
+  "guests.fate.say.1": "我算到了，你今晚會遇到一個不付錢的人。",
+  "guests.fate.r.1": "請問是哪一位呢？",
+  "guests.fate.r.2": "天機不可洩漏。對了，我沒帶錢。",
+  "guests.fate.r.3": "那你有算到要排隊嗎？",
+  "guests.fate.r.4": "有，但是我不信這個。",
+  "guests.fate.r.5": "我也算到了，你會飛出去。",
+  "guests.fate.r.6": "幾點？我先準備一下。",
+  "guests.pjs.name.1": "睡衣鄰居",
+  "guests.pjs.say.1": "我菜炒到一半，醬油先借我，炒完還你。",
+  "guests.pjs.r.1": "好，那您記得拿回來喔。",
+  "guests.pjs.r.2": "會啦，上次那瓶我也是這樣說。",
+  "guests.pjs.r.3": "您鍋子是在這裡買的嗎？",
+  "guests.pjs.r.4": "沒有，鍋子也是借的。",
+  "guests.pjs.r.5": "我這裡有湯，您把菜拿來煮。",
+  "guests.pjs.r.6": "好，那你瓦斯開大一點！",
+  "guests.refund.name.1": "退貨達人",
+  "guests.refund.say.1": "這個便當我要退，雖然我已經吃完了。",
+  "guests.refund.r.1": "請問是哪裡不滿意呢？",
+  "guests.refund.r.2": "吃完就沒了，很不滿意。",
+  "guests.refund.r.3": "那請你把便當還給我。",
+  "guests.refund.r.4": "你確定你要？",
+  "guests.refund.r.5": "可以，我退你一個空盒。",
+  "guests.refund.r.6": "等一下，我這樣有賺嗎？",
+  "guests.fish.name.1": "寄魚阿公",
+  "guests.fish.say.1": "我要寄這條魚。牠還醒著，不要嚇到牠。",
+  "guests.fish.r.1": "好的，我會小聲貼單。",
+  "guests.fish.r.2": "牠說想坐靠窗的位子。",
+  "guests.fish.r.3": "你放牠自己游過去比較快。",
+  "guests.fish.r.4": "牠不會看地圖啦。",
+  "guests.fish.r.5": "魚先生，麻煩您在這裡簽名。",
+  "guests.fish.r.6": "牠沒帶印章！",
+  "guests.over.name.1": "加班工程師",
+  "guests.over.say.1": "有沒有喝了明天就不用上班的飲料？",
+  "guests.over.r.1": "有，但是我昨天喝完了。",
+  "guests.over.r.2": "難怪你看起來也沒睡。",
+  "guests.over.r.3": "離職單，影印一張三塊。",
+  "guests.over.r.4": "先幫我印十張。",
+  "guests.over.r.5": "我們一起躲進冰箱吧。",
+  "guests.over.r.6": "好，你先請，我開個會。",
+  "guests.ghost.name.1": "阿飄",
+  "guests.ghost.say.1": "我在門口站了三年，自動門都不理我。",
+  "guests.ghost.r.1": "不好意思，感應器比較怕生。",
+  "guests.ghost.r.2": "沒關係，我也滿怕它的。",
+  "guests.ghost.r.3": "你可以直接穿過來啊。",
+  "guests.ghost.r.4": "對耶！我怎麼沒想到！",
+  "guests.ghost.r.5": "您的腳是不是忘在家裡了？",
+  "guests.ghost.r.6": "難怪我走這麼久！",
+  "guests.alien.name.1": "外星人",
+  "guests.alien.say.1": "地球人，集滿十點可以換這顆地球嗎？",
+  "guests.alien.r.1": "可以，要再加購九十九元。",
+  "guests.alien.r.2": "好貴。那我換月亮。",
+  "guests.alien.r.3": "地球是非賣品。",
+  "guests.alien.r.4": "那這顆茶葉蛋，是幾號星球？",
+  "guests.alien.r.5": "可以，但是要自取。",
+  "guests.alien.r.6": "好，我去開大台一點的車。",
+  "guests.future.name.1": "三十年後的你",
+  "guests.future.say.1": "我是三十年後的你。我還在值大夜班。",
+  "guests.future.r.1": "辛苦了，要不要喝口湯？",
+  "guests.future.r.2": "這鍋湯，是我三十年前煮的。",
+  "guests.future.r.3": "那你怎麼不早點來跟我說？",
+  "guests.future.r.4": "我請不到假。",
+  "guests.future.r.5": "正好，你幫我代班。",
+  "guests.future.r.6": "你三十年前也是這樣騙我的！",
+  "guests.rival.name.1": "隔壁店員",
+  "guests.rival.say.1": "我是隔壁超商的。你們的湯給我一碗，別說出去。",
+  "guests.rival.r.1": "好，我幫您裝兩層袋子。",
+  "guests.rival.r.2": "感恩，我們家的只能看。",
+  "guests.rival.r.3": "你們家的湯怎麼了？",
+  "guests.rival.r.4": "上個月的還在裡面。",
+  "guests.rival.r.5": "來我們店，湯喝到飽。",
+  "guests.rival.r.6": "小聲點，我們店長也在排隊。",
+  "bosses.hq.name.1": "總公司督導",
+  "bosses.hq.sub.1": "突襲檢查",
+  "bosses.hq.hi.1": "我是來抽查服務態度的。",
+  "bosses.hq.call.1": "你們兩個，去給他一星！",
+  "bosses.hq.rush.1": "我要親自示範！",
+  "bosses.hq.mad.1": "督導暴走",
+  "bosses.hq.bye.1": "督導，慢走。",
+  "bosses.hq.med.1": "督導的醫藥費",
+  "bosses.hq.l1.1": "制服沒紮好，扣分！",
+  "bosses.hq.l1.2": "笑容呢？扣分！",
+  "bosses.hq.l1.3": "地上有腳印，扣分！",
+  "bosses.hq.l1.4": "這支勺子有報備嗎？",
+  "bosses.hq.l1.5": "你的眼袋超過公司規定！",
+  "bosses.hq.l1.6": "湯頭，不合格！",
+  "bosses.hq.l2.1": "我要跟你店長的店長反映！",
+  "bosses.hq.l2.2": "SOP 第三百條：不可以打督導！",
+  "bosses.hq.l2.3": "這個月全部扣光！",
+  "bosses.hq.l2.4": "寫檢討！寫三千字！",
+  "bosses.bot.name.1": "自動結帳機",
+  "bosses.bot.sub.1": "來應徵你的工作",
+  "bosses.bot.hi.1": "您好，本店不再需要店員。",
+  "bosses.bot.call.1": "店員協助！店員協助！",
+  "bosses.bot.rush.1": "自動送貨中！",
+  "bosses.bot.mad.1": "結帳機更新完成",
+  "bosses.bot.bye.1": "謝謝惠顧，慢走。",
+  "bosses.bot.med.1": "結帳機修理費",
+  "bosses.bot.l1.1": "請將商品放入袋中。",
+  "bosses.bot.l1.2": "偵測到不明物品。",
+  "bosses.bot.l1.3": "你不是會員。",
+  "bosses.bot.l1.4": "請重新掃描你的人生。",
+  "bosses.bot.l1.5": "找零口故障，請不要敲。",
+  "bosses.bot.l1.6": "請稍候，正在取代你。",
+  "bosses.bot.l2.1": "系統更新完成，變大了！",
+  "bosses.bot.l2.2": "不明物品就是你！",
+  "bosses.bot.l2.3": "裝袋區太重，請把自己拿開！",
+  "bosses.bot.l2.4": "請按「是」，或是「是」！",
+  "t.after.1": "剛剛有個人從我頭上飛過去。",
+  "t.after.2": "門口怎麼躺了一個人？",
+  "t.after.3": "外面那個裝置藝術好逼真。",
+  "t.after.4": "剛剛那位……有結帳嗎？",
+  "t.panic.1": "打人啦！",
+  "t.panic.2": "我要留負評！",
+  "t.panic.3": "我有會員耶！",
+  "t.panic.4": "我只是來影印的！",
+  "t.panic.5": "等我結完帳再打！",
+  "t.panic.6": "叫店長出來！",
+  "t.fly.1": "我要客訴——",
+  "t.fly.2": "我的點數——",
+  "t.fly.3": "一星——",
+  "t.fly.4": "發票還沒拿——",
+  "t.fly.5": "我不要袋子——",
+  "t.fly.6": "會員有打折嗎——",
+  "t.fly.7": "我只是路過——",
+  "t.fly.8": "幫我微波——",
+  "t.flyBy.future.1": "謝謝你——",
+  "t.flyBy.ghost.1": "你摸到我了——",
+  "t.flyBy.alien.1": "帶我回家——",
+  "t.flyBy.rival.1": "不要說出去——",
+  "t.flyBy.coach.1": "再一組——",
+  "t.flyBy.fish.1": "魚先走——",
+  "t.flyBy.fate.1": "我有算到——",
+  "t.flyBy.refund.1": "我要退票——",
+  "t.calm.1": "今天天氣真好。",
+  "t.calm.2": "我們在聊天。",
+  "t.calm.3": "大家感情很好。",
+  "t.calm.4": "店員很親切喔。",
+  "t.calm.5": "我只是躺一下。",
+  "t.rush.1": "叫你們店長！",
+  "t.rush.2": "我認識你們總公司！",
+  "t.rush.3": "我要錄影！",
+  "t.rush.4": "這什麼態度！",
+  "t.rush.5": "退錢！",
+  "t.rush.6": "我朋友很多！",
+  "t.bang.1": "鏘！",
+  "t.bang.2": "咚！",
+  "t.bang.3": "啪！",
+  "t.bang.4": "哐！",
+  "t.bang.5": "噹！",
+  "t.bang.6": "磅！",
+  "t.combo.1": "湯頭滾了！",
+  "t.combo.2": "火力全開！",
+  "t.combo.3": "全店清倉！",
+  "t.combo.4": "今晚不打烊！",
+  "waves.t.1": "奧客回來了",
+  "waves.s.1": "還帶了朋友",
+  "waves.t.2": "團購群組趕到",
+  "waves.s.2": "會丟茶葉蛋，小心",
+  "waves.t.3": "全區奧客集合",
+  "waves.s.3": "勺子吸飽湯，變大了",
+  "events.dark.t.1": "停電了",
+  "events.dark.s.1": "摸黑打，找眼睛",
+  "events.dark.w.1": "停電",
+  "events.look.t.1": "稽查員來了",
+  "events.look.s.1": "他看過來，就裝沒事",
+  "events.look.w.1": "稽查",
+  "events.truck.t.1": "貨車到了",
+  "events.truck.s.1": "聽到喇叭，快閃開",
+  "events.truck.w.1": "貨車",
+  "events.wax.t.1": "地板剛打蠟",
+  "events.wax.s.1": "奧客滑得特別遠",
+  "events.wax.w.1": "打蠟",
+  "events.twin.t.1": "買一送一",
+  "events.twin.s.1": "打飛一位，再送一位",
+  "events.twin.w.1": "買一送一",
+  "events.sale.t.1": "福袋日",
+  "events.sale.s.1": "滿地都是武器",
+  "events.sale.w.1": "福袋日",
+  "soups.hot.n.1": "麻辣包",
+  "soups.hot.s.1": "打得更遠、更痛",
+  "soups.coffee.n.1": "黑咖啡",
+  "soups.coffee.s.1": "蓄力快一倍",
+  "soups.radish.n.1": "白蘿蔔",
+  "soups.radish.s.1": "體力變多",
+  "soups.cake.n.1": "年糕",
+  "soups.cake.s.1": "打飛的人彈個不停",
+  "soups.egg.n.1": "滷蛋",
+  "soups.egg.s.1": "每打飛一位，補一口體力",
+  "soups.bone.n.1": "大骨",
+  "soups.bone.s.1": "勺子大一號",
+  "wp.mop.n.1": "拖把",
+  "wp.fish.n.1": "冷凍魚",
+  "wp.gun.n.1": "條碼槍",
+  "wp.umb.n.1": "愛心傘",
+  "wp.ext.n.1": "滅火器",
+  "ranks.1": "在地獄累倒的店員",
+  "ranks.2": "這裡連冷氣都是熱的。",
+  "ranks.3": "在地獄模式累倒",
+  "ranks.4": "閻王都叫學長的店員",
+  "ranks.5": "地獄的班表，現在是他排。",
+  "ranks.6": "打通地獄第三層",
+  "ranks.7": "從地獄下班的店員",
+  "ranks.8": "打卡鐘都燒起來了。",
+  "ranks.9": "打通地獄模式",
+  "ranks.10": "被抬出去的大夜班",
+  "ranks.11": "關東煮還在滾，人先倒了。",
+  "ranks.12": "在奧客手上累倒",
+  "ranks.13": "被督導帶走的店員",
+  "ranks.14": "檢討三千字，明天交。",
+  "ranks.15": "輸給督導",
+  "ranks.16": "被機器取代的店員",
+  "ranks.17": "它不會累，也不會煮湯。",
+  "ranks.18": "輸給自動結帳機",
+  "ranks.19": "忍到爆炸的模範店員",
+  "ranks.20": "全程微笑，直到不笑。",
+  "ranks.21": "整晚只選「忍」",
+  "ranks.22": "連阿飄都打的店員",
+  "ranks.23": "他說謝謝，終於有人碰到他。",
+  "ranks.24": "打飛一位沒有腳的客人",
+  "ranks.25": "守護地球的店員",
+  "ranks.26": "地球不二價。",
+  "ranks.27": "打飛一位很遠來的客人",
+  "ranks.28": "打醒自己的店員",
+  "ranks.29": "三十年後的你說：謝謝。",
+  "ranks.30": "打飛一位很眼熟的客人",
+  "ranks.31": "隔壁最怕的店員",
+  "ranks.32": "湯的事，他不敢說出去。",
+  "ranks.33": "打飛一位同行",
+  "ranks.34": "收集罰單的店員",
+  "ranks.35": "稽查員的筆都沒水了。",
+  "ranks.36": "在稽查員面前一直動手",
+  "ranks.37": "最會裝沒事的店員",
+  "ranks.38": "他一看過來，全店都在微笑。",
+  "ranks.39": "稽查員來也沒被抓",
+  "ranks.40": "貨車最好的朋友",
+  "ranks.41": "有幾位直接被載走。",
+  "ranks.42": "讓貨車幫你撞飛很多人",
+  "ranks.43": "海鮮部的部長",
+  "ranks.44": "那條魚還醒著。",
+  "ranks.45": "用冷凍魚打飛很多人",
+  "ranks.46": "看到人就刷的店員",
+  "ranks.47": "嗶。嗶。嗶。",
+  "ranks.48": "用條碼槍打飛很多人",
+  "ranks.49": "拖地特別用力的店員",
+  "ranks.50": "打完，順便拖乾淨。",
+  "ranks.51": "用拖把打飛很多人",
+  "ranks.52": "沒有愛心的愛心傘",
+  "ranks.53": "借了，記得還。",
+  "ranks.54": "用愛心傘打飛很多人",
+  "ranks.55": "火氣最大的店員",
+  "ranks.56": "沒有火災，只有火氣。",
+  "ranks.57": "用滅火器噴飛很多人",
+  "ranks.58": "見人就打的店員",
+  "ranks.59": "客人還沒開口，勺子先到。",
+  "ranks.60": "接客時一直拿勺子",
+  "ranks.61": "胡說八道的店長候補",
+  "ranks.62": "客人忘了自己要買什麼。",
+  "ranks.63": "一直選「亂」",
+  "ranks.64": "嘴比勺子硬的店員",
+  "ranks.65": "每一句都對，每一句都被投訴。",
+  "ranks.66": "一直選「嗆」",
+  "ranks.67": "忍功還差一點的店員",
+  "ranks.68": "就差那麼一點點。",
+  "ranks.69": "常常選「忍」",
+  "ranks.70": "無傷下班的傳說",
+  "ranks.71": "制服連湯汁都沒沾到。",
+  "ranks.72": "整晚都沒受傷",
+  "ranks.73": "自動門的老朋友",
+  "ranks.74": "叮咚，叮咚，叮咚。",
+  "ranks.75": "把很多人打出大門",
+  "ranks.76": "最會退貨的店員",
+  "ranks.77": "丟過來的，全部退回去。",
+  "ranks.78": "把丟過來的東西打回去",
+  "ranks.79": "本店最大的奧客",
+  "ranks.80": "店是你自己拆的。",
+  "ranks.81": "打破一堆商品",
+  "ranks.82": "關東煮戰神",
+  "ranks.83": "白蘿蔔看了都說讚。",
+  "ranks.84": "打出超長連擊",
+  "ranks.85": "螢幕清潔工",
+  "ranks.86": "奧客都黏在玻璃上。",
+  "ranks.87": "讓很多人黏在螢幕上",
+  "ranks.88": "準時下班的勇者",
+  "ranks.89": "打完卡，順便打完人。",
+  "ranks.90": "平安下班",
+  "news.1": "地獄夜班累倒一人，冷氣還是沒修",
+  "news.2": "店員累倒，奧客自己排隊結帳",
+  "news.3": "督導開心上工，第一晚就想離職",
+  "news.4": "結帳機當店長，第一天就當機",
+  "news.5": "自動門終於開了，門外沒有人",
+  "news.6": "不明飛行物離開，後面追著一個人",
+  "news.7": "老店員現身：我是來叫他下班的",
+  "news.8": "隔壁超商的湯，警方不敢喝",
+  "news.9": "店員微笑收下 {fines} 張罰單",
+  "news.10": "貨車準時送達，奧客準時離開",
+  "news.11": "冷凍魚作證：是他先動手的",
+  "news.12": "停電三分鐘，奧客全部不見",
+  "news.13": "買一送一太划算，兩個一起飛",
+  "news.14": "地獄缺人，想挖角大夜班",
+  "news.15": "結帳機升空，成為會找零的衛星",
+  "news.16": "夜空多一顆星，好像穿西裝",
+  "news.17": "貨架全倒，店員說是風",
+  "news.18": "超商驚傳 {people} 人集體起飛",
+  "htip.1": "地上出現圈圈就閃開",
+  "htip.2": "有人會等你轉完再撲過來",
+  "htip.3": "頭上有籃子的，要蓄力打",
+  "htip.4": "動手更快，人也更多",
+  "htip.5": "不要停下來",
+  "htip.6": "店長也不敢來",
+  "shop.1": "急",
+  "shop.2": "涼",
+  "person.1": "累",
+  "weapon.1": "滅",
+  "truck.1": "好累物流",
+  "paintBG.1": "好累超商",
+  "paintBG.2": "生鮮 · 飲料",
+  "paintBG.3": "微波 · 客訴",
+  "paintBG.4": "歡迎受氣",
+  "reset.1": "泡麵",
+  "reset.2": "零食",
+  "reset.3": "清潔",
+  "reset.4": "飲料",
+  "reset.5": "糖果",
+  "reset.6": "日用",
+  "smash.1": "倒了！",
+  "knock.1": "買一送一！",
+  "hurtE.1": "我算到了！",
+  "hurtE.2": "要蓄力才打得破！",
+  "hurtE.3": "擋住！",
+  "hurtE.4": "籃子破了！",
+  "hurtE.5": "連環撞！",
+  "hurtBoss.1": "愣住！",
+  "hurtBoss.2": "先送走一位！",
+  "swing.1": "打回去！",
+  "swing.2": "罰單一張！",
+  "swing.3": "{item}壞了",
+  "hurtP.1": "蓄力被打斷！",
+  "hurtP.2": "有圈就要閃！",
+  "startWave.1": "還有，{event}",
+  "startWave.2": "地獄第 {level} 層",
+  "startBoss.1": "兩個一起來",
+  "startBoss.2": "督導帶著結帳機",
+  "updEv.1": "叭！",
+  "updEv.2": "沒被發現",
+  "payslip.1": "（地獄加給）",
+  "payslip.2": "夜班薪水{bonus}",
+  "payslip.3": "打破商品 {count} 件",
+  "payslip.4": "客訴 {count} 件",
+  "payslip.5": "稽查罰單 {count} 張",
+  "payslip.6": "兩位魔王的醫藥費",
+  "payslip.7": "忍耐津貼",
+  "reviveNow.1": "再撐一下！",
+  "updP.1": "謝謝光臨！",
+  "updE.1": "我閃",
+  "updE.2": "你轉你的",
+  "updE.3": "等你轉完",
+  "updE.4": "借過！",
+  "updBoss.1": "退後！",
+  "updBoss.2": "長按蓄力，打他最痛",
+  "updFinish.1": "謝謝光臨！",
+  "pauseUI.1": "先停一下",
+  "pauseUI.2": "回去上班",
+  "pauseUI.3": "聲音：開",
+  "pauseUI.4": "聲音：關",
+  "pauseUI.5": "不打了，回標題",
+  "render.1": "不合格",
+  "render.2": "好累物流",
+  "hudTalk.1": "怒氣",
+  "hudTalk.2": "客訴 {count}",
+  "talkUI.1": "忍",
+  "talkUI.2": "嗆",
+  "talkUI.3": "亂",
+  "talkUI.4": "不忍了，拿勺子！",
+  "talkUI.5": "怒氣 ↑↑",
+  "talkUI.6": "怒氣 ↑  客訴 +1",
+  "talkUI.7": "怒氣 ↓  客訴 +2",
+  "fightUI.1": "回櫃檯上班",
+  "fightUI.2": "店裡的人也可以打",
+  "fightUI.3": "體力",
+  "fightUI.4": "還有 {count} 位",
+  "fightUI.5": "他在看，先別打",
+  "fightUI.6": "他要回頭了",
+  "fightUI.7": "貨車來了，閃開",
+  "fightUI.8": "送走了",
+  "fightUI.9": "連擊",
+  "fightUI.10": "點奧客，衝過去打",
+  "fightUI.11": "按住畫面蓄力，放開就轉圈打",
+  "fightUI.12": "踩過去就能撿武器",
+  "fightUI.13": "放開！",
+  "fightUI.14": "按住，把他打飛！",
+  "fightUI.15": "你累倒了",
+  "callUI.1": "店長來電",
+  "callUI.2": "找不到人代班，你再撐一下。湯我有加，先喝兩口。",
+  "callUI.3": "體力全滿",
+  "soupUI.1": "店長來電",
+  "soupUI.2": "湯再加一樣，要什麼？",
+  "soupUI.3": "湯快沒味道了，加什麼？",
+  "album.1": "奧客 {seen}/{total}",
+  "album.2": "稱號 {seen}/{total}",
+  "album.3": "點一位看看他說過什麼",
+  "album.4": "接待過的奧客會出現在這裡",
+  "album.5": "？？？",
+  "album.6": "？？？",
+  "album.7": "隱藏奧客",
+  "album.8": "第二班開始，偶爾才會出現。",
+  "album.9": "還沒輪到他。多值幾班就會遇到。",
+  "snapUI.1": "理智線",
+  "snapUI.2": "斷了。",
+  "snapUI.3": "忍了一整晚，到此為止",
+  "snapUI.4": "客訴的人全都回來了",
+  "snapUI.5": "你以為快下班了嗎？",
+  "storeFront.1": "好累超商",
+  "storeFront.2": "24 小時",
+  "title.1": "超商",
+  "title.2": "大夜班",
+  "title.3": "打卡上班",
+  "title.4": "圖鑑 {seen}/{total}",
+  "title.5": "地獄 {level} 層",
+  "title.6": "地獄第 1 層",
+  "title.7": "通關後開地獄",
+  "starScene.1": "兩位，慢走。",
+  "starScene.2": "06:00 下班",
+  "resultCard.1": "超商大夜班",
+  "resultCard.2": "地獄第 {level} 層",
+  "resultCard.3": "交班紀錄",
+  "resultCard.4": "位飛出去",
+  "resultCard.5": "最高連擊",
+  "resultCard.6": "個黏螢幕",
+  "resultCard.7": "地獄",
+  "resultCard.8": "普通",
+  "resultCard.9": "破紀錄",
+  "resultCard.10": "{mode}最佳{record}",
+  "resultCard.11": "新",
+  "resultCard.12": "倒貼公司",
+  "resultCard.13": "實領",
+  "resultCard.14": "{pay} 元",
+  "resultCard.15": "隔天新聞：{headline}",
+  "resultCard.16": "新稱號 ",
+  "resultCard.17": "稱號 ",
+  "resultCard.18": "{label}{seen}/{total}",
+  "resultCard.19": "再打魔王",
+  "resultCard.20": "再打這波",
+  "resultCard.21": "再值一班",
+  "resultCard.22": "地獄 {level} 層",
+  "resultCard.23": "看圖鑑",
+  "resultCard.24": "複製戰績",
+  "resultCard.25": "地獄大夜班，解鎖了",
+  "copyResult.1": "・地獄第 {level} 層",
+  "copyResult.2": "倒貼公司",
+  "copyResult.3": "實領",
+  "copyResult.4": "【超商大夜班{level}】{rank}\n{count} 位奧客飛出去，最高 {combo} 連擊，{stuck} 個黏在螢幕上\n{label} {amount} 元",
+  "copyResult.5": "複製好了",
+  "copyResult.6": "不能複製，請截圖",
+  "copyResult.7": "不能複製，請截圖",
+  "title": "超商大夜班",
+  "canvasLabel": "超商大夜班：點畫面玩的小遊戲。鍵盤：1 到 3 選回話或湯料，4 拿勺子，方向鍵移動，空白鍵攻擊，按住蓄力，Esc 暫停。",
+  "portal": "回電動間",
+  "turn": "手機拿直的\n畫面比較大",
+  "pickup": "{item}！",
+  "album.quote": "「{line}」"
+});
+}
+</script>
+<script>MGI18N.apply()</script>
 <script>
 {
 // ---------- 內容：奧客、台詞、稱號（改這裡就能加新奧客） ----------
@@ -36,179 +765,179 @@ const INK = '#10222b', NIGHT = '#0d3140', CREAM = '#fff4dc', CORAL = '#ff5a5f', 
 const SK = ['#ffd9b8', '#f6c49b', '#e9ae84', '#ffe3cb'];
 
 const GUESTS = {
-  micro: { name: '微波哥', look: { hair: 'short', hc: '#3a2a26', top: '#7fa06b', pants: '#46566b', acc: ['glasses'], prop: 'bento', skin: SK[0], voice: 230 },
-    say: '這個便當幫我微波，但是不要熱的。',
-    r: [['好的，幫您微波零秒。', '嗯，溫度剛好。'], ['那你要的是冰箱。', '對，冰箱也幫我微波。'], ['我把微波爐冰起來給你。', '……可以刷條碼嗎？']] },
-  coin: { name: '一元阿伯', look: { hair: 'comb', hc: '#8b8b8b', top: '#f2f2ea', over: '#4f83b8', pants: '#7a6248', acc: ['stache'], prop: 'bucket', skin: SK[2], b: 1.12, voice: 130 },
-    say: '總共八十八？我付八十八個一元，你慢慢數。',
-    r: [['一、二、三、四……', '啊，我好像帶到遊戲代幣。'], ['我用秤的比較快。', '那要扣掉桶子的重量喔！'], ['好，我找你八十八個一元。', '（蹲下來重新數）']] },
-  toilet: { name: '廁所評論家', look: { hair: 'buzz', hc: '#2b2b33', top: '#ffc93c', pants: '#33475b', acc: [], prop: 'roll', skin: SK[1], b: 1.05, voice: 170 },
-    say: '我不買東西，但你們廁所我只給三星。',
-    r: [['謝謝指教，馬上改進。', '衛生紙也太薄，兩星。'], ['隔壁公園的比較適合你。', '公園沒有冷氣耶。'], ['廁所今天也想休息。', '那我在門口等它睡醒。']] },
-  parcel: { name: '取貨小姐', look: { hair: 'long', hc: '#6b3b2a', top: '#ff9eb5', pants: '#51405f', acc: [], prop: 'box', skin: SK[3], b: .95, voice: 320 },
-    say: '我要取貨。名字忘了，手機忘了，買什麼也忘了。',
-    r: [['沒關係，我一箱一箱拆給您看。', '啊，我是寄到隔壁那間。'], ['那妳記得自己住哪嗎？', '……我住哪？'], ['恭喜，這四十箱都是妳的。', '真的假的！我開車來！']] },
-  phone: { name: '講電話的', look: { hair: 'slick', hc: '#22252e', top: '#3f6fd1', pants: '#2d3340', acc: ['phones'], prop: 'phone', skin: SK[1], voice: 200 },
-    say: '對……對……不是，我在跟他講。對，就是你，快點。',
-    r: [['請問是在跟我說嗎？', '不是你！……欸你怎麼不理我？'], ['（拿香蕉）喂？這裡有個沒禮貌的。', '他也在跟你講電話喔？'], ['電話給我，我跟你媽講。', '媽，店員要跟妳講。']] },
-  drunk: { name: '應酬大哥', look: { hair: 'slick', hc: '#3a2f2a', top: '#f7f7f2', pants: '#3b4152', acc: ['tiehead', 'blush'], prop: 'bottle', skin: SK[1], b: 1.15, voice: 120 },
-    say: '老闆！三杯雞一份，再炒個高麗菜！',
-    r: [['不好意思，我們只有三明治。', '那三明治炒大火一點。'], ['熱炒店在對面，你走錯了。', '那對面那個是誰？'], ['三杯來了：熱水、溫水、冰水。', '好！兄弟乾杯！']] },
-  receipt: { name: '發票阿姨', look: { hair: 'perm', hc: '#7b4a8c', top: '#ff7f6e', flower: 1, pants: '#3f5a4d', acc: ['earring'], prop: 'wad', skin: SK[0], b: 1.1, voice: 290 },
-    say: '我發票有中獎，可是跟褲子一起洗掉了。',
-    r: [['我幫您慢慢拼。', '拼出來怎麼是火鍋店集點卡？'], ['那獎金也洗掉了。', '我這樣算洗錢嗎？'], ['恭喜，您中了衛生紙。', '幾抽的？']] },
-  egg: { name: '茶葉蛋評審', look: { hair: 'beret', hc: '#2f2a2a', top: '#8a5a3c', pants: '#c9b28a', acc: ['scarf'], prop: 'tongs', skin: SK[0], voice: 210 },
-    say: '這鍋茶葉蛋，每一顆都裂得沒有靈魂。',
-    r: [['我再幫您挑一顆。', '這顆靈魂太多，我會怕。'], ['你敲破的都算你的。', '那我沒敲破的算誰的？'], ['它剛剛說也不喜歡你。', '（對著蛋）我們談談。']] },
-  live: { name: '直播主', look: { hair: 'bob', hc: '#ff8fc4', top: '#8fe0d0', pants: '#2f3550', acc: ['blush'], prop: 'stick', skin: SK[3], b: .95, voice: 340 },
-    say: '家人們看！店員你表情再累一點，好不好？',
-    r: [['我本來就這麼累。', '哇好真實，再來一次！'], ['肖像權一張五百。', '那拍半邊臉，兩百五。'], ['換我拍妳。一、二、結帳。', '等等！我閉眼睛！']] },
-  points: { name: '集點魔人', look: { hair: 'cap', hc: '#ff5a5f', top: '#f5f1e4', stickers: 1, pants: '#4d5b7a', acc: ['glasses'], prop: 'card', skin: SK[1], voice: 190 },
-    say: '我差一點就集滿。你不給，我就站在這。',
-    r: [['好，我自己掏錢買給您。', '那順便再差九點。'], ['你人生也是差一點。', '對，就差你這一點。'], ['（貼他額頭）滿了，你是贈品。', '那我值幾點？']] },
-  cool: { name: '吹冷氣的', look: { hair: 'messy', hc: '#4a3426', top: '#f7f7f2', tank: 1, pants: '#e0774f', acc: ['towel'], prop: 'fan', skin: SK[2], b: 1.08, voice: 150 },
-    say: '我沒有要買，我來把汗吹乾再出去流。',
-    r: [['請慢慢吹。', '風可以往左一點嗎？'], ['冷氣一分鐘十塊。', '那我只吹，不吸。'], ['好，我改開暖氣。', '喔，冬天了。']] },
-  coffee: { name: '咖啡碩士', look: { hair: 'manbun', hc: '#5a3a24', top: '#4a5a4a', pants: '#8a6d4f', acc: ['shades', 'beard'], prop: 'cup', skin: SK[1], voice: 180 },
-    say: '大杯熱美式，去冰、去熱、去咖啡。',
-    r: [['好的，這杯是空氣。', '會不會裝太滿？'], ['你直接回家最快。', '回家可以加奶嗎？'], ['來，這是您的杯蓋。', '我有說要去蓋！']] },
-  way: { name: '問路大哥', look: { hair: 'helmet', hc: '#e84a5f', top: '#ffe27a', raincoat: 1, pants: '#3f4a5a', acc: [], prop: 'map', skin: SK[2], b: 1.05, voice: 160 },
-    say: '請問一下，離這裡最近的超商在哪？',
-    r: [['就是……這裡。', '太遠了，有沒有近一點的？'], ['出門直走，不要回頭。', '好，到了我走回來跟你說。'], ['你就是超商。', '那我現在打烊。']] },
-  taste: { name: '試吃姊', look: { hair: 'bun', hc: '#33262a', top: '#b05fa8', pants: '#5b4636', acc: ['earring'], prop: 'bowl', skin: SK[0], b: 1.06, voice: 270 },
-    say: '關東煮可以試吃嗎？我每一種都不確定。',
-    r: [['湯可以喝一小口。', '（喝光整鍋）嗯，淡了點。'], ['試吃一支二十。', '那我先試吃「試吃」就好。'], ['我也不確定，我們一起餓。', '（一起沉默三分鐘）']] },
-  print: { name: '影印教授', look: { hair: 'comb', hc: '#9a9a9a', top: '#f7f7f2', over: '#b98a55', pants: '#5b5148', acc: ['glasses'], prop: 'papers', skin: SK[0], voice: 165 },
-    say: '我要影印一張，放大到可以貼滿整面牆。',
-    r: [['好的，請問您家的牆多大？', '我家沒有牆，所以才要印。'], ['您直接搬影印機比較快。', '那插座可以一起放大嗎？'], ['（印自己的臉）這張送您。', '眼袋可以調淡一點嗎？']] },
-  pay: { name: '繳費大姊', look: { hair: 'bob', hc: '#5a3326', top: '#5fa8d3', flower: 1, pants: '#3f4a5a', acc: ['earring'], prop: 'wad', skin: SK[1], b: 1.05, voice: 285 },
-    say: '我要繳電費，帳單忘了帶，你幫我猜多少。',
-    r: [['請問您大概用了多少電？', '我都摸黑，應該很少。'], ['猜錯的話，你要補差額嗎？', '那你猜便宜一點。'], ['九十九萬，刷卡嗎？', '這麼準！你是電表喔？']] },
-  coach: { name: '健身教練', sig: 'heavy', look: { hair: 'buzz', hc: '#2b2b33', top: '#ff7f6e', tank: 1, pants: '#2f3550', acc: [], prop: 'dumb', skin: SK[2], b: 1.22, voice: 125 },
-    say: '茶葉蛋十顆，蛋白給我，蛋黃你留著。',
-    r: [['好的，我一顆一顆幫您剝。', '蛋殼也給我，那是鈣。'], ['你吃盤子好了，更低脂。', '一個盤子幾克蛋白質？'], ['蛋黃說它也想練。', '好！叫它先暖身！']] },
-  fate: { name: '算命老師', sig: 'dodge', look: { hair: 'manbun', hc: '#2b2b33', top: '#7a4fa0', pants: '#4a3560', acc: ['shades'], prop: 'fan', skin: SK[1], voice: 145 },
-    say: '我算到了，你今晚會遇到一個不付錢的人。',
-    r: [['請問是哪一位呢？', '天機不可洩漏。對了，我沒帶錢。'], ['那你有算到要排隊嗎？', '有，但是我不信這個。'], ['我也算到了，你會飛出去。', '幾點？我先準備一下。']] },
-  pjs: { name: '睡衣鄰居', look: { hair: 'messy', hc: '#7a5540', top: '#b9cdf5', flower: 1, pants: '#b9cdf5', acc: ['bags'], prop: 'pan', skin: SK[3], voice: 205 },
-    say: '我菜炒到一半，醬油先借我，炒完還你。',
-    r: [['好，那您記得拿回來喔。', '會啦，上次那瓶我也是這樣說。'], ['您鍋子是在這裡買的嗎？', '沒有，鍋子也是借的。'], ['我這裡有湯，您把菜拿來煮。', '好，那你瓦斯開大一點！']] },
-  refund: { name: '退貨達人', look: { hair: 'slick', hc: '#4a3426', top: '#e0a13a', pants: '#3b4152', acc: ['stache'], prop: 'bento', skin: SK[1], b: 1.08, voice: 155 },
-    say: '這個便當我要退，雖然我已經吃完了。',
-    r: [['請問是哪裡不滿意呢？', '吃完就沒了，很不滿意。'], ['那請你把便當還給我。', '你確定你要？'], ['可以，我退你一個空盒。', '等一下，我這樣有賺嗎？']] },
-  fish: { name: '寄魚阿公', look: { hair: 'straw', hc: '#e3c27a', top: '#7fb7a0', pants: '#6a5a45', acc: ['stache', 'towel'], prop: 'fish', skin: SK[2], voice: 135 },
-    say: '我要寄這條魚。牠還醒著，不要嚇到牠。',
-    r: [['好的，我會小聲貼單。', '牠說想坐靠窗的位子。'], ['你放牠自己游過去比較快。', '牠不會看地圖啦。'], ['魚先生，麻煩您在這裡簽名。', '牠沒帶印章！']] },
-  over: { name: '加班工程師', look: { hair: 'messy', hc: '#1f1f28', top: '#8a93a8', pants: '#3a4152', acc: ['glasses', 'bags'], prop: 'laptop', skin: SK[0], voice: 185 },
-    say: '有沒有喝了明天就不用上班的飲料？',
-    r: [['有，但是我昨天喝完了。', '難怪你看起來也沒睡。'], ['離職單，影印一張三塊。', '先幫我印十張。'], ['我們一起躲進冰箱吧。', '好，你先請，我開個會。']] },
+  micro: { name: MGI18N.t("guests.micro.name.1"), look: { hair: 'short', hc: '#3a2a26', top: '#7fa06b', pants: '#46566b', acc: ['glasses'], prop: 'bento', skin: SK[0], voice: 230 },
+    say: MGI18N.t("guests.micro.say.1"),
+    r: [[MGI18N.t("guests.micro.r.1"), MGI18N.t("guests.micro.r.2")], [MGI18N.t("guests.micro.r.3"), MGI18N.t("guests.micro.r.4")], [MGI18N.t("guests.micro.r.5"), MGI18N.t("guests.micro.r.6")]] },
+  coin: { name: MGI18N.t("guests.coin.name.1"), look: { hair: 'comb', hc: '#8b8b8b', top: '#f2f2ea', over: '#4f83b8', pants: '#7a6248', acc: ['stache'], prop: 'bucket', skin: SK[2], b: 1.12, voice: 130 },
+    say: MGI18N.t("guests.coin.say.1"),
+    r: [[MGI18N.t("guests.coin.r.1"), MGI18N.t("guests.coin.r.2")], [MGI18N.t("guests.coin.r.3"), MGI18N.t("guests.coin.r.4")], [MGI18N.t("guests.coin.r.5"), MGI18N.t("guests.coin.r.6")]] },
+  toilet: { name: MGI18N.t("guests.toilet.name.1"), look: { hair: 'buzz', hc: '#2b2b33', top: '#ffc93c', pants: '#33475b', acc: [], prop: 'roll', skin: SK[1], b: 1.05, voice: 170 },
+    say: MGI18N.t("guests.toilet.say.1"),
+    r: [[MGI18N.t("guests.toilet.r.1"), MGI18N.t("guests.toilet.r.2")], [MGI18N.t("guests.toilet.r.3"), MGI18N.t("guests.toilet.r.4")], [MGI18N.t("guests.toilet.r.5"), MGI18N.t("guests.toilet.r.6")]] },
+  parcel: { name: MGI18N.t("guests.parcel.name.1"), look: { hair: 'long', hc: '#6b3b2a', top: '#ff9eb5', pants: '#51405f', acc: [], prop: 'box', skin: SK[3], b: .95, voice: 320 },
+    say: MGI18N.t("guests.parcel.say.1"),
+    r: [[MGI18N.t("guests.parcel.r.1"), MGI18N.t("guests.parcel.r.2")], [MGI18N.t("guests.parcel.r.3"), MGI18N.t("guests.parcel.r.4")], [MGI18N.t("guests.parcel.r.5"), MGI18N.t("guests.parcel.r.6")]] },
+  phone: { name: MGI18N.t("guests.phone.name.1"), look: { hair: 'slick', hc: '#22252e', top: '#3f6fd1', pants: '#2d3340', acc: ['phones'], prop: 'phone', skin: SK[1], voice: 200 },
+    say: MGI18N.t("guests.phone.say.1"),
+    r: [[MGI18N.t("guests.phone.r.1"), MGI18N.t("guests.phone.r.2")], [MGI18N.t("guests.phone.r.3"), MGI18N.t("guests.phone.r.4")], [MGI18N.t("guests.phone.r.5"), MGI18N.t("guests.phone.r.6")]] },
+  drunk: { name: MGI18N.t("guests.drunk.name.1"), look: { hair: 'slick', hc: '#3a2f2a', top: '#f7f7f2', pants: '#3b4152', acc: ['tiehead', 'blush'], prop: 'bottle', skin: SK[1], b: 1.15, voice: 120 },
+    say: MGI18N.t("guests.drunk.say.1"),
+    r: [[MGI18N.t("guests.drunk.r.1"), MGI18N.t("guests.drunk.r.2")], [MGI18N.t("guests.drunk.r.3"), MGI18N.t("guests.drunk.r.4")], [MGI18N.t("guests.drunk.r.5"), MGI18N.t("guests.drunk.r.6")]] },
+  receipt: { name: MGI18N.t("guests.receipt.name.1"), look: { hair: 'perm', hc: '#7b4a8c', top: '#ff7f6e', flower: 1, pants: '#3f5a4d', acc: ['earring'], prop: 'wad', skin: SK[0], b: 1.1, voice: 290 },
+    say: MGI18N.t("guests.receipt.say.1"),
+    r: [[MGI18N.t("guests.receipt.r.1"), MGI18N.t("guests.receipt.r.2")], [MGI18N.t("guests.receipt.r.3"), MGI18N.t("guests.receipt.r.4")], [MGI18N.t("guests.receipt.r.5"), MGI18N.t("guests.receipt.r.6")]] },
+  egg: { name: MGI18N.t("guests.egg.name.1"), look: { hair: 'beret', hc: '#2f2a2a', top: '#8a5a3c', pants: '#c9b28a', acc: ['scarf'], prop: 'tongs', skin: SK[0], voice: 210 },
+    say: MGI18N.t("guests.egg.say.1"),
+    r: [[MGI18N.t("guests.egg.r.1"), MGI18N.t("guests.egg.r.2")], [MGI18N.t("guests.egg.r.3"), MGI18N.t("guests.egg.r.4")], [MGI18N.t("guests.egg.r.5"), MGI18N.t("guests.egg.r.6")]] },
+  live: { name: MGI18N.t("guests.live.name.1"), look: { hair: 'bob', hc: '#ff8fc4', top: '#8fe0d0', pants: '#2f3550', acc: ['blush'], prop: 'stick', skin: SK[3], b: .95, voice: 340 },
+    say: MGI18N.t("guests.live.say.1"),
+    r: [[MGI18N.t("guests.live.r.1"), MGI18N.t("guests.live.r.2")], [MGI18N.t("guests.live.r.3"), MGI18N.t("guests.live.r.4")], [MGI18N.t("guests.live.r.5"), MGI18N.t("guests.live.r.6")]] },
+  points: { name: MGI18N.t("guests.points.name.1"), look: { hair: 'cap', hc: '#ff5a5f', top: '#f5f1e4', stickers: 1, pants: '#4d5b7a', acc: ['glasses'], prop: 'card', skin: SK[1], voice: 190 },
+    say: MGI18N.t("guests.points.say.1"),
+    r: [[MGI18N.t("guests.points.r.1"), MGI18N.t("guests.points.r.2")], [MGI18N.t("guests.points.r.3"), MGI18N.t("guests.points.r.4")], [MGI18N.t("guests.points.r.5"), MGI18N.t("guests.points.r.6")]] },
+  cool: { name: MGI18N.t("guests.cool.name.1"), look: { hair: 'messy', hc: '#4a3426', top: '#f7f7f2', tank: 1, pants: '#e0774f', acc: ['towel'], prop: 'fan', skin: SK[2], b: 1.08, voice: 150 },
+    say: MGI18N.t("guests.cool.say.1"),
+    r: [[MGI18N.t("guests.cool.r.1"), MGI18N.t("guests.cool.r.2")], [MGI18N.t("guests.cool.r.3"), MGI18N.t("guests.cool.r.4")], [MGI18N.t("guests.cool.r.5"), MGI18N.t("guests.cool.r.6")]] },
+  coffee: { name: MGI18N.t("guests.coffee.name.1"), look: { hair: 'manbun', hc: '#5a3a24', top: '#4a5a4a', pants: '#8a6d4f', acc: ['shades', 'beard'], prop: 'cup', skin: SK[1], voice: 180 },
+    say: MGI18N.t("guests.coffee.say.1"),
+    r: [[MGI18N.t("guests.coffee.r.1"), MGI18N.t("guests.coffee.r.2")], [MGI18N.t("guests.coffee.r.3"), MGI18N.t("guests.coffee.r.4")], [MGI18N.t("guests.coffee.r.5"), MGI18N.t("guests.coffee.r.6")]] },
+  way: { name: MGI18N.t("guests.way.name.1"), look: { hair: 'helmet', hc: '#e84a5f', top: '#ffe27a', raincoat: 1, pants: '#3f4a5a', acc: [], prop: 'map', skin: SK[2], b: 1.05, voice: 160 },
+    say: MGI18N.t("guests.way.say.1"),
+    r: [[MGI18N.t("guests.way.r.1"), MGI18N.t("guests.way.r.2")], [MGI18N.t("guests.way.r.3"), MGI18N.t("guests.way.r.4")], [MGI18N.t("guests.way.r.5"), MGI18N.t("guests.way.r.6")]] },
+  taste: { name: MGI18N.t("guests.taste.name.1"), look: { hair: 'bun', hc: '#33262a', top: '#b05fa8', pants: '#5b4636', acc: ['earring'], prop: 'bowl', skin: SK[0], b: 1.06, voice: 270 },
+    say: MGI18N.t("guests.taste.say.1"),
+    r: [[MGI18N.t("guests.taste.r.1"), MGI18N.t("guests.taste.r.2")], [MGI18N.t("guests.taste.r.3"), MGI18N.t("guests.taste.r.4")], [MGI18N.t("guests.taste.r.5"), MGI18N.t("guests.taste.r.6")]] },
+  print: { name: MGI18N.t("guests.print.name.1"), look: { hair: 'comb', hc: '#9a9a9a', top: '#f7f7f2', over: '#b98a55', pants: '#5b5148', acc: ['glasses'], prop: 'papers', skin: SK[0], voice: 165 },
+    say: MGI18N.t("guests.print.say.1"),
+    r: [[MGI18N.t("guests.print.r.1"), MGI18N.t("guests.print.r.2")], [MGI18N.t("guests.print.r.3"), MGI18N.t("guests.print.r.4")], [MGI18N.t("guests.print.r.5"), MGI18N.t("guests.print.r.6")]] },
+  pay: { name: MGI18N.t("guests.pay.name.1"), look: { hair: 'bob', hc: '#5a3326', top: '#5fa8d3', flower: 1, pants: '#3f4a5a', acc: ['earring'], prop: 'wad', skin: SK[1], b: 1.05, voice: 285 },
+    say: MGI18N.t("guests.pay.say.1"),
+    r: [[MGI18N.t("guests.pay.r.1"), MGI18N.t("guests.pay.r.2")], [MGI18N.t("guests.pay.r.3"), MGI18N.t("guests.pay.r.4")], [MGI18N.t("guests.pay.r.5"), MGI18N.t("guests.pay.r.6")]] },
+  coach: { name: MGI18N.t("guests.coach.name.1"), sig: 'heavy', look: { hair: 'buzz', hc: '#2b2b33', top: '#ff7f6e', tank: 1, pants: '#2f3550', acc: [], prop: 'dumb', skin: SK[2], b: 1.22, voice: 125 },
+    say: MGI18N.t("guests.coach.say.1"),
+    r: [[MGI18N.t("guests.coach.r.1"), MGI18N.t("guests.coach.r.2")], [MGI18N.t("guests.coach.r.3"), MGI18N.t("guests.coach.r.4")], [MGI18N.t("guests.coach.r.5"), MGI18N.t("guests.coach.r.6")]] },
+  fate: { name: MGI18N.t("guests.fate.name.1"), sig: 'dodge', look: { hair: 'manbun', hc: '#2b2b33', top: '#7a4fa0', pants: '#4a3560', acc: ['shades'], prop: 'fan', skin: SK[1], voice: 145 },
+    say: MGI18N.t("guests.fate.say.1"),
+    r: [[MGI18N.t("guests.fate.r.1"), MGI18N.t("guests.fate.r.2")], [MGI18N.t("guests.fate.r.3"), MGI18N.t("guests.fate.r.4")], [MGI18N.t("guests.fate.r.5"), MGI18N.t("guests.fate.r.6")]] },
+  pjs: { name: MGI18N.t("guests.pjs.name.1"), look: { hair: 'messy', hc: '#7a5540', top: '#b9cdf5', flower: 1, pants: '#b9cdf5', acc: ['bags'], prop: 'pan', skin: SK[3], voice: 205 },
+    say: MGI18N.t("guests.pjs.say.1"),
+    r: [[MGI18N.t("guests.pjs.r.1"), MGI18N.t("guests.pjs.r.2")], [MGI18N.t("guests.pjs.r.3"), MGI18N.t("guests.pjs.r.4")], [MGI18N.t("guests.pjs.r.5"), MGI18N.t("guests.pjs.r.6")]] },
+  refund: { name: MGI18N.t("guests.refund.name.1"), look: { hair: 'slick', hc: '#4a3426', top: '#e0a13a', pants: '#3b4152', acc: ['stache'], prop: 'bento', skin: SK[1], b: 1.08, voice: 155 },
+    say: MGI18N.t("guests.refund.say.1"),
+    r: [[MGI18N.t("guests.refund.r.1"), MGI18N.t("guests.refund.r.2")], [MGI18N.t("guests.refund.r.3"), MGI18N.t("guests.refund.r.4")], [MGI18N.t("guests.refund.r.5"), MGI18N.t("guests.refund.r.6")]] },
+  fish: { name: MGI18N.t("guests.fish.name.1"), look: { hair: 'straw', hc: '#e3c27a', top: '#7fb7a0', pants: '#6a5a45', acc: ['stache', 'towel'], prop: 'fish', skin: SK[2], voice: 135 },
+    say: MGI18N.t("guests.fish.say.1"),
+    r: [[MGI18N.t("guests.fish.r.1"), MGI18N.t("guests.fish.r.2")], [MGI18N.t("guests.fish.r.3"), MGI18N.t("guests.fish.r.4")], [MGI18N.t("guests.fish.r.5"), MGI18N.t("guests.fish.r.6")]] },
+  over: { name: MGI18N.t("guests.over.name.1"), look: { hair: 'messy', hc: '#1f1f28', top: '#8a93a8', pants: '#3a4152', acc: ['glasses', 'bags'], prop: 'laptop', skin: SK[0], voice: 185 },
+    say: MGI18N.t("guests.over.say.1"),
+    r: [[MGI18N.t("guests.over.r.1"), MGI18N.t("guests.over.r.2")], [MGI18N.t("guests.over.r.3"), MGI18N.t("guests.over.r.4")], [MGI18N.t("guests.over.r.5"), MGI18N.t("guests.over.r.6")]] },
   // ----- 隱藏奧客 -----
-  ghost: { name: '阿飄', rare: 1, look: { hair: 'long', hc: '#2a2f3a', top: '#f3f7ff', pants: '#f3f7ff', acc: [], prop: 0, ghost: 1, skin: '#dfeaf6', voice: 380 },
-    say: '我在門口站了三年，自動門都不理我。',
-    r: [['不好意思，感應器比較怕生。', '沒關係，我也滿怕它的。'], ['你可以直接穿過來啊。', '對耶！我怎麼沒想到！'], ['您的腳是不是忘在家裡了？', '難怪我走這麼久！']] },
-  alien: { name: '外星人', rare: 1, look: { hair: 'antenna', hc: '#9fe08a', top: '#b9c4d8', pants: '#8d98b3', acc: [], prop: 'card', skin: '#a9e592', voice: 460 },
-    say: '地球人，集滿十點可以換這顆地球嗎？',
-    r: [['可以，要再加購九十九元。', '好貴。那我換月亮。'], ['地球是非賣品。', '那這顆茶葉蛋，是幾號星球？'], ['可以，但是要自取。', '好，我去開大台一點的車。']] },
-  future: { name: '三十年後的你', rare: 1, look: { hair: 'messy', hc: '#e8e8e8', top: '#fffaf0', apron: 1, apc: '#c98a86', pants: '#33475b', acc: ['bags', 'stache'], prop: 0, skin: SK[0], voice: 105 },
-    say: '我是三十年後的你。我還在值大夜班。',
-    r: [['辛苦了，要不要喝口湯？', '這鍋湯，是我三十年前煮的。'], ['那你怎麼不早點來跟我說？', '我請不到假。'], ['正好，你幫我代班。', '你三十年前也是這樣騙我的！']] },
-  rival: { name: '隔壁店員', rare: 1, look: { hair: 'cap', hc: '#8a6bb0', top: '#f6f1fb', apron: 1, apc: '#8a6bb0', pants: '#33475b', acc: ['bags'], prop: 'bowl', skin: SK[1], voice: 215 },
-    say: '我是隔壁超商的。你們的湯給我一碗，別說出去。',
-    r: [['好，我幫您裝兩層袋子。', '感恩，我們家的只能看。'], ['你們家的湯怎麼了？', '上個月的還在裡面。'], ['來我們店，湯喝到飽。', '小聲點，我們店長也在排隊。']] },
+  ghost: { name: MGI18N.t("guests.ghost.name.1"), rare: 1, look: { hair: 'long', hc: '#2a2f3a', top: '#f3f7ff', pants: '#f3f7ff', acc: [], prop: 0, ghost: 1, skin: '#dfeaf6', voice: 380 },
+    say: MGI18N.t("guests.ghost.say.1"),
+    r: [[MGI18N.t("guests.ghost.r.1"), MGI18N.t("guests.ghost.r.2")], [MGI18N.t("guests.ghost.r.3"), MGI18N.t("guests.ghost.r.4")], [MGI18N.t("guests.ghost.r.5"), MGI18N.t("guests.ghost.r.6")]] },
+  alien: { name: MGI18N.t("guests.alien.name.1"), rare: 1, look: { hair: 'antenna', hc: '#9fe08a', top: '#b9c4d8', pants: '#8d98b3', acc: [], prop: 'card', skin: '#a9e592', voice: 460 },
+    say: MGI18N.t("guests.alien.say.1"),
+    r: [[MGI18N.t("guests.alien.r.1"), MGI18N.t("guests.alien.r.2")], [MGI18N.t("guests.alien.r.3"), MGI18N.t("guests.alien.r.4")], [MGI18N.t("guests.alien.r.5"), MGI18N.t("guests.alien.r.6")]] },
+  future: { name: MGI18N.t("guests.future.name.1"), rare: 1, look: { hair: 'messy', hc: '#e8e8e8', top: '#fffaf0', apron: 1, apc: '#c98a86', pants: '#33475b', acc: ['bags', 'stache'], prop: 0, skin: SK[0], voice: 105 },
+    say: MGI18N.t("guests.future.say.1"),
+    r: [[MGI18N.t("guests.future.r.1"), MGI18N.t("guests.future.r.2")], [MGI18N.t("guests.future.r.3"), MGI18N.t("guests.future.r.4")], [MGI18N.t("guests.future.r.5"), MGI18N.t("guests.future.r.6")]] },
+  rival: { name: MGI18N.t("guests.rival.name.1"), rare: 1, look: { hair: 'cap', hc: '#8a6bb0', top: '#f6f1fb', apron: 1, apc: '#8a6bb0', pants: '#33475b', acc: ['bags'], prop: 'bowl', skin: SK[1], voice: 215 },
+    say: MGI18N.t("guests.rival.say.1"),
+    r: [[MGI18N.t("guests.rival.r.1"), MGI18N.t("guests.rival.r.2")], [MGI18N.t("guests.rival.r.3"), MGI18N.t("guests.rival.r.4")], [MGI18N.t("guests.rival.r.5"), MGI18N.t("guests.rival.r.6")]] },
 };
 const CLERK = { hair: 'messy', hc: '#2a2f3a', top: '#fffaf0', apron: 1, pants: '#33475b', acc: ['bags'], skin: SK[0], voice: 175 };
 const BOSSES = {
-  hq: { name: '總公司督導', sub: '突襲檢查', hair: 'slick', hc: '#20222b', top: '#2c3f63', suit: 1, pants: '#24344f', acc: ['thin'], prop: 'clip', skin: SK[3], b: 1.06, voice: 110,
-    hi: '我是來抽查服務態度的。', call: '你們兩個，去給他一星！', rush: '我要親自示範！', mad: '督導暴走', bye: '督導，慢走。', med: ['督導的醫藥費', -9999],
-    l1: ['制服沒紮好，扣分！', '笑容呢？扣分！', '地上有腳印，扣分！', '這支勺子有報備嗎？', '你的眼袋超過公司規定！', '湯頭，不合格！'],
-    l2: ['我要跟你店長的店長反映！', 'SOP 第三百條：不可以打督導！', '這個月全部扣光！', '寫檢討！寫三千字！'] },
-  bot: { name: '自動結帳機', sub: '來應徵你的工作', robot: 1, hair: 'buzz', hc: '#333', top: '#eef4f2', pants: '#33475b', acc: [], prop: 0, skin: '#eef4f2', b: 1.06, voice: 520,
-    hi: '您好，本店不再需要店員。', call: '店員協助！店員協助！', rush: '自動送貨中！', mad: '結帳機更新完成', bye: '謝謝惠顧，慢走。', med: ['結帳機修理費', -15000],
-    l1: ['請將商品放入袋中。', '偵測到不明物品。', '你不是會員。', '請重新掃描你的人生。', '找零口故障，請不要敲。', '請稍候，正在取代你。'],
-    l2: ['系統更新完成，變大了！', '不明物品就是你！', '裝袋區太重，請把自己拿開！', '請按「是」，或是「是」！'] },
+  hq: { name: MGI18N.t("bosses.hq.name.1"), sub: MGI18N.t("bosses.hq.sub.1"), hair: 'slick', hc: '#20222b', top: '#2c3f63', suit: 1, pants: '#24344f', acc: ['thin'], prop: 'clip', skin: SK[3], b: 1.06, voice: 110,
+    hi: MGI18N.t("bosses.hq.hi.1"), call: MGI18N.t("bosses.hq.call.1"), rush: MGI18N.t("bosses.hq.rush.1"), mad: MGI18N.t("bosses.hq.mad.1"), bye: MGI18N.t("bosses.hq.bye.1"), med: [MGI18N.t("bosses.hq.med.1"), -9999],
+    l1: [MGI18N.t("bosses.hq.l1.1"), MGI18N.t("bosses.hq.l1.2"), MGI18N.t("bosses.hq.l1.3"), MGI18N.t("bosses.hq.l1.4"), MGI18N.t("bosses.hq.l1.5"), MGI18N.t("bosses.hq.l1.6")],
+    l2: [MGI18N.t("bosses.hq.l2.1"), MGI18N.t("bosses.hq.l2.2"), MGI18N.t("bosses.hq.l2.3"), MGI18N.t("bosses.hq.l2.4")] },
+  bot: { name: MGI18N.t("bosses.bot.name.1"), sub: MGI18N.t("bosses.bot.sub.1"), robot: 1, hair: 'buzz', hc: '#333', top: '#eef4f2', pants: '#33475b', acc: [], prop: 0, skin: '#eef4f2', b: 1.06, voice: 520,
+    hi: MGI18N.t("bosses.bot.hi.1"), call: MGI18N.t("bosses.bot.call.1"), rush: MGI18N.t("bosses.bot.rush.1"), mad: MGI18N.t("bosses.bot.mad.1"), bye: MGI18N.t("bosses.bot.bye.1"), med: [MGI18N.t("bosses.bot.med.1"), -15000],
+    l1: [MGI18N.t("bosses.bot.l1.1"), MGI18N.t("bosses.bot.l1.2"), MGI18N.t("bosses.bot.l1.3"), MGI18N.t("bosses.bot.l1.4"), MGI18N.t("bosses.bot.l1.5"), MGI18N.t("bosses.bot.l1.6")],
+    l2: [MGI18N.t("bosses.bot.l2.1"), MGI18N.t("bosses.bot.l2.2"), MGI18N.t("bosses.bot.l2.3"), MGI18N.t("bosses.bot.l2.4")] },
 };
 
 const T = {
-  after: ['剛剛有個人從我頭上飛過去。', '門口怎麼躺了一個人？', '外面那個裝置藝術好逼真。', '剛剛那位……有結帳嗎？'],
-  panic: ['打人啦！', '我要留負評！', '我有會員耶！', '我只是來影印的！', '等我結完帳再打！', '叫店長出來！'],
-  fly: ['我要客訴——', '我的點數——', '一星——', '發票還沒拿——', '我不要袋子——', '會員有打折嗎——', '我只是路過——', '幫我微波——'],
-  flyBy: { future: '謝謝你——', ghost: '你摸到我了——', alien: '帶我回家——', rival: '不要說出去——', coach: '再一組——', fish: '魚先走——', fate: '我有算到——', refund: '我要退票——' },
-  calm: ['今天天氣真好。', '我們在聊天。', '大家感情很好。', '店員很親切喔。', '我只是躺一下。'],
-  rush: ['叫你們店長！', '我認識你們總公司！', '我要錄影！', '這什麼態度！', '退錢！', '我朋友很多！'],
-  bang: ['鏘！', '咚！', '啪！', '哐！', '噹！', '磅！'],
-  combo: { 10: '湯頭滾了！', 20: '火力全開！', 35: '全店清倉！', 50: '今晚不打烊！' },
+  after: [MGI18N.t("t.after.1"), MGI18N.t("t.after.2"), MGI18N.t("t.after.3"), MGI18N.t("t.after.4")],
+  panic: [MGI18N.t("t.panic.1"), MGI18N.t("t.panic.2"), MGI18N.t("t.panic.3"), MGI18N.t("t.panic.4"), MGI18N.t("t.panic.5"), MGI18N.t("t.panic.6")],
+  fly: [MGI18N.t("t.fly.1"), MGI18N.t("t.fly.2"), MGI18N.t("t.fly.3"), MGI18N.t("t.fly.4"), MGI18N.t("t.fly.5"), MGI18N.t("t.fly.6"), MGI18N.t("t.fly.7"), MGI18N.t("t.fly.8")],
+  flyBy: { future: MGI18N.t("t.flyBy.future.1"), ghost: MGI18N.t("t.flyBy.ghost.1"), alien: MGI18N.t("t.flyBy.alien.1"), rival: MGI18N.t("t.flyBy.rival.1"), coach: MGI18N.t("t.flyBy.coach.1"), fish: MGI18N.t("t.flyBy.fish.1"), fate: MGI18N.t("t.flyBy.fate.1"), refund: MGI18N.t("t.flyBy.refund.1") },
+  calm: [MGI18N.t("t.calm.1"), MGI18N.t("t.calm.2"), MGI18N.t("t.calm.3"), MGI18N.t("t.calm.4"), MGI18N.t("t.calm.5")],
+  rush: [MGI18N.t("t.rush.1"), MGI18N.t("t.rush.2"), MGI18N.t("t.rush.3"), MGI18N.t("t.rush.4"), MGI18N.t("t.rush.5"), MGI18N.t("t.rush.6")],
+  bang: [MGI18N.t("t.bang.1"), MGI18N.t("t.bang.2"), MGI18N.t("t.bang.3"), MGI18N.t("t.bang.4"), MGI18N.t("t.bang.5"), MGI18N.t("t.bang.6")],
+  combo: { 10: MGI18N.t("t.combo.1"), 20: MGI18N.t("t.combo.2"), 35: MGI18N.t("t.combo.3"), 50: MGI18N.t("t.combo.4") },
 };
 const WAVES = [
-  { t: '奧客回來了', s: '還帶了朋友', n: 11, c: 5 },
-  { t: '團購群組趕到', s: '會丟茶葉蛋，小心', n: 19, c: 8, up: 1.25 },
-  { t: '全區奧客集合', s: '勺子吸飽湯，變大了', n: 32, c: 12, up: 1.55 },
+  { t: MGI18N.t("waves.t.1"), s: MGI18N.t("waves.s.1"), n: 11, c: 5 },
+  { t: MGI18N.t("waves.t.2"), s: MGI18N.t("waves.s.2"), n: 19, c: 8, up: 1.25 },
+  { t: MGI18N.t("waves.t.3"), s: MGI18N.t("waves.s.3"), n: 32, c: 12, up: 1.55 },
 ];
 
 // ----- 每局抽的東西 -----
 const EVENTS = {
-  dark: { t: '停電了', s: '摸黑打，找眼睛', w: '停電' },
-  look: { t: '稽查員來了', s: '他看過來，就裝沒事', w: '稽查' },
-  truck: { t: '貨車到了', s: '聽到喇叭，快閃開', w: '貨車' },
-  wax: { t: '地板剛打蠟', s: '奧客滑得特別遠', w: '打蠟' },
-  twin: { t: '買一送一', s: '打飛一位，再送一位', w: '買一送一' },
-  sale: { t: '福袋日', s: '滿地都是武器', w: '福袋日' },
+  dark: { t: MGI18N.t("events.dark.t.1"), s: MGI18N.t("events.dark.s.1"), w: MGI18N.t("events.dark.w.1") },
+  look: { t: MGI18N.t("events.look.t.1"), s: MGI18N.t("events.look.s.1"), w: MGI18N.t("events.look.w.1") },
+  truck: { t: MGI18N.t("events.truck.t.1"), s: MGI18N.t("events.truck.s.1"), w: MGI18N.t("events.truck.w.1") },
+  wax: { t: MGI18N.t("events.wax.t.1"), s: MGI18N.t("events.wax.s.1"), w: MGI18N.t("events.wax.w.1") },
+  twin: { t: MGI18N.t("events.twin.t.1"), s: MGI18N.t("events.twin.s.1"), w: MGI18N.t("events.twin.w.1") },
+  sale: { t: MGI18N.t("events.sale.t.1"), s: MGI18N.t("events.sale.s.1"), w: MGI18N.t("events.sale.w.1") },
 };
 const SOUPS = {
-  hot: { n: '麻辣包', s: '打得更遠、更痛', c: '#ff5a5f' },
-  coffee: { n: '黑咖啡', s: '蓄力快一倍', c: '#8a5a3c' },
-  radish: { n: '白蘿蔔', s: '體力變多', c: '#e9f3e2' },
-  cake: { n: '年糕', s: '打飛的人彈個不停', c: '#ffe9a8' },
-  egg: { n: '滷蛋', s: '每打飛一位，補一口體力', c: '#a8703f' },
-  bone: { n: '大骨', s: '勺子大一號', c: '#fff4dc' },
+  hot: { n: MGI18N.t("soups.hot.n.1"), s: MGI18N.t("soups.hot.s.1"), c: '#ff5a5f' },
+  coffee: { n: MGI18N.t("soups.coffee.n.1"), s: MGI18N.t("soups.coffee.s.1"), c: '#8a5a3c' },
+  radish: { n: MGI18N.t("soups.radish.n.1"), s: MGI18N.t("soups.radish.s.1"), c: '#e9f3e2' },
+  cake: { n: MGI18N.t("soups.cake.n.1"), s: MGI18N.t("soups.cake.s.1"), c: '#ffe9a8' },
+  egg: { n: MGI18N.t("soups.egg.n.1"), s: MGI18N.t("soups.egg.s.1"), c: '#a8703f' },
+  bone: { n: MGI18N.t("soups.bone.n.1"), s: MGI18N.t("soups.bone.s.1"), c: '#fff4dc' },
 };
 const WP = { // r 範圍 p 力道 d 傷害 n 次數
-  mop: { n: '拖把', u: 14, r: 34, p: 1.12, d: 1.25 },
-  fish: { n: '冷凍魚', u: 11, r: 10, p: 1.6, d: 2.2 },
-  gun: { n: '條碼槍', u: 18, r: 0, p: 1, d: 1.6 },
-  umb: { n: '愛心傘', u: 15, r: 20, p: 1.15, d: 1.3 },
-  ext: { n: '滅火器', u: 8, r: 88, p: 1.35, d: 1.4 },
+  mop: { n: MGI18N.t("wp.mop.n.1"), u: 14, r: 34, p: 1.12, d: 1.25 },
+  fish: { n: MGI18N.t("wp.fish.n.1"), u: 11, r: 10, p: 1.6, d: 2.2 },
+  gun: { n: MGI18N.t("wp.gun.n.1"), u: 18, r: 0, p: 1, d: 1.6 },
+  umb: { n: MGI18N.t("wp.umb.n.1"), u: 15, r: 20, p: 1.15, d: 1.3 },
+  ext: { n: MGI18N.t("wp.ext.n.1"), u: 8, r: 88, p: 1.35, d: 1.4 },
 };
 // 稱號：[代號, 名稱, 說明, 沒拿到時的提示, 條件]
 const RANKS = [
-  ['hlost', '在地獄累倒的店員', '這裡連冷氣都是熱的。', '在地獄模式累倒', q => S.hell && S.lost],
-  ['hell5', '閻王都叫學長的店員', '地獄的班表，現在是他排。', '打通地獄第三層', q => S.hell >= 3 && !S.lost],
-  ['hell1', '從地獄下班的店員', '打卡鐘都燒起來了。', '打通地獄模式', q => S.hell && !S.lost],
-  ['lost1', '被抬出去的大夜班', '關東煮還在滾，人先倒了。', '在奧客手上累倒', q => S.lost === 1],
-  ['lost2', '被督導帶走的店員', '檢討三千字，明天交。', '輸給督導', q => S.lost === 2 && S.bk === 'hq'],
-  ['lost3', '被機器取代的店員', '它不會累，也不會煮湯。', '輸給自動結帳機', q => S.lost === 2 && S.bk === 'bot'],
-  ['saint', '忍到爆炸的模範店員', '全程微笑，直到不笑。', '整晚只選「忍」', q => !q.whack && !q.snap && !q.wild],
-  ['ghost', '連阿飄都打的店員', '他說謝謝，終於有人碰到他。', '打飛一位沒有腳的客人', q => q.by.ghost],
-  ['alien', '守護地球的店員', '地球不二價。', '打飛一位很遠來的客人', q => q.by.alien],
-  ['future', '打醒自己的店員', '三十年後的你說：謝謝。', '打飛一位很眼熟的客人', q => q.by.future],
-  ['rival', '隔壁最怕的店員', '湯的事，他不敢說出去。', '打飛一位同行', q => q.by.rival],
-  ['fine', '收集罰單的店員', '稽查員的筆都沒水了。', '在稽查員面前一直動手', q => q.fine >= 2],
-  ['calm', '最會裝沒事的店員', '他一看過來，全店都在微笑。', '稽查員來也沒被抓', q => q.looks >= 2 && !q.fine],
-  ['truck', '貨車最好的朋友', '有幾位直接被載走。', '讓貨車幫你撞飛很多人', q => (q.wk.truck || 0) >= 4],
-  ['wfish', '海鮮部的部長', '那條魚還醒著。', '用冷凍魚打飛很多人', q => (q.wk.fish || 0) >= 10],
-  ['wgun', '看到人就刷的店員', '嗶。嗶。嗶。', '用條碼槍打飛很多人', q => (q.wk.gun || 0) >= 10],
-  ['wmop', '拖地特別用力的店員', '打完，順便拖乾淨。', '用拖把打飛很多人', q => (q.wk.mop || 0) >= 10],
-  ['wumb', '沒有愛心的愛心傘', '借了，記得還。', '用愛心傘打飛很多人', q => (q.wk.umb || 0) >= 10],
-  ['wext', '火氣最大的店員', '沒有火災，只有火氣。', '用滅火器噴飛很多人', q => (q.wk.ext || 0) >= 10],
-  ['whack', '見人就打的店員', '客人還沒開口，勺子先到。', '接客時一直拿勺子', q => q.whack >= 3],
-  ['wild', '胡說八道的店長候補', '客人忘了自己要買什麼。', '一直選「亂」', q => q.wild >= 4],
-  ['snap', '嘴比勺子硬的店員', '每一句都對，每一句都被投訴。', '一直選「嗆」', q => q.snap >= 4],
-  ['bear', '忍功還差一點的店員', '就差那麼一點點。', '常常選「忍」', q => q.bear >= 4],
-  ['nohit', '無傷下班的傳說', '制服連湯汁都沒沾到。', '整晚都沒受傷', q => !q.hurt],
-  ['door', '自動門的老朋友', '叮咚，叮咚，叮咚。', '把很多人打出大門', q => q.door >= 14],
-  ['back', '最會退貨的店員', '丟過來的，全部退回去。', '把丟過來的東西打回去', q => q.reflect >= 12],
-  ['broke', '本店最大的奧客', '店是你自己拆的。', '打破一堆商品', q => q.broke >= 6000],
-  ['max', '關東煮戰神', '白蘿蔔看了都說讚。', '打出超長連擊', q => q.max >= 90],
-  ['glass', '螢幕清潔工', '奧客都黏在玻璃上。', '讓很多人黏在螢幕上', q => q.splat >= 7],
-  ['ok', '準時下班的勇者', '打完卡，順便打完人。', '平安下班', q => 1],
+  ['hlost', MGI18N.t("ranks.1"), MGI18N.t("ranks.2"), MGI18N.t("ranks.3"), q => S.hell && S.lost],
+  ['hell5', MGI18N.t("ranks.4"), MGI18N.t("ranks.5"), MGI18N.t("ranks.6"), q => S.hell >= 3 && !S.lost],
+  ['hell1', MGI18N.t("ranks.7"), MGI18N.t("ranks.8"), MGI18N.t("ranks.9"), q => S.hell && !S.lost],
+  ['lost1', MGI18N.t("ranks.10"), MGI18N.t("ranks.11"), MGI18N.t("ranks.12"), q => S.lost === 1],
+  ['lost2', MGI18N.t("ranks.13"), MGI18N.t("ranks.14"), MGI18N.t("ranks.15"), q => S.lost === 2 && S.bk === 'hq'],
+  ['lost3', MGI18N.t("ranks.16"), MGI18N.t("ranks.17"), MGI18N.t("ranks.18"), q => S.lost === 2 && S.bk === 'bot'],
+  ['saint', MGI18N.t("ranks.19"), MGI18N.t("ranks.20"), MGI18N.t("ranks.21"), q => !q.whack && !q.snap && !q.wild],
+  ['ghost', MGI18N.t("ranks.22"), MGI18N.t("ranks.23"), MGI18N.t("ranks.24"), q => q.by.ghost],
+  ['alien', MGI18N.t("ranks.25"), MGI18N.t("ranks.26"), MGI18N.t("ranks.27"), q => q.by.alien],
+  ['future', MGI18N.t("ranks.28"), MGI18N.t("ranks.29"), MGI18N.t("ranks.30"), q => q.by.future],
+  ['rival', MGI18N.t("ranks.31"), MGI18N.t("ranks.32"), MGI18N.t("ranks.33"), q => q.by.rival],
+  ['fine', MGI18N.t("ranks.34"), MGI18N.t("ranks.35"), MGI18N.t("ranks.36"), q => q.fine >= 2],
+  ['calm', MGI18N.t("ranks.37"), MGI18N.t("ranks.38"), MGI18N.t("ranks.39"), q => q.looks >= 2 && !q.fine],
+  ['truck', MGI18N.t("ranks.40"), MGI18N.t("ranks.41"), MGI18N.t("ranks.42"), q => (q.wk.truck || 0) >= 4],
+  ['wfish', MGI18N.t("ranks.43"), MGI18N.t("ranks.44"), MGI18N.t("ranks.45"), q => (q.wk.fish || 0) >= 10],
+  ['wgun', MGI18N.t("ranks.46"), MGI18N.t("ranks.47"), MGI18N.t("ranks.48"), q => (q.wk.gun || 0) >= 10],
+  ['wmop', MGI18N.t("ranks.49"), MGI18N.t("ranks.50"), MGI18N.t("ranks.51"), q => (q.wk.mop || 0) >= 10],
+  ['wumb', MGI18N.t("ranks.52"), MGI18N.t("ranks.53"), MGI18N.t("ranks.54"), q => (q.wk.umb || 0) >= 10],
+  ['wext', MGI18N.t("ranks.55"), MGI18N.t("ranks.56"), MGI18N.t("ranks.57"), q => (q.wk.ext || 0) >= 10],
+  ['whack', MGI18N.t("ranks.58"), MGI18N.t("ranks.59"), MGI18N.t("ranks.60"), q => q.whack >= 3],
+  ['wild', MGI18N.t("ranks.61"), MGI18N.t("ranks.62"), MGI18N.t("ranks.63"), q => q.wild >= 4],
+  ['snap', MGI18N.t("ranks.64"), MGI18N.t("ranks.65"), MGI18N.t("ranks.66"), q => q.snap >= 4],
+  ['bear', MGI18N.t("ranks.67"), MGI18N.t("ranks.68"), MGI18N.t("ranks.69"), q => q.bear >= 4],
+  ['nohit', MGI18N.t("ranks.70"), MGI18N.t("ranks.71"), MGI18N.t("ranks.72"), q => !q.hurt],
+  ['door', MGI18N.t("ranks.73"), MGI18N.t("ranks.74"), MGI18N.t("ranks.75"), q => q.door >= 14],
+  ['back', MGI18N.t("ranks.76"), MGI18N.t("ranks.77"), MGI18N.t("ranks.78"), q => q.reflect >= 12],
+  ['broke', MGI18N.t("ranks.79"), MGI18N.t("ranks.80"), MGI18N.t("ranks.81"), q => q.broke >= 6000],
+  ['max', MGI18N.t("ranks.82"), MGI18N.t("ranks.83"), MGI18N.t("ranks.84"), q => q.max >= 90],
+  ['glass', MGI18N.t("ranks.85"), MGI18N.t("ranks.86"), MGI18N.t("ranks.87"), q => q.splat >= 7],
+  ['ok', MGI18N.t("ranks.88"), MGI18N.t("ranks.89"), MGI18N.t("ranks.90"), q => 1],
 ];
 const NEWS = [ // 隔天新聞：[條件, 標題]
-  [q => S.hell && S.lost, q => '地獄夜班累倒一人，冷氣還是沒修'], [q => S.lost === 1, q => '店員累倒，奧客自己排隊結帳'], [q => S.lost === 2 && S.bk === 'hq', q => '督導開心上工，第一晚就想離職'], [q => S.lost === 2, q => '結帳機當店長，第一天就當機'],
-  [q => q.by.ghost, q => '自動門終於開了，門外沒有人'], [q => q.by.alien, q => '不明飛行物離開，後面追著一個人'], [q => q.by.future, q => '老店員現身：我是來叫他下班的'], [q => q.by.rival, q => '隔壁超商的湯，警方不敢喝'],
-  [q => q.fine > 1, q => `店員微笑收下 ${q.fine} 張罰單`], [q => (q.wk.truck || 0) > 3, q => '貨車準時送達，奧客準時離開'], [q => (q.wk.fish || 0) > 6, q => '冷凍魚作證：是他先動手的'], [q => S.did.includes('dark'), q => '停電三分鐘，奧客全部不見'], [q => S.did.includes('twin'), q => '買一送一太划算，兩個一起飛'],
-  [q => S.hell, q => '地獄缺人，想挖角大夜班'], [q => S.bk === 'bot', q => '結帳機升空，成為會找零的衛星'], [q => S.bk === 'hq', q => '夜空多一顆星，好像穿西裝'], [q => q.broke > 6000, q => '貨架全倒，店員說是風'], [q => 1, q => `超商驚傳 ${q.ko} 人集體起飛`],
+  [q => S.hell && S.lost, q => MGI18N.t("news.1")], [q => S.lost === 1, q => MGI18N.t("news.2")], [q => S.lost === 2 && S.bk === 'hq', q => MGI18N.t("news.3")], [q => S.lost === 2, q => MGI18N.t("news.4")],
+  [q => q.by.ghost, q => MGI18N.t("news.5")], [q => q.by.alien, q => MGI18N.t("news.6")], [q => q.by.future, q => MGI18N.t("news.7")], [q => q.by.rival, q => MGI18N.t("news.8")],
+  [q => q.fine > 1, q => MGI18N.t("news.9",{fines:q.fine})], [q => (q.wk.truck || 0) > 3, q => MGI18N.t("news.10")], [q => (q.wk.fish || 0) > 6, q => MGI18N.t("news.11")], [q => S.did.includes('dark'), q => MGI18N.t("news.12")], [q => S.did.includes('twin'), q => MGI18N.t("news.13")],
+  [q => S.hell, q => MGI18N.t("news.14")], [q => S.bk === 'bot', q => MGI18N.t("news.15")], [q => S.bk === 'hq', q => MGI18N.t("news.16")], [q => q.broke > 6000, q => MGI18N.t("news.17")], [q => 1, q => MGI18N.t("news.18",{people:q.ko})],
 ];
 
-const HTIP = ['地上出現圈圈就閃開', '有人會等你轉完再撲過來', '頭上有籃子的，要蓄力打', '動手更快，人也更多', '不要停下來', '店長也不敢來']; // 地獄每層開頭的提醒
+const HTIP = [MGI18N.t("htip.1"), MGI18N.t("htip.2"), MGI18N.t("htip.3"), MGI18N.t("htip.4"), MGI18N.t("htip.5"), MGI18N.t("htip.6")]; // 地獄每層開頭的提醒
 
 // ---------- 畫圖：人物、勺子、店面 ----------
 const PI = Math.PI, TAU = PI * 2;
@@ -266,7 +995,7 @@ const PROP = {
   dumb: c => { line(c, [[-14, -2], [14, -2]], INK, 7); line(c, [[-14, -2], [14, -2]], '#cfd8dc', 3); for (const k of [-1, 1]) { box(c, k * 15 - 5, -12, 10, 20, 3, '#33475b', 2.5); box(c, k * 21 - 3, -8, 6, 12, 2, '#33475b', 2.2); } },
   pan: c => { line(c, [[0, 6], [3, -14]], INK, 8); line(c, [[0, 6], [3, -14]], '#8a5a3c', 4); oval(c, 5, -25, 17, 13, '#3a3f4a', 3); oval(c, 5, -26, 12, 8, '#4d5361', 0); for (const [x, y, k] of [[0, -28, '#6fb04f'], [8, -24, '#ff9a3c'], [4, -30, '#6fb04f']]) oval(c, x, y, 3.5, 2.6, k, 1.2); },
   fish: c => { c.save(); c.translate(0, -8); c.rotate(-.9); c.beginPath(); c.moveTo(-22, -9); c.lineTo(-12, 0); c.lineTo(-22, 9); c.closePath(); ink(c, '#5fa8d3', 2.5); oval(c, 6, 0, 20, 10, '#8fd0ea', 2.8); oval(c, 17, -2, 3.4, 3.4, '#fff', 1.6); oval(c, 18, -2, 1.4, 1.6, INK); c.beginPath(); c.arc(8, 0, 7, -.9, .9); c.strokeStyle = '#3f7ea3'; c.lineWidth = 1.8; c.stroke(); c.restore(); },
-  laptop: c => { box(c, -16, -20, 32, 21, 2, '#5b6472', 2.6); box(c, -13, -17, 26, 15, 1, '#c9f0ff', 0); txt(c, '急', 0, -5, 12, CORAL, { a: 'center' }); box(c, -19, 1, 38, 6, 2, '#8a93a8', 2.4); },
+  laptop: c => { box(c, -16, -20, 32, 21, 2, '#5b6472', 2.6); box(c, -13, -17, 26, 15, 1, '#c9f0ff', 0); txt(c, MGI18N.t("shop.1"), 0, -5, 12, CORAL, { a: 'center' }); box(c, -19, 1, 38, 6, 2, '#8a93a8', 2.4); },
   bento: c => { box(c, -15, -9, 30, 17, 3, '#22252e', 2.5); box(c, -12, -6, 12, 11, 2, '#fffdf5', 0); box(c, 2, -6, 10, 5, 2, '#d9783a', 0); box(c, 2, 0, 10, 5, 2, '#6fb04f', 0); },
   bucket: c => { c.beginPath(); c.moveTo(-14, -8); c.lineTo(14, -8); c.lineTo(10, 14); c.lineTo(-10, 14); c.closePath(); ink(c, '#4aa3df', 2.5); for (let i = 0; i < 6; i++) oval(c, -10 + i * 4, -9 - (i % 2) * 3, 4.5, 3.5, '#ffd35a', 1.8); },
   roll: c => { box(c, -11, -11, 22, 20, 4, '#fff', 2.5); oval(c, 0, -10, 11, 5, '#fff', 2.5); oval(c, 0, -10, 4, 2, '#c9a27a', 1.5); box(c, 5, 6, 9, 17, 1, '#fff', 2); },
@@ -277,7 +1006,7 @@ const PROP = {
   tongs: c => { line(c, [[-4, 4], [-8, -22]], INK, 5); line(c, [[4, 4], [8, -22]], INK, 5); line(c, [[-4, 4], [-8, -22]], '#cfd8dc', 2); line(c, [[4, 4], [8, -22]], '#cfd8dc', 2); oval(c, 0, -25, 8, 10, '#a8703f', 2.5); line(c, [[-4, -30], [0, -25], [-3, -20]], '#5d3a1c', 1.5); },
   stick: c => { line(c, [[0, 4], [6, -34]], INK, 6); line(c, [[0, 4], [6, -34]], '#dfe6e9', 2.5); c.save(); c.translate(7, -40); c.rotate(.15); PROP.phone(c); c.restore(); },
   card: c => { box(c, -14, -11, 28, 19, 3, '#fff', 2.5); for (let i = 0; i < 6; i++) oval(c, -8 + (i % 3) * 8, -6 + (i / 3 | 0) * 8, 2.8, 2.8, i < 5 ? CORAL : '#e6e0d0', 0); },
-  fan: c => { line(c, [[0, 6], [0, -4]], INK, 6); oval(c, 0, -15, 14, 13, '#ffd35a', 3); txt(c, '涼', 0, -10, 13, CORAL, { a: 'center' }); },
+  fan: c => { line(c, [[0, 6], [0, -4]], INK, 6); oval(c, 0, -15, 14, 13, '#ffd35a', 3); txt(c, MGI18N.t("shop.2"), 0, -10, 13, CORAL, { a: 'center' }); },
   cup: c => { c.beginPath(); c.moveTo(-9, -16); c.lineTo(9, -16); c.lineTo(6, 9); c.lineTo(-6, 9); c.closePath(); ink(c, '#fffdf5', 2.5); box(c, -8.5, -9, 17, 9, 1, '#8a5a3c', 0); box(c, -11, -20, 22, 5, 2, '#333', 2); },
   map: c => { box(c, -18, -14, 36, 24, 1, '#e8f3d6', 2.5); line(c, [[-6, -14], [-6, 10]], '#9ab', 1.5); line(c, [[6, -14], [6, 10]], '#9ab', 1.5); line(c, [[-14, 5], [-4, -5], [6, 2], [14, -9]], CORAL, 2.5); },
   bowl: c => { c.beginPath(); c.moveTo(-14, -6); c.quadraticCurveTo(0, 20, 14, -6); c.closePath(); ink(c, '#fff', 2.5); oval(c, 0, -6, 14, 5, '#e0a94f', 2.5); oval(c, -4, -8, 5, 4, '#fff3d0', 1.5); line(c, [[5, -6], [12, -24]], '#b98', 3); },
@@ -366,7 +1095,7 @@ function person(c, s, o) {
   if (s.apron && !o.back) { c.beginPath(); c.moveTo(-11, -58); c.lineTo(11, -58); c.lineTo(20, -40); c.lineTo(20, -15); c.lineTo(-20, -15); c.lineTo(-20, -40); c.closePath(); c.fillStyle = s.apc || CORAL; c.fill(); c.fillStyle = BUTTER; c.fillRect(-22, -37, 44, 5); }
   c.beginPath(); c.moveTo(9 * b, -72); c.quadraticCurveTo(13 * b, -44, 4 * b, -18); c.lineTo(26 * b, -18); c.lineTo(26 * b, -72); c.closePath(); c.fillStyle = 'rgba(16,34,43,.13)'; c.fill();
   c.restore(); body(); ink(c, null, 3);
-  if (s.apron) { if (o.back) { for (const k of [-1, 1]) line(c, [[k * 9, -63], [-k * 11, -34]], s.apc || CORAL, 5); line(c, [[-17, -34], [17, -34]], s.apc || CORAL, 6); } else { box(c, 1, -54, 11, 8, 1.5, '#fff', 1.6); txt(c, '累', 6.5, -47.6, 7, INK, { a: 'center' }); } }
+  if (s.apron) { if (o.back) { for (const k of [-1, 1]) line(c, [[k * 9, -63], [-k * 11, -34]], s.apc || CORAL, 5); line(c, [[-17, -34], [17, -34]], s.apc || CORAL, 6); } else { box(c, 1, -54, 11, 8, 1.5, '#fff', 1.6); txt(c, MGI18N.t("person.1"), 6.5, -47.6, 7, INK, { a: 'center' }); } }
   if (s.suit) { const w = Math.sin(t * 5) * 3 + (o.tie || 0); c.beginPath(); c.moveTo(-4, -63); c.lineTo(4, -63); c.lineTo(3, -57); c.quadraticCurveTo(8 + w, -45, 6 + w * 2, -30); c.lineTo(w * 2, -24); c.lineTo(-5 + w * 1.4, -30); c.quadraticCurveTo(-4, -45, -3, -57); c.closePath(); ink(c, CORAL, 2.4); }
   if (s.acc.includes('scarf')) { box(c, -14, -68, 28, 9, 4, '#e9d8a6', 2.6); box(c, 4, -63, 9, 20, 3, '#e9d8a6', 2.6); }
   if (s.acc.includes('towel')) { c.beginPath(); c.moveTo(-12, -66); c.quadraticCurveTo(0, -56, 12, -66); c.strokeStyle = INK; c.lineWidth = 11; c.stroke(); c.strokeStyle = '#8fd3ff'; c.lineWidth = 6; c.stroke(); for (const k of [-1, 1]) box(c, k * 12 - 4, -64, 8, 22, 2, '#8fd3ff', 2.4); }
@@ -418,14 +1147,14 @@ function weapon(c, id, L = 1, hot = 0) {
   else if (id === 'fish') { c.beginPath(); c.moveTo(-10, 12); c.lineTo(0, -2); c.lineTo(10, 12); c.closePath(); ink(c, '#4c93b8', 2.8); c.beginPath(); c.moveTo(0, 2); c.bezierCurveTo(-24, -18, -20, -58, 0, -70); c.bezierCurveTo(20, -58, 24, -18, 0, 2); c.closePath(); ink(c, '#a5dcf0', 3.2); c.beginPath(); c.moveTo(6, -2); c.bezierCurveTo(20, -20, 18, -54, 2, -67); c.bezierCurveTo(10, -44, 10, -20, 6, -2); c.fillStyle = 'rgba(40,110,150,.35)'; c.fill(); oval(c, -4, -54, 4.5, 4.5, '#fff', 2); oval(c, -4, -54, 1.8, 2, INK); line(c, [[-11, -40], [4, -44]], '#3f7ea3', 2.2); for (const [x, y] of [[-10, -26], [6, -30], [-4, -14]]) star(c, x, y, 5, '#fff', 0, 4, .3); }
   else if (id === 'gun') { box(c, -5, -14, 11, 26, 4, '#33475b', 2.8); c.save(); c.translate(0, -22); box(c, -13, -14, 24, 22, 6, CORAL, 3); box(c, -11, -20, 20, 8, 2, '#22252e', 2.6); line(c, [[-7, -16], [5, -16]], '#ff4b4b', 3); c.restore(); }
   else if (id === 'umb') { line(c, [[0, 12], [0, -40]], INK, 7); line(c, [[0, 12], [0, -40]], '#b9793f', 3); c.beginPath(); c.moveTo(-34, -34); c.bezierCurveTo(-32, -78, 32, -78, 34, -34); for (let i = 0; i < 4; i++) c.quadraticCurveTo(25.5 - i * 17, -43, 17 - i * 17, -34); c.closePath(); ink(c, BUTTER, 3.2); for (const x of [-17, 0, 17]) line(c, [[x, -36], [0, -68]], 'rgba(16,34,43,.35)', 2); c.save(); c.translate(0, -52); c.beginPath(); c.moveTo(0, 7); c.bezierCurveTo(-14, -3, -6, -11, 0, -4); c.bezierCurveTo(6, -11, 14, -3, 0, 7); c.closePath(); ink(c, CORAL, 2); c.restore(); }
-  else { box(c, -10, -44, 20, 44, 8, '#e23b45', 3); box(c, -9, -32, 18, 13, 1, '#fff', 0); txt(c, '滅', 0, -21.5, 11, '#e23b45', { a: 'center' }); box(c, -5, -52, 10, 9, 2, '#33475b', 2.6); c.beginPath(); c.moveTo(4, -48); c.quadraticCurveTo(22, -46, 14, -66); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); box(c, 7, -76, 14, 12, 3, '#33475b', 2.4); }
+  else { box(c, -10, -44, 20, 44, 8, '#e23b45', 3); box(c, -9, -32, 18, 13, 1, '#fff', 0); txt(c, MGI18N.t("weapon.1"), 0, -21.5, 11, '#e23b45', { a: 'center' }); box(c, -5, -52, 10, 9, 2, '#33475b', 2.6); c.beginPath(); c.moveTo(4, -48); c.quadraticCurveTo(22, -46, 14, -66); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); box(c, 7, -76, 14, 12, 3, '#33475b', 2.4); }
   c.restore();
 }
 function star(c, x, y, r, col, lw = 2.5, n = 5, inn = .5, rot = -PI / 2) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * PI / n, q = i % 2 ? r * inn : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.lineJoin = 'round'; ink(c, col, lw); }
 // 貨車：車頭朝右，輪子在 0
 function truck(c, t) {
   c.save(); c.lineCap = c.lineJoin = 'round'; oval(c, 0, 2, 96, 13, 'rgba(16,34,43,.3)'); c.translate(0, Math.sin(t * 50) * 1.6);
-  box(c, -92, -92, 120, 78, 6, '#fffaf0', 3.6); c.fillStyle = CORAL; c.fillRect(-90, -44, 116, 13); c.fillStyle = BUTTER; c.fillRect(-90, -31, 116, 6); txt(c, '好累物流', -32, -55, 23, INK, { a: 'center' });
+  box(c, -92, -92, 120, 78, 6, '#fffaf0', 3.6); c.fillStyle = CORAL; c.fillRect(-90, -44, 116, 13); c.fillStyle = BUTTER; c.fillRect(-90, -31, 116, 6); txt(c, MGI18N.t("truck.1"), -32, -55, 23, INK, { a: 'center' });
   c.beginPath(); c.moveTo(28, -14); c.lineTo(28, -70); c.lineTo(62, -70); c.quadraticCurveTo(78, -64, 82, -38); c.lineTo(94, -32); c.lineTo(94, -14); c.closePath(); ink(c, CORAL, 3.6); c.beginPath(); c.moveTo(36, -62); c.lineTo(60, -62); c.quadraticCurveTo(70, -56, 73, -40); c.lineTo(36, -40); c.closePath(); ink(c, '#c9f0ff', 2.8);
   c.save(); c.translate(52, -46); c.scale(.6, .6); c.beginPath(); c.rect(-26, -30, 56, 40); c.clip(); head(c, { hair: 'cap', hc: TEAL, acc: ['bags'], skin: SK[1], voice: 1 }, { t, mood: 'happy', look: 1 }); c.restore();
   oval(c, 92, -24, 5, 6, BUTTER, 2.4); box(c, -96, -18, 194, 8, 3, '#33475b', 2.6); for (const x of [-60, -28, 60]) { oval(c, x, -8, 14, 14, '#22252e', 3); oval(c, x, -8, 5.5, 5.5, '#cfd8dc', 2); } c.restore();
@@ -444,7 +1173,7 @@ function paintBG(c) {
   c.fillStyle = '#eaf6ee'; c.fillRect(-140, 18, 760, 180);
   // 招牌帶
   c.fillStyle = CORAL; c.fillRect(-140, 20, 760, 34); c.fillStyle = BUTTER; c.fillRect(-140, 46, 760, 7); line(c, [[-140, 20], [620, 20]], INK, 3); line(c, [[-140, 54], [620, 54]], INK, 3);
-  txt(c, '好累超商', 230, 43, 20, '#fff', { a: 'center', k: 5 }); txt(c, '生鮮 · 飲料', 90, 42, 14, '#fff', { a: 'center' }); txt(c, '微波 · 客訴', 370, 42, 14, '#fff', { a: 'center' });
+  txt(c, MGI18N.t("paintBG.1"), 230, 43, 20, '#fff', { a: 'center', k: 5 }); txt(c, MGI18N.t("paintBG.2"), 90, 42, 14, '#fff', { a: 'center' }); txt(c, MGI18N.t("paintBG.3"), 370, 42, 14, '#fff', { a: 'center' });
   // 冰箱
   for (const x0 of [-62, 20, 294, 376]) {
     box(c, x0, 62, 74, 132, 5, '#17586a', 3.5); g = c.createLinearGradient(0, 68, 0, 188); g.addColorStop(0, '#f4fffb'); g.addColorStop(1, '#a9e4da');
@@ -462,7 +1191,7 @@ function paintBG(c) {
   for (let r = 0, y = FT; y < 830; r++) { const h = 24 + r * 1.5; for (let i = -3; i < 13; i++) if ((i + r) % 2) { c.fillStyle = 'rgba(214,170,110,.2)'; c.fillRect(i * 46, y, 46, h); } y += h; }
   for (const [x, w] of [[14, 160], [290, 160]]) { g = c.createLinearGradient(0, FT, 0, FT + 90); g.addColorStop(0, 'rgba(150,230,215,.6)'); g.addColorStop(1, 'rgba(150,230,215,0)'); c.fillStyle = g; c.fillRect(x, FT, w, 90); }
   c.fillStyle = 'rgba(16,34,43,.16)'; c.fillRect(-140, FT, 760, 7); line(c, [[-140, FT], [620, FT]], INK, 3);
-  c.beginPath(); c.moveTo(184, 202); c.lineTo(276, 202); c.lineTo(288, 236); c.lineTo(172, 236); c.closePath(); ink(c, TEAL, 3); txt(c, '歡迎受氣', 230, 226, 15, '#fff4dc', { a: 'center' });
+  c.beginPath(); c.moveTo(184, 202); c.lineTo(276, 202); c.lineTo(288, 236); c.lineTo(172, 236); c.closePath(); ink(c, TEAL, 3); txt(c, MGI18N.t("paintBG.4"), 230, 226, 15, '#fff4dc', { a: 'center' });
   // 側牆
   for (const k of [0, 1]) { c.save(); if (k) { c.translate(W, 0); c.scale(-1, 1); } c.beginPath(); c.moveTo(-140, 20); c.lineTo(-4, 196); c.lineTo(-24, 840); c.lineTo(-140, 840); c.closePath(); ink(c, '#cde7dc', 3); c.restore(); }
   c.fillStyle = '#c9ad84'; c.fillRect(-140, 690, 760, 200); for (let i = 0; i < 12; i++) line(c, [[-60 + i * 52, 690], [-90 + i * 58, 860]], 'rgba(16,34,43,.14)', 2);
@@ -648,7 +1377,7 @@ function reset(keep) {
     st: { served: 0, bear: 0, snap: 0, wild: 0, whack: 0, ko: 0, by: {}, wk: {}, door: 0, splat: 0, chain: 0, max: 0, broke: 0, items: 0, hurt: 0, reflect: 0, line: null, hits: 0, fine: 0, looks: 0 }, ...keep };
   P = { x: 176, y: 724, z: 0, vx: 0, vy: 0, face: 1, st: 'desk', t: 0, hp: 100, max: 100, wp: null, svx: 0, svy: 0, inv: 0, chg: 0, hold: 0, sw: 0, side: 1, ph: 0, walk: 0, mood: 'tired', buf: null, a: 0, fl: 0 };
   E = []; PR = []; HZ = []; PT = []; POP = [];
-  SH = []; ['泡麵', '零食', '清潔'].forEach((k, i) => SH.push({ x: 33, y: 318 + i * 118, kind: k, k: i % 2, hp: 5, stock: 15, shake: 0 }));['飲料', '糖果', '日用'].forEach((k, i) => SH.push({ x: W - 33, y: 318 + i * 118, kind: k, k: (i + 1) % 2, hp: 5, stock: 15, shake: 0 }));
+  SH = []; [MGI18N.t("reset.1"), MGI18N.t("reset.2"), MGI18N.t("reset.3")].forEach((k, i) => SH.push({ x: 33, y: 318 + i * 118, kind: k, k: i % 2, hp: 5, stock: 15, shake: 0 }));[MGI18N.t("reset.4"), MGI18N.t("reset.5"), MGI18N.t("reset.6")].forEach((k, i) => SH.push({ x: W - 33, y: 318 + i * 118, kind: k, k: (i + 1) % 2, hp: 5, stock: 15, shake: 0 }));
   hs = 0; slow = 1; slowT = 0; flash = 0;
 }
 
@@ -666,7 +1395,7 @@ const buzz = v => { try { navigator.vibrate && navigator.vibrate(v); } catch (e)
 function smash(side, y) { // 撞到架子
   const s = SH.filter(q => (q.x < W / 2) === (side < 0)).sort((a, b) => Math.abs(a.y - 25 - y) - Math.abs(b.y - 25 - y))[0];
   if (!s || Math.abs(s.y - 25 - y) > 75) return;
-  s.shake = .3; A.sfx('crash'); const n = Math.min(s.stock, 3); s.stock -= n; if (n && --s.hp === 0) { s.stock = 0; pop('倒了！', s.x + (side < 0 ? 40 : -40), s.y - 90, 24, '#fff'); }
+  s.shake = .3; A.sfx('crash'); const n = Math.min(s.stock, 3); s.stock -= n; if (n && --s.hp === 0) { s.stock = 0; pop(MGI18N.t("smash.1"), s.x + (side < 0 ? 40 : -40), s.y - 90, 24, '#fff'); }
   for (let i = 0; i < n; i++) { S.st.items++; S.st.broke += 15 + (Math.random() * 90 | 0); part({ k: 'prod', x: s.x, y: s.y - 10 + rnd(16), z: rnd(20, 70), vx: -side * rnd(60, 260), vy: rnd(-50, 80), vz: rnd(80, 300), vr: rnd(-12, 12), d: 9 + rnd(4), c: pick(PRODC), q: i % 3 }); }
 }
 
@@ -678,21 +1407,21 @@ function launch(e, dx, dy, pow, ko) {
 function knock(e, how) { // 出局
   const q = S.st; q.ko++; q.by[e.id] = (q.by[e.id] || 0) + 1; S.sinceSplat++; if (SRC) q.wk[SRC] = (q.wk[SRC] || 0) + 1;
   if (S.soups.egg && P.hp > 0) P.hp = Math.min(P.max, P.hp + (S.hell ? .6 : 1.5));
-  if (ev('twin') && !e.mini && E.length < 22) { const m = mk(e.id, e.x, e.y, { hp: 1, k: .62, mini: 1, sp: 135, role: 'walk', cd: .6, mood: 'angry' }); E.push(m); launch(m, rnd(-1, 1), rnd(-.4, .8), .7, false); speak(m, '買一送一！', .9); }
+  if (ev('twin') && !e.mini && E.length < 22) { const m = mk(e.id, e.x, e.y, { hp: 1, k: .62, mini: 1, sp: 135, role: 'walk', cd: .6, mood: 'angry' }); E.push(m); launch(m, rnd(-1, 1), rnd(-.4, .8), .7, false); speak(m, MGI18N.t("knock.1"), .9); }
   if (S.mode === 'fight' || S.mode === 'boss') { S.comp++; }
 }
 function hurtE(e, dx, dy, pow, dmg, how = 'hit') {
   if (e.boss) return hurtBoss(e, dx, dy, pow, dmg, how);
-  if (GUESTS[e.id].sig === 'dodge' && !e.dg && how === 'hit') { e.dg = 1; e.x = clamp(e.x + (e.x > 230 ? -90 : 90), WALL, W - WALL); dust(e.x, e.y, 5); speak(e, '我算到了！', 1); A.sfx('jump'); return; }
+  if (GUESTS[e.id].sig === 'dodge' && !e.dg && how === 'hit') { e.dg = 1; e.x = clamp(e.x + (e.x > 230 ? -90 : 90), WALL, W - WALL); dust(e.x, e.y, 5); speak(e, MGI18N.t("hurtE.1"), 1); A.sfx('jump'); return; }
   if (e.bask) {
-    if (how === 'hit' && SRC !== 'fish') { e.fl = .06; e.sq = -.12; part({ k: 'star', x: e.x - dx * 14, y: e.y + 1, z: 44, d: .12, size: 34 }); pop((seen.bk || 0) < 3 ? '要蓄力才打得破！' : '擋住！', e.x, e.y - 112, 24, '#fff', { r: 0 }); A.sfx('bonk', 1.5); P.svx = -dx * 230; P.svy = -dy * 190; seen.bk = (seen.bk || 0) + 1; if (e.st === 'walk') e.cd = Math.min(e.cd, .1); return; }
-    e.bask = 0; pop('籃子破了！', e.x, e.y - 104, 28, '#fff'); A.sfx('crash'); for (let i = 0; i < 8; i++) part({ k: 'prod', x: e.x, y: e.y, z: 50, vx: rnd(-220, 220), vy: rnd(-60, 60), vz: rnd(120, 320), vr: rnd(-12, 12), d: 1.8, c: '#ff5a5f', q: i % 3 });
+    if (how === 'hit' && SRC !== 'fish') { e.fl = .06; e.sq = -.12; part({ k: 'star', x: e.x - dx * 14, y: e.y + 1, z: 44, d: .12, size: 34 }); pop((seen.bk || 0) < 3 ? MGI18N.t("hurtE.2") : MGI18N.t("hurtE.3"), e.x, e.y - 112, 24, '#fff', { r: 0 }); A.sfx('bonk', 1.5); P.svx = -dx * 230; P.svy = -dy * 190; seen.bk = (seen.bk || 0) + 1; if (e.st === 'walk') e.cd = Math.min(e.cd, .1); return; }
+    e.bask = 0; pop(MGI18N.t("hurtE.4"), e.x, e.y - 104, 28, '#fff'); A.sfx('crash'); for (let i = 0; i < 8; i++) part({ k: 'prod', x: e.x, y: e.y, z: 50, vx: rnd(-220, 220), vy: rnd(-60, 60), vz: rnd(120, 320), vr: rnd(-12, 12), d: 1.8, c: '#ff5a5f', q: i % 3 });
   }
   const was = e.ko; e.hp -= dmg; e.fl = .09; e.sq = -.3; const ko = e.hp <= 0;
   S.combo++; S.comboT = 2.4; S.st.max = Math.max(S.st.max, S.combo); S.st.hits++;
   if (T.combo[S.combo]) { S.banner = { s: T.combo[S.combo], t: 0, d: 1, small: 1 }; A.sfx('full'); }
   const x = e.x, z = e.z + 40; burst(x, e.y, z, pow > 1.2 ? 12 : 7, pow > 1.2);
-  if (how === 'chain') { S.st.chain++; pop('連環撞！', x, e.y - z - 34, 24, '#fff'); A.sfx('bonk', rnd(.8, 1.3)); }
+  if (how === 'chain') { S.st.chain++; pop(MGI18N.t("hurtE.5"), x, e.y - z - 34, 24, '#fff'); A.sfx('bonk', rnd(.8, 1.3)); }
   else { pop(pick(T.bang), x + dx * 14, e.y - z - 24, pow > 1.2 ? 50 : 34, pow > 1.2 ? CORAL : BUTTER); A.sfx(pow > 1.2 ? 'big' : 'clang', 1 + Math.min(S.combo, 24) * .028); }
   if (!ko && how === 'hit' && e.arm && ['wind', 'run', 'aim'].includes(e.st)) { e.sq = -.1; return; } // 出手中，點不動他
   if (!ko && how === 'hit' && D.firm(e)) { e.sq = -.22; e.x = clamp(e.x + dx * 16, WALL, W - WALL); e.y = clamp(e.y + dy * 12, FT + 14, FB); if (e.st === 'down' || e.st === 'air') return; e.st = 'walk'; e.mood = 'rage'; e.cd = Math.min(e.cd, rnd(.08, .3)); return; } // 站得住，還會馬上還手
@@ -710,10 +1439,10 @@ function hurtBoss(e, dx, dy, pow, dmg, how) {
   const z = 45 * e.k; burst(e.x, e.y + 2, z, 9, pow > 1.2); pop(pick(T.bang), e.x + rnd(-40, 40), e.y - z - 50 * e.k, pow > 1.2 ? 54 : 34, pow > 1.2 ? CORAL : BUTTER); A.sfx(pow > 1.2 ? 'big' : 'clang', .8 + Math.min(S.combo, 24) * .02);
   for (let i = 0; i < 2; i++) part({ k: 'paper', x: e.x, y: e.y, z: z + 20, vx: rnd(-160, 160), vz: rnd(100, 260), vr: rnd(-6, 6), d: 1.6 });
   if (e.k < 1.6) { e.x = clamp(e.x + dx * 13 * pow, WALL + 14, W - WALL - 14); e.y = clamp(e.y + dy * 9 * pow, FT + 24, FB - 10); }
-  if (e.poise >= (S.hell ? 46 : 32) && e.st !== 'stun' && !(e.pi > clock) && !(S.hell && e.st === 'slam')) { e.pi = clock + (S.hell ? 8 : 4); e.poise = 0; e.st = 'stun'; e.t = 0; e.mood = 'shock'; pop('愣住！', e.x, e.y - 100 * e.k, 28, '#fff'); }
+  if (e.poise >= (S.hell ? 46 : 32) && e.st !== 'stun' && !(e.pi > clock) && !(S.hell && e.st === 'slam')) { e.pi = clock + (S.hell ? 8 : 4); e.poise = 0; e.st = 'stun'; e.t = 0; e.mood = 'shock'; pop(MGI18N.t("hurtBoss.1"), e.x, e.y - 100 * e.k, 28, '#fff'); }
   if (e.hp <= 50 && e.k < 1.6) { e.st = 'grow'; e.t = 0; e.hp = 50; e.mood = 'rage'; HZ = []; A.sfx('grow'); speak(e, e.s.l2[0], 2.2); E.forEach(q => !q.boss && q.st !== 'air' && launch(q, Math.sign(q.x - e.x) || 1, 0, 1, true)); }
   else if (e.hp <= 0) {
-    e.hp = 0; e.t = 0; e.mood = 'ko'; if (S.bosses.some(b => b !== e && b.hp > 0)) { e.st = 'bye'; HZ = []; PR = []; S.banner = { s: '先送走一位！', t: 0, d: 1.2, small: 1 }; A.sfx('big', .7); A.sfx('fall'); shake(22); stop(.2); P.hp = Math.min(P.max, P.hp + D.heal(20)); return; }
+    e.hp = 0; e.t = 0; e.mood = 'ko'; if (S.bosses.some(b => b !== e && b.hp > 0)) { e.st = 'bye'; HZ = []; PR = []; S.banner = { s: MGI18N.t("hurtBoss.2"), t: 0, d: 1.2, small: 1 }; A.sfx('big', .7); A.sfx('fall'); shake(22); stop(.2); P.hp = Math.min(P.max, P.hp + D.heal(20)); return; }
     e.st = 'down'; S.boss = e; toFinish();
   }
 }
@@ -737,17 +1466,17 @@ function swing(dx, dy, big) {
     if (e.st === 'air' && e.ko && e.t < .12) continue;
     hurtE(e, hx, hy, (big ? 1.5 : .92 + S.up * .12) * pw, dmg, big ? 'spin' : 'hit'); n++;
   }
-  for (const q of PR) if (!q.own && Math.hypot(q.x - P.x, (q.y - P.y)) < Math.min(R, 170) + (id === 'umb' ? 60 : 22)) { const f = q.from && E.includes(q.from) ? q.from : null; const a = f ? Math.atan2(f.y - q.y, f.x - q.x) : P.a; q.own = 1; q.vx = Math.cos(a) * 560; q.vy = Math.sin(a) * 560; q.vz = 0; q.gr = 0; q.z = Math.max(q.z, 34); q.t = 0; n++; S.st.reflect++; pop('打回去！', q.x, q.y - 60, 26, '#fff'); A.sfx('clang', 1.6); stop(.05); }
+  for (const q of PR) if (!q.own && Math.hypot(q.x - P.x, (q.y - P.y)) < Math.min(R, 170) + (id === 'umb' ? 60 : 22)) { const f = q.from && E.includes(q.from) ? q.from : null; const a = f ? Math.atan2(f.y - q.y, f.x - q.x) : P.a; q.own = 1; q.vx = Math.cos(a) * 560; q.vy = Math.sin(a) * 560; q.vz = 0; q.gr = 0; q.z = Math.max(q.z, 34); q.t = 0; n++; S.st.reflect++; pop(MGI18N.t("swing.1"), q.x, q.y - 60, 26, '#fff'); A.sfx('clang', 1.6); stop(.05); }
   SRC = null;
   if (n) {
     if (id === 'fish') A.sfx('slap'); stop(calm ? .03 : big ? .15 : .062 + Math.min(n, 3) * .014); shake(big ? 17 : 7 + n * 1.5); cam.kick = big ? .07 : .028; buzz(big ? 45 : 16);
-    if (S.ins && S.ins.ph === 'look' && !S.ins.hit) { S.ins.hit = 1; S.st.fine++; pop('罰單一張！', S.ins.x, S.ins.y - 110, 32, CORAL, { d: 1.3 }); A.sfx('stamp'); }
+    if (S.ins && S.ins.ph === 'look' && !S.ins.hit) { S.ins.hit = 1; S.st.fine++; pop(MGI18N.t("swing.2"), S.ins.x, S.ins.y - 110, 32, CORAL, { d: 1.3 }); A.sfx('stamp'); }
   }
-  if (w && (n || gun || id === 'ext')) { w.n -= big ? 2 : 1; if (w.n <= 0) { P.wp = null; S.itT = Math.max(S.itT, 3); pop(D.n + '壞了', P.x, P.y - 120, 22, '#fff', { r: 0 }); for (let i = 0; i < 6; i++) part({ k: 'prod', x: P.x, y: P.y, z: 60, vx: rnd(-160, 160), vz: rnd(120, 300), vr: rnd(-12, 12), d: 1.6, c: '#cfd8dc', q: i % 3 }); } }
+  if (w && (n || gun || id === 'ext')) { w.n -= big ? 2 : 1; if (w.n <= 0) { P.wp = null; S.itT = Math.max(S.itT, 3); pop(MGI18N.t("swing.3",{item:D.n}), P.x, P.y - 120, 22, '#fff', { r: 0 }); for (let i = 0; i < 6; i++) part({ k: 'prod', x: P.x, y: P.y, z: 60, vx: rnd(-160, 160), vz: rnd(120, 300), vr: rnd(-12, 12), d: 1.6, c: '#cfd8dc', q: i % 3 }); } }
   return n;
 }
 function hurtP(d, dx = 0, ring = 0) {
-  if (P.inv > 0 || !['fight', 'boss'].includes(S.mode)) return; d = D.hurt(d); if (P.chg > .15) { pop('蓄力被打斷！', P.x, P.y - 140, 24, '#fff', { r: 0 }); } P.chg = 0; P.hold = -.1; P.hp -= d; P.inv = S.hell ? .55 : .75; P.fl = .12; S.st.hurt++; S.combo = 0; A.sfx('hurt'); shake(9); stop(.05); buzz(30); P.x = clamp(P.x + dx * 22, WALL, W - WALL); pop('-' + d, P.x, P.y - 110, 26, CORAL); if (ring && (seen.ring = (seen.ring || 0) + 1) < 3) pop('有圈就要閃！', P.x, P.y - 150, 26, '#fff', { r: 0, d: 1.2 });
+  if (P.inv > 0 || !['fight', 'boss'].includes(S.mode)) return; d = D.hurt(d); if (P.chg > .15) { pop(MGI18N.t("hurtP.1"), P.x, P.y - 140, 24, '#fff', { r: 0 }); } P.chg = 0; P.hold = -.1; P.hp -= d; P.inv = S.hell ? .55 : .75; P.fl = .12; S.st.hurt++; S.combo = 0; A.sfx('hurt'); shake(9); stop(.05); buzz(30); P.x = clamp(P.x + dx * 22, WALL, W - WALL); pop('-' + d, P.x, P.y - 110, 26, CORAL); if (ring && (seen.ring = (seen.ring || 0) + 1) < 3) pop(MGI18N.t("hurtP.2"), P.x, P.y - 150, 26, '#fff', { r: 0, d: 1.2 });
   if (P.hp <= 0) { P.hp = 0; if (!S.revive) { S.revive = 1; S.call = 0; down = null; P.chg = 0; A.sfx('ring'); } else { S.lost = S.mode === 'boss' ? 2 : 1; setMode('dead'); A.music(''); A.sfx('fall'); } }
 }
 
@@ -783,7 +1512,7 @@ function startFight() {
 function startWave() {
   if (soupN() < Math.min(2, S.wave)) return openSoup(startWave);
   const w = WAVES[S.wave], e = S.ev[S.wave] || []; S.evs = e; S.did.push(...e); S.n = Math.round(w.n * (e.includes('twin') ? .68 : 1) * (S.hell ? [1.3, .9, .8][S.wave] + .02 * lv() : 1)); S.left = S.n; S.spawnT = .5; S.up = w.up || 1; S.wt = 0; S.tr = null; S.ins = null; S.it = []; S.itT = e.includes('sale') ? .2 : S.wave ? 2 : 3.2;
-  S.banner = e.length ? { s: EVENTS[e[0]].t, s2: e[1] ? '還有，' + EVENTS[e[1]].t : EVENTS[e[0]].s, t: 0, d: 2, ev: 1 } : { s: w.t, s2: w.s, t: 0, d: 1.7 }; if (S.hell && !S.wave) { S.banner = { s: '地獄第 ' + S.hell + ' 層', s2: HTIP[Math.min(HTIP.length, S.hell) - 1], t: 0, d: 1.9, boss: 1 }; S.spawnT = 1.3; }
+  S.banner = e.length ? { s: EVENTS[e[0]].t, s2: e[1] ? MGI18N.t("startWave.1",{event:EVENTS[e[1]].t}) : EVENTS[e[0]].s, t: 0, d: 2, ev: 1 } : { s: w.t, s2: w.s, t: 0, d: 1.7 }; if (S.hell && !S.wave) { S.banner = { s: MGI18N.t("startWave.2",{level:S.hell}), s2: HTIP[Math.min(HTIP.length, S.hell) - 1], t: 0, d: 1.9, boss: 1 }; S.spawnT = 1.3; }
   if (e.includes('dark')) A.sfx('off'); else if (S.wave) A.sfx('full'); if (e.includes('look')) S.ins = { t: 0, ph: 'back', x: 330, y: FT + 40, n: 0 };
   P.hp = Math.min(P.max, P.hp + (S.wave ? D.heal(S.hell ? 25 : 18) : 0)); S.comp = Math.max(S.comp, 14);
 }
@@ -796,7 +1525,7 @@ function spawn(kind) {
 function startBoss() {
   setMode('boss'); S.up = 1.55; S.evs = []; S.tr = S.ins = null; S.it = []; S.itT = 5; E = E.filter(e => e.st === 'splat'); const ks = S.hell ? ['bot', 'hq'] : [S.bk]; SV.lb = S.bk;
   S.bosses = ks.map((k, i) => mk(k, 230, FT + 4 - i * 2, { boss: 1, st: 'enter', hp: 100, k: 1.12, mood: 'smug', cd: 1, ox: ks.length > 1 ? (i ? 62 : -62) : 0, i: i * 2 })); S.boss = S.bosses[0]; E.push(...S.bosses); door = 1; A.music('boss'); A.sfx('chime'); P.hp = Math.min(P.max, P.hp + D.heal(35));
-  const b = S.boss.s; S.banner = S.hell ? { s: '兩個一起來', s2: '督導帶著結帳機', t: 0, d: 2, boss: 1 } : { s: b.name, s2: b.sub, t: 0, d: 2, boss: 1 }; HZ = []; PR = [];
+  const b = S.boss.s; S.banner = S.hell ? { s: MGI18N.t("startBoss.1"), s2: MGI18N.t("startBoss.2"), t: 0, d: 2, boss: 1 } : { s: b.name, s2: b.sub, t: 0, d: 2, boss: 1 }; HZ = []; PR = [];
 }
 // ----- 突發狀況、地上的武器 -----
 function dropItem(id, x, y) { S.it.push({ id, x, y, z: 260, t: 0 }); }
@@ -804,7 +1533,7 @@ function newItem() { const o = Object.keys(WP).filter(k => k !== S.lastW && !(P.
 function updItems(dt) {
   if (S.mode !== 'fight' && S.mode !== 'boss') return; const sale = ev('sale');
   if ((S.itT -= dt) < 0) { S.itT = sale ? 3.2 : (S.mode === 'boss' ? 9 : 10) + (S.hell ? 3 : 0); if (S.it.length < (sale ? 4 : 1) && (sale || !P.wp || S.mode === 'boss')) { newItem(); if (sale && !S.did.sl) { S.did.sl = 1; newItem(); newItem(); } } }
-  for (const q of S.it) { q.t += dt; if (q.z > 0) { q.z = Math.max(0, q.z - 620 * dt); if (!q.z) { dust(q.x, q.y, 5); A.sfx('bonk', 1.3); } } else if (P.st !== 'vault' && Math.hypot(P.x - q.x, (P.y - q.y) * 1.2) < 34) { q.dead = 1; P.wp = { id: q.id, n: Math.round(WP[q.id].u * (sale ? .6 : 1)) }; P.wt = clock; seen.item = 1; A.sfx('get'); pop(WP[q.id].n + '！', P.x, P.y - 118, 32, BUTTER, { d: 1 }); buzz(20); } }
+  for (const q of S.it) { q.t += dt; if (q.z > 0) { q.z = Math.max(0, q.z - 620 * dt); if (!q.z) { dust(q.x, q.y, 5); A.sfx('bonk', 1.3); } } else if (P.st !== 'vault' && Math.hypot(P.x - q.x, (P.y - q.y) * 1.2) < 34) { q.dead = 1; P.wp = { id: q.id, n: Math.round(WP[q.id].u * (sale ? .6 : 1)) }; P.wt = clock; seen.item = 1; A.sfx('get'); pop(MGI18N.t("pickup", { item: WP[q.id].n }), P.x, P.y - 118, 32, BUTTER, { d: 1 }); buzz(20); } }
   S.it = S.it.filter(q => !q.dead);
 }
 function updEv(dt) {
@@ -813,12 +1542,12 @@ function updEv(dt) {
     if (r.t > 0 && !r.on) { r.on = 1; r.dir = r.n++ % 2 ? -1 : 1; r.y = clamp(P.y, FT + 96, FB - 10); r.x = r.dir > 0 ? -190 : W + 190; A.sfx('horn'); buzz(30); }
     if (r.on && r.t > 1.35) { r.x += r.dir * 720 * dt; shake(6); if (!r.sm) { r.sm = 1; smash(r.dir > 0 ? -1 : 1, r.y - 25); A.sfx('whoosh', .5); }
       SRC = 'truck'; for (const e of [...E]) if (!OUT.includes(e.st) && !(e.st === 'air' && e.ko) && Math.abs(e.y - r.y) < 42 && Math.abs(e.x - r.x) < 92) hurtE(e, r.dir * .9, rnd(-.5, .3), 1.5, 9, 'truck'); SRC = null;
-      if (Math.abs(P.y - r.y) < 34 && Math.abs(P.x - r.x) < 96 && P.inv <= 0) { hurtP(14, r.dir); P.y = clamp(P.y + (P.y > r.y ? 50 : -50), FT + 18, FB - 6); pop('叭！', P.x, P.y - 140, 40, '#fff'); }
+      if (Math.abs(P.y - r.y) < 34 && Math.abs(P.x - r.x) < 96 && P.inv <= 0) { hurtP(14, r.dir); P.y = clamp(P.y + (P.y > r.y ? 50 : -50), FT + 18, FB - 6); pop(MGI18N.t("updEv.1"), P.x, P.y - 140, 40, '#fff'); }
       if (!r.dp && Math.abs(r.x - 230) < 40) { r.dp = 1; if (S.it.length < 2) dropItem(pick(Object.keys(WP)), rnd(150, 310), clamp(r.y + (r.y > 400 ? -70 : 70), FT + 60, FB - 24)); }
       if (r.x < -220 || r.x > W + 220) S.tr = { t: -(S.hell ? 1.8 : 2.8), n: r.n }; }
   }
   if (S.ins && S.mode === 'fight') {
-    const q = S.ins; q.t += dt; if (q.ph === 'back' && q.t > (q.n ? 4.2 : 3)) { q.ph = 'warn'; q.t = 0; A.sfx('eye'); } else if (q.ph === 'warn' && q.t > .85) { q.ph = 'look'; q.t = 0; q.hit = 0; q.n++; S.st.looks++; A.sfx('stamp'); P.chg = 0; P.hold = 0; E.filter(alive).slice(0, 3).forEach((e, i) => speak(e, T.calm[(i + q.n * 2) % T.calm.length], 1.5)); PR = PR.filter(p => p.own); } else if (q.ph === 'look' && q.t > 1.9) { q.ph = 'back'; q.t = 0; if (!q.hit) { pop('沒被發現', P.x, P.y - 118, 26, '#fff'); P.hp = Math.min(P.max, P.hp + D.heal(6)); } }
+    const q = S.ins; q.t += dt; if (q.ph === 'back' && q.t > (q.n ? 4.2 : 3)) { q.ph = 'warn'; q.t = 0; A.sfx('eye'); } else if (q.ph === 'warn' && q.t > .85) { q.ph = 'look'; q.t = 0; q.hit = 0; q.n++; S.st.looks++; A.sfx('stamp'); P.chg = 0; P.hold = 0; E.filter(alive).slice(0, 3).forEach((e, i) => speak(e, T.calm[(i + q.n * 2) % T.calm.length], 1.5)); PR = PR.filter(p => p.own); } else if (q.ph === 'look' && q.t > 1.9) { q.ph = 'back'; q.t = 0; if (!q.hit) { pop(MGI18N.t("updEv.2"), P.x, P.y - 118, 26, '#fff'); P.hp = Math.min(P.max, P.hp + D.heal(6)); } }
   }
 }
 function toFinish() { setMode('finish'); A.music(''); HZ = []; PR = []; P.st = 'idle'; P.chg = 0; P.hold = 0; slowmo(.25, .7); flash = 1; A.sfx('big', .7); E.forEach(q => { if (!q.boss && q.st !== 'splat') { q.hp = 0; launch(q, Math.sign(q.x - S.boss.x) || 1, -.2, 1.1, true); } }); }
@@ -834,8 +1563,8 @@ function result() {
   if (!S.lost) { S.first = !SV.clear; SV.clear++; if (S.hell) SV.hell = Math.max(SV.hell, S.hell); } const q = S.st; S.rec = [false, SV.runs > 1 && q.max > SV.max]; SV.ko = Math.max(SV.ko, q.ko); SV.max = Math.max(SV.max, q.max); save();
 }
 function payslip() {
-  const q = S.st, r = [['夜班薪水' + (S.hell ? '（地獄加給）' : ''), S.hell ? 1568 + 444 * S.hell : 1568], ['打破商品 ' + q.items + ' 件', -q.broke], ['客訴 ' + S.comp + ' 件', -S.comp * 50]]; if (q.fine) r.push(['稽查罰單 ' + q.fine + ' 張', -q.fine * 600]);
-  if (!S.lost) r.push(S.hell ? ['兩位魔王的醫藥費', -24999] : BOSSES[S.bk].med); if (q.bear && r.length < 5) r.push(['忍耐津貼', q.bear * 2]); return { r, sum: r.reduce((a, b) => a + b[1], 0) };
+  const q = S.st, r = [[MGI18N.t("payslip.2",{bonus:S.hell ? MGI18N.t("payslip.1") : ''}), S.hell ? 1568 + 444 * S.hell : 1568], [MGI18N.t("payslip.3",{count:q.items}), -q.broke], [MGI18N.t("payslip.4",{count:S.comp}), -S.comp * 50]]; if (q.fine) r.push([MGI18N.t("payslip.5",{count:q.fine}), -q.fine * 600]);
+  if (!S.lost) r.push(S.hell ? [MGI18N.t("payslip.6"), -24999] : BOSSES[S.bk].med); if (q.bear && r.length < 5) r.push([MGI18N.t("payslip.7"), q.bear * 2]); return { r, sum: r.reduce((a, b) => a + b[1], 0) };
 }
 function rank() { // 先給還沒拿過的稱號
   const q = S.st, ok = RANKS.filter(r => r[4](q)); let r = ok[0]; if (!S.lost) { const nw = ok.filter(k => !SV.r[k[0]] && k[0] !== 'ok'); r = nw[0] || (ok.length > 1 ? pick(ok.slice(0, -1)) : ok[0]); }
@@ -870,7 +1599,7 @@ function update(rdt) {
   if (m === 'dead' && S.t > 2.4) result();
   camera(rdt);
 }
-function reviveNow() { S.call = null; P.hp = P.max; P.inv = 2; pop('再撐一下！', P.x, P.y - 120, 34, '#fff'); A.sfx('big', 1.2); shake(20); flash = .6; burst(P.x, P.y, 40, 14, 1); for (const e of E) if (!e.boss && ['idle', 'walk', 'wind', 'come', 'aim', 'run'].includes(e.st)) { const d = Math.hypot(e.x - P.x, e.y - P.y) || 1; launch(e, (e.x - P.x) / d, (e.y - P.y) / d, 1.3, false); } PR = []; }
+function reviveNow() { S.call = null; P.hp = P.max; P.inv = 2; pop(MGI18N.t("reviveNow.1"), P.x, P.y - 120, 34, '#fff'); A.sfx('big', 1.2); shake(20); flash = .6; burst(P.x, P.y, 40, 14, 1); for (const e of E) if (!e.boss && ['idle', 'walk', 'wind', 'come', 'aim', 'run'].includes(e.st)) { const d = Math.hypot(e.x - P.x, e.y - P.y) || 1; launch(e, (e.x - P.x) / d, (e.y - P.y) / d, 1.3, false); } PR = []; }
 function updTalk(dt) {
   const k = S.talk; if (!k) return; const e = k.e; k.t += dt;
   const type = (s, v, sp = 26) => { const n = Math.min(s.length, k.t * sp | 0); if (n > k.n) { k.n = n; if (n % 2 && !'，。…？！'.includes(s[n - 1])) A.sfx('blip', v * rnd(.88, 1.16)); } return n >= s.length; };
@@ -903,7 +1632,7 @@ function holdInput(rdt) { const h = down && !down.ui || keys[' '] && keys.sp; if
 function updP(dt, rdt) {
   P.t += dt; P.ph += dt * 13; P.inv = Math.max(0, P.inv - dt); P.fl = Math.max(0, P.fl - rdt); if (P.sw > 0) P.sw -= dt; P.walk *= .8;
   if (P.st === 'desk') return;
-  if (P.st === 'vault') { const q = Math.min(1, P.t / .34); P.x = lerp(P.fx, P.tx, q); P.y = lerp(P.fy, P.ty, q); P.z = Math.sin(q * PI) * 92; if (q >= 1) { P.z = 0; dust(P.x, P.y, 6); if (S.mode === 'back') { P.st = 'desk'; return; } P.st = 'idle'; const e = P.target; if (e) { P.target = null; swing(0, -1, 0); if (e.st === 'air' || e.st === 'splat') { e.st = 'air'; e.ko = true; } else { knock(e); launch(e, 0, -1, 1, true); } e.vx = (230 - e.x) * 1.4; e.vy = -640; e.vz = 330; e.toDoor = 1; e.b = -9; e.vr = 16; stop(.17); shake(18); cam.kick = .09; pop('謝謝光臨！', 230, 470, 40, CORAL, { d: 1.1 }); S.comp += 3; E.forEach(q => { if (q.st === 'browse') { q.st = 'flee'; q.t = 0; q.mood = 'shock'; speak(q, pick(T.panic), 1.6); } }); } else shake(8); } return; }
+  if (P.st === 'vault') { const q = Math.min(1, P.t / .34); P.x = lerp(P.fx, P.tx, q); P.y = lerp(P.fy, P.ty, q); P.z = Math.sin(q * PI) * 92; if (q >= 1) { P.z = 0; dust(P.x, P.y, 6); if (S.mode === 'back') { P.st = 'desk'; return; } P.st = 'idle'; const e = P.target; if (e) { P.target = null; swing(0, -1, 0); if (e.st === 'air' || e.st === 'splat') { e.st = 'air'; e.ko = true; } else { knock(e); launch(e, 0, -1, 1, true); } e.vx = (230 - e.x) * 1.4; e.vy = -640; e.vz = 330; e.toDoor = 1; e.b = -9; e.vr = 16; stop(.17); shake(18); cam.kick = .09; pop(MGI18N.t("updP.1"), 230, 470, 40, CORAL, { d: 1.1 }); S.comp += 3; E.forEach(q => { if (q.st === 'browse') { q.st = 'flee'; q.t = 0; q.mood = 'shock'; speak(q, pick(T.panic), 1.6); } }); } else shake(8); } return; }
   if (S.mode === 'finish' || S.mode === 'dead') return;
   if (P.st === 'dash') { const q = Math.min(1, P.t / P.dur); P.x = lerp(P.fx, P.tx, ease(q)); P.y = lerp(P.fy, P.ty, ease(q)); if (q >= 1) { P.st = 'idle'; if (ev('wax')) { P.svx = P.dx * 260; P.svy = P.dy * 220; } swing(P.dx, P.dy, 0); } }
   else {
@@ -934,9 +1663,9 @@ function updE(dt) {
       case 'flee': if (S.t < .8) { e.x += Math.sin(clock * 60) * .8; break; } if (go(230 + (e.x < 230 ? -8 : 8), FT + 2, 118)) e.st = 'gone'; break;
       case 'walk': {
         if (M !== 'fight' && M !== 'boss') break; if (P.st === 'vault') break; e.mood = 'angry'; e.cd -= dt; const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy); if (Math.abs(dx) > 4) e.dir = e.look = Math.sign(dx); if (S.hell && P.chg > .1) e.cd -= dt * (e.role === 'throw' ? 2.5 : 1);
-        if (e.evd && P.chg > .4 && d < 165) { if (!e.bkd) { e.bkd = 1; speak(e, pick(['我閃', '你轉你的', '等你轉完']), .9); } go(clamp(e.x - dx, WALL, W - WALL), clamp(e.y - dy, FT + 20, FB), 215); if (Math.abs(dx) > 4) e.look = Math.sign(dx); break; } if (e.bkd && P.chg === 0) { e.bkd = 0; if (P.st === 'spin' && d < 210) { e.x += dx / d * Math.max(0, d - 70); e.y += dy / d * Math.max(0, d - 70); dust(e.x, e.y, 4); wind(e); atk++; break; } }
+        if (e.evd && P.chg > .4 && d < 165) { if (!e.bkd) { e.bkd = 1; speak(e, pick([MGI18N.t("updE.1"), MGI18N.t("updE.2"), MGI18N.t("updE.3")]), .9); } go(clamp(e.x - dx, WALL, W - WALL), clamp(e.y - dy, FT + 20, FB), 215); if (Math.abs(dx) > 4) e.look = Math.sign(dx); break; } if (e.bkd && P.chg === 0) { e.bkd = 0; if (P.st === 'spin' && d < 210) { e.x += dx / d * Math.max(0, d - 70); e.y += dy / d * Math.max(0, d - 70); dust(e.x, e.y, 4); wind(e); atk++; break; } }
         if (e.role === 'throw') { if (d < 120) go(clamp(e.x - dx, WALL, W - WALL), clamp(e.y - dy, FT + 20, FB), e.sp * .7); else if (d > 230) go(P.x, P.y, e.sp); if (e.cd < 0 && d < 330) { e.st = 'aim'; e.t = 0; } break; }
-        if (e.role === 'dash' && e.cd < 0 && d < 280 && atk < lim) { e.st = 'run'; e.t = 0; atk++; e.rx = dx / d; e.ry = dy / d; speak(e, '借過！', .8); break; }
+        if (e.role === 'dash' && e.cd < 0 && d < 280 && atk < lim) { e.st = 'run'; e.t = 0; atk++; e.rx = dx / d; e.ry = dy / d; speak(e, MGI18N.t("updE.4"), .8); break; }
         if (!e.side || Math.random() < dt * .3) e.side = E.filter(q => q !== e && q.side === 1).length > E.length / 2 ? -1 : 1; if (d < D.reach() && e.cd < 0 && atk < lim) { wind(e); atk++; } else if (d > 50) go(P.x + e.side * 42, P.y + e.oy, e.sp);
         for (const q of E) if (q !== e && !q.boss && q.st !== 'air' && q.z < 5) { const ax = e.x - q.x, ay = e.y - q.y, l = Math.hypot(ax, ay); if (l < 40 && l > .1) { e.x += ax / l * 75 * dt; e.y += ay / l * 75 * dt; } }
         e.x = clamp(e.x, WALL, W - WALL); e.y = clamp(e.y, FT + 14, FB); break;
@@ -968,7 +1697,7 @@ function airborne(e, dt) {
 }
 function updBoss(e, dt, go) {
   const big = e.k > 1.6, dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1; if (Math.abs(dx) > 5) e.dir = e.look = Math.sign(dx); e.cd -= dt * (S.hell ? 1.25 + .1 * lv() : 1);
-  const slam = () => { e.st = 'slam'; e.t = 0; e.cnt = 0; e.mood = 'rage'; e.cr = big ? 118 : 88; A.sfx('eye'); speak(e, '退後！', .8); };
+  const slam = () => { e.st = 'slam'; e.t = 0; e.cnt = 0; e.mood = 'rage'; e.cr = big ? 118 : 88; A.sfx('eye'); speak(e, MGI18N.t("updBoss.1"), .8); };
   switch (e.st) {
     case 'enter': if (go(230 + e.ox, 330, 95)) { if (!e.said) { e.said = 1; e.t = 0; speak(e, e.s.hi, 1.7); } if (e.t > 1.9) { e.st = 'idle'; e.cd = .2; } } break;
     case 'slam': e.mood = 'rage'; e.sq = Math.sin(clock * 45) * .03; if (e.t > (S.hell ? .6 : .75)) { A.sfx('stamp'); shake(13); dust(e.x, e.y, 10); part({ k: 'ring', x: e.x, y: e.y, d: .3, size: e.cr }); const l = Math.hypot(dx, dy * 1.2) || 1; if (l < e.cr) { hurtP(13, Math.sign(dx), 1); P.svx = dx / l * 520; P.svy = dy / l * 420; } rest(e, S.hell ? .25 : .7); } break;
@@ -982,7 +1711,7 @@ function updBoss(e, dt, go) {
     case 'rush': if (e.t < .7) { e.mood = 'rage'; e.lean = Math.sin(clock * 55) * .05; e.rx = dx / d; e.ry = dy / d; } else { e.lean = .2 * e.dir; e.x += e.rx * 400 * dt; e.y += e.ry * 400 * dt; e.ph += dt * 32; e.walk = 1.4; if (Math.random() < dt * 24) dust(e.x, e.y, 2); if (Math.hypot(P.x - e.x, P.y - e.y) < 56) hurtP(15, e.rx); if (e.x < WALL + 20 || e.x > W - WALL - 20 || e.y < FT + 24 || e.y > FB) { smash(e.x < W / 2 ? -1 : 1, e.y); shake(15); A.sfx('stamp'); e.x = clamp(e.x, WALL + 20, W - WALL - 20); e.y = clamp(e.y, FT + 24, FB); e.lean = 0; e.st = 'stun'; e.t = 0; e.mood = 'ko'; } } break;
     case 'stun': e.lean = Math.sin(clock * 7) * .07; if (e.t > 1.45) { e.lean = 0; e.poise = 0; if (S.hell) slam(); else rest(e, .4); } break;
     case 'bye': e.mood = 'ko'; e.z += 900 * dt; e.rot += 15 * dt; if (e.t > 1.2) e.st = 'gone'; return;
-    case 'grow': { const q = clamp(e.t / 1.3, 0, 1); e.k = lerp(1.12, S.hell ? 1.75 : 2.05, back(q)); shake(5); e.x += (230 + e.ox - e.x) * dt * 3; e.y += (330 - e.y) * dt * 3; if (e.t > 1.9) { rest(e, .1); if (P.y < e.y + 60) P.y = Math.min(FB - 20, e.y + 60); S.banner = { s: e.s.mad, s2: '長按蓄力，打他最痛', t: 0, d: 1.6 }; } break; }
+    case 'grow': { const q = clamp(e.t / 1.3, 0, 1); e.k = lerp(1.12, S.hell ? 1.75 : 2.05, back(q)); shake(5); e.x += (230 + e.ox - e.x) * dt * 3; e.y += (330 - e.y) * dt * 3; if (e.t > 1.9) { rest(e, .1); if (P.y < e.y + 60) P.y = Math.min(FB - 20, e.y + 60); S.banner = { s: e.s.mad, s2: MGI18N.t("updBoss.2"), t: 0, d: 1.6 }; } break; }
     case 'down': e.x += (230 - e.x) * dt * 4; e.y += (360 - e.y) * dt * 4; e.lean = Math.sin(clock * 5) * .12; break;
   }
   if (e.st !== 'enter') { e.x = clamp(e.x, WALL + 10, W - WALL - 10); e.y = clamp(e.y, FT + 20, FB); }
@@ -1004,7 +1733,7 @@ function updFinish(dt, rdt) {
   const b = S.boss, tx = b.x - 62, ty = b.y + 34; P.x += (tx - P.x) * Math.min(1, rdt * 6); P.y += (ty - P.y) * Math.min(1, rdt * 6); P.face = 1; P.mood = 'rage';
   if (S.t < .9) return; const h = down && !down.ui || keys.sp; if (S.hitT === undefined) {
     if (h || S.t > 6) { const o = P.chg; P.chg = Math.min(1, P.chg + rdt / 1.25); shake(3 + P.chg * 7); if ((o * 8 | 0) !== (P.chg * 8 | 0)) A.sfx('tick'); } else if (P.chg < .6) P.chg = Math.max(0, P.chg - rdt * .8);
-    if (P.chg >= 1 || (P.chg >= .6 && !h)) { S.hitT = 0; P.sw = .3; P.side = 1; P.a = 0; P.big = 1; stop(.42); flash = 1; shake(26); A.sfx('big', .6); A.sfx('clang', .7); A.sfx('crash'); buzz([60, 40, 120]); burst(b.x, b.y, 90, 26, 1); pop('謝謝光臨！', 230, b.y - 210, 58, CORAL, { d: 1.6, r: -.12 }); }
+    if (P.chg >= 1 || (P.chg >= .6 && !h)) { S.hitT = 0; P.sw = .3; P.side = 1; P.a = 0; P.big = 1; stop(.42); flash = 1; shake(26); A.sfx('big', .6); A.sfx('clang', .7); A.sfx('crash'); buzz([60, 40, 120]); burst(b.x, b.y, 90, 26, 1); pop(MGI18N.t("updFinish.1"), 230, b.y - 210, 58, CORAL, { d: 1.6, r: -.12 }); }
   } else if (hs <= 0) { S.hitT += rdt; b.z += 1500 * rdt; b.rot += 14 * rdt; b.x += 90 * rdt; P.chg = 0; if (S.hitT > .55) { setMode('star'); A.sfx('fall'); } }
 }
 function camera(dt) {
@@ -1090,8 +1819,8 @@ const canPause = () => ['talk', 'spree', 'back', 'soup', 'fight', 'boss', 'finis
 function pause(on) { if (on === paused || on && !canPause()) return; paused = on; down = null; keys.sp = 0; if (P) P.chg = P.hold = 0; if (on && A.x) A.wire(); A.sync(); A.sfx('tick'); }
 function pauseBtn() { const y = btn('pause', VW - 48, 10, 38, 38, () => pause(true), { r: 19, c: '#fff' }); for (const k of [-1, 1]) line(g, [[VW - 29 + k * 5, y + 12], [VW - 29 + k * 5, y + 26]], INK, 5); }
 function pauseUI() {
-  UI = []; g.fillStyle = 'rgba(13,49,64,.8)'; g.fillRect(0, 0, VW, VH); const y = VH / 2 - 130; txt(g, '先停一下', VW / 2, y, 46, '#fff', { a: 'center', k: 11 });
-  [['resume', '回去上班', CORAL, () => pause(false)], ['pmute', A.on ? '聲音：開' : '聲音：關', '#fff', () => { A.init(); A.mute(); }], ['quit', '不打了，回標題', '#fff', () => { paused = false; A.sync(); A.music(''); A.hell = 0; reset(); titleT = 0; }]].forEach((q, i) => { const yy = btn(q[0], 55, y + 40 + i * 74, VW - 110, 58, q[3], { c: q[2], r: 18 }); txt(g, q[1], VW / 2, yy + 39, 25, i ? INK : '#fff', { a: 'center', k: i ? 0 : 7 }); });
+  UI = []; g.fillStyle = 'rgba(13,49,64,.8)'; g.fillRect(0, 0, VW, VH); const y = VH / 2 - 130; txt(g, MGI18N.t("pauseUI.1"), VW / 2, y, 46, '#fff', { a: 'center', k: 11 });
+  [['resume', MGI18N.t("pauseUI.2"), CORAL, () => pause(false)], ['pmute', A.on ? MGI18N.t("pauseUI.3") : MGI18N.t("pauseUI.4"), '#fff', () => { A.init(); A.mute(); }], ['quit', MGI18N.t("pauseUI.5"), '#fff', () => { paused = false; A.sync(); A.music(''); A.hell = 0; reset(); titleT = 0; }]].forEach((q, i) => { const yy = btn(q[0], 55, y + 40 + i * 74, VW - 110, 58, q[3], { c: q[2], r: 18 }); txt(g, q[1], VW / 2, yy + 39, 25, i ? INK : '#fff', { a: 'center', k: i ? 0 : 7 }); });
 }
 function muteBtn() { const x = VW - 48, y = 10; btn('mute', x, y, 38, 38, () => { A.init(); A.mute(); }, { r: 19, c: '#fff' }); const oy = down && down.ui === 'mute' ? 4 : 0; g.save(); g.translate(x + 17, y + 19 + oy); g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-8, -4); g.lineTo(-3, -4); g.lineTo(3, -9); g.lineTo(3, 9); g.lineTo(-3, 4); g.lineTo(-8, 4); g.closePath(); g.fillStyle = INK; g.fill(); if (A.on) { g.beginPath(); g.arc(4, 0, 6, -.9, .9); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); } else { line(g, [[7, -4], [13, 4]], CORAL, 3); line(g, [[13, -4], [7, 4]], CORAL, 3); } g.restore(); }
 const hhmm = m => { m = Math.floor(m) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
@@ -1113,9 +1842,9 @@ function render() {
   }
   for (const q of S.it) { g.save(); g.translate(q.x, q.y); const pu = .5 + .5 * Math.sin(clock * 6); if (!q.z) { oval(g, 0, 0, 27 + pu * 5, 14 + pu * 3, 'rgba(255,211,90,.55)'); g.beginPath(); g.ellipse(0, 0, 27 + pu * 5, 14 + pu * 3, 0, 0, TAU); g.lineWidth = 3; g.strokeStyle = CORAL; g.stroke(); } else oval(g, 0, 0, 16, 7, 'rgba(16,34,43,.25)'); g.restore(); }
   for (const h of HZ) if (h.k === 'beam') { const q = clamp(h.t / h.d, 0, 1); g.save(); g.translate(h.hz ? 230 : h.x, h.hz ? h.y : 400); if (!h.hz) g.rotate(PI / 2); const w = h.hz ? 300 : 250; if (!h.hit) { g.fillStyle = S.hell ? `rgba(255,211,90,${.25 + q * .35})` : `rgba(255,90,95,${.2 + q * .3})`; g.fillRect(-w, -h.r, w * 2, h.r * 2); g.setLineDash([12, 8]); for (const k of [-1, 1]) line(g, [[-w, k * h.r], [w, k * h.r]], S.hell ? '#fff' : CORAL, 3.5); g.setLineDash([]); g.fillStyle = CORAL; g.fillRect(-w, -h.r * q, w * 2, h.r * 2 * q * .3); } else { g.globalAlpha = clamp((h.d + .35 - h.t) * 4, 0, 1); g.fillStyle = '#ff4b4b'; g.fillRect(-w, -h.r, w * 2, h.r * 2); g.fillStyle = '#fff'; g.fillRect(-w, -h.r * .4, w * 2, h.r * .8); } g.restore(); }
-  for (const h of HZ) if (h.k !== 'beam') { const q = clamp(h.t / h.d, 0, 1); g.save(); g.translate(h.x, h.y); g.scale(1, .78); if (!h.hit) { g.globalAlpha = .3 + q * .4; oval(g, 0, 0, h.r, h.r, S.hell ? 'rgba(255,211,90,.45)' : 'rgba(255,90,95,.45)'); oval(g, 0, 0, h.r * q, h.r * q, S.hell ? BUTTER : CORAL); g.globalAlpha = 1; g.beginPath(); g.arc(0, 0, h.r, 0, TAU); g.setLineDash([10, 7]); g.lineWidth = 3.5; g.strokeStyle = S.hell ? '#fff' : CORAL; g.stroke(); g.setLineDash([]); } else { g.globalAlpha = clamp((h.d + .9 - h.t) * 2, 0, 1); g.rotate(-.2); g.beginPath(); g.arc(0, 0, h.r - 4, 0, TAU); g.lineWidth = 6; g.strokeStyle = CORAL; g.stroke(); rr(g, -h.r, -15, h.r * 2, 30, 4); g.fillStyle = CORAL; g.fill(); txt(g, '不合格', 0, 9, 25, '#fff', { a: 'center' }); } g.restore(); }
+  for (const h of HZ) if (h.k !== 'beam') { const q = clamp(h.t / h.d, 0, 1); g.save(); g.translate(h.x, h.y); g.scale(1, .78); if (!h.hit) { g.globalAlpha = .3 + q * .4; oval(g, 0, 0, h.r, h.r, S.hell ? 'rgba(255,211,90,.45)' : 'rgba(255,90,95,.45)'); oval(g, 0, 0, h.r * q, h.r * q, S.hell ? BUTTER : CORAL); g.globalAlpha = 1; g.beginPath(); g.arc(0, 0, h.r, 0, TAU); g.setLineDash([10, 7]); g.lineWidth = 3.5; g.strokeStyle = S.hell ? '#fff' : CORAL; g.stroke(); g.setLineDash([]); } else { g.globalAlpha = clamp((h.d + .9 - h.t) * 2, 0, 1); g.rotate(-.2); g.beginPath(); g.arc(0, 0, h.r - 4, 0, TAU); g.lineWidth = 6; g.strokeStyle = CORAL; g.stroke(); rr(g, -h.r, -15, h.r * 2, 30, 4); g.fillStyle = CORAL; g.fill(); txt(g, MGI18N.t("render.1"), 0, 9, 25, '#fff', { a: 'center' }); } g.restore(); }
   for (const q of PR) if (q.k === 'egg' && !q.own) { g.beginPath(); g.ellipse(q.tx, q.ty, 26, 18, 0, 0, TAU); g.lineWidth = 3; g.strokeStyle = 'rgba(255,90,95,.8)'; g.stroke(); oval(g, q.x, q.y, 8, 4, 'rgba(16,34,43,.25)'); }
-  const list = [...E.map(e => [e.y + (e.toDoor ? -40 : 0), () => drawE(e)]), ...SH.map(s => [s.y, () => drawShelf(g, s, clock)]), [P.y + (P.st === 'vault' && P.z > 20 ? 60 : S.mode === 'finish' ? 99 : 0), drawP], [648, () => drawCounter(g, clock, P.st !== 'desk')], ...PR.map(q => [q.y, () => drawPR(q)]), ...S.it.map(q => [q.y, () => drawIt(q)])]; if (S.tr && S.tr.on && S.tr.t > 1.2) list.push([S.tr.y + 12, () => { g.save(); g.translate(S.tr.x, S.tr.y + 12); g.scale(S.tr.dir, 1); if (S.tr.dir < 0) { truck(g, clock); g.scale(-1, 1); box(g, -26, -78, 116, 32, 2, '#fffaf0', 0); txt(g, '好累物流', 32, -55, 23, INK, { a: 'center' }); } else truck(g, clock); g.restore(); }]); if (S.ins && m === 'fight') list.push([S.ins.y, drawIns]);
+  const list = [...E.map(e => [e.y + (e.toDoor ? -40 : 0), () => drawE(e)]), ...SH.map(s => [s.y, () => drawShelf(g, s, clock)]), [P.y + (P.st === 'vault' && P.z > 20 ? 60 : S.mode === 'finish' ? 99 : 0), drawP], [648, () => drawCounter(g, clock, P.st !== 'desk')], ...PR.map(q => [q.y, () => drawPR(q)]), ...S.it.map(q => [q.y, () => drawIt(q)])]; if (S.tr && S.tr.on && S.tr.t > 1.2) list.push([S.tr.y + 12, () => { g.save(); g.translate(S.tr.x, S.tr.y + 12); g.scale(S.tr.dir, 1); if (S.tr.dir < 0) { truck(g, clock); g.scale(-1, 1); box(g, -26, -78, 116, 32, 2, '#fffaf0', 0); txt(g, MGI18N.t("render.2"), 32, -55, 23, INK, { a: 'center' }); } else truck(g, clock); g.restore(); }]); if (S.ins && m === 'fight') list.push([S.ins.y, drawIns]);
   list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   for (const h of HZ) if (h.k !== 'beam' && h.t > h.d - .16 && h.t < h.d + .22) { const q = h.t < h.d ? (h.d - h.t) / .16 : (h.t - h.d) / .22 * .5; g.save(); g.translate(h.x, h.y - q * 330); box(g, -h.r * .8, -46, h.r * 1.6, 46, 8, '#8a5a3c', 4); box(g, -h.r * .8, -12, h.r * 1.6, 13, 4, CORAL, 4); box(g, -13, -112, 26, 68, 10, '#a8703f', 4); g.restore(); }
   drawParts(false);
@@ -1150,45 +1879,45 @@ function drawSplat(e) {
 }
 function hudTalk() {
   hudPill(10, 11, 76, 34, '#fff'); txt(g, hhmm(S.clk), 48, 35, 20, INK, { a: 'center' });
-  const x = 94, w = 156, v = S.angerV / 100, hot = v > .7; hudPill(x + (hot && !calm ? Math.sin(clock * 40) * 1.5 : 0), 11, w, 34, '#fff'); g.save(); rr(g, x + 5, 16, w - 10, 24, 12); g.clip(); g.fillStyle = '#f0e4cc'; g.fillRect(x, 11, w, 34); g.fillStyle = hot ? CORAL : BUTTER; g.fillRect(x, 11, 8 + (w - 8) * v, 34); g.restore(); txt(g, '怒氣', x + 14, 34, 17, INK);
-  hudPill(258, 11, 76, 34, '#fff'); txt(g, '客訴 ' + S.comp, 296, 34, 17, S.comp > 6 ? CORAL : INK, { a: 'center' });
+  const x = 94, w = 156, v = S.angerV / 100, hot = v > .7; hudPill(x + (hot && !calm ? Math.sin(clock * 40) * 1.5 : 0), 11, w, 34, '#fff'); g.save(); rr(g, x + 5, 16, w - 10, 24, 12); g.clip(); g.fillStyle = '#f0e4cc'; g.fillRect(x, 11, w, 34); g.fillStyle = hot ? CORAL : BUTTER; g.fillRect(x, 11, 8 + (w - 8) * v, 34); g.restore(); txt(g, MGI18N.t("hudTalk.1"), x + 14, 34, 17, INK);
+  hudPill(258, 11, 76, 34, '#fff'); txt(g, MGI18N.t("hudTalk.2",{count:S.comp}), 296, 34, 17, S.comp > 6 ? CORAL : INK, { a: 'center' });
 }
 function talkUI() {
   hudTalk(); const k = S.talk; if (!k) return; const e = k.e, by = VH - 246; S.pan = k.ph === 'say' ? Math.min(1, (S.pan || 0) + .12) : Math.max(0, (S.pan || 0) - .12); if (S.pan > 0) { const y = VH - 262 * ease(S.pan); g.fillStyle = NIGHT; g.fillRect(0, y, VW, 270); line(g, [[-4, y], [VW + 4, y]], INK, 4); } const [hx, hy] = toS(e.x, e.y - 106 * PS);
   if (k.ph === 'say' || k.ph === 're') { const s = k.ph === 'say' ? k.full : k.re, r = bubble(s.slice(0, k.n), clamp(hx, 90, 300), Math.max(hy - 4, 148), { full: s, size: 20, w: 300 }); const nm = GUESTS[k.id].name, nw = wide(g, nm, 15) + 18; box(g, r[0] + 10, r[1] - 14, nw, 24, 8, BUTTER, 3); txt(g, nm, r[0] + 19, r[1] + 3.5, 15, INK); }
   if (k.ph === 'mine') { const [px, py] = toS(P.x, P.y - 106 * PS); bubble(k.mine.slice(0, k.n), clamp(px, 40, 200), Math.min(py - 2, by + 30), { full: k.mine, size: 19, w: 280, c: CORAL, tc: '#fff', at: .25 }); }
-  if (k.ph === 'say') { const q = back(clamp(k.t / .22 + (k.second && k.pre ? 1 : 0), 0, 1)), oy = (1 - q) * 80; const tags = [['忍', '#d5efe6'], ['嗆', '#ffe28c'], ['亂', '#ffb3b0']];
+  if (k.ph === 'say') { const q = back(clamp(k.t / .22 + (k.second && k.pre ? 1 : 0), 0, 1)), oy = (1 - q) * 80; const tags = [[MGI18N.t("talkUI.1"), '#d5efe6'], [MGI18N.t("talkUI.2"), '#ffe28c'], [MGI18N.t("talkUI.3"), '#ffb3b0']];
     k.opts.forEach((o, i) => { const y = by + i * 57 + oy, yy = btn('o' + i, 14, y, VW - 28, 49, () => answer(i), { c: '#fff' }); box(g, 21, yy + 7.5, 34, 34, 9, tags[i][1], 2.4); txt(g, tags[i][0], 38, yy + 31.5, 19, INK, { a: 'center' }); fit(o[0], 64, yy + 31, 18, VW - 28 - 60, INK, { w: 700 }); });
-    const y = by + 176 + oy, wob = S.anger > 55 && !calm ? Math.sin(clock * 30) * 2 : 0, yy = btn('whack', 14 + wob, y, VW - 28, 56, whack, { c: CORAL }); txt(g, '不忍了，拿勺子！', VW / 2 + 20 + wob, yy + 37, 24, '#fff', { a: 'center', k: 6 }); g.save(); g.translate(62 + wob, yy + 38); g.rotate(-.35 + Math.sin(clock * 5) * .12); ladle(g, .8); g.restore(); }
-  if (S.dT > 0 && S.dA) { const s = S.dA > .8 ? '怒氣 ↑↑' : S.dA > 0 ? '怒氣 ↑  客訴 +1' : '怒氣 ↓  客訴 +2'; g.globalAlpha = Math.min(1, S.dT * 3); txt(g, s, 172, 68 + S.dT * 5, 18, S.dA > 0 ? CORAL : TEAL, { a: 'center', k: 5, kc: '#fff' }); g.globalAlpha = 1; }
+    const y = by + 176 + oy, wob = S.anger > 55 && !calm ? Math.sin(clock * 30) * 2 : 0, yy = btn('whack', 14 + wob, y, VW - 28, 56, whack, { c: CORAL }); txt(g, MGI18N.t("talkUI.4"), VW / 2 + 20 + wob, yy + 37, 24, '#fff', { a: 'center', k: 6 }); g.save(); g.translate(62 + wob, yy + 38); g.rotate(-.35 + Math.sin(clock * 5) * .12); ladle(g, .8); g.restore(); }
+  if (S.dT > 0 && S.dA) { const s = S.dA > .8 ? MGI18N.t("talkUI.5") : S.dA > 0 ? MGI18N.t("talkUI.6") : MGI18N.t("talkUI.7"); g.globalAlpha = Math.min(1, S.dT * 3); txt(g, s, 172, 68 + S.dT * 5, 18, S.dA > 0 ? CORAL : TEAL, { a: 'center', k: 5, kc: '#fff' }); g.globalAlpha = 1; }
 }
 function fightUI() {
-  const m = S.mode; if (m === 'spree' || m === 'back') { hudTalk(); if (m === 'spree' && S.t > 1) { const y = btn('back', VW / 2 - 90, VH - 74, 180, 52, goBack, { c: BUTTER }); txt(g, '回櫃檯上班', VW / 2, y + 34, 21, INK, { a: 'center' }); rr(g, VW / 2 - 96, VH - 118, 192, 32, 16); g.fillStyle = INK; g.fill(); txt(g, '店裡的人也可以打', VW / 2, VH - 95.5, 18, '#fff', { a: 'center' }); } return; }
+  const m = S.mode; if (m === 'spree' || m === 'back') { hudTalk(); if (m === 'spree' && S.t > 1) { const y = btn('back', VW / 2 - 90, VH - 74, 180, 52, goBack, { c: BUTTER }); txt(g, MGI18N.t("fightUI.1"), VW / 2, y + 34, 21, INK, { a: 'center' }); rr(g, VW / 2 - 96, VH - 118, 192, 32, 16); g.fillStyle = INK; g.fill(); txt(g, MGI18N.t("fightUI.2"), VW / 2, VH - 95.5, 18, '#fff', { a: 'center' }); } return; }
   if (m === 'fight' || m === 'boss' || m === 'dead') {
-    const w = 196, v = P.hp / P.max; hudPill(10, 11, w, 34, '#fff'); g.save(); rr(g, 15, 16, w - 10, 24, 12); g.clip(); g.fillStyle = '#f0e4cc'; g.fillRect(0, 0, 300, 60); g.fillStyle = v < .35 ? CORAL : '#6fcf97'; g.fillRect(10, 11, 6 + (w - 6) * v, 34); g.restore(); txt(g, '體力', 24, 34, 17, INK);
-    if (m === 'fight') { hudPill(214, 11, 118, 34, '#fff'); const n = S.left + E.filter(alive).length; txt(g, '還有 ' + n + ' 位', 273, 34, 17, INK, { a: 'center' });
-      if (S.ins && !S.banner) { const p = S.ins.ph; if (p !== 'back') { const s = p === 'look' ? '他在看，先別打' : '他要回頭了', w2 = wide(g, s, 24) + 44, sh = p === 'look' && !calm ? Math.sin(clock * 50) * 1.5 : 0; rr(g, VW / 2 - w2 / 2 + sh, 104, w2, 46, 23); ink(g, p === 'look' ? CORAL : BUTTER, 4); txt(g, s, VW / 2 + sh, 136, 24, p === 'look' ? '#fff' : INK, { a: 'center' }); } }
-      if (S.tr && S.tr.on && S.tr.t < 1.35 && !S.banner) { const s = '貨車來了，閃開', w2 = wide(g, s, 24) + 44; rr(g, VW / 2 - w2 / 2, 104, w2, 46, 23); ink(g, BUTTER, 4); txt(g, s, VW / 2, 136, 24, INK, { a: 'center' }); } }
-    else if (S.bosses.length > 1) S.bosses.forEach((b, i) => { const q = clamp(b.hp / 100, 0, 1), w2 = (VW - 32) / 2, x = 12 + i * (w2 + 8); box(g, x, 56, w2, 30, 9, INK, 3); if (q > 0) { g.fillStyle = CORAL; rr(g, x + 4, 60, Math.max(8, (w2 - 8) * q), 22, 6); g.fill(); } txt(g, q > 0 ? b.s.name : '送走了', x + 12, 78, 16, '#fff', { k: 4 }); });
+    const w = 196, v = P.hp / P.max; hudPill(10, 11, w, 34, '#fff'); g.save(); rr(g, 15, 16, w - 10, 24, 12); g.clip(); g.fillStyle = '#f0e4cc'; g.fillRect(0, 0, 300, 60); g.fillStyle = v < .35 ? CORAL : '#6fcf97'; g.fillRect(10, 11, 6 + (w - 6) * v, 34); g.restore(); txt(g, MGI18N.t("fightUI.3"), 24, 34, 17, INK);
+    if (m === 'fight') { hudPill(214, 11, 118, 34, '#fff'); const n = S.left + E.filter(alive).length; txt(g, MGI18N.t("fightUI.4",{count:n}), 273, 34, 17, INK, { a: 'center' });
+      if (S.ins && !S.banner) { const p = S.ins.ph; if (p !== 'back') { const s = p === 'look' ? MGI18N.t("fightUI.5") : MGI18N.t("fightUI.6"), w2 = wide(g, s, 24) + 44, sh = p === 'look' && !calm ? Math.sin(clock * 50) * 1.5 : 0; rr(g, VW / 2 - w2 / 2 + sh, 104, w2, 46, 23); ink(g, p === 'look' ? CORAL : BUTTER, 4); txt(g, s, VW / 2 + sh, 136, 24, p === 'look' ? '#fff' : INK, { a: 'center' }); } }
+      if (S.tr && S.tr.on && S.tr.t < 1.35 && !S.banner) { const s = MGI18N.t("fightUI.7"), w2 = wide(g, s, 24) + 44; rr(g, VW / 2 - w2 / 2, 104, w2, 46, 23); ink(g, BUTTER, 4); txt(g, s, VW / 2, 136, 24, INK, { a: 'center' }); } }
+    else if (S.bosses.length > 1) S.bosses.forEach((b, i) => { const q = clamp(b.hp / 100, 0, 1), w2 = (VW - 32) / 2, x = 12 + i * (w2 + 8); box(g, x, 56, w2, 30, 9, INK, 3); if (q > 0) { g.fillStyle = CORAL; rr(g, x + 4, 60, Math.max(8, (w2 - 8) * q), 22, 6); g.fill(); } txt(g, q > 0 ? b.s.name : MGI18N.t("fightUI.8"), x + 12, 78, 16, '#fff', { k: 4 }); });
     else if (S.boss) { const q = clamp(S.boss.hp / 100, 0, 1); box(g, 12, 56, VW - 24, 30, 9, INK, 3); g.fillStyle = CORAL; rr(g, 16, 60, Math.max(8, (VW - 32) * q), 22, 6); g.fill(); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(18, 62, Math.max(0, (VW - 36) * q), 6); txt(g, S.boss.s.name, 24, 78, 17, '#fff', { k: 4 }); }
     if (P.wp && m !== 'dead') { const d = WP[P.wp.id], s = d.n + ' ×' + Math.max(1, P.wp.n), w2 = wide(g, s, 18) + 58, y = VH - 50, q = 1 + Math.max(0, .25 - (clock - P.wt)) * .8; g.save(); g.translate(12, y); g.scale(q, q); rr(g, 0, 0, w2, 38, 19); ink(g, BUTTER, 3.2); g.save(); g.translate(20, 33); g.rotate(.5); weapon(g, P.wp.id, .42); g.restore(); txt(g, s, 44, 26, 18, P.wp.n < 3 ? '#d23c42' : INK); g.restore(); }
-    if (S.combo > 2 && !(S.ins && S.ins.ph !== 'back' && m === 'fight')) { const q = 1 + Math.max(0, S.comboT - 2.2) * 1.6, y = m === 'boss' ? 146 : 108; g.save(); g.translate(VW - 18, y); g.rotate(-.07); g.scale(q, q); txt(g, '連擊', 0, 0, 20, '#fff', { a: 'right', k: 6 }); txt(g, String(S.combo), -46, 3, 46, S.combo >= 20 ? CORAL : BUTTER, { a: 'right', k: 10 }); g.restore(); }
-    const hint = m === 'fight' && S.wave === 0 && seen.tap < 4 ? '點奧客，衝過去打' : m !== 'dead' && seen.tap > 3 && seen.hold < 2 && !P.chg ? '按住畫面蓄力，放開就轉圈打' : m !== 'dead' && !seen.item && S.it.length ? '踩過去就能撿武器' : ''; if (hint && !S.banner) { const wv = Math.sin(clock * 5) * 3; const hw = wide(g, hint, 21) + 40; rr(g, VW / 2 - hw / 2, VH - (P.wp ? 112 : 68) + wv, hw, 42, 21); g.fillStyle = INK; g.fill(); txt(g, hint, VW / 2, VH - (P.wp ? 83.5 : 39.5) + wv, 21, BUTTER, { a: 'center' }); }
+    if (S.combo > 2 && !(S.ins && S.ins.ph !== 'back' && m === 'fight')) { const q = 1 + Math.max(0, S.comboT - 2.2) * 1.6, y = m === 'boss' ? 146 : 108; g.save(); g.translate(VW - 18, y); g.rotate(-.07); g.scale(q, q); txt(g, MGI18N.t("fightUI.9"), 0, 0, 20, '#fff', { a: 'right', k: 6 }); txt(g, String(S.combo), -46, 3, 46, S.combo >= 20 ? CORAL : BUTTER, { a: 'right', k: 10 }); g.restore(); }
+    const hint = m === 'fight' && S.wave === 0 && seen.tap < 4 ? MGI18N.t("fightUI.10") : m !== 'dead' && seen.tap > 3 && seen.hold < 2 && !P.chg ? MGI18N.t("fightUI.11") : m !== 'dead' && !seen.item && S.it.length ? MGI18N.t("fightUI.12") : ''; if (hint && !S.banner) { const wv = Math.sin(clock * 5) * 3; const hw = wide(g, hint, 21) + 40; rr(g, VW / 2 - hw / 2, VH - (P.wp ? 112 : 68) + wv, hw, 42, 21); g.fillStyle = INK; g.fill(); txt(g, hint, VW / 2, VH - (P.wp ? 83.5 : 39.5) + wv, 21, BUTTER, { a: 'center' }); }
   }
-  if (m === 'finish' && S.t > .9 && S.hitT === undefined) { const q = 1 + Math.sin(clock * 9) * .04; g.save(); g.translate(VW / 2, VH - 120); g.scale(q, q); txt(g, P.chg > .6 ? '放開！' : '按住，把他打飛！', 0, 0, 38, P.chg > .6 ? CORAL : BUTTER, { a: 'center', k: 11 }); g.restore(); box(g, 60, VH - 92, 270, 26, 13, '#fff', 3.5); g.fillStyle = CORAL; rr(g, 64, VH - 88, Math.max(18, 262 * P.chg), 18, 9); g.fill(); }
-  if (m === 'dead') { g.fillStyle = `rgba(13,49,64,${clamp(S.t - .6, 0, .75)})`; g.fillRect(0, 0, VW, VH); if (S.t > .9) txt(g, '你累倒了', VW / 2, VH / 2, 46, '#fff', { a: 'center', k: 11 }); }
+  if (m === 'finish' && S.t > .9 && S.hitT === undefined) { const q = 1 + Math.sin(clock * 9) * .04; g.save(); g.translate(VW / 2, VH - 120); g.scale(q, q); txt(g, P.chg > .6 ? MGI18N.t("fightUI.13") : MGI18N.t("fightUI.14"), 0, 0, 38, P.chg > .6 ? CORAL : BUTTER, { a: 'center', k: 11 }); g.restore(); box(g, 60, VH - 92, 270, 26, 13, '#fff', 3.5); g.fillStyle = CORAL; rr(g, 64, VH - 88, Math.max(18, 262 * P.chg), 18, 9); g.fill(); }
+  if (m === 'dead') { g.fillStyle = `rgba(13,49,64,${clamp(S.t - .6, 0, .75)})`; g.fillRect(0, 0, VW, VH); if (S.t > .9) txt(g, MGI18N.t("fightUI.15"), VW / 2, VH / 2, 46, '#fff', { a: 'center', k: 11 }); }
 }
 function banner(b) {
   const q = b.t < .16 ? back(b.t / .16) : b.t > b.d - .15 ? (b.d - b.t) / .15 : 1; g.save(); if (b.small) { g.translate(VW / 2, VH * .27); g.rotate(-.05); g.scale(q, q); txt(g, b.s, 0, 0, 38, CORAL, { a: 'center', k: 11, kc: '#fff' }); g.restore(); return; }
   g.translate(VW / 2, VH * .33); g.rotate(-.05); g.scale(1, Math.max(.01, q)); g.fillStyle = INK; g.fillRect(-260, -52, 520, 112); g.fillStyle = b.boss ? CORAL : b.ev ? TEAL : BUTTER; g.fillRect(-260, -45, 520, 98); txt(g, b.s, 0, 8, 46, b.boss || b.ev ? '#fff' : INK, { a: 'center', k: b.boss || b.ev ? 9 : 0 }); if (b.s2) txt(g, b.s2, 0, 38, 20, b.boss || b.ev ? '#fff' : INK, { a: 'center', w: 700 }); g.restore();
 }
 function callUI() {
-  const t = S.call, y = VH * .3; g.fillStyle = 'rgba(13,49,64,.72)'; g.fillRect(0, 0, VW, VH); g.save(); g.translate(VW / 2 + (t < .7 ? Math.sin(t * 70) * 4 : 0), y); box(g, -160, 0, 320, 196, 22, '#fff', 4); box(g, -146, 16, 292, 44, 12, '#6fcf97', 3); txt(g, '店長來電', 0, 46, 24, INK, { a: 'center' });
-  wrap(g, '找不到人代班，你再撐一下。湯我有加，先喝兩口。', 21, 270).forEach((l, i) => txt(g, l, -136, 96 + i * 31, 21, INK, { w: 700 })); txt(g, '體力全滿', 0, 178, 20, CORAL, { a: 'center' }); g.restore();
+  const t = S.call, y = VH * .3; g.fillStyle = 'rgba(13,49,64,.72)'; g.fillRect(0, 0, VW, VH); g.save(); g.translate(VW / 2 + (t < .7 ? Math.sin(t * 70) * 4 : 0), y); box(g, -160, 0, 320, 196, 22, '#fff', 4); box(g, -146, 16, 292, 44, 12, '#6fcf97', 3); txt(g, MGI18N.t("callUI.1"), 0, 46, 24, INK, { a: 'center' });
+  wrap(g, MGI18N.t("callUI.2"), 21, 270).forEach((l, i) => txt(g, l, -136, 96 + i * 31, 21, INK, { w: 700 })); txt(g, MGI18N.t("callUI.3"), 0, 178, 20, CORAL, { a: 'center' }); g.restore();
 }
 function soupUI() {
   const t = S.t, q = ease(clamp(t / .25, 0, 1)), h = 92, y0 = VH / 2 - 176; g.fillStyle = `rgba(13,49,64,${.78 * q})`; g.fillRect(0, 0, VW, VH);
-  g.save(); g.translate(t < .6 && !calm ? Math.sin(t * 70) * 3 : 0, (1 - q) * 60); box(g, 26, y0 - 46, VW - 52, 78, 20, '#6fcf97', 4); txt(g, '店長來電', VW / 2, y0 - 16, 18, INK, { a: 'center', w: 700 }); txt(g, soupN() ? '湯再加一樣，要什麼？' : '湯快沒味道了，加什麼？', VW / 2, y0 + 15, 25, INK, { a: 'center' });
+  g.save(); g.translate(t < .6 && !calm ? Math.sin(t * 70) * 3 : 0, (1 - q) * 60); box(g, 26, y0 - 46, VW - 52, 78, 20, '#6fcf97', 4); txt(g, MGI18N.t("soupUI.1"), VW / 2, y0 - 16, 18, INK, { a: 'center', w: 700 }); txt(g, soupN() ? MGI18N.t("soupUI.2") : MGI18N.t("soupUI.3"), VW / 2, y0 + 15, 25, INK, { a: 'center' });
   S.sp.o.forEach((k, i) => { const d = SOUPS[k], y = y0 + 48 + i * (h + 12), s = back(clamp((t - .12 - i * .07) / .2, 0, 1)); g.save(); g.translate(VW / 2, y + h / 2); g.scale(s, s); g.translate(-VW / 2, -y - h / 2); const yy = btn('s' + i, 26, y, VW - 52, h, () => pickSoup(i), { r: 20 }); oval(g, 76, yy + h / 2, 32, 32, '#c98a3a', 3.5); soupIcon(k, 76, yy + h / 2 + Math.sin(clock * 3 + i) * 2, d.c); txt(g, d.n, 126, yy + 42, 27, INK); fit(d.s, 126, yy + 70, 18, VW - 170, INK, { w: 700 }); g.restore(); }); g.restore();
 }
 function soupIcon(k, x, y, c) {
@@ -1204,13 +1933,13 @@ function soupIcon(k, x, y, c) {
 function album() {
   sky(g); const gs = Object.keys(GUESTS), hv2 = gs.filter(k => SV.g[k]).length, tw = (VW - 40 - 46 - 16) / 2;
   const h = btn('close', 20, 14, 46, 44, () => { const b = S.back; S.back = null; if (b === 'result') { S.mode = 'result'; S.t = 9; } else setMode('title'); }, { c: '#fff' }); line(g, [[50, h + 12], [37, h + 22], [50, h + 32]], INK, 5);
-  [['奧客 ' + hv2 + '/' + gs.length], ['稱號 ' + Object.keys(SV.r).length + '/' + RANKS.length]].forEach((q, i) => { const x = 74 + i * (tw + 8), y = btn('tab' + i, x, 14, tw, 44, () => { S.tab = i; }, { c: S.tab === i ? BUTTER : '#b9d5d3' }); txt(g, q[0], x + tw / 2, y + 30, 19, INK, { a: 'center' }); });
+  [[MGI18N.t("album.1",{seen:hv2,total:gs.length})], [MGI18N.t("album.2",{seen:Object.keys(SV.r).length,total:RANKS.length})]].forEach((q, i) => { const x = 74 + i * (tw + 8), y = btn('tab' + i, x, 14, tw, 44, () => { S.tab = i; }, { c: S.tab === i ? BUTTER : '#b9d5d3' }); txt(g, q[0], x + tw / 2, y + 30, 19, INK, { a: 'center' }); });
   const y0 = 74; if (S.tab === 0) {
     const pn = 112, ch = clamp((VH - y0 - pn - 30) / 6, 54, 84), cw = (VW - 28) / 5, r = Math.min(1, ch / 78);
     gs.forEach((k, i) => { const x = 14 + (i % 5) * cw, y = y0 + (i / 5 | 0) * ch, on = SV.g[k], sel = S.pickG === k; btn('g' + k, x + 2, y + 2, cw - 4, ch - 4, () => { S.pickG = k; A.sfx('pop'); }, { ghost: 1 }); box(g, x + 2.5, y + 2, cw - 5, ch - 5, 10, sel ? BUTTER : on ? '#fff8e8' : 'rgba(255,255,255,.16)', on || sel ? 2.8 : 0);
       g.save(); rr(g, x + 3, y + 3, cw - 6, ch - 7, 10); g.clip(); g.translate(x + cw / 2, y + ch / 2 + (on ? 2 : 0)); g.scale(r * .88, r * .88); const L = GUESTS[k].look; if (on) head(g, L, { t: clock + i, mood: sel ? 'talk' : 'smug' }); else { const D = '#0c2c38', H = HAIR[L.hair]; H.b && H.b(g, D); oval(g, 0, 0, 22, 21, D, 3); H.f(g, D); txt(g, '？', 0, 10, 26, 'rgba(255,255,255,.7)', { a: 'center' }); } g.restore(); });
-    const k = S.pickG, y = VH - pn - 10; box(g, 14, y, VW - 28, pn, 16, '#fff8e8', 3.5); if (!k) { txt(g, hv2 ? '點一位看看他說過什麼' : '接待過的奧客會出現在這裡', VW / 2, y + pn / 2 + 7, 19, INK, { a: 'center', w: 700 }); }
-    else { const on = SV.g[k], d = GUESTS[k]; txt(g, on ? d.name : '？？？', 30, y + 32, 22, INK); if (d.rare) { const nx = 40 + wide(g, on ? d.name : '？？？', 22); box(g, nx, y + 13, 76, 24, 8, CORAL, 2.4); txt(g, '隱藏奧客', nx + 38, y + 30.5, 15, '#fff', { a: 'center' }); } wrap(g, on ? '「' + d.say + '」' : d.rare ? '第二班開始，偶爾才會出現。' : '還沒輪到他。多值幾班就會遇到。', 17, VW - 64).slice(0, 3).forEach((l, i) => txt(g, l, 30, y + 60 + i * 23, 17, INK, { w: 700 })); }
+    const k = S.pickG, y = VH - pn - 10; box(g, 14, y, VW - 28, pn, 16, '#fff8e8', 3.5); if (!k) { txt(g, hv2 ? MGI18N.t("album.3") : MGI18N.t("album.4"), VW / 2, y + pn / 2 + 7, 19, INK, { a: 'center', w: 700 }); }
+    else { const on = SV.g[k], d = GUESTS[k]; txt(g, on ? d.name : MGI18N.t("album.5"), 30, y + 32, 22, INK); if (d.rare) { const nx = 40 + wide(g, on ? d.name : MGI18N.t("album.6"), 22); box(g, nx, y + 13, 76, 24, 8, CORAL, 2.4); txt(g, MGI18N.t("album.7"), nx + 38, y + 30.5, 15, '#fff', { a: 'center' }); } wrap(g, on ? MGI18N.t("album.quote", { line: d.say }) : d.rare ? MGI18N.t("album.8") : MGI18N.t("album.9"), 17, VW - 64).slice(0, 3).forEach((l, i) => txt(g, l, 30, y + 60 + i * 23, 17, INK, { w: 700 })); }
   } else {
     const n = Math.ceil(RANKS.length / 2), ch = Math.min(46, (VH - y0 - 14) / n), cw = (VW - 28) / 2;
     RANKS.forEach((r, i) => { const x = 14 + (i / n | 0) * cw, y = y0 + (i % n) * ch, on = SV.r[r[0]]; box(g, x + 2.5, y + 2, cw - 5, ch - 5, 8, on ? BUTTER : 'rgba(255,255,255,.14)', on ? 2.6 : 0); fit(on ? r[1] : r[3], x + 11, y + ch / 2 + 5, 15, cw - 20, on ? INK : 'rgba(255,255,255,.98)', { w: on ? 900 : 700 }); });
@@ -1221,14 +1950,14 @@ function snapUI() {
   const t = S.t, q = ease(clamp(t / .3, 0, 1)), sn = t > .95; g.save(); g.globalAlpha = q; g.fillStyle = sn ? CORAL : NIGHT; g.fillRect(0, 0, VW, VH); if (sn) rays(g, VW / 2, VH * .52, 900, 16, 'rgba(255,211,90,.55)', clock * .6); g.restore();
   const sh = sn && t < 1.5 && !calm ? rnd(-6, 6) : 0; g.save(); g.translate(VW / 2 + sh, VH * .52 + (1 - q) * 300 + 420); g.scale(5, 5); person(g, CLERK, { t: clock, mood: sn ? 'rage' : 'tired', flush: sn ? 1 : 0, armL: .2, armR: .2 }); g.restore();
   // 理智線
-  const y = VH * .32; g.lineCap = 'round'; if (!sn) { const w = Math.sin(clock * 60) * (1 + t * 5); g.beginPath(); g.moveTo(-10, y); g.quadraticCurveTo(VW / 2, y + w * 2, VW + 10, y); g.strokeStyle = INK; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 6 - t * 4; g.stroke(); txt(g, '理智線', VW / 2, y - 22, 28, '#fff', { a: 'center', k: 8 }); }
+  const y = VH * .32; g.lineCap = 'round'; if (!sn) { const w = Math.sin(clock * 60) * (1 + t * 5); g.beginPath(); g.moveTo(-10, y); g.quadraticCurveTo(VW / 2, y + w * 2, VW + 10, y); g.strokeStyle = INK; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 6 - t * 4; g.stroke(); txt(g, MGI18N.t("snapUI.1"), VW / 2, y - 22, 28, '#fff', { a: 'center', k: 8 }); }
   else { const p = clamp((t - .95) / .4, 0, 1); for (const k of [-1, 1]) { g.beginPath(); g.moveTo(VW / 2 + k * 210, y); g.bezierCurveTo(VW / 2 + k * 150, y - 60 * p, VW / 2 + k * (60 + 90 * p), y + 130 * p, VW / 2 + k * (20 + 120 * p), y + 60 * p); g.strokeStyle = INK; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); }
-    const s = back(clamp((t - .95) / .2, 0, 1)); g.save(); g.translate(VW / 2, VH * .2); g.rotate(-.07); g.scale(s, s); txt(g, '斷了。', 0, 0, 86, '#fff', { a: 'center', k: 18 }); g.restore(); const r = { anger: '忍了一整晚，到此為止', comp: '客訴的人全都回來了', end: '你以為快下班了嗎？' }[S.reason]; if (t > 1.25) { box(g, 30, VH - 96, VW - 60, 54, 14, '#fff', 3.5); txt(g, r, VW / 2, VH - 61, 23, INK, { a: 'center' }); } }
+    const s = back(clamp((t - .95) / .2, 0, 1)); g.save(); g.translate(VW / 2, VH * .2); g.rotate(-.07); g.scale(s, s); txt(g, MGI18N.t("snapUI.2"), 0, 0, 86, '#fff', { a: 'center', k: 18 }); g.restore(); const r = { anger: MGI18N.t("snapUI.3"), comp: MGI18N.t("snapUI.4"), end: MGI18N.t("snapUI.5") }[S.reason]; if (t > 1.25) { box(g, 30, VH - 96, VW - 60, 54, 14, '#fff', 3.5); txt(g, r, VW / 2, VH - 61, 23, INK, { a: 'center' }); } }
 }
 function sky(c) { const G = c.createLinearGradient(0, 0, 0, VH); G.addColorStop(0, '#0a2733'); G.addColorStop(.7, '#1b5f70'); G.addColorStop(1, '#3f97a0'); c.fillStyle = G; c.fillRect(0, 0, VW, VH); for (let i = 0; i < 42; i++) { const x = (i * 241.03) % VW, y = (i * i * 17.3 + i * 71) % (VH * .55); oval(c, x, y, 1 + (i % 3) * .5, 1 + (i % 3) * .5, `rgba(255,244,220,${.45 + .4 * Math.sin(clock * 2 + i)})`); } }
 function town(c, y, col, lit) { for (let i = 0; i < 9; i++) { const x = -10 + i * 47, h = 60 + (i * 53) % 90; c.fillStyle = col; c.fillRect(x, y - h, 44, h + 40); if (i % 3 === 0) { c.fillRect(x + 8, y - h - 12, 20, 12); c.fillRect(x + 12, y - h - 18, 3, 8); } if (lit) for (let j = 0; j < 8; j++) if ((i * 5 + j * 3) % 4 === 0) { c.fillStyle = '#ffd98a'; c.fillRect(x + 7 + (j % 2) * 18, y - h + 10 + (j / 2 | 0) * 18, 10, 9); } } }
 function storeFront(c, y) { // y = 店面上緣
-  c.fillStyle = '#0f3a48'; c.fillRect(0, y - 6, VW, VH - y + 6); box(c, -10, y, VW + 20, 70, 0, CORAL, 4); c.fillStyle = BUTTER; c.fillRect(-10, y + 56, VW + 20, 12); line(c, [[-10, y + 70], [VW + 10, y + 70]], INK, 4); txt(c, '好累超商', 26, y + 44, 34, '#fff', { k: 8 }); box(c, VW - 104, y + 11, 84, 37, 9, '#fff', 3.5); txt(c, '24 小時', VW - 62, y + 37, 20, CORAL, { a: 'center' });
+  c.fillStyle = '#0f3a48'; c.fillRect(0, y - 6, VW, VH - y + 6); box(c, -10, y, VW + 20, 70, 0, CORAL, 4); c.fillStyle = BUTTER; c.fillRect(-10, y + 56, VW + 20, 12); line(c, [[-10, y + 70], [VW + 10, y + 70]], INK, 4); txt(c, MGI18N.t("storeFront.1"), 26, y + 44, 34, '#fff', { k: 8 }); box(c, VW - 104, y + 11, 84, 37, 9, '#fff', 3.5); txt(c, MGI18N.t("storeFront.2"), VW - 62, y + 37, 20, CORAL, { a: 'center' });
   const w = c.createLinearGradient(0, y + 70, 0, VH); w.addColorStop(0, '#fffdf0'); w.addColorStop(1, '#ffeebf'); c.fillStyle = w; c.fillRect(0, y + 72, VW, VH - y);
   for (const x of [6, 268]) for (let r = 0; r < 3; r++) { const yy = y + 122 + r * 44; for (let i = 0; i < 6; i++) { box(c, x + 4 + i * 19, yy - 27 + (i * r % 3) * 3, 14, 27 - (i * r % 3) * 3, 3, PRODC[(i * 3 + r + (x > 9 ? 2 : 0)) % 7], 2); } box(c, x, yy, 118, 6, 1, '#fff', 2.2); }
 }
@@ -1248,10 +1977,10 @@ function title() {
   ids.forEach((id, i) => { const l = i % 2, x = [40, 350, 92, 300, 8, 386][i], s = [1.32, 1.32, 1.12, 1.12, 1, 1][i], yy = gy + [22, 22, 2, 2, -8, -8][i]; ids[i] = [yy, () => { g.save(); g.translate(x, yy); oval(g, 0, 2, 26 * s, 7 * s, 'rgba(16,34,43,.2)'); g.scale(s, s); person(g, GUESTS[id].look, { t: t + i, mood: ['angry', 'talk', 'angry', 'talk', 'smug', 'smug'][i], look: l ? -1 : 1, armL: l ? 1.5 : .4, armR: 1.4 + Math.sin(t * 3 + i) * .15, lean: Math.sin(t * 2.2 + i) * .03 }); g.restore(); }]; }); ids.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   // 店員
   const s = clamp((VH - 90) / 310, 1.65, 2.4); g.save(); g.translate(195, gy + 44); oval(g, 0, 3, 34 * s * .8, 9 * s * .8, 'rgba(16,34,43,.28)'); g.scale(s, s); person(g, CLERK, { t, mood: 'tired', armR: 2.25, armL: .9, lean: Math.sin(t * 1.6) * .015 }); g.save(); g.translate(20, -73); g.rotate(.32 + Math.sin(t * 2.1) * .07); ladle(g, 1.15, .5); oval(g, 0, 0, 6.5, 6.5, CLERK.skin, 2.8); g.restore(); g.restore();
-  g.save(); g.translate(20, 0); g.rotate(-.045); const fs = Math.min(66, VH * .098), ty = titleTop(fs); txt(g, '超商', 6, fs * 1.35 + ty, fs, '#fff', { k: fs * .24 }); txt(g, '大夜班', 6, fs * 2.42 + ty, fs * 1.18, BUTTER, { k: fs * .28 }); g.restore();
-  const by = VH - 138, yy = btn('start', 20, by, VW - 40, 60, () => start(), { c: CORAL, r: 18 }); txt(g, '打卡上班', VW / 2, yy + 41, 29, '#fff', { a: 'center', k: 7 }); muteBtn();
-  const bw = (VW - 52) / 2, un = SV.clear > 0, a = btn('album', 20, VH - 66, bw, 48, () => openAlbum(0), { c: '#fff' }); txt(g, '圖鑑 ' + Object.keys(SV.g).filter(k => GUESTS[k]).length + '/' + Object.keys(GUESTS).length, 20 + bw / 2, a + 32, 20, INK, { a: 'center' });
-  const top = SV.hell + 1, st = un && SV.hell > 0, hn = clamp(hpick || top, 1, top), hx = 32 + bw + (st ? 40 : 0), hw = bw - (st ? 80 : 0), b = btn('hell', hx, VH - 66, hw, 48, () => un ? start(hn) : A.sfx('bonk'), { c: un ? '#5a1520' : '#b9c4c6' }); fit(un ? st ? '地獄 ' + hn + ' 層' : '地獄第 1 層' : '通關後開地獄', hx + hw / 2, b + 32, 20, hw - 12, un ? BUTTER : INK, { a: 'center' });
+  g.save(); g.translate(20, 0); g.rotate(-.045); const fs = Math.min(66, VH * .098), ty = titleTop(fs); txt(g, MGI18N.t("title.1"), 6, fs * 1.35 + ty, fs, '#fff', { k: fs * .24 }); txt(g, MGI18N.t("title.2"), 6, fs * 2.42 + ty, fs * 1.18, BUTTER, { k: fs * .28 }); g.restore();
+  const by = VH - 138, yy = btn('start', 20, by, VW - 40, 60, () => start(), { c: CORAL, r: 18 }); txt(g, MGI18N.t("title.3"), VW / 2, yy + 41, 29, '#fff', { a: 'center', k: 7 }); muteBtn();
+  const bw = (VW - 52) / 2, un = SV.clear > 0, a = btn('album', 20, VH - 66, bw, 48, () => openAlbum(0), { c: '#fff' }); txt(g, MGI18N.t("title.4",{seen:Object.keys(SV.g).filter(k => GUESTS[k]).length,total:Object.keys(GUESTS).length}), 20 + bw / 2, a + 32, 20, INK, { a: 'center' });
+  const top = SV.hell + 1, st = un && SV.hell > 0, hn = clamp(hpick || top, 1, top), hx = 32 + bw + (st ? 40 : 0), hw = bw - (st ? 80 : 0), b = btn('hell', hx, VH - 66, hw, 48, () => un ? start(hn) : A.sfx('bonk'), { c: un ? '#5a1520' : '#b9c4c6' }); fit(un ? st ? MGI18N.t("title.5",{level:hn}) : MGI18N.t("title.6") : MGI18N.t("title.7"), hx + hw / 2, b + 32, 20, hw - 12, un ? BUTTER : INK, { a: 'center' });
   if (st) for (const q of [-1, 1]) { const on = hn + q >= 1 && hn + q <= top, x = q < 0 ? 32 + bw : 32 + bw * 2 - 36, yb = btn('h' + q, x, VH - 66, 36, 48, () => { if (on) { hpick = hn + q; A.sfx('tick'); } }, { c: on ? '#fff' : '#b9c4c6' }); line(g, [[x + 18 - q * 5, yb + 15], [x + 18 + q * 5, yb + 24], [x + 18 - q * 5, yb + 33]], on ? INK : 'rgba(16,34,43,.35)', 4.5); }
 }
 function starScene() {
@@ -1259,38 +1988,38 @@ function starScene() {
   // 屋頂破洞
   g.beginPath(); g.moveTo(132, VH - 142); [[142, -118], [156, -128], [170, -104], [186, -122], [204, -106], [218, -128], [234, -116], [246, -142]].forEach(p => g.lineTo(p[0], VH + p[1])); g.closePath(); ink(g, '#fff8d8', 4);
   const q = clamp(t / 1.7, 0, 1), x = lerp(190, 92, q), y = lerp(VH - 130, VH * .13, ease(q)), s = lerp(2.1, .06, Math.pow(q, .6)); if (q < 1) { for (let i = 1; i < 6; i++) { const r = clamp(q - i * .035, 0, 1); oval(g, lerp(190, 92, r), lerp(VH - 130, VH * .13, ease(r)), 26 * (1 - r) + 2, 26 * (1 - r) + 2, `rgba(255,255,255,${.35 - i * .05})`); } g.save(); g.translate(x, y); g.rotate(t * 15); g.scale(s, s); g.translate(0, 45); person(g, S.boss.s, { t: clock, mood: 'ko', limp: 1, tie: 5 }); if (S.hell) { g.translate(-46, 26); person(g, S.bosses.find(b => b !== S.boss).s, { t: clock + 1, mood: 'ko', limp: 1, tie: 5 }); } g.restore(); }
-  else { if (!S.tw) { S.tw = 1; A.sfx('star'); } const w = t - 1.7, r = Math.max(0, Math.sin(clamp(w / .8, 0, 1) * PI)) * 46 + 7; star(g, 92, VH * .13, r, '#fff', 0, 4, .16, clock); star(g, 92, VH * .13, r * .5, BUTTER, 0, 4, .3, clock + .7); if (w > .35) { g.globalAlpha = clamp((w - .35) * 3, 0, 1); txt(g, S.hell ? '兩位，慢走。' : S.boss.s.bye, VW / 2, VH * .53, 40, '#fff', { a: 'center', k: 11 }); txt(g, '06:00 下班', VW / 2, VH * .53 + 40, 24, BUTTER, { a: 'center', k: 7 }); g.globalAlpha = 1; } }
+  else { if (!S.tw) { S.tw = 1; A.sfx('star'); } const w = t - 1.7, r = Math.max(0, Math.sin(clamp(w / .8, 0, 1) * PI)) * 46 + 7; star(g, 92, VH * .13, r, '#fff', 0, 4, .16, clock); star(g, 92, VH * .13, r * .5, BUTTER, 0, 4, .3, clock + .7); if (w > .35) { g.globalAlpha = clamp((w - .35) * 3, 0, 1); txt(g, S.hell ? MGI18N.t("starScene.1") : S.boss.s.bye, VW / 2, VH * .53, 40, '#fff', { a: 'center', k: 11 }); txt(g, MGI18N.t("starScene.2"), VW / 2, VH * .53 + 40, 24, BUTTER, { a: 'center', k: 7 }); g.globalAlpha = 1; } }
 }
 function resultCard() {
   const t = S.t, q = S.st; g.fillStyle = CORAL; g.fillRect(0, 0, VW, VH); rays(g, VW / 2, VH * .4, 900, 14, 'rgba(255,211,90,.28)', clock * .08);
   const x = 20, w = VW - 40, bh = 74, f = clamp((VH - bh - 526) / 140, 0, 1), H = Math.min(VH - bh - 26, 478 + f * 52 + 0 + (S.pay.r.length - 4) * (21 + 3 * f) + 46), y = Math.max(12, (VH - bh - H) / 2), sl = (1 - ease(clamp(t / .7, 0, 1))) * -VH;
   g.save(); g.translate(0, sl); const zig = () => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + H); for (let i = 0; i <= 14; i++) g.lineTo(x + w - (i + .5) * w / 15, y + H - (i % 2 ? 0 : 9)); g.lineTo(x, y + H); g.closePath(); }; g.save(); g.translate(5, 7); zig(); g.fillStyle = 'rgba(16,34,43,.35)'; g.fill(); g.restore(); zig(); ink(g, '#fffdf6', 3.5);
-  let cy = y + 30 + f * 5; txt(g, '超商大夜班', x + 18, cy, 21, INK); txt(g, S.hell ? '地獄第 ' + S.hell + ' 層' : '交班紀錄', x + w - 18, cy, 17, S.hell ? '#d23c42' : INK, { a: 'right', w: S.hell ? 900 : 700 }); cy += 11; const dash = yy => { g.beginPath(); g.moveTo(x + 16, yy); g.lineTo(x + w - 16, yy); g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(16,34,43,.45)'; g.stroke(); g.setLineDash([]); }; dash(cy);
+  let cy = y + 30 + f * 5; txt(g, MGI18N.t("resultCard.1"), x + 18, cy, 21, INK); txt(g, S.hell ? MGI18N.t("resultCard.2",{level:S.hell}) : MGI18N.t("resultCard.3"), x + w - 18, cy, 17, S.hell ? '#d23c42' : INK, { a: 'right', w: S.hell ? 900 : 700 }); cy += 11; const dash = yy => { g.beginPath(); g.moveTo(x + 16, yy); g.lineTo(x + w - 16, yy); g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(16,34,43,.45)'; g.stroke(); g.setLineDash([]); }; dash(cy);
   // 稱號 + 頭像
   const ph = 118 + f * 26; g.save(); rr(g, x + 14, cy + 11, w - 28, ph, 12); g.fillStyle = BUTTER; g.fill(); g.clip(); rays(g, x + 70, cy + ph * .6, 400, 12, 'rgba(255,255,255,.4)', .1); g.translate(x + 72, cy + ph + 84 + f * 6); g.scale(1.55 + f * .15, 1.55 + f * .15); person(g, CLERK, { t: clock, mood: S.lost ? 'ko' : 'smug', armR: 2.3, armL: .5 }); g.save(); g.translate(20, -74); g.rotate(-.1); ladle(g, .8); g.restore(); g.restore(); rr(g, x + 14, cy + 11, w - 28, ph, 12); ink(g, null, 3);
   const di = S.rank[0].lastIndexOf('的') + 1, ls = di > 2 && di < 7 && S.rank[0].length - di < 7 && S.rank[0].length > 6 ? [S.rank[0].slice(0, di), S.rank[0].slice(di)] : wrap(g, S.rank[0], 27, 178, 900); let ty = cy + 11 + ph / 2 - (ls.length * 32 + 40) / 2 + 27; ls.forEach((l, i) => txt(g, l, x + 146, ty + i * 32, 27, INK)); wrap(g, S.rank[1], 15, 176).forEach((l, i) => txt(g, l, x + 146, ty + ls.length * 32 - 5 + i * 20, 15, INK, { w: 700 })); cy += ph + 11;
   // 大數字
-  const cols = [[q.ko, '位飛出去'], [q.max, '最高連擊'], [q.splat, '個黏螢幕'], [S.hell ? SV.hellKO : SV.normalKO, (S.hell ? '地獄' : '普通') + '最佳' + (S.newKO ? '破紀錄' : '')]]; cy += 45 + f * 6; cols.forEach((c, i) => { const cx = x + 14 + (w - 28) * (i + .5) / 4; txt(g, String(c[0]), cx, cy, 36, i ? INK : CORAL, { a: 'center' }); if (S.rec[i]) { const nx = cx + wide(g, String(c[0]), 36) / 2 + 2; box(g, nx, cy - 38, 22, 20, 6, CORAL, 2); txt(g, '新', nx + 11, cy - 22.5, 14, '#fff', { a: 'center' }); } fit(c[1], cx, cy + 21, 15, (w - 28) / 4 - 2, i === 3 && S.newKO ? '#c12d31' : INK, { a: 'center', w: 700 }); }); cy += 33; dash(cy);
+  const cols = [[q.ko, MGI18N.t("resultCard.4")], [q.max, MGI18N.t("resultCard.5")], [q.splat, MGI18N.t("resultCard.6")], [S.hell ? SV.hellKO : SV.normalKO, MGI18N.t("resultCard.10",{mode:S.hell ? MGI18N.t("resultCard.7") : MGI18N.t("resultCard.8"),record:S.newKO ? MGI18N.t("resultCard.9") : ''})]]; cy += 45 + f * 6; cols.forEach((c, i) => { const cx = x + 14 + (w - 28) * (i + .5) / 4; txt(g, String(c[0]), cx, cy, 36, i ? INK : CORAL, { a: 'center' }); if (S.rec[i]) { const nx = cx + wide(g, String(c[0]), 36) / 2 + 2; box(g, nx, cy - 38, 22, 20, 6, CORAL, 2); txt(g, MGI18N.t("resultCard.11"), nx + 11, cy - 22.5, 14, '#fff', { a: 'center' }); } fit(c[1], cx, cy + 21, 15, (w - 28) / 4 - 2, i === 3 && S.newKO ? '#c12d31' : INK, { a: 'center', w: 700 }); }); cy += 33; dash(cy);
   // 飛出去排行
   const top = Object.entries(q.by).sort((a, b) => b[1] - a[1]).slice(0, 4); cy += 9; top.forEach(([id, n], i) => { const cx = x + 14 + (w - 28) * (i + .5) / 4; g.save(); g.beginPath(); g.rect(cx - 45, cy - 9, 90, 66); g.clip(); g.translate(cx, cy + 31); g.scale(.86, .86); head(g, GUESTS[id].look, { t: 1, mood: 'ko' }); g.restore(); fit(GUESTS[id].name, cx, cy + 70, 14, 76, INK, { a: 'center', w: 700 }); box(g, cx + 9, cy + 38, 28, 19, 9, CORAL, 2.2); txt(g, '×' + n, cx + 23, cy + 52.5, 13.5, '#fff', { a: 'center' }); }); cy += 80; dash(cy);
   // 薪資
   const row = 21 + f * 3; cy += 4; S.pay.r.forEach(r => { cy += row; txt(g, r[0], x + 18, cy, 16, INK, { w: 700 }); txt(g, (r[1] < 0 ? '-' : '') + Math.abs(r[1]).toLocaleString('en-US'), x + w - 18, cy, 16, r[1] < 0 ? '#d23c42' : INK, { a: 'right' }); });
-  cy += 33; txt(g, S.pay.sum < 0 ? '倒貼公司' : '實領', x + 18, cy, 21, INK); txt(g, Math.abs(S.pay.sum).toLocaleString('en-US') + ' 元', x + w - 18, cy + 2, 29, S.pay.sum < 0 ? '#d23c42' : TEAL, { a: 'right' });
-  if (y + H - cy > 40) { cy += 12; dash(cy); const ls2 = wrap(g, '隔天新聞：' + S.news, 15, w - 36); ls2.slice(0, 2).forEach((l, i) => txt(g, l, x + 18, cy + 23 + i * 20, 15, INK, { w: 700 })); }
+  cy += 33; txt(g, S.pay.sum < 0 ? MGI18N.t("resultCard.12") : MGI18N.t("resultCard.13"), x + 18, cy, 21, INK); txt(g, MGI18N.t("resultCard.14",{pay:Math.abs(S.pay.sum).toLocaleString('en-US')}), x + w - 18, cy + 2, 29, S.pay.sum < 0 ? '#d23c42' : TEAL, { a: 'right' });
+  if (y + H - cy > 40) { cy += 12; dash(cy); const ls2 = wrap(g, MGI18N.t("resultCard.15",{headline:S.news}), 15, w - 36); ls2.slice(0, 2).forEach((l, i) => txt(g, l, x + 18, cy + 23 + i * 20, 15, INK, { w: 700 })); }
   if (t > .9 && !S.stp) { S.stp = 1; A.sfx('stamp'); A.sfx('end'); }
-  if (t > .9) { const k = back(clamp((t - .9) / .18, 0, 1)), s1 = (S.newR ? '新稱號 ' : '稱號 ') + Object.keys(SV.r).length + '/' + RANKS.length, w1 = wide(g, s1, 14) + 18; g.save(); g.translate(x + w - 24 - w1 / 2, y + 50 + f * 5); g.scale(k, k); box(g, -w1 / 2, -11, w1, 23, 11, S.newR ? CORAL : '#fff', 2.4); txt(g, s1, 0, 5.5, 14, S.newR ? '#fff' : INK, { a: 'center' }); g.restore(); }
+  if (t > .9) { const k = back(clamp((t - .9) / .18, 0, 1)), s1 = MGI18N.t("resultCard.18",{label:S.newR ? MGI18N.t("resultCard.16") : MGI18N.t("resultCard.17"),seen:Object.keys(SV.r).length,total:RANKS.length}), w1 = wide(g, s1, 14) + 18; g.save(); g.translate(x + w - 24 - w1 / 2, y + 50 + f * 5); g.scale(k, k); box(g, -w1 / 2, -11, w1, 23, 11, S.newR ? CORAL : '#fff', 2.4); txt(g, s1, 0, 5.5, 14, S.newR ? '#fff' : INK, { a: 'center' }); g.restore(); }
   g.restore();
   if (t > 1) {
     const yb = VH - bh, bw = (VW - 40 - 48 - 24) / 3, X = i => 76 + i * (bw + 8), un = SV.clear > 0, h = btn('home', 20, yb, 48, 52, () => { A.music(''); reset(); titleT = 0; }, { c: '#fff' }); g.save(); g.translate(44, h + 27); g.beginPath(); g.moveTo(-13, 0); g.lineTo(0, -12); g.lineTo(13, 0); g.lineTo(9, 0); g.lineTo(9, 11); g.lineTo(-9, 11); g.lineTo(-9, 0); g.closePath(); ink(g, BUTTER, 3); g.restore();
-    const lb = S.lost, a = btn('again', X(0), yb, bw, 52, lb === 2 ? retryBoss : lb ? retryWave : () => start(0), { c: BUTTER }); fit(lb === 2 ? '再打魔王' : lb ? '再打這波' : '再值一班', X(0) + bw / 2, a + 33, 20, bw - 10, INK, { a: 'center' });
-    const nx = S.hell ? S.lost ? S.hell : S.hell + 1 : SV.hell + 1; const pw = S.first && !calm ? Math.sin(clock * 6) * 2 : 0, c = btn('more', X(1), yb + pw, bw, 52, un ? () => start(nx) : () => openAlbum(0), { c: un ? '#5a1520' : '#fff' }); fit(un ? '地獄 ' + nx + ' 層' : '看圖鑑', X(1) + bw / 2, c + 33, 20, bw - 10, un ? BUTTER : INK, { a: 'center' });
-    const b = btn('copy', X(2), yb, bw, 52, copyResult, { c: '#fff' }); fit(S.copied || '複製戰績', X(2) + bw / 2, b + 33, 20, bw - 8, INK, { a: 'center' });
-    if (S.first && t > 1.4 && (t < 4.5 || VH > 640)) { const k = back(clamp((t - 1.4) / .2, 0, 1)); g.save(); g.translate(VW / 2 + 20, yb - 24); g.scale(k, k); box(g, -118, -19, 236, 36, 18, '#5a1520', 3.5); txt(g, '地獄大夜班，解鎖了', 0, 6, 18, BUTTER, { a: 'center' }); g.restore(); }
+    const lb = S.lost, a = btn('again', X(0), yb, bw, 52, lb === 2 ? retryBoss : lb ? retryWave : () => start(0), { c: BUTTER }); fit(lb === 2 ? MGI18N.t("resultCard.19") : lb ? MGI18N.t("resultCard.20") : MGI18N.t("resultCard.21"), X(0) + bw / 2, a + 33, 20, bw - 10, INK, { a: 'center' });
+    const nx = S.hell ? S.lost ? S.hell : S.hell + 1 : SV.hell + 1; const pw = S.first && !calm ? Math.sin(clock * 6) * 2 : 0, c = btn('more', X(1), yb + pw, bw, 52, un ? () => start(nx) : () => openAlbum(0), { c: un ? '#5a1520' : '#fff' }); fit(un ? MGI18N.t("resultCard.22",{level:nx}) : MGI18N.t("resultCard.23"), X(1) + bw / 2, c + 33, 20, bw - 10, un ? BUTTER : INK, { a: 'center' });
+    const b = btn('copy', X(2), yb, bw, 52, copyResult, { c: '#fff' }); fit(S.copied || MGI18N.t("resultCard.24"), X(2) + bw / 2, b + 33, 20, bw - 8, INK, { a: 'center' });
+    if (S.first && t > 1.4 && (t < 4.5 || VH > 640)) { const k = back(clamp((t - 1.4) / .2, 0, 1)); g.save(); g.translate(VW / 2 + 20, yb - 24); g.scale(k, k); box(g, -118, -19, 236, 36, 18, '#5a1520', 3.5); txt(g, MGI18N.t("resultCard.25"), 0, 6, 18, BUTTER, { a: 'center' }); g.restore(); }
   }
 }
 function copyResult() {
-  const q = S.st, s = `【超商大夜班${S.hell ? '・地獄第 ' + S.hell + ' 層' : ''}】${S.rank[0]}\n${q.ko} 位奧客飛出去，最高 ${q.max} 連擊，${q.splat} 個黏在螢幕上\n${S.pay.sum < 0 ? '倒貼公司' : '實領'} ${Math.abs(S.pay.sum).toLocaleString('en-US')} 元`;
-  try { navigator.clipboard.writeText(s).then(() => { S.copied = '複製好了'; }, () => { S.copied = '不能複製，請截圖'; }); } catch (e) { S.copied = '不能複製，請截圖'; }
+  const q = S.st, s = MGI18N.t("copyResult.4",{level:S.hell ? MGI18N.t("copyResult.1",{level:S.hell}) : '',rank:S.rank[0],count:q.ko,combo:q.max,stuck:q.splat,label:S.pay.sum < 0 ? MGI18N.t("copyResult.2") : MGI18N.t("copyResult.3"),amount:Math.abs(S.pay.sum).toLocaleString('en-US')});
+  try { navigator.clipboard.writeText(s).then(() => { S.copied = MGI18N.t("copyResult.5"); }, () => { S.copied = MGI18N.t("copyResult.6"); }); } catch (e) { S.copied = MGI18N.t("copyResult.7"); }
 }
 function retryBoss() { A.init(); const { st, comp, hell, soups, bk, night, clk } = S; reset({ st, comp, hell, soups, bk, night, clk }); A.hell = hell; if (soups.radish) P.max = hell ? 125 : 140; S.st.hurt = 1; S.wave = 2; S.revive = 0; P.st = 'idle'; P.x = 230; P.y = 520; P.mood = 'rage'; startBoss(); P.hp = P.max; }
 function retryWave() { // 輸給奧客：從倒下的那一波重來，湯料和戰績留著

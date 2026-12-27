@@ -1,5 +1,6 @@
 // 畫面：地毯、桌子、鞭炮、人物、街景、光、鏡頭。只看規則給的資料，不改規則。
 (function () {
+  if (globalThis.mgLoadBlocked) return;
   const G = (globalThis.G = globalThis.G || {}), T3 = THREE, C = G.CFG, N = C.N, H = G.grid.H, TAU = Math.PI * 2, clamp = G.clamp, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
   const TBL = 1.16, BIG = 1.42; // 人物畫得比實際大一點，手機上才看得清楚
   const rgb = (h) => { const c = new T3.Color(h); return [c.r, c.g, c.b]; };

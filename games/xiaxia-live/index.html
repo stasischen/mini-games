@@ -2,8 +2,514 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>呷呷開台囉！</title>
-<meta name="description" content="可愛的台灣味直播手機遊戲。你是穿山甲主播呷呷，從三個觀眾播到十萬粉絲：串糖葫蘆、搖手搖飲、電蚊子、洗石獅子">
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="../../lang/score/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=20261226d"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('xiaxia-live')) {
+MGI18N.add('xiaxia-live', 'zh-Hant', {
+  "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
+  'number.wan': "{value}萬",
+  'combo': "連續 {count}",
+  'ask': "點播：{text}",
+  'thanks': "謝謝{item}",
+  'want': "想看{item}",
+  'viewers': "{count} 人在看",
+  'goal': "目標 +{count}",
+  'hot': "人氣衝到 ×{heat}，我的手機都燙了",
+  'result.goal': "目標 ＋{count}",
+  'stats': "最高人氣 ×{heat}　最多連續 {combo}",
+  'stats.lottery': "最高人氣 ×{heat}　最多連續 {combo}　發票中獎多 {lot}%",
+  'parcel.notes': ["我阿嬤叫我寄的","家裡太多了","你一定用得到","不用謝，按讚就好"],
+  'parcel.message': "{fan}：「{note}」",
+  'tea.ask': "我要{drink}",
+  'tea.order': "{drink}　{layer}",
+  'lion.scooter': "老機車 {percent}%",
+  'lion.statue': "石獅子 {percent}%",
+  'prep.goal': "今晚目標：<b style=\"color:#d4232f\">＋{count}</b> 粉絲",
+  'ending.stars': "總共 {count} 顆星，滿分 21",
+  'title': "呷呷開台囉！",
+  'description': "可愛的台灣味直播手機遊戲。你是穿山甲主播呷呷，從三個觀眾播到十萬粉絲：串糖葫蘆、搖手搖飲、電蚊子、洗石獅子",
+  'host': "呷呷",
+  'initial.viewers': "3 人在看",
+  'live': "直播中",
+  'pause': "暫停",
+  'initial.goal': "目標 +300",
+  'heat': "人氣",
+  'loading': "呷呷正在擦鏡頭",
+  'candy1': "把水果拖到竹籤上",
+  'candy2': "畫圓圈裹糖，變金黃就放手",
+  'candy3': "點一下，戳到竹籤上",
+  'candy4': "拖到竹籤上放手",
+  'candy5': "不是這個啦",
+  'candy6': "正中",
+  'candy7': "歪歪的",
+  'candy8': "串好",
+  'candy9': "點單全對",
+  'candy10': "放手！",
+  'candy11': "快焦了！",
+  'candy12': "糖太薄",
+  'candy13': "薄薄一層",
+  'candy14': "金黃透亮",
+  'candy15': "有一塊沒裹到",
+  'candy16': "焦掉了",
+  'candy17': "糖太厚",
+  'candy18': "按住咬，到綠色放手",
+  'candy19': "黏牙了",
+  'candy20': "咬太久",
+  'candy21': "喀滋！",
+  'candy22': "輕輕咬",
+  'candy23': "吃光光",
+  'night.calm.name': "平常日的晚上",
+  'night.calm.short': "開台日",
+  'night.calm.say': "第一次開台，觀眾只有三個，其中一個是阿嬤。",
+  'night.cold.name': "寒流來的那天",
+  'night.cold.short': "寒流",
+  'night.cold.say': "明明很冷，大家還是要喝冰的。",
+  'night.typhoon.name': "颱風夜",
+  'night.typhoon.short': "颱風假",
+  'night.typhoon.say': "全家躲在房間裡，蚊子也是。",
+  'night.moon.name': "中秋烤肉",
+  'night.moon.short': "中秋",
+  'night.moon.say': "月亮很圓，廟口的石獅子很髒。",
+  'night.temple.name': "廟口大拜拜",
+  'night.temple.short': "廟會",
+  'night.temple.say': "今天人最多，播什麼你決定。",
+  'night.lantern.name': "元宵放天燈",
+  'night.lantern.short': "元宵",
+  'night.lantern.say': "有人在天燈上寫：希望呷呷紅。",
+  'night.year.name': "跨年倒數",
+  'night.year.short': "跨年",
+  'night.year.say': "十萬粉絲，就看今晚。",
+  'show.candy.name': "糖葫蘆",
+  'show.candy.verb': "串、轉、咬",
+  'show.candy.line': "什麼都能串，臭豆腐也可以",
+  'show.tea.name': "手搖飲",
+  'show.tea.verb': "倒、搖、戳",
+  'show.tea.line': "倒到線、用力搖、一次戳破",
+  'show.zap.name': "電蚊子",
+  'show.zap.verb': "揮、拍",
+  'show.zap.line': "揮快一點才電得到",
+  'show.lion.name': "洗石獅子",
+  'show.lion.verb': "沖、撕",
+  'show.lion.line': "沖掉一百年的灰",
+  'food.tomato.name': "蜜餞番茄",
+  'food.tomato.first': "夾蜜餞的最對味",
+  'food.tomato.second': "小時候夜市的味道",
+  'food.berry.name': "草莓",
+  'food.berry.first': "草莓好大顆",
+  'food.berry.second': "酸酸甜甜的",
+  'food.kumquat.name': "金桔",
+  'food.kumquat.first': "連皮一起吃",
+  'food.kumquat.second': "喉嚨會謝謝你",
+  'food.grape.name': "葡萄",
+  'food.grape.first': "巨峰的喔",
+  'food.grape.second': "會噴汁小心",
+  'food.pine.name': "鳳梨",
+  'food.pine.first': "旺旺來",
+  'food.pine.second': "今天一定旺",
+  'food.guava.name': "芭樂",
+  'food.guava.first': "硬脆派出來",
+  'food.guava.second': "牙齒還好嗎",
+  'food.mochi.name': "麻糬",
+  'food.mochi.first': "拉絲了拉絲了",
+  'food.mochi.second': "黏住了啦",
+  'food.ball.name': "貢丸",
+  'food.ball.first': "貢丸裹糖？",
+  'food.ball.second': "會彈耶",
+  'food.rice.name': "豬血糕",
+  'food.rice.first': "花生粉呢",
+  'food.rice.second': "香菜呢",
+  'food.egg.name': "皮蛋",
+  'food.egg.first': "皮蛋裹糖！",
+  'food.egg.second': "我敬你是英雄",
+  'food.stinky.name': "臭豆腐",
+  'food.stinky.first': "我聞到了",
+  'food.stinky.second': "隔壁棟也聞到了",
+  'food.cori.name': "香菜",
+  'food.cori.first': "香菜派贏了",
+  'food.cori.second': "我要退訂閱",
+  'food.bitter.name': "苦瓜",
+  'food.bitter.first': "人生的味道",
+  'food.bitter.second': "阿公說要吃苦",
+  'food.chili.name': "辣椒",
+  'food.chili.first': "火車頭冒煙了",
+  'food.chili.second': "水！水！",
+  'layer.pearl': "珍珠",
+  'layer.tea': "紅茶",
+  'layer.green': "青茶",
+  'layer.milk': "鮮奶",
+  'layer.taro': "芋泥",
+  'layer.ice': "冰塊",
+  'layer.aiyu': "愛玉",
+  'layer.grass': "仙草",
+  'layer.melon': "冬瓜茶",
+  'layer.lemon': "檸檬汁",
+  'layer.passion': "百香果",
+  'drink.pearl': "珍珠奶茶",
+  'drink.taro': "芋泥鮮奶",
+  'drink.lemon': "檸檬愛玉",
+  'drink.melon': "冬瓜仙草",
+  'drink.passion': "百香雙Q",
+  'drink.cori': "香菜奶茶",
+  'drink.all': "全部都加",
+  'gift.snack.name': "聽話零食",
+  'gift.snack.line': "綠色的，放旁邊機器就乖",
+  'gift.snack.fx': "開場人氣直接 ×2",
+  'gift.pot.name': "阿嬤的電鍋",
+  'gift.pot.line': "什麼都能蒸，包括信心",
+  'gift.pot.fx': "出錯時人氣只掉一半",
+  'gift.slipper.name': "藍白拖",
+  'gift.slipper.line': "最強的台灣武器",
+  'gift.slipper.fx': "突發狀況多拿一倍粉絲",
+  'gift.coil.name': "蚊香豬",
+  'gift.coil.line': "味道一出來就是夏天",
+  'gift.coil.fx': "人氣掉得比較慢",
+  'gift.amulet.name': "平安符",
+  'gift.amulet.line': "廟公開過光",
+  'gift.amulet.fx': "每場第一次失誤不算",
+  'gift.chair.name': "紅塑膠椅",
+  'gift.chair.line': "疊起來就是搖滾區",
+  'gift.chair.fx': "直播多十秒",
+  'gift.invoice.name': "發票箱",
+  'gift.invoice.line': "兩百塊也是中獎",
+  'gift.invoice.fx': "每場抽一次獎，最多加三成",
+  'gift.fan.name': "綠色老電扇",
+  'gift.fan.line': "轉了三十年還在轉",
+  'gift.fan.fx': "連續成功加更多人氣",
+  'fan.bear': "黑熊阿胖",
+  'fan.cat': "石虎小花",
+  'fan.magpie': "藍鵲姊",
+  'fan.deer': "梅花鹿伯",
+  'fan.dolphin': "白海豚阿白",
+  'fan.frog': "樹蛙呱呱",
+  'fan.bird': "帝雉老爺",
+  'fan.monkey': "獼猴阿吉",
+  'fan.spoon': "琵鷺小黑",
+  'fan.crab': "寄居蟹阿殼",
+  'fan.grandma': "阿嬤",
+  'fan.moon': "月牙",
+  'fan.owl': "夜貓組長",
+  'fan.fruit': "蓮霧蛙",
+  'fan.hill': "壽山大哥",
+  'fan.house': "找房子中",
+  'events1': "垃圾車來了！",
+  'events2': "把垃圾袋往車斗甩",
+  'events3': "往上甩",
+  'events4': "進了",
+  'events5': "好準",
+  'events6': "再一包",
+  'events7': "漂亮",
+  'events8': "全部趕上！",
+  'events9': "彈開了",
+  'events10': "趕上了！",
+  'events11': "車子走了",
+  'events12': "阿嬤擋鏡頭",
+  'events13': "用手指把阿嬤推到旁邊",
+  'events14': "這個有在錄嗎？",
+  'events15': "呷呷，你吃飯沒？",
+  'events16': "外套穿起來！",
+  'events17': "這個燈太亮了，浪費電",
+  'events18': "來，水果切好了",
+  'events19': "吃水果啦，補一補",
+  'events20': "借過阿嬤",
+  'events21': "阿嬤我在播",
+  'events22': "好啦我會吃",
+  'events23': "點一下，吃水果",
+  'events24': "謝謝阿嬤！",
+  'events25': "阿嬤坐下來了",
+  'events26': "跳電了！",
+  'events27': "把開關往上推",
+  'events28': "電來了！",
+  'events29': "喀",
+  'events30': "往上推",
+  'events31': "又跳了",
+  'events32': "是電鍋啦",
+  'events33': "誰在用吹風機",
+  'events34': "電鍋先關掉啦",
+  'events35': "又暗了哈哈",
+  'events36': "阿公去弄好了",
+  'events37': "地震！",
+  'events38': "碗往哪倒，手指就往哪拉",
+  'events39': "穩住",
+  'events40': "好險",
+  'events41': "碎碎平安",
+  'events42': "一個都沒破！",
+  'lion1': "抓漏",
+  'lion2': "通水管",
+  'lion3': "搬家",
+  'lion4': "收舊衣",
+  'lion5': "修紗窗",
+  'lion6': "阿公的老機車也要洗",
+  'lion7': "手指拖著沖水，把灰沖掉",
+  'lion8': "先撕貼紙啦",
+  'lion9': "太快，撕破了",
+  'lion10': "撕乾淨了",
+  'lion11': "乾淨",
+  'lion12': "好舒服",
+  'lion13': "沖掉了",
+  'lion14': "按住貼紙慢慢拉，撕下來",
+  'lion15': "亮晶晶！",
+  'lion16': "洗好了",
+  'lion17': "癢",
+  'lion18': "哈哈哈",
+  'lion19': "沖到貓了",
+  'amulet': "平安符擋掉了",
+  'request.done': "點播成功",
+  'request.thanks': "謝謝呷呷！",
+  'request.yes': "這就是我要的",
+  'request.donate': "值得了，斗內",
+  'reached': "達標！繼續衝",
+  'success': "達標！",
+  'portal': "回電動間",
+  'logo': "開台囉！",
+  'tagline': "從三個觀眾，播到十萬粉絲",
+  'continue': "繼續開台",
+  'start': "開台",
+  'free': "自由開台",
+  'settings': "設定",
+  'popular': "大家想看",
+  'tired': "有點膩",
+  'free.hint': "想播什麼就播什麼，不算進度",
+  'back': "回去",
+  'onAir': "開台！",
+  'hello': "大家好我是呷呷",
+  'greeting': "大家好，我是呷呷！",
+  'meal': "晚安晚安，吃飽沒！",
+  'microphone': "開台囉，聽得到嗎？",
+  'loyal': "點播有做到，我要追蹤一輩子",
+  'finish': "收台",
+  'almost': "差一點點",
+  'again': "再播一次",
+  'finale': "看看十萬粉絲",
+  'parcel': "拆包裹",
+  'next': "下一場",
+  'switch': "換題材",
+  'parcel.title': "觀眾寄來一箱",
+  'parcel.warning': "易碎，輕放（騙你的）",
+  'parcel.tap': "敲箱子",
+  'parcel.three': "敲三下拆開",
+  'parcel.choose': "挑一樣放在房間",
+  'ending.title': "十萬粉絲！",
+  'ending.first': "當初的三個觀眾，今天也都在。",
+  'ending.grandma': "阿嬤留言：「呷呷，去洗澡。」",
+  'reset': "從頭再播",
+  'on': "開",
+  'off': "關",
+  'sound': "音效",
+  'music': "音樂",
+  'calm': "減少閃光和搖晃",
+  'done': "好了",
+  'rest': "休息一下",
+  'wait': "觀眾會等你的",
+  'resume': "繼續播",
+  'tea1': "按住倒，倒到綠線就放手",
+  'tea2': "再倒一點",
+  'tea3': "剛剛好",
+  'tea4': "少一點點",
+  'tea5': "多一點點",
+  'tea6': "倒太多啦",
+  'tea7': "上下快甩，搖到冒泡",
+  'tea8': "搖！",
+  'tea9': "搖出泡泡",
+  'tea10': "搖好了",
+  'tea11': "對準中間，往下一戳",
+  'tea12': "波！",
+  'tea13': "戳進去了",
+  'tea14': "歪歪地進去",
+  'tea15': "折到了",
+  'tea16': "連點，把珍珠吸上來",
+  'tea17': "一口氣喝光",
+  'tea18': "喝光了",
+  'tea19': "簌",
+  'calendar': "農民曆",
+  'lucky': "宜開台",
+  'menu': "今日特調",
+  'taro': "芋頭鮮奶",
+  'coin': "銅板價",
+  'special': "呷呷特調",
+  'straw': "用力插",
+  'trash': "垃圾不落地",
+  'order': "點單",
+  'donate': "收下斗內",
+  'sign.luck': "福",
+  'sign.shop': "呷呷茶行",
+  'sign.drink': "現搖飲料",
+  'sign.safe': "平安",
+  'sign.temple': "呷飽宮",
+  'SAY': {
+    hello: ['開台了開台了', '呷呷晚安', '有人嗎，我第一次來', '剛洗好澡就開台，讚', '阿嬤來看你了', '前排卡位'],
+    idle: ['今天有吃飽嗎', '背景那個鐵窗我家也有', '邊看邊吃宵夜', '呷呷你的鱗片有亮', '我媽叫我去洗碗，等我', '這台好療癒', '有人跟我一樣在上班嗎', '我家也有那塊花布', '推薦給我們里長了', '呷呷看我', '今天穿藍白拖喔', '我阿公說你很乖'],
+    good: ['讚啦', '可以喔', '這個手感', '水啦', '漂亮', '再一次再一次', '好舒服', '厲害厲害'],
+    great: ['這個我可以看一整天', '太神了吧', '幫你按讚', '起雞皮疙瘩', '我要截圖', '天啊好爽'],
+    bad: ['啊……', '沒關係啦', '哈哈哈哈哈', '再來再來', '我當作沒看到', '節目效果', '拍拍'],
+    hot: ['人越來越多了', '我把全班都叫來了', '擠進來了', '這台要紅了', '上熱門了'],
+    join: ['剛進來，在幹嘛', '路過被吸進來', '朋友叫我來看的'],
+    pierce: ['噗滋', '這聲音好舒服', '正中間', '串得好直'], crooked: ['歪掉了啦', '歪得很可愛', '比薩斜塔'], wrong: ['點的不是這個吧', '老闆送錯了', '算了也可以'],
+    lift: ['好亮', '會發光耶', '像玻璃一樣', '金黃色的'], thin: ['糖太少了', '根本沒裹到', '這是健康版'], thick: ['這是琥珀吧', '牙醫笑了', '好厚一層'], burnt: ['有點焦焦的', '變成黑糖口味'], hiss: ['嘶', '好冰', '冒煙了'],
+    crack: ['喀滋！', '我的耳朵融化了', '這個喀滋可以給一百分', '再咬一次拜託', '耳機戴好了'], soft: ['沒聲音', '太小力了', '是在親它嗎'], stuck: ['黏牙了哈哈', '嘴巴打不開', '呷呷講話講話'],
+    pour: ['剛剛好在線上', '手很穩耶', '開店了吧'], spill: ['滿出來了啦', '桌上那攤也要喝', '老闆請客'], less: ['這杯偷工', '我的珍珠咧', '少冰變少料'], shake: ['搖起來', '手臂要斷了吧', '搖出泡泡了', '這是健身直播嗎'], poke: ['波！', '一次就破，專業', '這聲音最爽'], bend: ['吸管折到了', '膜贏了', '我也常常這樣'], slurp: ['簌簌簌', '珍珠上來了', '好想喝'],
+    zap: ['啪！', '聞到烤肉味', '電得好', '劈里啪啦', '終於安靜了'], miss: ['牠在笑你', '太慢了啦', '揮到空氣'], bit: ['被叮了', '呷呷腫一包', '抹綠油油的那個'], fly: ['不要打螢火蟲啦', '那是螢火蟲！'], king: ['王來了', '那隻也太大', '那是蚊子還是無人機'], kingdown: ['電到了電到了', '蚊子大王倒了'],
+    wash: ['原來是白的', '好解壓', '沖乾淨了', '獅子在笑'], peel: ['一次撕起來', '沒有殘膠', '這種最難撕'], tear: ['撕破了啦', '殘膠地獄'], tickle: ['獅子會癢耶', '牠剛剛是不是動了'], shine: ['亮到刺眼', '廟公要哭了', '比我家還乾淨'], catwet: ['不要沖貓啦', '貓瞪你了'],
+    truck: ['垃圾車來了！', '快快快要走了', '我聽到音樂也衝出去了'], grandma: ['阿嬤擋到鏡頭了', '阿嬤好', '阿嬤說要吃水果'], fuse: ['跳電了！', '好黑', '是不是電鍋加吹風機'], quake: ['地震！', '碗要倒了', '我家也在搖'], evok: ['反應好快', '救回來了', '這段要剪精華'], evbad: ['來不及了哈哈', '沒關係明天再倒', '這也算精華'],
+    win: ['恭喜！', '我從三個人看到現在', '截圖截圖'], lose: ['明天再來', '不要放棄', '我還是會來看'],
+  },
+  'ASK': { candy: '想看{x}！', tea: '我要{x}', zap: '後面有一隻！', lion: '耳朵後面也要洗' },
+  'zap1': "手指快快揮過去，電蚊子",
+  'zap2': "一次電兩隻給我看",
+  'zap3': "想看連續電",
+  'zap4': "啪！",
+  'zap5': "揮空",
+  'zap6': "一串烤蚊！",
+  'zap7': "一次兩隻",
+  'zap8': "一次三隻",
+  'zap9': "再一下！",
+  'zap10': "差一點",
+  'zap11': "還沒倒",
+  'zap12': "好硬",
+  'zap13': "打中了",
+  'zap14': "大王倒了！",
+  'zap15': "滋！",
+  'zap16': "啪滋",
+  'zap17': "電到了",
+  'zap18': "一整排來了",
+  'zap19': "一次揮掉它們",
+  'zap20': "蚊子大王",
+  'zap21': "電到自己了",
+  'zap22': "被叮了",
+  'zap23': "停在臉上！快點牠",
+  'zap24': "在臉上在臉上",
+  'zap25': "太慢，閃掉了",
+  'zap26': "那是螢火蟲",
+  'zap27': "用力揮，打六下",
+  'zap28': "停在臉上了，用手指點牠",
+});
+}
+</script>
+<title data-i18n="title">呷呷開台囉！</title>
+<meta name="description" content="可愛的台灣味直播手機遊戲。你是穿山甲主播呷呷，從三個觀眾播到十萬粉絲：串糖葫蘆、搖手搖飲、電蚊子、洗石獅子" data-i18n="description" data-i18n-attr="content">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#d4232f">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
@@ -12,17 +518,58 @@
 <body>
 <canvas id="gl"></canvas>
 <div id="hud" hidden>
-  <div id="top"><div id="who"><canvas id="face" width="72" height="72"></canvas><div><b>呷呷</b><span id="eyes">3 人在看</span></div><i id="live">直播中</i></div><button id="pause" aria-label="暫停"></button></div>
-  <div id="goal"><div id="fill"></div><span id="fans">+0</span><span id="need">目標 +300</span><em id="time">75</em></div>
-  <div id="heat"><span>人氣</span><b id="hx">×1.0</b><div><i id="hf"></i></div></div>
+  <div id="top"><div id="who"><canvas id="face" width="72" height="72"></canvas><div><b data-i18n="host"></b><span id="eyes" data-i18n="initial.viewers"></span></div><i id="live" data-i18n="live"></i></div><button id="pause" data-i18n="pause" data-i18n-attr="aria-label"></button></div>
+  <div id="goal"><div id="fill"></div><span id="fans">+0</span><span id="need" data-i18n="initial.goal"></span><em id="time">75</em></div>
+  <div id="heat"><span data-i18n="heat"></span><b id="hx">×1.0</b><div><i id="hf"></i></div></div>
   <div id="order" hidden></div><div id="msgs"><div id="ask" hidden></div><div id="chat"></div></div>
   <div id="tip"></div><div id="big"></div>
 </div>
 <svg id="ring" viewBox="-110 -110 220 220" style="display:none"><circle r="92" class="bg"/><path id="rz"/><path id="rp"/><text id="rt" y="-112" text-anchor="middle"></text></svg>
 <div id="pops"></div><div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M24 34V12a5 5 0 0 1 10 0v16l14 4a7 7 0 0 1 5 8l-3 12a9 9 0 0 1-9 7H30a9 9 0 0 1-7-3L10 43a5 5 0 0 1 7-7z"/></svg><i></i></div>
-<div id="dark"></div><div id="flash"></div><div id="scr"></div><div id="load"><b>呷呷正在擦鏡頭</b><div><i id="lb"></i></div></div>
-<script src="lib/three.min.js"></script><script src="js/core.js"></script><script src="js/config.js"></script><script src="js/words.js"></script><script src="js/tex.js"></script><script src="js/host.js"></script><script src="js/models.js"></script><script src="js/view.js"></script><script src="js/audio.js"></script><script src="js/ui.js"></script><script src="js/candy.js"></script><script src="js/tea.js"></script><script src="js/zap.js"></script><script src="js/lion.js"></script><script src="js/events.js"></script><script src="../../score-client.js"></script>
-<script src="js/main.js?v=20261226c"></script>
+<div id="dark"></div><div id="flash"></div><div id="scr"></div><div id="load"><b data-i18n="loading"></b><div><i id="lb"></i></div></div>
+<script>MGI18N.apply()</script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<template id="gameScripts">
+<script src="lib/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/config.js?v=20261226d"></script>
+<script src="js/words.js?v=20261226d"></script>
+<script src="js/tex.js?v=20261226d"></script>
+<script src="js/host.js"></script>
+<script src="js/models.js"></script>
+<script src="js/view.js?v=20261226d"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js?v=20261226d"></script>
+<script src="js/candy.js?v=20261226d"></script>
+<script src="js/tea.js?v=20261226d"></script>
+<script src="js/zap.js?v=20261226d"></script>
+<script src="js/lion.js?v=20261226d"></script>
+<script src="js/events.js?v=20261226d"></script>
+<script src="../../score-client.js"></script>
+<script src="js/main.js?v=20261227b"></script>
+</template>
+<script>
+// An inert list keeps the original URLs and order. Stop at a missing dependency.
+(function next() {
+  const source = document.getElementById('gameScripts').content.querySelector('script');
+  if (!source) { return; }
+  const script = document.createElement('script');
+  script.src = source.getAttribute('src');
+  script.onload = next;
+  script.onerror = script.src.endsWith('/score-client.js') ? next : showLoadError;
+  source.remove();
+  document.head.append(script);
+})();
+</script>
 <script src="../../register-sw.js" defer></script>
 </body>
 </html>
