@@ -1,3 +1,4 @@
+import '../../../tools/test-lock.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { spawn, execFileSync } from 'node:child_process';
@@ -44,7 +45,7 @@ try {
       await page.waitForFunction(()=>painted.size>10);
       if(expected==='endless'){
         await page.waitForFunction(()=>MGI18N.contentVersions?.['tower-defense.zh-Hant']==='endless-1'&&painted.has(MGI18N.t('LEVELS.n.5')));
-        assert(await page.evaluate(()=>MGI18N.t('LEVELS.n.5')!=='LEVELS.n.5'));
+        assert(await page.evaluate(()=>['LEVELS.n.5','endless.choose','endless.food','endless.speed','endless.cash.desc'].every(k=>MGI18N.t(k)!==k)));
       }
       assert(!(await page.evaluate(()=>painted.has('LEVELS.n.5'))));
       assert.equal(await page.locator('#mgLoadError:visible, #loadError:visible').count(),0);

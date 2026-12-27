@@ -1,3 +1,4 @@
+import '../../../tools/test-lock.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -126,8 +127,8 @@ try {
     }
     const s = await state();
     console.log(width, 'completed', max, 'choices', choices, 'boss', sawBoss, 'face', s.face, 'cash', s.cash, 'errors', errors);
-    assert(max >= 5, JSON.stringify(s));
-    assert(choices >= 1);
+    assert(max >= 10, JSON.stringify(s));
+    assert(choices >= 3);
     assert(sawBoss);
     assert.equal(s.save.open, 0);
     assert.deepEqual(errors, []);
