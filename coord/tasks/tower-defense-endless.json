@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "tower-defense-endless",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Wallet Siege: new endless market mode",
+  "state": "review",
+  "branch": "codex/tower-defense-endless",
+  "pr": 92,
+  "brief": "coord/tasks/specs/tower-defense-endless.md",
+  "next": "Independent review then merge and actual live validation.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": "dot",
+  "noDispatch": true,
+  "updated": "2026-12-27T16:49:18.625122+00:00",
+  "updatedBy": "codex"
+}

@@ -77,6 +77,9 @@ function fallbacks(src, file) {
     // A failed fetch may return a registered but older dictionary from the worker.
     if (scope === slug && code.includes('MGI18N.boardLabels ='))
       condition += " || MGI18N.boardLabels !== '" + slug + "'";
+    const version = code.match(/MGI18N\.contentVersions\[['"]([^'"]+)['"]\]\s*=\s*['"]([^'"]+)['"]/);
+    if (scope === slug && version)
+      condition += ' || MGI18N.contentVersions?.[' + JSON.stringify(version[1]) + '] !== ' + JSON.stringify(version[2]);
     return tag + '\n<script data-mg-fallback>\nif (' + condition + ') {\n' + code + '\n}\n</script>';
   });
   if ((file === 'index.html' || seen.length) &&
