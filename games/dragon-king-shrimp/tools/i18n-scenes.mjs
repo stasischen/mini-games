@@ -104,7 +104,7 @@ async function checkSave(page, prefix, before) {
   assert(Object.keys(values).length);
   if (before) { original = values; return; }
   assert.deepEqual(values, original);
-  if (page.url().includes('qps')) return;
+  if (page.url().includes('qps') || new URL(page.url()).searchParams.get('lang') === 'en') return;
   await page.addInitScript(saved => {
     for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value);
     window.reads = {};
@@ -117,7 +117,7 @@ async function checkSave(page, prefix, before) {
   }, original);
   await page.goto(page.url() + '?lang=en', {waitUntil: 'networkidle'});
   await ready(page);
-  assert.equal(await page.evaluate(() => MGI18N.lang), 'zh-Hant');
+  assert.equal(await page.evaluate(() => MGI18N.lang), 'en');
   if (Object.keys(original).some(k => /-(fish|best)-/.test(k))) await play(page, async () => {}, {restored:true});
   const reads = await page.evaluate(() => window.reads);
   for (const [key, value] of Object.entries(original)) assert.equal(reads[key], value, key);

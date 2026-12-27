@@ -45,3 +45,12 @@ button:focus-visible, label:focus-within { outline: 3px solid var(--gold); outli
   #result { background: linear-gradient(90deg, #06161b00 40%, #06161b99); } #slip { width: min(330px, 100%); margin: auto 0 auto auto; padding: 8px 16px 10px; } #slip h2 { font-size: 27px; margin: 4px 0 0; } #slip p { margin: 0 0 2px; font-size: 14px; } #slip dl { font-size: 14px; margin-bottom: 6px; gap: 0; } #slip .sum { font-size: 16px; } #slip .go, #slip .btn { min-height: 46px; } #slip .go { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { #slip { animation: none; } }
+
+#language { top: calc(8px + var(--st)); left: calc(8px + var(--sl)); }
+html[lang=en] .logo h1 { font-size: clamp(42px, 11vw, 85px); }
+html[lang=en] .foot b { white-space: normal; font-size: 13px; }
+html[lang=en] #title { padding-top: calc(58px + var(--st)); }
+@media (orientation: landscape) and (max-height: 560px) {
+  html[lang=en] #title { padding-top: calc(12px + var(--st)); }
+  html[lang=en] .logo h1 { font-size: 53px; }
+}

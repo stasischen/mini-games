@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-dragon",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: Reel Trouble",
+  "state": "peer_review",
+  "branch": "codex/i18n-en-dragon",
+  "pr": 90,
+  "brief": "coord/tasks/specs/i18n-en-dragon.md",
+  "next": "Independent review: complete English translation, browser evidence, exact original Chinese images and save/score parity, and unchanged random sequence across languages.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T16:02:10.046981+00:00",
+  "updatedBy": "codex"
+}

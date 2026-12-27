@@ -45,8 +45,10 @@
   const mouth = () => { if (sim.stage === 1 && ['cast', 'sink', 'hook'].includes(sim.mode)) return { x: view.w * 0.5, y: view.h * 0.4 }; hp = hp || V3(); hp.copy(view.dragon.at(0, 2.1, 0.3)); let p = view.project(hp); if (p.y < view.h * 0.16 && ['lift', 'burst', 'yank', 'win'].includes(sim.mode)) { hp.copy(view.dragon.at(0, -2.9, 0.6)); p = view.project(hp); } return p.front && p.x > -60 && p.x < view.w + 60 ? p : { x: view.w / 2, y: view.h * 0.32 }; };
   const WHERE = { dragon: mouth, boss: () => ({ x: 20, y: view.h * (view.port ? 0.6 : 0.7) }), folk: () => ({ x: view.w - 20, y: view.h * (view.port ? 0.53 : 0.31) }) };
   function say(who, k, must) { const L = G.SAY[who][k]; if (!L || (!must && quiet > 0)) return; const s = line(L, who + k); hud.say(who, s, WHERE[who]); quiet = 1.5; $('live').textContent = s; const big = who === 'dragon';
-    // Each syllable consumes gameplay RNG. Ignore the audit delimiters.
-    const length = MGI18N.lang === 'qps' ? s.slice(1, -1).length : s.length;
+    // Keep the original speech length for audio RNG so translations cannot change gameplay.
+    const source = MGI18N.dragonSpeechSource?.[who]?.[k] || L;
+    const phrase = source[used[who + k] % source.length];
+    const length = MGI18N.lang === 'qps' ? phrase.slice(1, -1).length : phrase.length;
     for (let i = 0; i < Math.min(big ? 3 : 4, Math.ceil(length / 3)); i++) au.play('blah', big ? 0.5 : 0.24, { at: au.later(i * (big ? 0.3 : 0.16)), rate: (big ? 0.5 : who === 'boss' ? 0.95 : 1.25) + rnd() * 0.12, pan: who === 'boss' ? -0.4 : who === 'folk' ? 0.4 : 0 }); }
   const later = []; const after = (sec, f) => later.push([sec, f]);
 
