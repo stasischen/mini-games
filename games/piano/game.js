@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['piano.zh-Hant'] === 'chart-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['piano.en'] === 'chart-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('piano') || MGI18N.boardLabels !== 'piano' || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('piano') || MGI18N.boardLabels !== 'piano' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('piano') || MGI18N.boardLabels !== 'piano') document.write('<script src="lang/zh-Hant.js?v=10"><\/script>');
+  if (!window.MGI18N?.has('piano') || MGI18N.boardLabels !== 'piano' || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228s"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228s"><\/script>');
   document.addEventListener('DOMContentLoaded', startPiano, { once: true });
   return;
 }
@@ -495,6 +498,7 @@ const awnIm = l => bake('aw' + l, 110, 46, g => { g.translate(0, -8); for (let i
 
 // ---------- 遊戲規則：譜面、判定、鄰居（不碰畫面，機器人可以直接跑） ----------
 const SV = store('alley-band-v1', { li: 0, open: 0, diff: 1, best: {}, star: {}, hh: {}, ttl: {}, sound: 1, tut: 0, off: 0, runs: 0 });
+const chartBest=store('alley-band-challenge-v1',{cleared:0});
 let S = null, R = null, mode = 'title', paused = false, clock = 0, resume = 0; const Y = {}, LW = 97.5, WIN = { p: .055, g: .13, miss: .15 }, OX = () => CX - 195;
 function layout() { const e = clamp((VH - 700) / 144, 0, 1.5); Y.bell = VH - 88; Y.wh = 104 + e * 20; Y.wb = Y.bell - 46; Y.wt = Y.wb - Y.wh; Y.hit = Y.wt - 28; Y.top = 58; Y.roof = 92; Y.k = Y.wh / 104; }
 const onFit = () => { layout(); for (const k in BK) if (/^(bg|tb|pf)/.test(k)) delete BK[k]; if (typeof upWin === 'function') upWin(); };
@@ -514,10 +518,19 @@ function addSec(q, li, t0, x = {}) {
   if (q.baby) { const bs = Math.floor(len / per); for (let b = 0; b < bs; b++) { if (rd() > q.baby * (S.diff ? 1 : .5)) continue; const t = t0 + (b * per + 2 * Math.floor(rd() * 4) + 1) * u, l = Math.floor(rd() * 4); if (S.notes.some(n => n.k !== 'baby' && (n.l === l ? t > n.t - .3 && t < n.t + n.d + .3 : n.t <= t && t < n.t + n.d && n.k === 'mash'))) continue; S.notes.push({ t, l, k: 'baby', d: 0, st: 0, h: band[l] }); } }
   for (const e of M) S.mel.push({ t: e.t, f: e.f, d: e.dt, on: e.on }); for (let i = 0; i < len; i++) S.steps.push({ t: t0 + i * u, u, i: i % per, bar: Math.floor(i / per), c: q.ch[Math.floor(i / per) % q.ch.length], b: q.back || L.back }); S.notes.sort((a, b) => a.t - b.t); S.beat.push({ t: t0, b: u * (per === 6 ? 2 : 2) }); return t0 + len * u;
 }
-function newRun(li, diff = SV.diff) {
-  const L = TRACKS[li]; if (L.hell) diff = 1; S = { li, L, tutorial: L.id === 'elise' && SV.tut < 3, diff, D: DIFF[diff], t: -1.1, an: null, notes: [], mel: [], steps: [], beat: [], ni: 0, si: 0, mi: 0, end: 0, hp: 100, sc: 0, mx: 0, combo: 0, maxc: 0, p: 0, g: 0, miss: 0, ghost: 0, cry: 0, drop: 0, fev: 0, full: 0, offs: 0, offN: 0, rd: rng(77 + li * 131 + diff), band: L.band.slice(), bandAt: [],
-    lane: [0, 1, 2, 3].map(i => ({ x: i, pos: i, a: 0, dn: 0, hold: null, j: null, mad: 0, gl: 0 })), app: L.app * DIFF[diff].app, app0: L.app * DIFF[diff].app, apT: 0, join: 0, joinS: 0, crowd: [], gath: .25, say: [], sayT: 3, ev: L.ev.map(e => ({ t: e[0], k: e[1] })), oc: [], shakeT: 0, dark: 0, cast: null, castT: 13, over: 0, win: 0, frz: null, ban: null, mgr: 0, lit: 1, bolt: 0, pulse: 0, ks: 0, sp: 1, blind: 0 };
-  let t = 0; for (const q of L.secs) t = addSec(q, li, t); S.end = t; if (L.hell) while (S.end < 12) extend(); S.total = S.notes.filter(n => n.k !== 'baby').length; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; resume = 0; mode = 'play'; SV.li = li; SV.runs++; SV.save(); crowdInit(); banner(L.n, L.hell ? L.tip : L.id === 'elise' && !SV.tut ? '' : L.tip, 2.4);
+function newChart() {
+  const li=pick([0,1,2,3,4].filter(i=>i!==S?.challenge?.li)), diff=SV.diff;
+  const pos=shuffle([0,1,2,3]);if(pos.every((p,i)=>p===i))pos.push(pos.shift());
+  const kind=Math.random()<.5?'accuracy':'combo',goal=kind==='accuracy'?78+diff*4:12+diff*4;
+  start(li,{li,diff,pos,kind,goal,seed:1+Math.floor(Math.random()*2147483646)});
+}
+function chartLabel(c, accuracy, combo) {
+  return tr('chart.'+c.kind,{n:c.kind==='accuracy'?Math.round(accuracy*100):combo,goal:c.goal});
+}
+function newRun(li, diff = SV.diff, challenge = null) {
+  const L = TRACKS[li]; if (L.hell) diff = 1; S = { li, L, challenge, tutorial: !challenge && L.id === 'elise' && SV.tut < 3, diff, D: DIFF[diff], t: -1.1, an: null, notes: [], mel: [], steps: [], beat: [], ni: 0, si: 0, mi: 0, end: 0, hp: 100, sc: 0, mx: 0, combo: 0, maxc: 0, p: 0, g: 0, miss: 0, ghost: 0, cry: 0, drop: 0, fev: 0, full: 0, offs: 0, offN: 0, rd: rng(challenge ? challenge.seed : 77 + li * 131 + diff), band: L.band.slice(), bandAt: [],
+    lane: [0, 1, 2, 3].map(i => ({ x: challenge?challenge.pos[i]:i, pos: challenge?challenge.pos[i]:i, a: 0, dn: 0, hold: null, j: null, mad: 0, gl: 0 })), app: L.app * DIFF[diff].app, app0: L.app * DIFF[diff].app, apT: 0, join: 0, joinS: 0, crowd: [], gath: .25, say: [], sayT: 3, ev: L.ev.map(e => ({ t: e[0], k: e[1] })), oc: [], shakeT: 0, dark: 0, cast: null, castT: 13, over: 0, win: 0, frz: null, ban: null, mgr: 0, lit: 1, bolt: 0, pulse: 0, ks: 0, sp: 1, blind: 0 };
+  let t = 0; for (const q of L.secs) t = addSec(q, li, t); S.end = t; if (L.hell) while (S.end < 12) extend(); S.total = S.notes.filter(n => n.k !== 'baby').length; FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; paused = false; resume = 0; mode = 'play'; if(!challenge){SV.li=li;SV.runs++;SV.save();} crowdInit(); banner(L.n, challenge ? chartLabel(challenge,0,0) : L.hell ? L.tip : L.id === 'elise' && !SV.tut ? '' : L.tip, 2.4);
 }
 // 地獄：一直接下一段，越來越快，每一段換一批住戶
 function extend() {
@@ -541,7 +554,7 @@ const vt = () => S.t - lat(), lat = () => (A.x ? clamp(A.x.outputLatency || A.x.
 const joinN = () => Math.round(S.join * 48);
 function hit(n, q, dl = 0) {
   const a = S.lane[n.l], L = S.L; a.a = 1; if (typeof fxHit === 'function') fxHit(n, q); a.j = { q, t: .5 }; a.gl = 1; if (q < 2) {
-    if (S.L.id === 'elise' && SV.tut < 3) SV.tut++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); q ? S.g++ : S.p++; const k = q ? 50 : 100, b = 1 + Math.min(S.combo, 40) / 80; S.sc += k * b * (S.full ? 1.25 : 1); S.hp = Math.min(100, S.hp + (q ? .1 : .5)); S.join = Math.min(1, S.join + (q ? .013 : .022)); S.gath = Math.min(1, S.gath + (q ? .012 : .025)); SV.hh[n.h] = (SV.hh[n.h] || 0) + 1; const h = L.id === 'piano' && n.fin && !n.dbl; play1(n.h, n.f, n.k === 'hold' ? .3 : .2, q ? .25 : .32); if (!n.k || n.k === 'tap') { S.offs += dl; S.offN++; }
+    if (!S.challenge && S.L.id === 'elise' && SV.tut < 3) SV.tut++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); q ? S.g++ : S.p++; const k = q ? 50 : 100, b = 1 + Math.min(S.combo, 40) / 80; S.sc += k * b * (S.full ? 1.25 : 1); S.hp = Math.min(100, S.hp + (q ? .1 : .5)); S.join = Math.min(1, S.join + (q ? .013 : .022)); S.gath = Math.min(1, S.gath + (q ? .012 : .025)); if(!S.challenge)SV.hh[n.h] = (SV.hh[n.h] || 0) + 1; const h = L.id === 'piano' && n.fin && !n.dbl; play1(n.h, n.f, n.k === 'hold' ? .3 : .2, q ? .25 : .32); if (!n.k || n.k === 'tap') { S.offs += dl; S.offN++; }
     if (!q) buzz(8); if (S.combo % 12 === 0) { sfx('window'); if (!S.full && Math.random() < .8) upSay(SAY.join); } if (S.join >= 1 && !S.full) { S.full = 1; banner(tr('hit'), tr('hit.2'), 1.8, '#ff9fd0'); sfx('full'); shake(7); flash(.3, '#ffe9a6'); } S.pulse = Math.min(1, S.pulse + .5);
     if (n.bad) { S.wr = 1; upSay(SAY.wrong); shake(4); for (const c of S.crowd) c.j = 1; } if (h) S.right = 1;
   } else miss(n);
@@ -573,7 +586,7 @@ function event(e) {
 }
 function step(dt) {
   if (dt <= 0) return; if (S.over) { S.over -= dt; if (S.over <= 0) finish(false); return; } if (S.win) { S.win -= dt; S.join = 1; if (S.win <= 0) finish(true); return; }
-  if (S.L.id === 'elise' && SV.tut < 3 && !S.frz) { const n = S.notes[S.ni]; if (n && !n.st && vt() >= n.t && n.k === 'tap') { S.frz = n; S.frzT = 0; } } if (S.frz) { S.frzT += dt; anim(dt); return; }
+  if (!S.challenge && S.L.id === 'elise' && SV.tut < 3 && !S.frz) { const n = S.notes[S.ni]; if (n && !n.st && vt() >= n.t && n.k === 'tap') { S.frz = n; S.frzT = 0; } } if (S.frz) { S.frzT += dt; anim(dt); return; }
   clockStep(dt); sched(); const v = vt(); if (S.full) S.fev += dt; if (S.L.hell && S.end < S.t + 9) extend(); if (S.bandAt.length && S.t >= S.bandAt[0].t) { const b = S.bandAt.shift(); if (b.b !== S.band) { S.band = b.b.slice(); S.swp = .5; sfx('window'); if (S.secN > 2) banner(tr('step'), tr('step.2', { name: b.n }), 1.4, '#9fe8ff'); } }
   for (let i = S.ni; i < S.notes.length; i++) { const n = S.notes[i]; if (n.t > v) break; const l = S.lane[n.l]; if (n.st === 2) { if (l.hold === n) { n.g -= dt; if (n.g <= 0 && n.t + n.d - v > .1) { n.g = .14; play1(n.h, n.f, .16, .12); S.sc += 8; S.pulse = Math.min(1, S.pulse + .2); } l.a = Math.max(l.a, .75); if (v >= n.t + n.d) holdEnd(n, l); } else if (n.st === 2) n.st = 1; continue; } if (n.st) continue; if (n.k === 'baby') { if (v > n.t + .17) n.st = 1; } else if (n.k === 'mash') { if (v > n.t + n.d + .1) { n.st = 1; if (n.c >= n.need * .5) hit(n, 1); else { n.st = 3; hit(n, 2); } } } else if (v > n.t + WIN.miss) { n.st = 3; hit(n, 2); } }
   while (S.ni < S.notes.length && S.notes[S.ni].st && S.notes[S.ni].st !== 2) S.ni++;
@@ -588,6 +601,12 @@ function anim(dt) {
   const want = Math.round(clamp(S.gath, 0, 1) * crowdMax()), on = S.crowd.filter(c => !c.out); if (on.length < want && Math.random() < dt * 5) crowdAdd(); else if (on.length > want + 1 && Math.random() < dt * 6) { const c = pick(on); c.out = Math.random() < .5 ? -1 : 1; } for (const c of S.crowd) { c.j = Math.max(0, c.j - dt * 2.5); if (c.out) c.x += c.out * 190 * dt; else c.x += clamp(c.tx - c.x, -150 * dt, 150 * dt); } S.crowd = S.crowd.filter(c => !(c.out && (c.x < -50 || c.x > VW + 50)));
 }
 function finish(win) {
+  if(S.challenge){
+    const c=S.challenge,accuracy=accOf(),success=win&&(c.kind==='accuracy'?accuracy*100>=c.goal:S.maxc>=c.goal);
+    if(success){chartBest.cleared++;chartBest.save();}
+    R={challenge:c,li:S.li,win:success,accuracy,combo:S.maxc,points:Math.round(S.sc),at:clock};
+    mode='result';paused=false;FX.p=[];FX.f=[];sfx('paper');return;
+  }
   const L = S.L, n = S.p + S.g + S.miss, key = L.id + (L.hell ? '' : S.diff), t = Math.max(0, S.t), r = { li: S.li, diff: S.diff, win, hell: L.hell, t, prog: L.hell ? 0 : t / S.end, acc: accOf(), pf: n ? S.p / n : 0, p: S.p, g: S.g, miss: S.miss, ghost: S.ghost, cry: S.cry, drop: S.drop, maxc: S.maxc, hp: S.hp, fev: S.fev, off: S.offN > 12 ? S.offs / S.offN : 0, db: dB(), join: Math.max(4, 4 + Math.min(44, Math.round(S.maxc * .9))), at: clock, no: Math.floor(rnd(100, 999)), right: S.right };
   r.points = Math.round(S.sc);
   r.star = L.hell ? (t >= 120 ? 3 : t >= 70 ? 2 : t >= 35 ? 1 : 0) : win ? 1 + (r.acc >= .78) + (r.acc >= .92) : 0; const rank = TITLES.find(q => q.f(r)); r.rank = rank.n; r.newT = SV.ttl[rank.id] ? 0 : 1; SV.ttl[rank.id] = 1; const v = L.hell ? t : win ? r.db : 0; r.rec = v > (SV.best[key] || 0) && v > 0; if (r.rec) SV.best[key] = +v.toFixed(1); SV.star[key] = Math.max(SV.star[key] || 0, r.star); if (win && S.li === SV.open && SV.open < 5) { SV.open++; r.open = TRACKS[SV.open].n; }
@@ -638,7 +657,7 @@ function bellPad(y0) {
 }
 function hud() {
   const q = S.hp / 100, m = S.hp <= 0 ? 'angry' : q < .34 ? 'shout' : q < .65 ? 'angry' : q > .95 ? 'happy' : 'ok', j = S.red > 0 ? rnd(-3, 3) : 0; bar(34, 14, 104, 20, q, q < .34 ? (Math.sin(clock * 16) > 0 ? '#ff4a3a' : '#ffb0a0') : q < .65 ? '#ffb52e' : '#7ed67a', { bg: '#3a2c5a' }); T(tr('hud'), 90, 24.5, 12, { st: INK, lw: 3.4 }); ctx.save(); ctx.translate(24 + j, 26); ctx.scale(.98, .98); headArt(ctx, { ...FOLKS.uncle, capc: '#2f5a9a', mood: m, t: clock }); ctx.restore();
-  const d = S.L.hell ? dB() : dB(), X = VW > 560 ? CX : 214, pu = 1 + S.pulse * .06; ctx.save(); ctx.translate(X, 25); ctx.scale(pu, pu); rr(-66, -15, 132, 30, 9); ink('#241a44', 2.8); T(d.toFixed(1), -8, .5, 22, { fill: d > 105 ? '#ff8f7a' : d > 80 ? '#ffd23f' : '#9ff0c8' }); T(tr('hud.2'), 42, 2, 13, { fill: '#cdb9ff' }); ctx.restore(); if (S.L.hell) T(tr('hud.3', { value: Math.floor(Math.max(0, S.t)) }), X + 98, 26, 15, { st: INK, lw: 4 }); else { const p = clamp(S.t / S.end, 0, 1); rr(X + 72, 21, 48, 9, 4); ink('#3a2c5a', 2); ctx.fillStyle = '#ff9fd0'; ctx.fillRect(X + 74, 23, 44 * p, 5); } pauseB();
+  const d = S.L.hell ? dB() : dB(), X = VW > 560 ? CX : 214, pu = 1 + S.pulse * .06; ctx.save(); ctx.translate(X, 25); ctx.scale(pu, pu); rr(-66, -15, 132, 30, 9); ink('#241a44', 2.8); T(d.toFixed(1), -8, .5, 22, { fill: d > 105 ? '#ff8f7a' : d > 80 ? '#ffd23f' : '#9ff0c8' }); T(tr('hud.2'), 42, 2, 13, { fill: '#cdb9ff' }); ctx.restore(); if (S.L.hell) T(tr('hud.3', { value: Math.floor(Math.max(0, S.t)) }), X + 98, 26, 15, { st: INK, lw: 4 }); else { const p = clamp(S.t / S.end, 0, 1); rr(X + 72, 21, 48, 9, 4); ink('#3a2c5a', 2); ctx.fillStyle = '#ff9fd0'; ctx.fillRect(X + 74, 23, 44 * p, 5); } pauseB(); if(S.challenge)tag(chartLabel(S.challenge,accOf(),S.maxc),CX,80,15,{bg:'#3a2c5a',fill:'#ffe27a',max:Math.min(VW-20,360)});
 }
 function comboDraw() { const y = lerp(Y.roof, Y.hit, .34); if (S.combo < 5) return; const s = 1 + S.pulse * .12; ctx.save(); ctx.translate(CX, y); ctx.scale(s, s); ctx.globalAlpha = .82; T(S.combo, 0, 0, 62, { fill: S.full ? '#ffe27a' : '#fff', st: 'rgba(40,20,80,.9)', lw: 12 }); T(S.full ? tr('comboDraw') : tr('comboDraw.2', { value: 4 + joinN() }), 0, 42, 16, { fill: S.full ? '#ff9fd0' : '#cdb9ff', st: 'rgba(40,20,80,.9)', lw: 5 }); ctx.restore(); }
 function sayDraw() { for (const q of S.say) { const k = (q.T - q.t) / .14; if (q.k === 'c') { bubble(q.s, clamp(q.x.x, 40, VW - 40), Y.bell - 62, { size: 14, max: 150, k, fill: '#fffbe9' }); } else if (q.k === 'm') { rr(12, 48, 168, 28, 10); ink('#ffd9ce', 2.6); T(q.s, 96, 62.5, 15, { fill: '#a82a1a', max: 156 }); } } }
@@ -669,7 +688,7 @@ function crowdDraw(bt, jump) { const id = S.L.id, s = .7; for (const c of S.crow
 function rainDraw() { ctx.strokeStyle = 'rgba(200,225,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); const n = Math.min(70, VW / 9); for (let i = 0; i < n; i++) { const x = hs(i) * (VW + 60), y = ((clock * (620 + hs(i + 9) * 240) + hs(i * 5) * 900) % (Y.bell + 40)) - 30; ctx.moveTo(x - y * .08, y); ctx.lineTo(x - y * .08 - 2, y + 17); } ctx.stroke(); }
 function lights(bt) { const y = Y.roof + 6; ctx.beginPath(); ctx.moveTo(0, y); const n = Math.ceil(VW / 65); for (let i = 0; i < n; i++) ctx.quadraticCurveTo(i * 65 + 32, y + 26, i * 65 + 65, y); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); for (let i = 0; i < n * 2; i++) { const x = i * 32.5 + 16, yy = y + 10; const on = (i + bt.n) % 3 === 0; dot(x, yy + 5, 5.4, 6.4, on ? '#fff3b0' : ['#ff5f57', '#ffc93c', '#36d3a4'][i % 3], 1.8); } }
 function tutor() {
-  if (S.L.id !== 'elise' || SV.tut >= 3) return; const n = S.frz || S.notes[S.ni]; if (!n) return; const x = lx(n.l), a = Math.abs(Math.sin(clock * 6)) * 10; if (S.frz) { tag(tr('tutor', { b: HH[n.h].b }), clamp(x, 80, VW - 80), Y.hit - 58, 20, { bg: '#ffd23f', fill: INK, lw: 3 }); hand(x + 25, Y.bell + 54 + a, 1.2); ctx.globalAlpha = .7; el(x, Y.hit, 36 + a, 36 + a); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1; } else if (S.t > .4) tag(tr('tutor.2'), CX, lerp(Y.roof, Y.hit, .55), 17, { bg: 'rgba(28,14,66,.92)', max: 340 });
+  if (S.challenge || S.L.id !== 'elise' || SV.tut >= 3) return; const n = S.frz || S.notes[S.ni]; if (!n) return; const x = lx(n.l), a = Math.abs(Math.sin(clock * 6)) * 10; if (S.frz) { tag(tr('tutor', { b: HH[n.h].b }), clamp(x, 80, VW - 80), Y.hit - 58, 20, { bg: '#ffd23f', fill: INK, lw: 3 }); hand(x + 25, Y.bell + 54 + a, 1.2); ctx.globalAlpha = .7; el(x, Y.hit, 36 + a, 36 + a); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1; } else if (S.t > .4) tag(tr('tutor.2'), CX, lerp(Y.roof, Y.hit, .55), 17, { bg: 'rgba(28,14,66,.92)', max: 340 });
 }
 // ---------- 標題：每一戶都在製造噪音 ----------
 const TB = 60 / 104, TG = [['mic', 'flute', 'horn'], ['dog', '', 'chop'], ['mj', 'wok', 'cat']], TX = ['gas', 'moto', 'shut', 'piano', 'net', 'ac', 'quilt', 'bell', 'drill', 'drip', 'sneeze', 'chair'];
@@ -694,7 +713,7 @@ function title(dt) {
   const wide = VW > 560, px = wide ? CX - 222 : -4 - bleedX, pw = wide ? 444 : fullWidth + 8; if (wide) { ctx.fillStyle = '#57496f'; ctx.fillRect(-bleedX, VH - 34, fullWidth, 34 + fullHeight - VH); line([[-bleedX, VH - 34], [fullWidth, VH - 34]], 2.6, INK); for (let x = 0; x < VW; x += 46) { ctx.fillStyle = '#e8d9a0'; ctx.fillRect(x, VH - 9, 26, 3); } for (let i = 0, x = 22; x < VW; i++, x += 36) if (Math.abs(x - CX) > 236) stamp(crowdIm('elise', i % 23, Math.floor(clock / TB + hs(i) * 2) % 3 ? 0 : 1), x, VH - 14 - 39 - Math.abs(Math.sin(clock * 5 + i)) * 5 - (i % 2) * 8, 0, .88); } ctx.fillStyle = '#2a1c56'; ctx.fillRect(px, yB + 2, pw, VH); ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let x = px; x < px + pw - 12; x += 26) ctx.fillRect(x, yB + 4, 13, VH); line([[px, VH + 9], [px, yB + 2], [px + pw, yB + 2], [px + pw, VH + 9]], 3.4, INK); const y = VH - 288, w = 274; panel(CX - w / 2, y, w, 70, { fill: lk ? '#c9c0d8' : L.hell ? '#ffe0d6' : '#fffaf0', r: 8 }); ctx.save(); ctx.translate(CX, y); ctx.rotate(-.02); rr(-26, -7, 52, 13, 1); ink('rgba(255,210,63,.85)', 0); ctx.restore(); const key = keyOf(selL, SV.diff);
   T(lk ? tr('title.4') : L.n, CX, y + 21, 22, { fill: lk ? '#6f6488' : INK, max: w - 20 }); T(lk ? tr('title.5', { name: TRACKS[selL - 1].n }) : L.sub, CX, y + 41, 13.5, { fill: '#6a5a80', w: 700, max: w - 16 }); if (!lk) { const b = SV.best[key]; T(b ? L.hell ? tr('title.6', { value: Math.floor(b) }) : tr('title.7', { b }) : tr('title.8'), CX - 40, y + 58, 13, { fill: '#c8352a' }); horn3(CX + 44, y + 57, SV.star[key] || 0, .9); }
   button('prev', CX - w / 2 - 52, y + 8, 46, 52, tr('title.prev'), { fill: '#cdb9ff', dk: '#6a58a8', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 6, y + 8, 46, 52, tr('title.next'), { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 5 }); if (L.hell) tag(tr('title.9'), CX, VH - 185, 17, { bg: '#5a4a8c', fill: '#ffd9ce' }); else for (let i = 0; i < 3; i++) { const on = SV.diff === i; button('d' + i, CX - 184 + i * 124, VH - 209, 120, 44, DIFF[i].n, { fill: on ? ['#36d3a4', '#ffc93c', '#ff5f57'][i] : '#5a4a8c', dk: on ? ['#14694f', '#96650f', '#8f2430'][i] : '#352a60', size: 17, col: on ? '#fff' : '#cfc3ee', r: 12 }); }
-  button('go', CX - 124, VH - 156, 248, 56, L.hell && !lk ? tr('title.10') : tr('title.11'), { size: 27, off: lk, fill: '#ff7a3c', dk: '#a33a12' }); const bw = 91, by = VH - 90; button('home', CX - 188, by, bw, 46, tr('title.home'), { fill: '#8a7aa8', dk: '#4d4068', size: 15 }); button('free', CX - 93, by, bw, 46, tr('title.free'), { fill: '#36b38a', dk: '#14694f', size: 17 }); button('album', CX + 2, by, bw, 46, tr('title.album'), { fill: '#b83a7c', dk: '#7a2656', size: 16 }); button('sound', CX + 97, by, bw, 46, SV.sound ? tr('title.12') : tr('title.13'), { fill: '#4a90d9', dk: '#26578c', size: 16 });
+  button('go', CX - 185, VH - 156, 178, 56, L.hell && !lk ? tr('title.10') : tr('title.11'), { size: 20, off: lk, fill: '#ff7a3c', dk: '#a33a12' }); button('chart',CX+7,VH-156,178,56,tr('chart.start'),{size:18,fill:'#7a3f98',dk:'#43245b',sub:tr('chart.total',{n:chartBest.cleared})}); const bw = 91, by = VH - 90; button('home', CX - 188, by, bw, 46, tr('title.home'), { fill: '#8a7aa8', dk: '#4d4068', size: 15 }); button('free', CX - 93, by, bw, 46, tr('title.free'), { fill: '#36b38a', dk: '#14694f', size: 17 }); button('album', CX + 2, by, bw, 46, tr('title.album'), { fill: '#b83a7c', dk: '#7a2656', size: 16 }); button('sound', CX + 97, by, bw, 46, SV.sound ? tr('title.12') : tr('title.13'), { fill: '#4a90d9', dk: '#26578c', size: 16 });
 }
 // ---------- 住戶名冊、稱號 ----------
 function album(dt) {
@@ -716,8 +735,21 @@ function freeDraw() {
   const by = VH - 112, w = 91; button('frec', CX - 188, by, w * 2 + 4, 50, F0.rec ? tr('freeDraw.3') : F0.loop.length ? tr('freeDraw.4') : tr('freeDraw.5'), { fill: F0.rec ? (Math.sin(clock * 10) > 0 ? '#ff5f57' : '#d93a34') : '#ff7a3c', dk: '#8f2430', size: 18 }); button('fclr', CX + 2, by, w, 50, tr('freeDraw.fclr'), { fill: '#6d8fc8', dk: '#33507f', size: 16, off: !F0.loop.length && !F0.rec }); button('fpg', CX + 97, by, w, 50, tr('freeDraw.fpg'), { fill: '#36b38a', dk: '#14694f', size: 16 }); if (host) pauseBtn(CX - 20, VH - 51); else button('title', CX - 90, VH - 52, 180, 44, tr('freeDraw.title'), { fill: '#8a7aa8', dk: '#4d4068', size: 17 }); if (F0.n < 2) { const q = Math.abs(Math.sin(clock * 5)) * 10; hand(CX - 30, G.y0 + G.h * (G.r - .45) + q, 1.4); } fxDraw();
 }
 // ---------- 結算：社區公佈欄 ----------
+function chartResult() {
+  ctx.fillStyle='#6d5a86';fillScreen();
+  const w=Math.min(VW-24,370),x=CX-w/2,y=(VH-280)/2;
+  panel(x,y,w,280,{fill:'#fff6e0'});
+  T(tr(R.win?'chart.success':'chart.failed'),CX,y+36,26,{fill:R.win?'#2f7d4f':'#a3201c',max:w-20});
+  T(TRACKS[R.li].n,CX,y+74,18,{fill:INK,max:w-20});
+  T(chartLabel(R.challenge,R.accuracy,R.combo),CX,y+108,17,{fill:INK,max:w-20});
+  T(tr('chart.total',{n:chartBest.cleared}),CX,y+138,16,{fill:INK,max:w-20});
+  button('chart',x+12,y+160,w-24,50,tr('chart.new'),{size:20,fill:'#7a3f98',dk:'#43245b'});
+  button('again',x+12,y+220,w/2-16,44,tr('chart.retry'),{size:17});
+  button('title',CX+4,y+220,w/2-16,44,tr('title.home'),{size:17});
+}
 function result(dt) {
-  resT += dt; const L = TRACKS[R.li], t = clock - R.at; ctx.fillStyle = '#6d5a86'; fillScreen(); ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < fullHeight; y += 44) for (let x = (y / 44 % 2) * 44; x < fullWidth; x += 88) ctx.fillRect(x - bleedX, y - bleedY, 42, 42); const bwid = Math.min(VW - 10, 720), bx = CX - bwid / 2, by0 = 8, bh = VH - 144; rr(bx, by0, bwid, bh, 6); ink('#8a5230', 3.4); rr(bx + 9, by0 + 9, bwid - 18, bh - 18, 3); ink('#d9a566', 2.4); for (let i = 0; i < 70; i++) { ctx.fillStyle = i % 2 ? 'rgba(120,70,30,.28)' : 'rgba(255,230,180,.35)'; ctx.fillRect(bx + 14 + hs(i) * (bwid - 32), by0 + 14 + hs(i + 80) * (bh - 32), 4, 3); }
+  resT += dt;
+  if(R.challenge)return chartResult(); const L = TRACKS[R.li], t = clock - R.at; ctx.fillStyle = '#6d5a86'; fillScreen(); ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < fullHeight; y += 44) for (let x = (y / 44 % 2) * 44; x < fullWidth; x += 88) ctx.fillRect(x - bleedX, y - bleedY, 42, 42); const bwid = Math.min(VW - 10, 720), bx = CX - bwid / 2, by0 = 8, bh = VH - 144; rr(bx, by0, bwid, bh, 6); ink('#8a5230', 3.4); rr(bx + 9, by0 + 9, bwid - 18, bh - 18, 3); ink('#d9a566', 2.4); for (let i = 0; i < 70; i++) { ctx.fillStyle = i % 2 ? 'rgba(120,70,30,.28)' : 'rgba(255,230,180,.35)'; ctx.fillRect(bx + 14 + hs(i) * (bwid - 32), by0 + 14 + hs(i + 80) * (bh - 32), 4, 3); }
   const zs = Math.min(1.36, (VW - 44) / 318, (bh - (VW > 560 ? 34 : 122)) / 378), w = 318, H = 378, x = CX - w / 2, y = by0 + 16, q = back(t / .28), pin = (X, Yy, c) => { dot(X, Yy, 6, 6, c, 2); el(X - 2, Yy - 2, 1.8, 1.8); ctx.fillStyle = '#fff'; ctx.fill(); }; if (VW > 560) { R.slip.forEach((s, i) => slip(s, CX + (i ? 1 : -1) * (112 + w * zs / 2 - 38), y + 90 + i * 26, i, t, 126)); for (const i of [0, 1]) flyer(R.no + i, CX + (i ? 1 : -1) * (108 + w * zs / 2 - 38), y + 270 + i * 34, i, t, 124); }
   ctx.save(); ctx.translate(CX, y); ctx.rotate((1 - Math.min(1, t * 4)) * -.2); ctx.scale(q * zs, q * zs); ctx.translate(-CX, -y); ctx.fillStyle = 'rgba(60,30,10,.35)'; ctx.fillRect(x + 4, y + 5, w, H); rr(x, y, w, H, 2); ink('#fffdf4', 2.8); const LX = x + 18, RX = x + w - 18; T(tr('result'), CX, y + 27, 27, { fill: '#c8352a' }); line([[LX, y + 45], [RX, y + 45]], 3, '#c8352a'); line([[LX, y + 49], [RX, y + 49]], 1.2, '#c8352a'); T(tr('result.2', { no: R.no }), RX, y + 61, 11.5, { al: 'right', fill: '#6a5a60', w: 700 });
   if (R.li === 0 && R.diff === 1) T(tr('board.value', { score: R.points }), LX, y + 61, 14, { al: 'left', fill: '#a82a1f', max: 184 });
@@ -748,7 +780,7 @@ function frame(dt) {
   } else if (mode === 'result') result(dt);
 }
 function pauseDraw() { pauseUI(tr('pauseDraw'), tr('pauseDraw.2'), SV.sound); const y = VH * .22 + 74 + 258; T(tr('pauseDraw.3'), CX, y + 4, 14, { st: INK, lw: 4 }); button('om', CX - 120, y + 18, 60, 48, tr('pauseDraw.om'), { fill: '#5a4a8c', dk: '#352a60', size: 24 }); button('op', CX + 60, y + 18, 60, 48, tr('pauseDraw.op'), { fill: '#5a4a8c', dk: '#352a60', size: 24 }); T(`${SV.off > 0 ? '+' : ''}${SV.off}`, CX, y + 36, 22, { st: INK, lw: 6 }); T(tr('pauseDraw.4'), CX, y + 57, 12, { st: INK, lw: 3.4 }); }
-const setPause = v => { if (v === paused) return; paused = v; if (mode === 'free') return; if (S) S.an = null; if (!v && S && S.t > .3 && !S.over && !S.win && !S.frz) resume = 1.2; }, start = i => { newRun(i); sfx('ding'); PM = {}; };
+const setPause = v => { if (v === paused) return; paused = v; if (mode === 'free') return; if (S) S.an = null; if (!v && S && S.t > .3 && !S.over && !S.win && !S.frz) resume = 1.2; }, start = (i,challenge) => { newRun(i,challenge?.diff??SV.diff,challenge); sfx('ding'); PM = {}; };
 function onUI(id) {
   if (host && id === 'home') {
     if (mode === 'title') host.exit();
@@ -759,8 +791,8 @@ function onUI(id) {
     return newFree();
   }
   if (id === 'pause') { sfx('click'); setPause(true); return; } if (id[0] === 'h' && HH[id.slice(1)]) { aSel = id.slice(1); aHit = 1; if (SV.hh[aSel]) play1(aSel, 523, .3, .32); else sfx('no'); return; } if (id === 'frec') { F0.rec = F0.rec ? 0 : 1; if (F0.rec && !F0.loop.length) { F0.t = 0; if (A.x && A.on) kick(0, A.mus, .5); } sfx('click'); return; } if (id === 'fclr') { F0.loop = []; F0.rec = 0; sfx('slam'); return; } sfx('click');
-  if (id === 'go') start(selL); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(5, selL + 1); else if (id[0] === 'd' && id.length === 2) { SV.diff = +id[1]; SV.save(); } else if (id === 'home') { SV.save(); goHome(); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'album') { albumFrom = mode; mode = 'album'; aTab = 0; } else if (id === 'tab') aTab = aTab ? 0 : 1; else if (id === 'free') newFree(); else if (id === 'fpg') { F0.pg = (F0.pg + 1) % 5; sfx('window'); }
-  else if (id === 'title' || id === 'quit') { if (mode === 'result' || mode === 'play') selL = R && R.open && mode === 'result' ? SV.open : Math.min(S.li, SV.open); mode = 'title'; paused = false; titleT = 0; FX.p = []; FX.f = []; SV.save(); } else if (id === 'again') start(S.li); else if (id === 'nextL') start(Math.min(5, R.li + 1)); else if (id === 'resume') setPause(false); else if (id === 'om' || id === 'op') { SV.off = clamp(SV.off + (id === 'op' ? 10 : -10), -200, 300); SV.save(); } else if (id === 'fix') { SV.off = clamp(SV.off + Math.round(R.off * 100) * 10, -200, 300); R.offFix = 1; SV.save(); sfx('good'); }
+  if (id === 'go') start(selL); else if(id==='chart')newChart(); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(5, selL + 1); else if (id[0] === 'd' && id.length === 2) { SV.diff = +id[1]; SV.save(); } else if (id === 'home') { SV.save(); goHome(); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'album') { albumFrom = mode; mode = 'album'; aTab = 0; } else if (id === 'tab') aTab = aTab ? 0 : 1; else if (id === 'free') newFree(); else if (id === 'fpg') { F0.pg = (F0.pg + 1) % 5; sfx('window'); }
+  else if (id === 'title' || id === 'quit') { if ((mode === 'result' || mode === 'play') && !S?.challenge) selL = R && R.open && mode === 'result' ? SV.open : Math.min(S.li, SV.open); mode = 'title'; paused = false; titleT = 0; FX.p = []; FX.f = []; SV.save(); } else if (id === 'again') start(S.li,S.challenge); else if (id === 'nextL') start(Math.min(5, R.li + 1)); else if (id === 'resume') setPause(false); else if (id === 'om' || id === 'op') { SV.off = clamp(SV.off + (id === 'op' ? 10 : -10), -200, 300); SV.save(); } else if (id === 'fix') { SV.off = clamp(SV.off + Math.round(R.off * 100) * 10, -200, 300); R.offFix = 1; SV.save(); sfx('good'); }
 }
 // 多指觸控：每根手指自己記住按在哪一戶
 const colOf = x => clamp(Math.floor((x - OX()) / LW), 0, 3), laneAt = c => S.lane.findIndex(l => l.pos === c);
@@ -770,7 +802,7 @@ const KM = { d: 0, f: 1, j: 2, k: 3, D: 0, F: 1, J: 2, K: 3, ArrowLeft: 0, Arrow
 window.addEventListener('keyup', e => { if (mode === 'play' && S && KM[e.key] !== undefined && PM['k' + e.key] !== undefined) { const l = PM['k' + e.key]; delete PM['k' + e.key]; laneUp(l); } });
 function onKey(k) {
   const go = k === 'Enter' || k === ' '; if (mode === 'title') { if (go) { if (selL <= SV.open) onUI('go'); return true; } if (k === 'ArrowLeft') { onUI('prev'); return true; } if (k === 'ArrowRight') { onUI('next'); return true; } if (k === 'ArrowUp' || k === 'ArrowDown') { onUI('d' + (SV.diff + (k === 'ArrowUp' ? 1 : 2)) % 3); return true; } return false; }
-  if (mode === 'result') { if (clock - R.at > .5 && go) { onUI(R.win && R.li < 5 ? 'nextL' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'album') { if (k === 'Escape' || go) { onUI('title'); return true; } return false; }
+  if (mode === 'result') { if (clock - R.at > .5 && go) { onUI(!R.challenge && R.win && R.li < 5 ? 'nextL' : 'again'); return true; } if (k === 'Escape') { onUI('title'); return true; } return false; } if (mode === 'album') { if (k === 'Escape' || go) { onUI('title'); return true; } return false; }
   if (host && mode === 'free') {
     if (k === 'Escape' || k === 'p' || k === 'P') {
       setPause(!paused);

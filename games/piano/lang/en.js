@@ -1,4 +1,13 @@
 MGI18N.add('piano', 'en', {
+  'chart.start': "Shuffle challenge",
+  'chart.accuracy': "Accuracy {n}% / {goal}%",
+  'chart.combo': "Combo {n}/{goal}",
+  'chart.total': "{n} cleared",
+  'chart.success': "Challenge complete!",
+  'chart.failed': "Challenge incomplete",
+  'chart.new': "New challenge",
+  'chart.retry': "Retry chart",
+
   "board.value": "Score {score}",
   "loadError": "The game hasn't finished loading. Connect to the internet and refresh.",
   "title": "Noisy Alley | 7 p.m., all on the same beat",
@@ -318,3 +327,6 @@ MGI18N.add('piano', 'en', {
   "result.hits": "{perfect}/{good}/{miss}",
   "listSeparator": ", "
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['piano.en'] = 'chart-1';

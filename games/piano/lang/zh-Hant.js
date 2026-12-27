@@ -1,4 +1,13 @@
 MGI18N.add('piano', 'zh-Hant', {
+  'chart.start': "隨機樂街",
+  'chart.accuracy': "準確率 {n}% / {goal}%",
+  'chart.combo': "連擊 {n}/{goal}",
+  'chart.total': "已完成 {n} 次",
+  'chart.success': "挑戰完成！",
+  'chart.failed': "挑戰未完成",
+  'chart.new': "下一首挑戰",
+  'chart.retry': "重試本首",
+
   "board.value": "演奏總分 {score} 分",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "整條巷子都在吵｜晚上七點，噪音剛好在同一拍",
@@ -492,3 +501,6 @@ MGI18N.add('piano', 'zh-Hant', {
   "listSeparator": "、"
 });
 MGI18N.boardLabels = 'piano';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['piano.zh-Hant'] = 'chart-1';
