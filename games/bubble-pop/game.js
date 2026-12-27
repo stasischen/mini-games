@@ -821,6 +821,8 @@ function result(dt) {
 }
 // ---------- 主迴圈 ----------
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) language.hidden = mode !== 'title' || !language.lang;
   A.on = !!SV.sound; clock += dt; const g = fxStep(paused ? 0 : dt); A.play(mode === 'play' ? SONGS[G.L.id] : SONGS.title); if (mode === 'play') { if (!paused && g > 0) { keyAim(g); step(g); } if (mode === 'play') { playDraw(); if (paused) { UI = []; pauseUI(msg('frame'), msg('frame.2'), SV.sound); } } } if (mode === 'title') title(dt); else if (mode === 'book') book(); else if (mode === 'result') { shakeOn(); result(dt); shakeOff(); }
 }
 function go(li) { selL = li; newRun(li); }
