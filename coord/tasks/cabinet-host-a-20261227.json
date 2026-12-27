@@ -7,9 +7,9 @@
   "title": "24 款遊戲在 App 內回大廳並避開螢幕安全區邊界",
   "state": "review",
   "branch": "codex/cabinet-host-20261227",
-  "pr": null,
+  "pr": 88,
   "brief": "coord/tasks/specs/cabinet-host-a-20261227.md",
-  "next": "本機整合完成後由分支持有人推送、開 PR 並安排獨立審查。",
+  "next": "等待獨立審查，通過後合併並核對正式站。",
   "reviewers": [
     "independent"
   ],
