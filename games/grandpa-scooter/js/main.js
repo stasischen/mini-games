@@ -1,10 +1,13 @@
 // 開場、手指、改車、出門、驗車、單子和聲音。把規則、畫面和聲音接在一起。
 (function () {
+  if (!window.grandpaDeliveryHud || MGI18N.contentVersions?.['grandpa-scooter.zh-Hant'] !== 'delivery-1') { if (typeof showLoadError==='function') showLoadError(); return; }
+  window.grandpaDelivery = true;
   const G = globalThis.G, D = G.D, $ = (id) => document.getElementById(id), clamp = G.clamp, rnd = Math.random, { t: tr, get: words } = MGI18N;
   const store = { get(k, d) { try { const v = localStorage.getItem('gs-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gs-' + k, JSON.stringify(v)); } catch (e) {} } };
   const coarse = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 4;
   const opt = (G.opt = { calm: !!store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), sound: store.get('sound', true) !== false, q: store.get('q', -1), tier: 1 }); opt.tier = opt.q >= 0 ? opt.q : coarse ? (mem >= 6 ? 1 : 2) : 0;
   const canvas = $('view'), over = $('over'), save = { medals: store.get('medals', {}) || {}, builds: store.get('builds', {}) || {}, far: store.get('far', 0) || 0, seen: store.get('seen', 0) };
+  let delivery = null, lastDelivery = -1, deliveryQueue = [];
   let view, hud, au, state = 'load', menu = false, L = G.LEVELS[0], sel = 0, build, lift, S = {}, R = null, C = null, sh = null, wipe = null, card = null, last = 0, ts = 1, slow = 0, slowTo = 1, endT = 0, fails = {}, roads = {}, pace = { n: 0, sum: 0, skip: 90 }, later = [], quiet = 0, nudge = null, stale = 0;
   const buzz = (p) => { if (opt.calm) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }, after = (sec, f) => later.push([sec, f]), hold = (sec, to) => { slow = sec; slowTo = to; };
   const used = {}, line = (A, k) => { used[k] = used[k] == null ? (rnd() * A.length) | 0 : used[k] + 1; return A[used[k] % A.length]; };
@@ -28,10 +31,24 @@
   function show() { // 標題上那台車
     const F = { ...G.FREE, who: null }, b = new G.Build(F); for (const [k, x, y, a, t] of [['sign', -0.7, 1.05, 0, 2], ['wing', -0.95, 1.5, 14, 2], ['neon', 0.1, 0.2, 180, 1], ['pipe', -0.92, 0.55, 168, 1], ['horn', 0.62, 0.75, 20, 1], ['ball', -0.95, 1.1, 90, 0]]) { const f = b.find({ k, a }, x, y, 0.8); if (f) { const i = b.add(k, f, a); b.tie(i, t); } } return [F, b];
   }
-  function title() { state = 'title'; hud.t = 0; hud.hush(); later.length = 0; R = C = sh = null; menu = false; sel = Math.min(openTo(), G.LEVELS.length - 1); const [F, b] = show(); L = F; build = b; relift(); view.toShop(F, b); ts = 1; slow = 0; }
-  function shop(fresh) { state = 'build'; menu = false; sh = C = R = null; endT = 0; later.length = 0; hud.hush(); ts = 1; slow = 0; S = { sel: -1, arm: null, drag: null }; if (fresh) build = new G.Build(L, save.builds[L.id]); relift(); view.toShop(L, build); nudge = L.id === 'soy' && !build.list.length ? 'drag' : null; }
+  function title() { delivery = null; state = 'title'; hud.t = 0; hud.hush(); later.length = 0; R = C = sh = null; menu = false; sel = Math.min(openTo(), G.LEVELS.length - 1); const [F, b] = show(); L = F; build = b; relift(); view.toShop(F, b); ts = 1; slow = 0; }
+  function shop(fresh) { state = 'build'; menu = false; sh = C = R = null; endT = 0; later.length = 0; hud.hush(); ts = 1; slow = 0; S = { sel: -1, arm: null, drag: null }; if (fresh) build = new G.Build(L, delivery ? undefined : save.builds[L.id]); relift(); view.toShop(L, build); nudge = L.id === 'soy' && !build.list.length ? 'drag' : null; }
   function enter(l) { L = l; shop(true); if (!save.seen) { save.seen = 1; store.set('seen', 1); after(0.7, () => say('agong', tr('say.lend'), 3.4)); } else if (rnd() < 0.5) after(0.8, () => say('agong', words('say.shop')[(rnd() * 4) | 0], 2.4)); }
-  const keep = () => { save.builds[L.id] = build.save(); store.set('builds', save.builds); };
+  function startDelivery() {
+    if (!deliveryQueue.length) {
+      deliveryQueue = [0,1,2];
+      for (let i=2;i>0;i--) { const j=Math.floor(rnd()*(i+1)); [deliveryQueue[i],deliveryQueue[j]]=[deliveryQueue[j],deliveryQueue[i]]; }
+      if (deliveryQueue[0]===lastDelivery) [deliveryQueue[0],deliveryQueue[1]]=[deliveryQueue[1],deliveryQueue[0]];
+    }
+    lastDelivery = deliveryQueue.shift();
+    const base = G.LEVELS[lastDelivery];
+    const road = base.road.map(([kind, length, ...rest]) => [kind, kind === 'flat' ? length + 2 + Math.floor(rnd()*4) : length, ...rest]);
+    delivery = { base: base.id, counted: false };
+    L = { ...base, id: 'delivery-' + base.id, name: tr('delivery.route', {name:base.name}), ask:tr('delivery.goal'), check:0, road, seed:1+Math.floor(rnd()*1e6) };
+    delete roads[L.id];
+    shop(true);
+  }
+  const keep = () => { if (delivery) return; save.builds[L.id] = build.save(); store.set('builds', save.builds); };
   function ride() {
     keep(); menu = false; sh = null; C = null; if (L.free && !L.seed) L.seed = 1 + ((rnd() * 1e6) | 0); R = new G.Ride(L, build.list, { road: roads[L.id] }); roads[L.id] = R.road; state = 'ride'; endT = 0; later.length = 0; hud.hush(); ts = 1; slow = 0; quiet = 0; S = { sel: -1 }; view.splashed = 0; view.toOut(L, R, build); R.big = 0; R.bt = 0; card = { t: 0, d: 1.7, a: L.free ? tr('card.free') : L.name, b: L.free ? (save.far ? tr('farthest.metres', { value: save.far }) : tr('card.freeNote')) : L.ask }; au.play('whoosh', 0.6, { i: 0 }); buzz([20, 30, 40]); after(1.6, () => crew('start', true)); nudge = null;
   }
@@ -46,6 +63,13 @@
   }
   function after0() { // 騎完了，看要給哪一張單子
     const r = R.over, lost = R.P.filter((q) => !q.on).length;
+    if (delivery) {
+      const kept = R.P.filter(q => q.on).length, good = r === 'win' && kept > 0;
+      if (good && !delivery.counted) { delivery.counted = true; store.set('deliveries', (store.get('deliveries',0) || 0)+1); }
+      state = 'end';
+      sh = { h: tr(good ? 'delivery.won' : 'delivery.missed'), good, big: tr('delivery.kept',{count:kept}), rows:[[tr('row.lost'),tr('parts',{count:lost})],[tr('delivery.total'),String(store.get('deliveries',0))]], tip:good ? '' : tr('delivery.goal'), b1:['redo',tr('tweak')], b2:[['again',tr('again')],['delivery',tr('delivery.new')],['title',tr('back')]] };
+      au.play(good ? 'cheer' : 'sad', 0.6); return;
+    }
     if (L.free) { const m = Math.max(0, Math.round(R.maxX)), rec = m > save.far; if (rec) { save.far = m; store.set('far', m); } state = 'end'; sh = { h: rec ? tr('record') : FR[r] || tr('end.other'), good: rec, big: tr('rode', { value: m }), rows: [[tr('row.high'), tr('metres', { value: R.maxH.toFixed(1) })], [tr('row.air'), tr('seconds', { value: R.bigAir.toFixed(1) })], [tr('row.lost'), lost ? tr('parts', { count: lost }) : tr('parts.none')], [tr('row.record'), tr('metres', { value: save.far })]], b1: ['redo', tr('tweak')], b2: [['again', tr('again')], ['title', tr('back')]] };
       const cm = R.endCm;
       if (Number.isSafeInteger(cm) && MGI18N.boardLabels === 'grandpa-scooter') {
@@ -157,8 +181,8 @@
     if (a === 'snd') { opt.sound = !opt.sound; store.set('sound', opt.sound); au.mute(opt.sound); return; } if (a === 'calm') { opt.calm = view.calm = !opt.calm; store.set('calm', opt.calm); return; }
     if (a === 'q') { opt.q = +b; store.set('q', opt.q); opt.tier = opt.q < 0 ? (coarse ? 2 : 1) : opt.q; view.quality(opt.tier); pace = { n: 0, sum: 0, skip: 30 }; return; }
     if (a === 'quit' || a === 'title' || a === 'back') return go(title); if (a[0] === 'L' && a.length === 2) { const i = +a[1]; if (i <= openTo()) sel = i; else hud.float(tr('locked.tap'), 0.5, 0.5, { scr: 1 }); return; }
-    if (a === 'go') return go(() => enter(G.LEVELS[sel])); if (a === 'free') return go(() => enter(G.FREE)); if (a === 'next') { const n = G.LEVELS[G.LEVELS.indexOf(L) + 1]; return go(() => enter(n)); }
-    if (a === 'redo') { if (state === 'ride' && !R.over && R.t > 4 && !L.free) fails[L.id] = (fails[L.id] || 0) + 1; return go(() => shop(false)); } if (a === 'again') return go(ride); if (a === 'recheck') return go(() => { L.got &= ~4; check(); C.hint = 1; C.left = C.max += 8; }); if (a === 'help') return go(() => { build = new G.Build(L); for (const [k, x, y, g, t] of G.HELP[L.id]) { const f = build.find({ k, a: g }, x, y, 0.6); if (f) build.tie(build.add(k, f, g), t); } fails[L.id] = 0; keep(); shop(false); nudge = 'go'; after(0.7, () => say('agong', tr('say.watch'), 2.6)); });
+    if (a === 'delivery') return go(startDelivery); if (a === 'go') return go(() => enter(G.LEVELS[sel])); if (a === 'free') return go(() => enter(G.FREE)); if (a === 'next') { const n = G.LEVELS[G.LEVELS.indexOf(L) + 1]; return go(() => enter(n)); }
+    if (a === 'redo') { if (state === 'ride' && !R.over && R.t > 4 && !L.free && !delivery) fails[L.id] = (fails[L.id] || 0) + 1; return go(() => shop(false)); } if (a === 'again') return go(ride); if (a === 'recheck') return go(() => { L.got &= ~4; check(); C.hint = 1; C.left = C.max += 8; }); if (a === 'help') return go(() => { build = new G.Build(L); for (const [k, x, y, g, t] of G.HELP[L.id]) { const f = build.find({ k, a: g }, x, y, 0.6); if (f) build.tie(build.add(k, f, g), t); } fails[L.id] = 0; keep(); shop(false); nudge = 'go'; after(0.7, () => say('agong', tr('say.watch'), 2.6)); });
     if (a === 'u') { if (R && !R.over && R.use(+b)) { if (nudge === R.P[+b].k) nudge = null; } else au.play('tick', 0.4); return; }
     if (a === 'done') return cop();
     if (state !== 'build') return; if (a === 'ride') return go(ride); if (a === 'clear') { build = new G.Build(L); view.put(build); relift(); S.sel = -1; S.arm = null; au.play('boing', 0.6); keep(); return; }
@@ -209,6 +233,6 @@
     L = G.LEVELS[0]; build = new G.Build(L); R = new G.Ride(L, []); roads[L.id] = R.road; hud.layout(view.w, view.h, hud.dpr, hud.si); hud.rect = [0, 0, view.w, view.h]; view.rect = hud.rect; view.toOut(L, R, build); view.frame(0.016, {}); P(0.93); await rest(); title(); hud.begin(0); draw(); view.rect = hud.rect; view.frame(0.016, { build }); P(1); await rest();
     $('load').style.opacity = 0; $('load').style.pointerEvents = 'none'; setTimeout(() => { $('load').hidden = true; }, 700); hud.t = 0; requestAnimationFrame(frame); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const b = $('err'); b.hidden = false; b.textContent = tr('contextLost'); });
   }
-  G.api = { get state() { return state; }, get R() { return R; }, get C() { return C; }, get S() { return S; }, get build() { return build; }, get L() { return L; }, get sh() { return sh; }, get wipe() { return wipe; }, get menu() { return menu; }, save, enter, ride, title, check: () => check(), roads };
+  G.api = { get state() { return state; }, get delivery() { return delivery; }, get R() { return R; }, get C() { return C; }, get S() { return S; }, get build() { return build; }, get L() { return L; }, get sh() { return sh; }, get wipe() { return wipe; }, get menu() { return menu; }, save, enter, ride, title, check: () => check(), roads };
   G.ready = boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = tr('error.page', { detail: String((e && e.message) || e).slice(0, 120) }); G.bootErr = e; });
 })();

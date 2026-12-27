@@ -1,5 +1,6 @@
 // 蓋在 3D 上面的所有字、按鈕、零件盤和單子。全部畫在一張 2D 畫布上。
 (function () {
+  window.grandpaDeliveryHud = true;
   const G = globalThis.G, D = G.D, TAU = Math.PI * 2, clamp = G.clamp, mix = G.mix, F = '900 %px Agong,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', { t: tr } = MGI18N;
   const back = (u) => { u = clamp(u, 0, 1) - 1; return 1 + 2.6 * u * u * u + 1.6 * u * u; }, ease = (u) => { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 3); };
   const INK = '#14302e', DEEP = '#0c2624', GREEN = '#17524c', MINT = '#a9dccb', CREAM = '#fff8e3', GOLD = '#ffcb2e', RED = '#ee4b2b', PAPER = '#fdf4d9', DIM = '#5d746e';
@@ -56,7 +57,7 @@
       const W = T ? Math.min(w - 28 * u, 460 * u) : Math.min(w * 0.47, 460 * u), X = T ? (w - W) / 2 : w - W - 14 * u - si[1], gp = 9 * u, cols = T ? 2 : 2, cw = (W - gp * (cols - 1)) / cols, bh = 62 * u, ch = T ? 62 * u : 56 * u, sh = Math.max(44, 50 * u), H = 3 * (ch + gp + 5 * u) + bh + sh + 26 * u; let y = T ? h - H - 14 * u - si[2] : Math.max(12 * u, (h - H) / 2); g.globalAlpha = k;
       if (!T) { this.round('opt', 'gear', 12 * u + si[3], 12 * u + si[0]); } else this.round('opt', 'gear', w - 58 * u - si[1], 12 * u + si[0]); this.optBtn = 1;
       G.LEVELS.forEach((L, i) => { const m = o.medals[L.id], open = i <= o.open, X0 = X + (i % cols) * (cw + gp), Y0 = y + Math.floor(i / cols) * (ch + gp + 5 * u), cur = i === o.sel; this.button('L' + i, X0, Y0, cw, ch, L.name, { size: 20 * u, kind: 'dim', on: cur, off: !open, sub: open ? ' ' : tr('locked') }); if (open) for (let q = 0; q < 3; q++) this.icon((m || 0) & (1 << q) ? 'star' : 'star0', X0 + cw / 2 + (q - 1) * 21 * u, Y0 + ch / 2 + 13 * u, 14 * u, (m || 0) & (1 << q) ? (cur ? RED : GOLD) : cur ? 'rgba(20,48,46,.45)' : 'rgba(255,248,227,.45)'); });
-      y += 3 * (ch + gp + 5 * u) + 4 * u; this.button('go', X, y, W, bh, tr('start'), { size: 30 * u }); y += bh + 16 * u; const hw = 100 * u; this.home = [X, y, hw, sh, 16 * u]; this.button('free', X + hw + gp, y, W - hw - gp, sh, tr('free'), { size: 19 * u, kind: 'pale', sub: o.far ? tr('farthest.metres', { value: o.far }) : '' }); g.globalAlpha = 1; this.rect = T ? [0, ly + ls * 1.9, w, Math.max(120, h - H - 20 * u - (ly + ls * 1.9))] : [0, ly + ls * 1.3, w * 0.46, h - ly - ls * 1.3 - 40 * u];
+      y += 3 * (ch + gp + 5 * u) + 4 * u; this.button('go', X, y, cw, bh, tr('start'), { size: 24 * u }); this.button('delivery', X+cw+gp, y, cw, bh, tr('delivery.mode'), {size:22*u,kind:'pale'}); y += bh + 16 * u; const hw = 100 * u; this.home = [X, y, hw, sh, 16 * u]; this.button('free', X + hw + gp, y, W - hw - gp, sh, tr('free'), { size: 19 * u, kind: 'pale', sub: o.far ? tr('farthest.metres', { value: o.far }) : '' }); g.globalAlpha = 1; this.rect = T ? [0, ly + ls * 1.9, w, Math.max(120, h - H - 20 * u - (ly + ls * 1.9))] : [0, ly + ls * 1.3, w * 0.46, h - ly - ls * 1.3 - 40 * u];
     }
 
     // ── 改車

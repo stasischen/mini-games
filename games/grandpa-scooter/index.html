@@ -126,10 +126,18 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227d"></script>
+<script src="lang/zh-Hant.js?v=20261228ag"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('grandpa-scooter') || MGI18N.boardLabels !== 'grandpa-scooter') {
+if (!MGI18N.has('grandpa-scooter') || MGI18N.boardLabels !== 'grandpa-scooter' || MGI18N.contentVersions?.["grandpa-scooter.zh-Hant"] !== "delivery-1") {
 MGI18N.add('grandpa-scooter', 'zh-Hant', {
+  'delivery.mode': '隨機送貨',
+  'delivery.route': '送貨・{name}',
+  'delivery.goal': '改裝後抵達終點，至少保住一個零件！',
+  'delivery.won': '送貨成功！',
+  'delivery.missed': '送貨未完成',
+  'delivery.kept': '保住 {count} 個零件',
+  'delivery.total': '累計送貨',
+  'delivery.new': '換條路線',
   'board.distance': '這趟最遠 {value} 公尺',
   'board.trip': '這趟拿星星，不上榜。想比誰騎得遠，來玩「隨便改」！',
   'board.check': '驗車只影響這趟的星星，排行榜看「隨便改」的最遠距離。',
@@ -365,6 +373,8 @@ MGI18N.add('grandpa-scooter', 'zh-Hant', {
   }
 });
 MGI18N.boardLabels = 'grandpa-scooter';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['grandpa-scooter.zh-Hant'] = 'delivery-1';
 }
 </script>
 <title data-i18n="title">阿公的車借我改</title>
@@ -391,6 +401,7 @@ MGI18N.boardLabels = 'grandpa-scooter';
 <script>
 function showLoadError() {
   const box = document.getElementById('loadError');
+  if (box.open) return;
   box.textContent = MGI18N.t('loadError');
   box.oncancel = event => event.preventDefault();
   box.showModal();
@@ -412,8 +423,8 @@ function showLoadError() {
 <script src="js/garage.js"></script>
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/hud.js?v=20261227d"></script>
-<script src="js/main.js?v=20261227d"></script>
+<script src="js/hud.js?v=20261228ag"></script>
+<script src="js/main.js?v=20261228ag"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.
@@ -422,7 +433,7 @@ function showLoadError() {
   if (!source) { return; }
   const script = document.createElement('script');
   script.src = source.getAttribute('src');
-  script.onload = next;
+  script.onload = () => { if (script.src.includes('/js/main.js') && !window.grandpaDelivery) showLoadError(); else next(); };
   script.onerror = showLoadError;
   source.remove();
   document.head.append(script);
