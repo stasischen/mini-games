@@ -325,6 +325,18 @@ MGI18N.add('memory-flip', 'zh-Hant', {
   "onDown": "等他換完",
   "locked": "？？？",
   "calendar.day": "22",
+  "trial.title": "三盤快挑戰",
+  "trial.first": "首戳中獎 {n}/2",
+  "trial.catch": "抓老闆 {n}/2",
+  "trial.blank": "空戳 {n}/2（最多）",
+  "trial.clear": "挑戰成功！",
+  "trial.fail": "挑戰未達標",
+  "trial.rounds": "完成 {n}/3 盤",
+  "trial.clears": "累計通關 {n} 次",
+  "trial.new": "換個挑戰",
+  "trial.retry": "再試一次",
   "book.hidden": "？"
 });
 MGI18N.boardLabels = 'memory-flip';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['memory-flip.zh-Hant'] = 'trials-1';

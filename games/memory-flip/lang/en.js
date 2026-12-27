@@ -815,6 +815,18 @@ MGI18N.add('memory-flip', 'en', {
   "onDown": "Wait for him",
   "locked": "???",
   "calendar.day": "22",
+  "trial.title": "Three-board trial",
+  "trial.first": "First-poke prizes {n}/2",
+  "trial.catch": "Catch the boss {n}/2",
+  "trial.blank": "Empty pokes {n}/2 max",
+  "trial.clear": "Trial cleared!",
+  "trial.fail": "Trial missed",
+  "trial.rounds": "Boards cleared {n}/3",
+  "trial.clears": "Trials cleared: {n}",
+  "trial.new": "New trial",
+  "trial.retry": "Try again",
   "book.hidden": "?"
 });
 MGI18N.boardLabels = 'memory-flip';
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['memory-flip.en'] = 'trials-1';
