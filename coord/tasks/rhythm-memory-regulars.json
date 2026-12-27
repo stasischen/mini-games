@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "rhythm-memory-regulars",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Breakfast regulars rotating roster challenges",
+  "state": "doing",
+  "branch": "codex/rhythm-memory-regulars",
+  "pr": null,
+  "brief": "coord/tasks/specs/rhythm-memory-regulars.md",
+  "next": "Implement a rotating set of regulars with an optional short memory service objective.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:23:54.607155+00:00",
+  "updatedBy": "codex"
+}

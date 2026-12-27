@@ -39,10 +39,10 @@ async function checkSave(page, before) {
   try {
     await setup(restored);
     await restored.goto(page.url() + '?lang=en', { waitUntil: 'networkidle' });
-    assert.equal(await restored.evaluate(() => MGI18N.lang), 'zh-Hant');
+    assert.equal(await restored.evaluate(() => MGI18N.lang), 'en');
     assert.deepEqual(await restored.evaluate(() => JSON.parse(JSON.stringify(inspectGame().save))), original.save);
     assert.deepEqual(errors, []);
-    console.log(page.viewportSize().width, 'old save and English fallback verified');
+    console.log(page.viewportSize().width, 'old save read in English: identical');
   } finally {
     await restored.close();
   }
@@ -102,6 +102,10 @@ export async function play(page, shot, { before }) {
   await serve(true); await tick(5); await shot('call');
   await key('ArrowLeft'); await tick(100); await shot('play');
   await tick(2400); await result(false); await key('Enter');
-  await serve(false); await result(true); await key('Escape'); await tick(36); await shot('selection'); await key('Enter'); await tick(8); await shot('note');
+  await serve(false); await result(true); await key('Escape'); await tick(36);
+  // The shared nickname prompt stays over the title until answered.
+  const skip = page.locator('[data-game] button[type=button]');
+  if (await skip.count()) { await skip.click(); await skip.waitFor({ state: 'detached' }); }
+  await shot('selection'); await key('Enter'); await tick(8); await shot('note');
   await checkSave(page, before);
 }

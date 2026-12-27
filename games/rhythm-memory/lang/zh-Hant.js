@@ -709,5 +709,17 @@ MGI18N.add('rhythm-memory', 'zh-Hant', {
   "pause.tip": "{day}　{tip}",
   "day.label": "{day}　{description}",
   "result.quote": "「{comment}」",
+  "trial.title": "熟客點名",
+  "trial.study": "先記下今天熟客的餐點",
+  "trial.memory": "熟客答對 {n}/{goal} 位",
+  "trial.call": "稱呼答對 {n}/{goal} 次",
+  "trial.start": "開店",
+  "trial.clear": "挑戰成功！",
+  "trial.fail": "挑戰未達標",
+  "trial.total": "累計通關 {n} 次",
+  "trial.new": "換一組熟客",
+  "trial.retry": "再試一次",
   "listSeparator": "、"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['rhythm-memory.zh-Hant'] = 'regulars-1';
