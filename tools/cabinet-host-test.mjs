@@ -53,8 +53,9 @@ async function open(browser, url, options, scenes, host) {
     window.scores = [];
     window.exits = [];
     if (!host) return;
-    localStorage.setItem('half-sugar-v1', JSON.stringify({tut:2, runs:7, sound:0}));
-    window.cabinetHost = {...host, exit() {
+    const {key, save, ...cabinet} = host;
+    localStorage.setItem(key, JSON.stringify({runs:7, sound:0, ...save}));
+    window.cabinetHost = {...cabinet, exit() {
       exits.push([cabinetGame.state(), scores.length, {...localStorage}]);
     }};
     const draw = CanvasRenderingContext2D.prototype.fillText;
@@ -124,10 +125,19 @@ async function compareWeb(browser, urls, options, scenes, out) {
   }
 }
 
-async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
+const appCases = {
+  'ice-cream-stacker': { key:'half-sugar-v1', save:{tut:2}, overlay:'card', result:['again','title','card'], scores:1 },
+  'mario-like': { key:'laundry-v1', save:{wins:1}, overlay:'closet', back:'title', result:['again','title'], scores:0 },
+  'rhythm-memory': { key:'breakfast-v1', save:{tut:1, snd:0, day:1}, overlay:'album', note:true, result:['again','album','title'], scores:1 },
+  'pet-care': { key:'shop-cat-v1', overlay:'book', result:['again','book','title'], scores:1 },
+  piano: { key:'alley-band-v1', save:{tut:3}, overlay:'album', back:'title', free:true, pauseExtra:['om','op'], result:['again','title','album'], scores:0 },
+  garden: { key:'onion-king-v1', save:{tut:1}, overlay:'clip', shop:true, result:['again','title','clip'], scores:1 },
+};
+
+async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
   let insets;
   const {page, errors} = await open(browser, url, options, scenes,
-    {version:1, lobbyLabel, insets:{top:0,bottom:0,left:0,right:0}});
+    {key:test.key, save:test.save, version:1, lobbyLabel, insets:{top:0,bottom:0,left:0,right:0}});
   const read = () => page.evaluate(() => snapshot());
   const click = async id => {
     const {buttons, scale} = await read();
@@ -166,8 +176,11 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
     assert.equal(ids.filter(id => id === 'home').length, state === 'title' ? 1 : 0);
     if (state !== 'title') assert.equal(await page.evaluate(() => labelBox), null);
     if (state === 'play') assert(ids.includes('pause') && !ids.includes('quit'));
-    if (state === 'pause') assert.deepEqual(ids.slice(-4), ['resume','again','sound','quit']);
-    if (state === 'result') assert.deepEqual(ids, ['again','title','card']);
+    if (state === 'pause') {
+      const controls = ['resume','again','sound','quit', ...(test.pauseExtra ?? [])];
+      assert.deepEqual(ids.slice(-controls.length), controls);
+    }
+    if (state === 'result') assert.deepEqual(ids, test.result);
     for (const b of buttons) {
       assert(b.x >= 0 && b.y >= 0 && (b.x+b.w)*scale <= width-insets.left-insets.right+0.01 &&
         (b.y+b.h)*scale <= height-insets.top-insets.bottom+0.01, JSON.stringify(b));
@@ -203,9 +216,33 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
   });
   assert.notDeepEqual((await read()).buttons, original.buttons);
   await verify('title');
-  await click('card');
+  await click(test.overlay);
   assert.equal(await page.evaluate(() => cabinetGame.state()), 'title');
-  await click('back');
+  await click(test.back ?? 'back');
+  if (test.free) {
+    await click('free');
+    await click('frec');
+    await page.keyboard.press('1');
+    assert.equal(await page.evaluate(() => cabinetGame.state()), 'play');
+    assert(!(await read()).buttons.some(b => ['title','home','quit'].includes(b.id)));
+    assert.equal(await page.evaluate(() => cabinetGame.pause()), true);
+    await page.evaluate(() => advance(2));
+    assert.equal(await page.evaluate(() => cabinetGame.state()), 'pause');
+    await click('resume');
+    await click('pause');
+    await click('quit');
+    assert.equal(await page.evaluate(() => cabinetGame.state()), 'title');
+  }
+  if (test.note) {
+    await click('go');
+    assert.equal((await read()).mode, 'note');
+    assert.equal(await page.evaluate(() => cabinetGame.state()), 'play');
+    await click('ready');
+    await page.evaluate(() => advance(14));
+    await click('pause');
+    await click('quit');
+    await click('day0');
+  }
   await click('go');
   await page.evaluate(() => advance(35));
   await verify('play');
@@ -226,23 +263,39 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
     assert(after.buttons.some(b => b.id === 'home'));
   }
   await returnToTitle('quit');
+  if (test.note) await click('day0');
   await click('go');
   const finishRound = () => page.evaluate(() => {
-    for (let i=0; i<9000 && !finished(); i++) {
-      playFrame(i, false);
+    const done = window.finished ?? (() => inspectGame().mode === 'result');
+    for (let i=0; i<9000 && !done(); i++) {
+      window.playFrame?.(i, false);
       advance(1);
     }
     advance(85);
   });
   await finishRound();
   await verify('result');
-  assert.equal((await read()).scores.length, 1);
+  assert.equal((await read()).scores.length, test.scores);
   await returnToTitle('title');
-  if (lobbyLabel === 'Lobby') {
+  if (lobbyLabel === 'Lobby' && test.result.includes(test.overlay)) {
+    if (test.note) await click('day0');
     await click('go');
     await finishRound();
-    await click('card');
+    await click(test.overlay);
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
+  }
+  if (test.shop && lobbyLabel === '回大廳') {
+    await click('go');
+    await page.evaluate(() => {
+      for (let i = 0; i < 9000 && inspectGame().mode === 'play'; i++) {
+        playFrame(i, true);
+        advance(1);
+      }
+      advance(50);
+    });
+    assert.equal((await read()).mode, 'shop');
+    assert.equal(await page.evaluate(() => cabinetGame.state()), 'play');
+    assert(!(await read()).buttons.some(b => b.id === 'home'));
   }
   assert.deepEqual(errors, []);
   console.log('App PASS', lobbyLabel, exits, 'exits');
@@ -262,12 +315,13 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
     for (const [width,height] of [[390,844],[844,390]]) {
       await compareWeb(browser, urls, {viewport:{width,height},fixed}, scenes, out);
     }
-    if (slug !== 'ice-cream-stacker') return;
+    const test = appCases[slug];
+    if (!test) return;
     const folder = process.env.CABINET_SHOTS || out;
     mkdirSync(folder,{recursive:true});
     const options = {viewport:{width:320,height:640},deviceScaleFactor:3,fixed};
     for (const label of ['回大廳','Lobby']) {
-      await checkApp(browser, urls[1], options, scenes, label, folder);
+      await checkApp(browser, urls[1], options, scenes, label, folder, test);
     }
   } finally {
     await browser.close();
