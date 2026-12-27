@@ -691,5 +691,17 @@ MGI18N.add('dinosaur-judge', 'en', {
   "portal": "Arcade",
   "loading": "Hauling case files",
   "m_title.sleep": "Z",
+  "trial.title": "Random docket",
+  "trial.goal": "Finish 3 cases with at least 6 stars",
+  "trial.case": "Trial case {n}/3",
+  "trial.clear": "Docket cleared!",
+  "trial.fail": "Docket missed",
+  "trial.stars": "Verdict stars {n}/6",
+  "trial.count": "Cases finished {n}/3",
+  "trial.clears": "Dockets cleared: {n}",
+  "trial.back": "Back to court",
+  "trial.loading": "Game loading incomplete. Reconnect and reload.",
   "verdict.shout": "{ruling}!"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['dinosaur-judge.en'] = 'docket-1';

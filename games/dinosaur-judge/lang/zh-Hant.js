@@ -691,5 +691,17 @@ MGI18N.add('dinosaur-judge', 'zh-Hant', {
   "portal": "回電動間",
   "loading": "正在搬卷宗",
   "m_title.sleep": "Z",
+  "trial.title": "隨機三案",
+  "trial.goal": "審完三案，合計至少六顆星",
+  "trial.case": "挑戰第 {n}/3 案",
+  "trial.clear": "三案挑戰成功！",
+  "trial.fail": "三案挑戰未完成",
+  "trial.stars": "裁判評價 {n}/6 顆星",
+  "trial.count": "審完 {n}/3 案",
+  "trial.clears": "通關 {n} 次",
+  "trial.back": "回法庭",
+  "trial.loading": "遊戲尚未載入完成，請上網後重新整理。",
   "verdict.shout": "{ruling}！"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['dinosaur-judge.zh-Hant'] = 'docket-1';
