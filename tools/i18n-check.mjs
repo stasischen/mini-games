@@ -314,7 +314,8 @@ try {
   execFileSync('git',['archive','origin/main','-o',resolve(out,'base.tar')]);
   execFileSync('tar',['-xf',out+'/base.tar','-C',base]);
   rmSync(out+'/base.tar');
-  const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug];
+  const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
+    JSON.parse(read('coord/score-boards/one-board-b.json'))[slug];
   const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
   const addedRow = boardChange?.public==='best' && !read(base+'/'+dir+'/game.js').includes("tr('board.value'");
   const urls=[await serve(base),await serve('.')];

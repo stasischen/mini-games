@@ -19,6 +19,7 @@ const context = vm.createContext({
   dashButton: new Element(), skillButton: new Element(),
   activateDash() {}, activateSkill() {}
 });
+require('./load-defaults.cjs').language(context);
 const root = path.resolve(__dirname, '..');
 for (const file of ['engine/gallery-encounters.js', 'render/hud.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, {filename: file});

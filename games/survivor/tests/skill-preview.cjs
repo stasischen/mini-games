@@ -2,6 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const createRun=require('./maker-support.cjs');
 const host=createRun(), data=JSON.parse(host('JSON.stringify(GAME_DATA)'));
 const descriptions=vm.createContext({document:{currentScript:{src:'http://localhost/games/survivor/preview.js'}},URL});
+require('./load-defaults.cjs').language(descriptions);
 vm.runInContext(fs.readFileSync(`${__dirname}/../preview.js`,'utf8'),descriptions);
 const describe=spec=>descriptions.SurvivorPreview.describe(data,spec);
 let count=0;

@@ -13,11 +13,11 @@ function mgLoadFailed() {
 }
 // mg-recovery end
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('memory-flip') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('memory-flip') || MGI18N.boardLabels !== 'memory-flip' || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('memory-flip')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('memory-flip') || MGI18N.boardLabels !== 'memory-flip') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
   document.addEventListener('DOMContentLoaded', startMemoryFlip, { once: true });
   return;
 }
@@ -633,7 +633,7 @@ function finish(win) {
   R.rec = G.score > (SV.best[id] || 0) && G.score > 0; R.medal = G.L.hell ? (R.round >= 12 ? 3 : R.round >= 7 ? 2 : R.round >= 3 ? 1 : 0) : !win ? 0 : G.left >= 9 ? 3 : G.left >= 5 ? 2 : 1; if (R.rec) SV.best[id] = G.score; SV.medal[id] = Math.max(SV.medal[id] || 0, R.medal); if (G.L.hell) SV.far = Math.max(SV.far || 0, R.round); if (win && G.li < 3 && SV.open < G.li + 1) { SV.open = G.li + 1; R.open = LEVELS[SV.open].n; } SV.runs++; SV.save();
   R.rank = RANKS.find(q => q[1](R))[0]; R.teach = pick(R.wrong >= 3 ? TEACH.wrong : R.hell ? (Math.random() < .5 ? TEACH.hell : TEACH.lose) : win ? TEACH.win : TEACH.lose); R.par = pick(PARENT); R.at = clock; R.jack = G.jack; mode = 'result'; hot(0); sfx(win ? 'win' : 'paper');
   try {
-    if (!G.tutorial && R.score > 0) window.GameCabinet?.submit('memory-flip', R.score, { board: ['main', 'lv2', 'lv3', 'hell'][G.li] });
+    if (G.li === 0 && !G.tutorial && R.score > 0) window.GameCabinet?.submit('memory-flip', R.score, { board: 'main' });
   } catch {}
 }
 const L_red = () => G.L.red === undefined ? 2 : G.L.red;
@@ -766,7 +766,7 @@ function book() {
 function result(dt) {
   resT += dt; const t = clock - R.at, w = Math.min(356, VW - 20), x = CX - w / 2, h = 508, y = Math.max(16, (VH - h - 142) / 2 + 4); ctx.fillStyle = '#eec25c'; ctx.fillRect(0, 0, VW, VH); { const im = bake('bgdesk', VW, VH, g => { g.fillStyle = '#eec25c'; g.fillRect(-VW / 2, -VH / 2, VW, VH); g.strokeStyle = '#dba63e'; g.lineWidth = 3; for (let i = 0; i < VH / 26; i++) { g.beginPath(); g.moveTo(-VW / 2, -VH / 2 + i * 27); g.bezierCurveTo(-VW / 5, -VH / 2 + i * 27 + (hs(i) - .5) * 24, VW / 5, -VH / 2 + i * 27 + (hs(i + 4) - .5) * 24, VW / 2, -VH / 2 + i * 27); g.stroke(); } if (VH > 700) T(msg('result'), -VW / 2 + 70, VH / 2 - 150, 17, { fill: 'rgba(90,40,10,.4)' }, g); if (VW > 560) { for (const [a, b, k, z] of [[-.36, -.2, 'top', 3.4], [-.4, .22, 'candy', 3], [.37, -.24, 'whistle', 3.2], [.39, .16, 'pog', 3.4], [-.28, .36, 'band', 3], [.3, .38, 'marble', 3]]) { g.save(); g.translate(VW * a, VH * b); g.rotate(hs(z + a) - .5); g.scale(z, z); itemArt(g, k); g.restore(); } } }, 1.5); ctx.drawImage(im.c, 0, 0, VW, VH); }
   ctx.save(); const k = back(t / .3); ctx.translate(CX, y + h / 2); ctx.rotate(-.012); ctx.scale(k, k); ctx.translate(-CX, -(y + h / 2)); rr(x + 7, y + 9, w, h, 8); ctx.fillStyle = 'rgba(60,20,0,.35)'; ctx.fill(); rr(x - 5, y, w + 5, h, 8); ink('#2f8f6a', 3.4); rr(x, y + 4, w - 4, h - 8, 5); ink('#fffef4', 2.4); ctx.save(); rr(x, y + 4, w - 4, h - 8, 5); ctx.clip(); const g1 = '#9fd4bd'; for (let i = 0; i < 16; i++) line([[x, y + 82 + i * 28], [x + w, y + 82 + i * 28]], 1, g1); line([[x + 34, y], [x + 34, y + h]], 1.6, '#ff9aa8'); ctx.fillStyle = '#d6f0e2'; ctx.fillRect(x, y + 4, w, 46); ctx.restore(); for (let i = 0; i < 9; i++) { el(x + 13, y + 32 + i * 56, 5, 5); ink('#eec25c', 2); }
-  const l = x + 44, r = x + w - 14, B = '#24407a', row = (a, b, i, c = B) => { const yy = y + 69 + i * 28; T(a, l, yy, 16, { fill: INK, al: 'left', w: 700 }); T(b, r, yy, 17, { fill: c, al: 'right', max: 190 }); }; T(msg('result.2'), x + 30, y + 28, 22, { fill: '#1f6a4a', al: 'left' }); T(msg('result.format', { no: R.no }), r, y + 20, 12, { fill: '#1f6a4a', al: 'right', w: 700 }); T(LEVELS[R.li].n, r, y + 37, 13.5, { fill: '#c8202f', al: 'right' });
+  const l = x + 44, r = x + w - 14, B = '#24407a', row = (a, b, i, c = B) => { const yy = y + 69 + i * 28; T(a, l, yy, 16, { fill: INK, al: 'left', w: 700 }); T(b, r, yy, 17, { fill: c, al: 'right', max: 190 }); }; T(msg('result.2'), x + 30, y + 28, 22, { fill: '#1f6a4a', al: 'left' }); T(R.li ? msg('board.note', { no: R.no }) : msg('result.format', { no: R.no }), r, y + 20, 12, { fill: '#1f6a4a', al: 'right', w: 700 }); T(LEVELS[R.li].n, r, y + 37, 13.5, { fill: '#c8202f', al: 'right' });
   const q = clamp((t - .3) / .7, 0, 1); row(msg('result.3'), msg('result.format.2', { count: Math.round(R.spent * q) }), 0, '#c8202f'); row(msg('result.4'), msg('result.format.3', { poke: R.poke, blank: R.blank }), 1); row(msg('result.5'), R.hell ? msg('result.format.4', { round: R.round }) : R.win ? msg('result.6') : msg('result.format.5', { round: R.round }), 2); row(msg('result.7'), R.bust + R.search ? R.wrong ? msg('result.format.6', { search: R.bust + R.search, wrong: R.wrong }) : msg('result.format.7', { search: R.bust + R.search }) : R.wrong ? msg('result.format.8', { wrong: R.wrong }) : msg('result.8'), 3); row(msg('result.9'), `${Math.round(R.score * q)}`, 4, '#c8202f'); if (R.left) T(msg('result.format.9', { left: R.left }), r - 74, y + 69 + 4 * 28, 12.5, { fill: '#66564c', al: 'right', w: 700 });
   const y2 = y + 204; T(msg('result.10'), l, y2 + 14, 15, { fill: INK, al: 'left', w: 700 }); const U = [...new Set(R.loot.slice().reverse())].slice(0, 8); if (!U.length) T(msg('result.11'), r, y2 + 14, 17, { fill: B, al: 'right' }); else U.forEach((k, i) => icon(k, r - 12 - i * 28, y2 + 13, .66)); // 綽號
   { const yy = y2 + 34; rr(l - 4, yy, r - l + 8, 46, 9); ink('#ffe3e6', 2.6, '#c8202f'); T(msg('result.12'), l + 34, yy + 23.5, 13, { fill: '#c8202f' }); const z = back((t - .7) / .25); if (t > .7) T(R.rank, (l + 72 + r) / 2, yy + 24, 24 * z, { fill: '#c8202f', max: r - l - 84 }); }

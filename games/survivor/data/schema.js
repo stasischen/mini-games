@@ -1,3 +1,27 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // 共用格式、安全界線與本機儲存。只有明列的欄位可以進入引擎；不執行輸入的程式碼。
 (function (root) {
   'use strict';
@@ -59,10 +83,10 @@
     elites: {interval:[5,60,1],chance:[0,1,.05],limit:[1,3,1],sizeScale:[1.1,1.5,.05],healthScale:[2,8,.5],rewardXp:[1,15,1],shieldHits:[1,6,1],auraRadius:[50,240,5],auraSpeed:[1,1.8,.05],syrupInterval:[.4,3,.1],syrupSeconds:[1,6,.5],syrupRadius:[12,50,1],syrupSlow:[.4,1,.05],teleportInterval:[4,15,.5],teleportWarning:[.8,3,.1],teleportDistance:[100,240,5]},
     chocobear: {stageFraction:[.25,.75,.05],hp:[100,1500,10],armor:[20,600,10],radius:[26,44,1],speed:[20,80,1],damage:[0,25,1],slamInterval:[2,10,.5],slamWarning:[.8,3,.1],slamRadius:[45,120,1],slamDamage:[0,30,1]}
   };
-  const ELITE_ABILITIES = {shield:'保鮮膜護盾',split:'分裂',haste:'加速光環',syrup:'口香糖陷阱',teleport:'傳送'};
+  const ELITE_ABILITIES = SurvivorZh['elite.names'];
   const PARAMS = { damage: 35, radius: 80, speed: 190, count: 1, spread: .2, duration: 1, interval: 2, multiplier: .55, distance: 40, gap: 1.8 };
   const PLAYER_BOUNDS = {joystickRadius:[20,70,1],joystickDeadZone:[0,10,1],feedbackIntensity:[0,2,.1],soundVolume:[0,1,.05],musicVolume:[0,1,.05]};
-  const PLAYER_LABELS = {joystickRadius:'搖桿大小',joystickDeadZone:'搖桿死區',feedbackIntensity:'打擊回饋強度',soundVolume:'音效音量',musicVolume:'音樂音量'};
+  const PLAYER_LABELS = SurvivorZh['settings.labels'];
   function playerDefaults(data) {
     if (data.playerDefaults) return copy(data.playerDefaults);
     const result = copy(root.SURVIVOR_DEFAULTS.playerDefaults);
@@ -284,6 +308,31 @@
     return result;
   }
 
+  // Only project built-in text onto a game copy. Storage and validation always
+  // use the original zh-Hant defaults, including legacy name migrations.
+  function display(data) {
+    const view = copy(data);
+    const defaults = MGI18N.get('defaults');
+    function apply(row, key) {
+      const original = SurvivorZh[key], translated = defaults[key] ?? original;
+      for (const field of Object.keys(original)) {
+        if (row[field] === original[field]) row[field] = translated[field] ?? original[field];
+      }
+    }
+    for (const group of ['cards','weapons','enemies','stages','schools']) {
+      const prefix = group === 'schools' ? 'school' : group;
+      for (const row of view[group]) apply(row, prefix + '.' + row.id);
+    }
+    for (const id of ['water','wind','thunder']) apply(view.build[id], 'element.' + id);
+    apply(view.boss, 'teacher');
+    apply(view.chocobear, 'miniboss');
+    for (const move of view.boss.moves) apply(move, 'move.' + move.id);
+    for (const boss of view.gallery.bosses) {
+      apply(boss, 'trial.' + boss.id);
+      for (const move of boss.moves) apply(move, 'trial.' + boss.id + '.' + move.id);
+    }
+    return view;
+  }
   function defaults() { return copy(root.SURVIVOR_DEFAULTS); }
   function validate(input) {
     const data = defaults(), errors = [];
@@ -668,5 +717,6 @@
     if (result.valid) { try { localStorage.setItem(KEY, JSON.stringify(result.data)); } catch (_) { result.valid = false; result.errors.push('這台裝置無法儲存，請允許本機儲存後再試'); } }
     return result;
   }
-  root.SurvivorData = { WEAKPOINT_BOUNDS, WEAKPOINT_CONDITIONS, bossAIRules, POSTURE_BOUNDS, waveDefinitions, waveStacks, compileWaves, WAVE_POSITIONS, BOSS_MOVE_BOUNDS, BOSS_COMBAT_BOUNDS, FEEDBACK_TIERS, FEEDBACK_BOUNDS, WARNING_STYLES, FEEDBACK_SOUNDS, feedback, KEY, BLOCK_PARTS, ENEMY_STACKS, BOSS_STACKS, enemyStacks, bossStacks, compileEnemy, compileBossMove, SPECIAL_BOUNDS, WEAPON_STACKS, weaponStacks, compileWeapon, TIMING_BOUNDS, PLAYER_BOUNDS, PLAYER_LABELS, playerDefaults, normalizePlayer, PHASE_BOUNDS, PHASE_SHAPES, TYPES, KINDS, BOUNDS, WEAPON_BOUNDS, ATTACK_BOUNDS, TUNING_BOUNDS, PACING_BOUNDS, BEHAVIORS, NEUTRAL_BOUNDS, SCHOOL_BOUNDS, ENCOUNTER_BOUNDS, ELITE_ABILITIES, PARAMS, defaults, validate, load, save, copy };
+  root.SurvivorData = { WEAKPOINT_BOUNDS, WEAKPOINT_CONDITIONS, bossAIRules, POSTURE_BOUNDS, waveDefinitions, waveStacks, compileWaves, WAVE_POSITIONS, BOSS_MOVE_BOUNDS, BOSS_COMBAT_BOUNDS, FEEDBACK_TIERS, FEEDBACK_BOUNDS, WARNING_STYLES, FEEDBACK_SOUNDS, feedback, KEY, BLOCK_PARTS, ENEMY_STACKS, BOSS_STACKS, enemyStacks, bossStacks, compileEnemy, compileBossMove, SPECIAL_BOUNDS, WEAPON_STACKS, weaponStacks, compileWeapon, TIMING_BOUNDS, PLAYER_BOUNDS, PLAYER_LABELS, playerDefaults, normalizePlayer, PHASE_BOUNDS, PHASE_SHAPES, TYPES, KINDS, BOUNDS, WEAPON_BOUNDS, ATTACK_BOUNDS, TUNING_BOUNDS, PACING_BOUNDS, BEHAVIORS, NEUTRAL_BOUNDS, SCHOOL_BOUNDS, ENCOUNTER_BOUNDS, ELITE_ABILITIES, PARAMS, display, defaults, validate, load, save, copy };
 })(globalThis);
+})();

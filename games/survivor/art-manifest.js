@@ -1,3 +1,9 @@
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 // 純資料；sheet: null 使用現有像素圖。欄位與 Godot 對應見 docs/godot-mapping.md。
 globalThis.SurvivorArtManifest = {
   "schemaVersion": 1,
@@ -316,10 +322,10 @@ fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H2
   rod:r(8,26,44,12,YEL,1)+p('M52 26 L62 32 L52 38Z','#f3c79a')+r(3,26,9,12,PNK,2)+f('M58 30 L62 32 L58 34Z'),
   hair:o(32,37,20,'#ffd7ad')+p('M12 35 L4 17 L16 21 L17 5 L27 16 L33 2 L38 16 L49 6 L48 21 L60 18 L52 35 Q32 21 12 35Z','#3a2b35')+eyes(33,40)+d('M27 48 Q32 52 37 48'),
   magnet:p('M10 10 H24 V34 Q24 43 32 43 Q40 43 40 34 V10 H54 V35 Q54 57 32 57 Q10 57 10 35Z',RED)+r(10,8,14,11,CREAM,1)+r(40,8,14,11,CREAM,1),
-  award:r(7,9,50,46,'#ffe9a8',2)+d('M12 14 H52 V50 H12Z',2,RED)+word('獎',32,42,25,RED),
+  award:r(7,9,50,46,'#ffe9a8',2)+d('M12 14 H52 V50 H12Z',2,RED)+word((globalThis.MGI18N ? MGI18N.t('art-manifest.award') : ''),32,42,25,RED),
   pig:e(31,36,23,18,PNK)+p('M14 24 L11 12 L24 19Z',PNK)+r(17,50,8,9,PNK,2)+r(37,50,8,9,PNK,2)+e(12,38,6,7,'#ffb3cb')+f('M10 36 h1.600 v4 h-1.600z M13.400 36 h1.600 v4 h-1.600z')+f('M27 20 H41 V23.500 H27Z')+f('M20 29 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0')+o(34,9,6,YEL),
   bird:p('M7 35 Q14 14 37 19 Q41 9 52 15 Q59 20 55 31 Q51 55 27 53 Q11 51 7 35Z','#2b2b35')+p('M53 20 L63 24 L53 29Z',YEL)+p('M17 34 Q28 24 38 35 Q30 46 17 34Z',CREAM)+o(47,21,3,CREAM)+d('M25 53 V61 M34 52 V60',3,ORG),
-  lot:t(0,0,14,r(23,3,18,58,'#ffe9a8',2)+f('M23 3 H41 V16 H23Z',RED)+d('M23 16 H41'))+word('大',29,36,14,RED)+word('吉',26,51,14,RED),
+  lot:t(0,0,14,r(23,3,18,58,'#ffe9a8',2)+f('M23 3 H41 V16 H23Z',RED)+d('M23 16 H41'))+word((globalThis.MGI18N ? MGI18N.t('art-manifest.lot2') : ''),29,36,14,RED)+word((globalThis.MGI18N ? MGI18N.t('art-manifest.lot') : ''),26,51,14,RED),
   cookie:r(9,13,46,38,'#e3b069',5)+f(['19 22','32 22','45 22','19 32','45 32','19 42','32 42','45 42'].map(q=>{const [x,y]=q.split(' ');return `M${x-1.800} ${y} a1.800 1.800 0 1 0 3.600 0 a1.800 1.800 0 1 0 -3.600 0`;}).join(' '),BRN)+d('M27 32 H37',2.400,BRN),
   // 帽子後面也長眼睛。
   back:p('M22 46 H42 V58 H22Z','#ffd7ad')+p('M8 44 Q6 8 32 8 Q58 8 56 44 Q32 54 8 44Z',YEL)+o(23,31,7.500,WHT)+o(41,31,7.500,WHT)+eyes(32,32),
@@ -336,7 +342,7 @@ fountain:p('M22 4 H44 V11 H37 V17 H45 Q57 18 57 31 V36 H44 V32 H7 V17 H29 V11 H2
   reroll:l('M13 28 A20 20 0 0 1 48 18 M51 36 A20 20 0 0 1 16 46',BLU,6)+p('M40 21 H57 V4Z M24 43 H7 V60Z',BLU),
   kid:o(32,38,20,'#ffd7ad')+p('M8 32 Q9 7 32 7 Q55 7 56 32 Q32 23 8 32Z',YEL)+eyes(33,40)+d('M27 49 Q32 53 37 49'),
   teacher:o(32,36,20,'#ffd7ad')+p('M10 38 Q4 6 32 6 Q60 6 54 38 Q50 20 32 22 Q14 20 10 38Z','#3a2430')+d('M16 34 h13 v9 h-13z M35 34 h13 v9 h-13z M29 37 h6',2.800)+d('M26 51 H38',3,RED),
-  book:p('M12 9 H50 V55 H12Z','#3bb0b8')+r(18,15,26,13,CREAM,1)+word('甲',31,26,11)+eyes(32,38)+d('M26 48 L32 45 L38 48'),
+  book:p('M12 9 H50 V55 H12Z','#3bb0b8')+r(18,15,26,13,CREAM,1)+word((globalThis.MGI18N ? MGI18N.t('art-manifest.book') : ''),31,26,11)+eyes(32,38)+d('M26 48 L32 45 L38 48'),
   save:r(9,9,46,46,BLU,5)+r(20,9,24,16,CREAM,1)+r(17,34,30,21,CREAM,1)+d('M23 41 H41 M23 48 H36',2.400),
   tree:l('M32 14 V32 M14 46 V32 H50 V46',GRY,4)+o(32,13,8,YEL)+o(14,48,9,'#45aef0')+o(50,48,9,'#5cc26a'),
   cup:l('M18 17 H9 V24 Q9 34 21 35 M46 17 H55 V24 Q55 34 43 35',YEL,4)+p('M17 9 H47 V29 Q47 44 32 44 Q17 44 17 29Z',YEL)+r(28,43,8,9,YEL,1)+r(19,50,26,8,BRN,2),
@@ -397,3 +403,4 @@ SurvivorArtManifest.environment={
   'caramel-lava':{base:'#8b8f90',patch:'#a4a8a7',path:'#74797b',edge:'#5f6466',leaf:'#7d7f78',landmark:'#6b5f52',light:'#cfd2cc',wood:'#c0a458',woodEdge:'#5b4a2a',chalk:'#cfd2cc',late:'#4a2c3a'}
 };
 SurvivorArtManifest.effectMaterials={shadow:'rgba(12,24,36,.18)',shine:'rgba(255,255,255,.6)',surfaceAlpha:.24,ribbonAlpha:.65};
+})();

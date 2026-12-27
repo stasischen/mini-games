@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 秘技和大招。位置與半徑都讀正在生效的物件；敵人的預警另外用紅色畫。
 function drawSurvivalAbilities(){
   if(!state.abilities||!state.loadout)return;
@@ -49,7 +51,7 @@ function drawSurvivalAbilities(){
       const active=e.level<5||Math.floor(e.age)%2===e.phase;ctx.globalAlpha*=active?1:.5;disc(e.x,e.y+16,22,ink,.25);
       solid(()=>{ctx.moveTo(-13+e.x,e.y+18);ctx.lineTo(e.x-9,e.y+4);ctx.lineTo(e.x+9,e.y+4);ctx.lineTo(e.x+13,e.y+18);ctx.closePath();},'#fff8e4');solid(()=>ctx.arc(e.x,e.y-5,12,0,Math.PI*2),'#ffd9b0');
       solid(()=>{ctx.arc(e.x,e.y-8,12.5,Math.PI,0);ctx.closePath();},'#ffcf33');ctx.fillStyle=INK;for(const x of [-4.5,4.5]){ctx.beginPath();ctx.arc(e.x+x,e.y-2,1.9,0,Math.PI*2);ctx.fill();}
-      if(active)SurvivorNeon.lettering(ctx,'有！',e.x+20,e.y-22,16,'#ffd23a');
+      if(active)SurvivorNeon.lettering(ctx,MGI18N.t('abilities.drawSurvivalAbilities2'),e.x+20,e.y-22,16,'#ffd23a');
     }else if(e.kind==='magnet'){
       SurvivorMaterials.vortex(e.x,e.y,e.radius,e.age*2,'wind');
       at(e.x,e.y,Math.sin(e.age*5)*.25,()=>{const u=()=>{ctx.beginPath();ctx.moveTo(-13,14);ctx.lineTo(-13,-2);ctx.arc(0,-2,13,Math.PI,0);ctx.lineTo(13,14);};ctx.lineCap='butt';u();ctx.strokeStyle=INK;ctx.lineWidth=14;ctx.stroke();u();ctx.strokeStyle='#e23a2e';ctx.lineWidth=9.6;ctx.stroke();ctx.fillStyle='#fff8e4';ctx.fillRect(-17.8,7,9.6,6);ctx.fillRect(8.2,7,9.6,6);});
@@ -75,7 +77,7 @@ function drawSurvivalAbilities(){
       // 一二三木頭人：範圍裡誰都不准動。
       SurvivorMaterials.volume(e.x,e.y,e.radius,'water',.16);
       for(let i=0;i<8;i++){const a=i*Math.PI/4,r=e.radius*.74;flake(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.min(13,e.radius*.12),a);}
-      if(e.kind==='freeze')SurvivorNeon.lettering(ctx,'不准動！',e.x,e.y-e.radius*.38,Math.min(26,e.radius*.22),'#ffffff');
+      if(e.kind==='freeze')SurvivorNeon.lettering(ctx,MGI18N.t('abilities.drawSurvivalAbilities'),e.x,e.y-e.radius*.38,Math.min(26,e.radius*.22),'#ffffff');
     }else {const r=e.kind==='ring'?e.radius*(.55+.45*e.age/e.duration):e.radius;SurvivorMaterials.burst(e.x,e.y,r,e.school,Math.min(.9,e.age/e.duration));}
     ctx.restore();
   }

@@ -1,7 +1,31 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Giant plaster hands trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "stone-hands",
-  "name": "美術室石膏像",
+  "name": SurvivorZh['trial.stone-hands'].name,
   "artId": "character/stone-hands",
   "hp": 2600,
   "radius": 32,
@@ -42,7 +66,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "hand-slam",
-      "name": "這張構圖不行",
+      "name": SurvivorZh['trial.stone-hands.hand-slam'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -97,7 +121,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "hand-clap",
-      "name": "全班一起拍手",
+      "name": SurvivorZh['trial.stone-hands.hand-clap'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -148,3 +172,4 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     }
   ]
 });
+})();

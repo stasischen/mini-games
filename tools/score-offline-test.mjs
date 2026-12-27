@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
-import { all, single } from './score-config.mjs';
+import { all, single, batchB } from './score-config.mjs';
 
 const tmp=mkdtempSync(join(tmpdir(),'score-offline-'));
 console.log('Evidence',tmp);
@@ -44,8 +44,9 @@ try {
         }
         return !!await caches.match('/score-client.js');
       });
-      // Simulate a partial update: new page and entry, cached pre-best dictionary.
-      if(single[slug]?.public==='best'){
+      // Simulate an old dictionary without the new result text.
+      const note=batchB[slug]?.hidden.length && slug!=='xiaxia-live';
+      if(note || single[slug]?.public==='best'){
         const file='games/'+slug+'/lang/zh-Hant.js';
         const old=execFileSync('git',['show','origin/main:'+file],{encoding:'utf8'});
         await page.evaluate(async ({file,old})=>{
@@ -75,9 +76,9 @@ try {
         if(game==='garbage-truck' || game==='dinosaur-judge') return window.__g?.mode==='title';
         return true;
       },slug);
-      if(single[slug]?.public==='best'){
+      if(note || single[slug]?.public==='best'){
         assert.equal(await page.evaluate(()=>MGI18N.boardLabels),slug);
-        assert.ok(await page.evaluate(()=>MGI18N.t('board.value')!=='board.value' && !window.mgLoadBlocked));
+        assert.ok(await page.evaluate(key=>MGI18N.t(key)!==key && !window.mgLoadBlocked,note?'board.note':'board.value'));
       }
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       await page.screenshot({path:join(tmp,slug+'.png')});

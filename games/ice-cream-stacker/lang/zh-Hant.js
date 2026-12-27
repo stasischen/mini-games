@@ -1,4 +1,5 @@
 MGI18N.add('ice-cream-stacker', 'zh-Hant', {
+  "board.note": "半糖去冰・本店不列入排行",
   "title": "半糖去冰｜啊我不是說半糖？",
   "description": "手搖飲店第一天上班，機器壞了一直自己漏料。拖著杯子左右跑，糖幾顆、冰幾塊，剛剛好才交得出去。",
   "siteName": "巷口電動間",
@@ -388,3 +389,4 @@ MGI18N.add('ice-cream-stacker', 'zh-Hant', {
   "gauge.hidden": "？",
   "income": "+${amount}"
 });
+MGI18N.boardLabels = 'ice-cream-stacker';

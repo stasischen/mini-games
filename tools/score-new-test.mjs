@@ -1,3 +1,4 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API_DIR=/path/to/api node tools/score-new-test.mjs
@@ -243,8 +244,14 @@ async function check(slug) {
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>G.dbg.state==='play' && !G.dbg.o.tut);
   }
-  for(const [i,board] of Object.keys(active[slug]).entries()) {
+  for(const [i,board] of Object.keys(slug==='xiaxia-live'?games[slug]:active[slug]).entries()) {
     const score=await round(ctx,i,slug==='banquet-turf' && i===0?'replay':undefined);
+    if(slug==='xiaxia-live' && games[slug][board].hidden){
+      await checkUnranked(page,slug,board,await page.evaluate(()=>calls));
+      assert.equal(posts.length,expected.length);
+      console.log('PASS',slug,board,'no submission or prompt');
+      continue;
+    }
     await page.locator('[data-game] input').tap();
     await page.locator('[data-game] input').fill('Tester');
     await page.getByText('送出分數').tap();
@@ -269,8 +276,19 @@ async function check(slug) {
   }
   if(slug==='xiaxia-live'){
     await round(ctx,2,'free');
+    assert.equal(await page.locator('[data-game] input').count(),0);
     assert.deepEqual(await page.evaluate(()=>calls),[]);
     console.log('PASS',slug,'free no submission');
+    await page.evaluate(()=>{
+      G.api.free(false);
+      G.api.go(0,G.NIGHTS[0].sub);
+      document.querySelector('#pause').click();
+    });
+    await page.getByRole('button',{name:'收台',exact:true}).tap();
+    assert.equal(await page.evaluate(()=>G.api.on()),'title');
+    assert.deepEqual(await page.evaluate(()=>calls),[]);
+    assert.equal(await page.locator('[data-game] input').count(),0);
+    console.log('PASS',slug,'early exit no submission or prompt');
   }
   for(const width of [390,844]){
     await page.setViewportSize({width,height:width===390?844:390});

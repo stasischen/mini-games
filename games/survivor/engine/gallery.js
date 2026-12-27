@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 引擎無關積木：輸入世界座標、秒、固定抽樣；回傳可序列化結果。
 globalThis.SurvivorTrialRules=(()=>{
   function boundary(body,arena) {
@@ -78,8 +80,8 @@ function startTrial(id,weaponId=null) {
   overlay.classList.add('hidden');document.getElementById('trialPanel').hidden=true;
   state.lastTime=performance.now();updateHud();updateCamera();updateActionControls();scheduleFrame();
 }
-function trialMenu(message='訓導處',data=null) {
-  if(data) {const checked=SurvivorData.validate(data);if(!checked.valid)return;trialDraft=checked.data.gallery;}
+function trialMenu(message=MGI18N.t('index.trialTitle'),data=null) {
+  if(data) {const checked=SurvivorData.validate(data);if(!checked.valid)return;trialDraft=(SurvivorData.display?.(checked.data) ?? checked.data).gallery;}
   const maker=document.getElementById('makerPanel');
   if(maker&&!maker.hidden){trialReturnToMaker=true;maker.hidden=true;}
   if(globalThis.SurvivorPractice)SurvivorPractice.close();
@@ -95,11 +97,11 @@ function trialMenu(message='訓導處',data=null) {
     const button=document.createElement('button');button.type='button';button.className='trial-choice';button.setAttribute('aria-label',b.name);button.title=b.name;
     const image=document.createElement('img');image.src=SurvivorArt.portrait(b.artId);image.alt='';button.appendChild(image);
     const name=document.createElement('span');name.textContent=b.name;button.appendChild(name);
-    const best=document.createElement('small');best.textContent=records[b.id]?`最佳 ${records[b.id].toFixed(2)} 秒`:'最佳 —';button.appendChild(best);
+    const best=document.createElement('small');best.textContent=records[b.id]?MGI18N.t('trial.best', survivorArgs({ id: records[b.id].toFixed(2) })):MGI18N.t('trial.noRecord');button.appendChild(best);
     button.onclick=()=>startTrial(b.id);choices.appendChild(button);
   }
 }
-window.openSurvivorTrials=data=>trialMenu('訓導處',data);
+window.openSurvivorTrials=data=>trialMenu(MGI18N.t('index.trialTitle'),data);
 function closeTrialMenu() {document.getElementById('trialPanel').hidden=true;resetGame();trialDraft=null;if(trialReturnToMaker&&window.openSurvivorMaker){trialReturnToMaker=false;window.openSurvivorMaker();}else showOverlay('ready');}
 function trialDodgeThreat() {
   if(state.trial.actors)return encounterDodgeThreat();

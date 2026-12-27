@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 接合層：純規則產生的事件在這裡更新狀態與特效。
 function handleSchoolEvents(events) {
   for (const event of events) {
@@ -6,7 +8,7 @@ function handleSchoolEvents(events) {
       if (event.schoolId === 'wind') state.dashCharges += GAME_DATA.schoolRules.windFormCharges;
       skillVisual('discharge', state.player.x, state.player.y, {radius:85,color:BUILD_TUNING[event.schoolId].color,life:1});
     }
-    if (state.effects.length < 90) state.effects.push(takeFromPool(state.effectPool,{kind:'number',x:state.player.x,y:state.player.y-50,vx:0,vy:-15,text:event.type === 'transformed' ? GAME_DATA.schools.find(s => s.id === event.schoolId).form : '終極卡解鎖',color:BUILD_TUNING[event.schoolId].color,life:1.5,maxLife:1.5}));
+    if (state.effects.length < 90) state.effects.push(takeFromPool(state.effectPool,{kind:'number',x:state.player.x,y:state.player.y-50,vx:0,vy:-15,text:event.type === 'transformed' ? GAME_DATA.schools.find(s => s.id === event.schoolId).form : MGI18N.t('school-combat.text'),color:BUILD_TUNING[event.schoolId].color,life:1.5,maxLife:1.5}));
   }
 }
 function schoolDamage(target, damage) {

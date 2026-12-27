@@ -1,3 +1,4 @@
+import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs, checkScore } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API_DIR=/path/to/api node tools/score-batch-d-test.mjs
@@ -215,7 +216,11 @@ async function round(page,slug,level=0,invalid=false){
     }else assert.ok(win);
     return raw;
   }
-  if(single[slug]){
+  if(level && !invalid && single[slug]?.public==='main'){
+    if(slug==='breakout' && level!==3) assert.ok(win);
+    return checkUnranked(page,slug,Object.keys(games[slug])[level],await page.evaluate(()=>calls),text.join('|'));
+  }
+  if(single[slug]?.public==='best'){
     const sea=slug==='sea-survivor';
     if(level || invalid) {
       if(invalid) assert.ok(sea?!win:win && leak>0);
@@ -232,6 +237,7 @@ async function round(page,slug,level=0,invalid=false){
     return raw;
   }
   if(invalid){
+    assert.equal(await page.locator('[data-game]').count(),0);
     assert.ok(!win);
     if(slug==='breakout')assert.equal(parseInt(text[text.lastIndexOf('拆除面積')+1])>0,level===0);
     return;
@@ -276,7 +282,7 @@ async function check(slug){
     }
     const expected=[];
     if(single[slug]){
-      for(const level of [0,1,2,3]){
+      for(const level of single[slug].public==='best'?[0,1,2,3]:[1,2,3]){
         const {page,errors,posts}=await open(slug,api);
         await round(page,slug,level,!level);
         assert.deepEqual([...errors,...posts],[]);

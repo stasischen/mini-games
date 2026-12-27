@@ -1,11 +1,35 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Original card indices keep offer ordering and existing works unchanged.
 SURVIVOR_DEFAULTS.cards[0] = {
   "id": "big-water",
   "slot": "attack",
   "icon": "big-water",
-  "name": "水球灌到滿",
-  "description": "水球更大、傷害更高。水龍頭直接開到底。",
-  "descriptionMelee": "揮拖把的範圍變大、傷害更高。",
+  "name": SurvivorZh['cards.big-water'].name,
+  "description": SurvivorZh['cards.big-water'].description,
+  "descriptionMelee": SurvivorZh['cards.big-water'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -16,16 +40,16 @@ SURVIVOR_DEFAULTS.cards[0] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "揮掃把的範圍變大、傷害更高。"
+  "descriptionSword": SurvivorZh['cards.big-water'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[1] = {
   "id": "rapid-water",
   "slot": "attack",
   "icon": "rapid-water",
-  "name": "手不要停",
-  "description": "每級縮短原發射間隔 10%，五級約為原本兩倍射速",
-  "descriptionMelee": "每級縮短原揮拖把間隔 10%",
+  "name": SurvivorZh['cards.rapid-water'].name,
+  "description": SurvivorZh['cards.rapid-water'].description,
+  "descriptionMelee": SurvivorZh['cards.rapid-water'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -36,16 +60,16 @@ SURVIVOR_DEFAULTS.cards[1] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "每級縮短原揮掃把間隔 10%"
+  "descriptionSword": SurvivorZh['cards.rapid-water'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[2] = {
   "id": "multi-water",
   "slot": "attack",
   "icon": "multi-water",
-  "name": "雙手都拿",
-  "description": "每次多發一顆水球",
-  "descriptionMelee": "揮拖把的角度變大。",
+  "name": SurvivorZh['cards.multi-water'].name,
+  "description": SurvivorZh['cards.multi-water'].description,
+  "descriptionMelee": SurvivorZh['cards.multi-water'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -56,16 +80,16 @@ SURVIVOR_DEFAULTS.cards[2] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "橫掃角度與前刺寬度增加。"
+  "descriptionSword": SurvivorZh['cards.multi-water'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[3] = {
   "id": "onion-dash",
   "slot": "passive",
   "icon": "onion-dash",
-  "name": "廁所快來不及了",
-  "description": "移動速度提升。憋著的人跑得最快。",
-  "descriptionMelee": "移動速度提升。憋著的人跑得最快。",
+  "name": SurvivorZh['cards.onion-dash'].name,
+  "description": SurvivorZh['cards.onion-dash'].description,
+  "descriptionMelee": SurvivorZh['cards.onion-dash'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -76,16 +100,16 @@ SURVIVOR_DEFAULTS.cards[3] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "移動速度提升。憋著的人跑得最快。"
+  "descriptionSword": SurvivorZh['cards.onion-dash'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[4] = {
   "id": "bubble-shield",
   "slot": "passive",
   "icon": "bubble-shield",
-  "name": "阿嬤覺得你冷",
-  "description": "血條變長一點，並回一點血。多穿一件就對了。",
-  "descriptionMelee": "血條變長一點，並回一點血。多穿一件就對了。",
+  "name": SurvivorZh['cards.bubble-shield'].name,
+  "description": SurvivorZh['cards.bubble-shield'].description,
+  "descriptionMelee": SurvivorZh['cards.bubble-shield'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -96,16 +120,16 @@ SURVIVOR_DEFAULTS.cards[4] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "血條變長一點，並回一點血。多穿一件就對了。"
+  "descriptionSword": SurvivorZh['cards.bubble-shield'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[5] = {
   "id": "gem-magnet",
   "slot": "passive",
   "icon": "gem-magnet",
-  "name": "自然課磁鐵",
-  "description": "撿彈珠的範圍提升。用完忘記還給老師。",
-  "descriptionMelee": "撿彈珠的範圍提升。用完忘記還給老師。",
+  "name": SurvivorZh['cards.gem-magnet'].name,
+  "description": SurvivorZh['cards.gem-magnet'].description,
+  "descriptionMelee": SurvivorZh['cards.gem-magnet'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -116,16 +140,16 @@ SURVIVOR_DEFAULTS.cards[5] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "撿彈珠的範圍提升。用完忘記還給老師。"
+  "descriptionSword": SurvivorZh['cards.gem-magnet'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[6] = {
   "id": "piercing-water",
   "slot": "attack",
   "icon": "piercing-water",
-  "name": "連後面那個也濕",
-  "description": "水球多穿透一隻敵人",
-  "descriptionMelee": "揮拖把的距離每級增加 10%。",
+  "name": SurvivorZh['cards.piercing-water'].name,
+  "description": SurvivorZh['cards.piercing-water'].description,
+  "descriptionMelee": SurvivorZh['cards.piercing-water'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -136,16 +160,16 @@ SURVIVOR_DEFAULTS.cards[6] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "揮掃把的距離每級增加 10%。"
+  "descriptionSword": SurvivorZh['cards.piercing-water'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[7] = {
   "id": "splash-water",
   "slot": "attack",
   "icon": "splash-water",
-  "name": "旁邊的也遭殃",
-  "description": "命中時造成小範圍傷害",
-  "descriptionMelee": "命中時造成小範圍傷害",
+  "name": SurvivorZh['cards.splash-water'].name,
+  "description": SurvivorZh['cards.splash-water'].description,
+  "descriptionMelee": SurvivorZh['cards.splash-water'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -156,16 +180,16 @@ SURVIVOR_DEFAULTS.cards[7] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "命中時造成小範圍傷害"
+  "descriptionSword": SurvivorZh['cards.splash-water'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[8] = {
   "id": "auto-heal",
   "slot": "passive",
   "icon": "auto-heal",
-  "name": "保健室阿姨",
-  "description": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔。擦什麼都是優碘。",
-  "descriptionMelee": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔。擦什麼都是優碘。",
+  "name": SurvivorZh['cards.auto-heal'].name,
+  "description": SurvivorZh['cards.auto-heal'].description,
+  "descriptionMelee": SurvivorZh['cards.auto-heal'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -176,14 +200,14 @@ SURVIVOR_DEFAULTS.cards[8] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "每次恢復基礎血量的 5%（向上取整），升級縮短間隔。擦什麼都是優碘。"
+  "descriptionSword": SurvivorZh['cards.auto-heal'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[39] = {
   "id": "item-wall",
-  "name": "不要推擠",
-  "description": "水球推開怪物，撞到別隻怪物時兩隻都受傷。",
-  "descriptionMelee": "拖把推得更遠，撞到別隻怪物時兩隻都受傷。",
+  "name": SurvivorZh['cards.item-wall'].name,
+  "description": SurvivorZh['cards.item-wall'].description,
+  "descriptionMelee": SurvivorZh['cards.item-wall'].descriptionMelee,
   "icon": "item-wall",
   "maxLevel": 1,
   "slot": "attack",
@@ -197,14 +221,14 @@ SURVIVOR_DEFAULTS.cards[39] = {
       "power": 1
     }
   ],
-  "descriptionSword": "掃把推得更遠，撞到別隻怪物時兩隻都受傷。"
+  "descriptionSword": SurvivorZh['cards.item-wall'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[40] = {
   "id": "item-candy",
-  "name": "口袋裡的摔炮",
-  "description": "打倒怪物有 10% 機率掉一顆會爆的摔炮。",
-  "descriptionMelee": "打倒怪物有 10% 機率掉一顆會爆的摔炮。",
+  "name": SurvivorZh['cards.item-candy'].name,
+  "description": SurvivorZh['cards.item-candy'].description,
+  "descriptionMelee": SurvivorZh['cards.item-candy'].descriptionMelee,
   "icon": "item-candy",
   "maxLevel": 1,
   "slot": "passive",
@@ -218,14 +242,14 @@ SURVIVOR_DEFAULTS.cards[40] = {
       "power": 1
     }
   ],
-  "descriptionSword": "打倒怪物有 10% 機率掉一顆會爆的摔炮。"
+  "descriptionSword": SurvivorZh['cards.item-candy'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[41] = {
   "id": "item-bird",
-  "name": "校園八哥",
-  "description": "八哥繞著你飛，啄附近的怪物。牠連便當都敢搶。",
-  "descriptionMelee": "八哥繞著你飛，啄附近的怪物。牠連便當都敢搶。",
+  "name": SurvivorZh['cards.item-bird'].name,
+  "description": SurvivorZh['cards.item-bird'].description,
+  "descriptionMelee": SurvivorZh['cards.item-bird'].descriptionMelee,
   "icon": "item-bird",
   "maxLevel": 1,
   "slot": "passive",
@@ -239,14 +263,14 @@ SURVIVOR_DEFAULTS.cards[41] = {
       "power": 1
     }
   ],
-  "descriptionSword": "八哥繞著你飛，啄附近的怪物。牠連便當都敢搶。"
+  "descriptionSword": SurvivorZh['cards.item-bird'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[42] = {
   "id": "item-bank",
-  "name": "小豬撲滿",
-  "description": "每撿 10 顆彈珠傷害 +1%，最多 +30%。",
-  "descriptionMelee": "每撿 10 顆彈珠傷害 +1%，最多 +30%。",
+  "name": SurvivorZh['cards.item-bank'].name,
+  "description": SurvivorZh['cards.item-bank'].description,
+  "descriptionMelee": SurvivorZh['cards.item-bank'].descriptionMelee,
   "icon": "item-bank",
   "maxLevel": 1,
   "slot": "passive",
@@ -260,14 +284,14 @@ SURVIVOR_DEFAULTS.cards[42] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每撿 10 顆彈珠傷害 +1%，最多 +30%。"
+  "descriptionSword": SurvivorZh['cards.item-bank'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[43] = {
   "id": "item-split",
-  "name": "一顆變兩顆",
-  "description": "水球打倒怪物時分裂成兩發；碎片不再分裂。",
-  "descriptionMelee": "只改變飛行水球；濕拖把本體不會分裂。",
+  "name": SurvivorZh['cards.item-split'].name,
+  "description": SurvivorZh['cards.item-split'].description,
+  "descriptionMelee": SurvivorZh['cards.item-split'].descriptionMelee,
   "icon": "item-split",
   "maxLevel": 1,
   "slot": "attack",
@@ -281,14 +305,14 @@ SURVIVOR_DEFAULTS.cards[43] = {
       "power": 1
     }
   ],
-  "descriptionSword": "只改變飛行水球；竹掃把本體不會分裂。"
+  "descriptionSword": SurvivorZh['cards.item-split'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[44] = {
   "id": "item-magnet",
-  "name": "整盒磁鐵",
-  "description": "撿彈珠的範圍變成 2.5 倍。",
-  "descriptionMelee": "撿彈珠的範圍變成 2.5 倍。",
+  "name": SurvivorZh['cards.item-magnet'].name,
+  "description": SurvivorZh['cards.item-magnet'].description,
+  "descriptionMelee": SurvivorZh['cards.item-magnet'].descriptionMelee,
   "icon": "item-magnet",
   "maxLevel": 1,
   "slot": "passive",
@@ -302,14 +326,14 @@ SURVIVOR_DEFAULTS.cards[44] = {
       "power": 1
     }
   ],
-  "descriptionSword": "撿彈珠的範圍變成 2.5 倍。"
+  "descriptionSword": SurvivorZh['cards.item-magnet'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[45] = {
   "id": "item-crown",
-  "name": "模範生獎狀",
-  "description": "傷害 +30%，最大血量 -18。得獎的人壓力很大。",
-  "descriptionMelee": "傷害 +30%，最大血量 -18。得獎的人壓力很大。",
+  "name": SurvivorZh['cards.item-crown'].name,
+  "description": SurvivorZh['cards.item-crown'].description,
+  "descriptionMelee": SurvivorZh['cards.item-crown'].descriptionMelee,
   "icon": "item-crown",
   "maxLevel": 1,
   "slot": "passive",
@@ -323,14 +347,14 @@ SURVIVOR_DEFAULTS.cards[45] = {
       "power": 1
     }
   ],
-  "descriptionSword": "傷害 +30%，最大血量 -18。得獎的人壓力很大。"
+  "descriptionSword": SurvivorZh['cards.item-crown'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[46] = {
   "id": "item-clover",
-  "name": "抽到籤王",
-  "description": "立即多一次重抽，稀有卡更容易出現。",
-  "descriptionMelee": "立即多一次重抽，稀有卡更容易出現。",
+  "name": SurvivorZh['cards.item-clover'].name,
+  "description": SurvivorZh['cards.item-clover'].description,
+  "descriptionMelee": SurvivorZh['cards.item-clover'].descriptionMelee,
   "icon": "item-clover",
   "maxLevel": 1,
   "slot": "passive",
@@ -344,14 +368,14 @@ SURVIVOR_DEFAULTS.cards[46] = {
       "power": 1
     }
   ],
-  "descriptionSword": "立即多一次重抽，稀有卡更容易出現。"
+  "descriptionSword": SurvivorZh['cards.item-clover'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[47] = {
   "id": "item-rear",
-  "name": "後面也長眼睛",
-  "description": "每次普攻同時向後方多射一發。跟老師學的。",
-  "descriptionMelee": "每次揮拖把也向後揮一下。跟老師學的。",
+  "name": SurvivorZh['cards.item-rear'].name,
+  "description": SurvivorZh['cards.item-rear'].description,
+  "descriptionMelee": SurvivorZh['cards.item-rear'].descriptionMelee,
   "icon": "item-rear",
   "maxLevel": 1,
   "slot": "attack",
@@ -365,14 +389,14 @@ SURVIVOR_DEFAULTS.cards[47] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每次揮掃把也向後揮一下。跟老師學的。"
+  "descriptionSword": SurvivorZh['cards.item-rear'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[48] = {
   "id": "item-cookie",
-  "name": "營養口糧",
-  "description": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。很乾，配水。",
-  "descriptionMelee": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。很乾，配水。",
+  "name": SurvivorZh['cards.item-cookie'].name,
+  "description": SurvivorZh['cards.item-cookie'].description,
+  "descriptionMelee": SurvivorZh['cards.item-cookie'].descriptionMelee,
   "icon": "item-cookie",
   "maxLevel": 1,
   "slot": "passive",
@@ -386,5 +410,6 @@ SURVIVOR_DEFAULTS.cards[48] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每打倒 20 隻，恢復基礎血量的 5%（向上取整）。很乾，配水。"
+  "descriptionSword": SurvivorZh['cards.item-cookie'].descriptionSword
 };
+})();

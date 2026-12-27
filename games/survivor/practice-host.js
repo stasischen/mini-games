@@ -1,3 +1,6 @@
+if (!globalThis.mgLoadBlocked) {
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 每個小場景各有獨立引擎；只傳已驗證的作品資料，不存檔。
 globalThis.SurvivorPractice = (()=>{
   let full=null;
@@ -15,9 +18,9 @@ globalThis.SurvivorPractice = (()=>{
     }
   }
   function frame(data,id,mini=false) {
-    const f=document.createElement('iframe');f.title=mini?'怪物即時預覽':'招式練習場';f._practicePayload={data:payload(data)};f._practiceId=id;f._practiceMini=mini;
+    const f=document.createElement('iframe');f.title=mini?MGI18N.t('practice.mini'):MGI18N.t('practice.title');f._practicePayload={data:payload(data)};f._practiceId=id;f._practiceMini=mini;
     const remembered=debugMemory[id]||{};f._debugOptions=remembered.options;f._debugBefore=remembered.before;
-    f.src=new URL('practice.html?v=20261227a',SurvivorPreview.base).href;return f;
+    f.src=new URL('practice.html?v=20261227b',SurvivorPreview.base).href + (MGI18N.lang === 'qps' ? '&lang=qps' : '');return f;
   }
   function closeFull() {
     if(!full)return;
@@ -28,7 +31,7 @@ globalThis.SurvivorPractice = (()=>{
   function close() {closeFull();for(const e of minis){remember(e);e.host.textContent='';}minis.length=0;}
   function open(data,container,onClose,id='water-ball') {
     closeFull();
-    const host=document.createElement('section');host.className='practice-dock';host.setAttribute('aria-label','招式練習場');
+    const host=document.createElement('section');host.className='practice-dock';host.setAttribute('aria-label',MGI18N.t('practice.title'));
     const f=frame(data,id);f._practiceClose=closeFull;
     full={host,frame:f,origin:document.activeElement,onClose};host.appendChild(f);
     // 外層 game-shell 已跟正式遊戲一起處理旋轉、安全區及視窗尺寸。
@@ -42,3 +45,4 @@ globalThis.SurvivorPractice = (()=>{
   function unmount(host) {const i=minis.findIndex(e=>e.host===host);if(i>=0){remember(minis[i]);minis.splice(i,1);}host.textContent='';}
   return {open,close,refresh,mount,unmount};
 })();
+}

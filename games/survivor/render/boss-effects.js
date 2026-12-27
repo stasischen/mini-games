@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function bossAirHeight() {
   const leap=state.bossMoves.find(m=>bossKind(m)==='leap' && m.active && !m.recovery);
   if(leap)return Math.sin(Math.PI*Math.max(0,Math.min(1,1-leap.life/bossDefinition(leap).duration)))*100;
@@ -67,7 +69,7 @@ function drawBossMovesPlaceholder() {
           const sheetY = point.y - height; ctx.save(); ctx.translate(point.x, sheetY); ctx.rotate(Math.sin(point.x + height * .08) * .22);
           ctx.fillStyle = "#fff8e4"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 3; ctx.fillRect(-15, -20, 30, 38); ctx.strokeRect(-15, -20, 30, 38);
           ctx.fillStyle = "#b9b3a0"; for (const line of [5, 9.5, 14]) ctx.fillRect(-10, line, 20, 1.6);
-          ctx.fillStyle = "#e23a2e"; ctx.font = "900 19px sans-serif"; ctx.textAlign = "center"; ctx.fillText("考", 0, 0); ctx.restore();
+          ctx.fillStyle = "#e23a2e"; ctx.font = "900 19px sans-serif"; ctx.textAlign = "center"; ctx.fillText(MGI18N.t('boss.exam'), 0, 0); ctx.restore();
         }
       }
     } else if (bossKind(move) === "ring" || bossKind(move) === "cage") {
@@ -76,7 +78,7 @@ function drawBossMovesPlaceholder() {
         ctx.beginPath();ctx.arc(move.x,move.y,radius,0,Math.PI*2);SurvivorNeon.danger(ctx,move.active?.5:.36);SurvivorNeon.stroke(ctx,'orange');
       }
       for (const point of ringPoints(move.active ? move : { ...move, life: bossDefinition(move).duration })) {
-        SurvivorNeon.lettering(ctx, "字", point.x, point.y + 8, 22, move.active ? "#ff5a3a" : "#fff8e4");
+        SurvivorNeon.lettering(ctx, MGI18N.t('boss-effects.drawBossMovesPlaceholder'), point.x, point.y + 8, 22, move.active ? "#ff5a3a" : "#fff8e4");
       }
       if (bossKind(move) === "ring") {
         const radius = move.active ? Math.hypot(deltaX(ringPoints(move)[0].x, move.x), deltaY(ringPoints(move)[0].y, move.y)) : move.radius;
@@ -121,11 +123,11 @@ function drawBossGuidePlaceholder() {
     SurvivorIcons.draw(ctx, "boss", -16, -16, 32);
     ctx.rotate(guide.angle); ctx.fillStyle = "#ff4a2b"; ctx.strokeStyle = SurvivorNeon.INK; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(33, 0); ctx.lineTo(22, -8); ctx.lineTo(22, 8); ctx.closePath(); ctx.stroke(); ctx.fill();
-    if(state.boss.pursuing) {ctx.rotate(-guide.angle);SurvivorNeon.lettering(ctx,'快步走過來了',0,42,13,'#fff8e4');}
+    if(state.boss.pursuing) {ctx.rotate(-guide.angle);SurvivorNeon.lettering(ctx,MGI18N.t('boss-effects.drawBossGuidePlaceholder'),0,42,13,'#fff8e4');}
     ctx.restore();
   }
   if (!state.trial && state.boss && state.bossIntro > 0) {
-    ctx.save();ctx.translate(state.width/2,state.height/2-50/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, GAME_DATA.boss.name + "來了！", 0, 0, 34, "#ffd23a"); ctx.restore();
+    ctx.save();ctx.translate(state.width/2,state.height/2-50/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, MGI18N.t('encounters.enemyNotice2', survivorArgs({ name: GAME_DATA.boss.name })), 0, 0, 34, "#ffd23a"); ctx.restore();
   }
 }
 
@@ -173,7 +175,7 @@ function drawBossZoneGuidePlaceholder() {
     ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-8,-11); ctx.lineTo(-3,0); ctx.lineTo(-8,11); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  const text = z.warning > 0 ? `粉筆灰 ${Math.ceil(z.warning)} 秒後飄過來！` : outsideBossZone() ? "快回圈圈裡！粉筆灰會嗆到扣血" : z.shrinking ? "粉筆灰飄過來了" : "";
+  const text = z.warning > 0 ? MGI18N.t('boss.countdown', survivorArgs({ warning: Math.ceil(z.warning) })) : outsideBossZone() ? MGI18N.t('boss.outside') : z.shrinking ? MGI18N.t('boss.dust') : "";
   if (text) {
     ctx.save();ctx.translate(state.width/2,(110-(state.viewTop||0))/(state.zoom||1));ctx.scale(1/(state.zoom||1),1/(state.zoom||1)); SurvivorNeon.lettering(ctx, text, 0, 0, 18, "#fff8e4"); ctx.restore();
   }

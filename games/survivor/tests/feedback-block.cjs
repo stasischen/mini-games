@@ -34,6 +34,7 @@ run(`SurvivorDebugTools.options.compare=true;SurvivorDebugTools.sample();globalT
 run('SurvivorDebugTools.spawn(20)');assert.equal(run('state.enemies.length'),21);assert.ok(run('state.enemies.every(e=>targetVisible(e))'));
 // 每張卡都有自己的文字，包括 10 中立道具、5 風流派卡；數值來自目前作品。
 const descriptions=vm.createContext({URL,document:{currentScript:{src:'http://localhost/games/survivor/preview.js'}}});
+require('./load-defaults.cjs').language(descriptions);
 vm.runInContext(fs.readFileSync(`${__dirname}/../preview.js`,'utf8'),descriptions);
 const data=json('savedFeedback.data');
 for(const c of data.cards) {

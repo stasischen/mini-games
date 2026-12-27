@@ -1,4 +1,5 @@
 MGI18N.add('pigeon-street', 'zh-Hant', {
+  "board.note": "今天不列入排行",
   "street.1": "里長",
   "street.2": "鹽酥/雞",
   "street.3": "二年/三班",
@@ -271,3 +272,4 @@ MGI18N.add('pigeon-street', 'zh-Hant', {
   "loading": "鴿子正在集合",
   "complaints": "投訴{count}件"
 });
+MGI18N.boardLabels = 'pigeon-street';
