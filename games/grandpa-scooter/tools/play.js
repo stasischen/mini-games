@@ -1,0 +1,17 @@
+// 整趟都用手指玩：選關、拖零件、轉、換固定、發動、按按鈕、藏東西、看單子
+const cp=require('child_process');
+module.exports=async({run,shot,R,w,h})=>{const lvs=process.argv[4].split(','),sh=process.argv[5]!=='q',A=G.api,H=G.hud,V=G.view,S=(n)=>sh&&shot('p'+w+'_'+n);
+const T=(x,y,hold=0)=>{R.touch('down',x,y);R.tick();if(hold)run(hold);R.touch('up',x,y);R.tick()};
+const btn=(id)=>H.btn.find(b=>b.id===id),tap=(id)=>{const b=btn(id);if(!b)throw Error('no '+id+' in '+A.state+' have '+H.btn.map(b=>b.id));T(b.x+b.w/2,b.y+b.h/2)};
+const mv=(x0,y0,x1,y1,n=12)=>{R.touch('down',x0,y0);R.tick();for(let i=1;i<=n;i++){R.touch('move',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);R.tick()}run(.05);R.touch('up',x1,y1);R.tick()};
+for(const l of G.LEVELS)if(!lvs.includes('soy'))A.save.medals[l.id]=1;run(1);for(const lv of lvs){const li=G.LEVELS.findIndex(l=>l.id===lv);if(A.state==='title'){if(li>=0){tap('L'+li);tap('go')}else tap('free')}run(1.6);if(A.state!=='build')throw Error('not build '+A.state);
+const Q=G.HELP[lv]||G.HELP.sea,b=()=>A.build;let ok=1;for(const [k,x,y,a,t] of Q){const c=btn('c:'+k),x0=c.x+c.w/2,y0=c.y+c.h/2,p=V.project(x,y);let ty=p[1]+58*H.u;mv(x0,y0,p[0],ty);run(.15);const i=b().list.length-1,q=b().list[i];if(!q||q.k!==k||A.S.sel!==i){console.log(lv,'put fail',k,JSON.stringify(q&&[q.k]));ok=0;continue}
+if(q.a!==a){const r=H.ring;if(r){const d=-a*Math.PI/180;const g=(e)=>[r.x+Math.cos(e)*r.r,r.y+Math.sin(e)*r.r];const d0=Math.atan2(r.hy-r.y,r.hx-r.x);let dd=Math.atan2(Math.sin(d-d0),Math.cos(d-d0));R.touch('down',r.hx,r.hy);R.tick();for(let m=1;m<=10;m++){R.touch('move',...g(d0+dd*m/10));R.tick()}R.touch('up',...g(d));R.tick()}if(Math.abs(b().list[i].a-a)>8)console.log(lv,'angle',k,b().list[i].a,'want',a)}
+if(b().list[i].tie!==t)tap('t:'+t);if(b().list[i].tie!==t)console.log(lv,'tie',k,b().list[i].tie,'want',t)}
+run(.2);S(lv+'_a');tap('ride');run(1.0);if(A.state!=='ride')throw Error('not ride');let n=0,air=0;const r=A.R;while(!r.over&&n<60*90){for(const i of (globalThis.AUTO||(globalThis.AUTO=eval(require('fs').readFileSync(__dirname+'/bot.js','utf8').match(/G\.auto = (.*);/)[1])))(r))if(btn('u:'+i))tap('u:'+i);R.tick();n++;if(r.airT>.35&&!air&&r.x>20){air=1;S(lv+'_b')}}
+console.log(lv,r.over,r.x.toFixed(0),'swag',r.swag,'掉',r.P.filter(q=>!q.on).length,'calls',V.r.info.render.calls);run(1.2);S(lv+'_c');
+for(let i=0;i<14&&!A.sh&&A.state!=='check';i++){run(1);if(lv==='sea'&&(i===3||i===5))S(lv+'_fin'+i)}
+if(A.state==='check'){run(1);const C=A.C;let g=0;while(g++<9){let i=-1;for(let j=C.items.length-1;j>=0;j--)if(C.items[j].st==='bike'&&!C.items.some(q=>q.p===j&&q.st==='bike')){i=j;break}if(i<0||C.st!=='hide')break;const q=C.items[i],p=V.project(q.x,q.y);R.touch('down',...p);for(let k=0;k<90&&C.held<0;k++)R.tick();if(C.held<0){R.touch('up',...p);console.log('not held',q.k);break}const kk=C.items[C.held].k,s=Object.values(G.SPOTS).find(s=>s.take.includes(kk)),t=V.project(s.at[0],s.at[1],s.z);const ty=t[1]+13*H.u;for(let m=1;m<=10;m++){R.touch('move',p[0]+(t[0]-p[0])*m/10,p[1]+(ty-p[1])*m/10);R.tick()}R.touch('up',t[0],ty);run(.15)}console.log('  left',C.left.toFixed(1),'/',C.max);S(lv+'_d');if(btn('done'))tap('done');for(let i=0;i<30&&!A.sh;i++)run(1);console.log('  bad',C.bad)}
+run(1.6);S(lv+'_e');console.log('  sheet',A.sh&&A.sh.h,JSON.stringify(A.sh&&A.sh.big),JSON.stringify(A.save.medals));
+if(!A.sh)throw Error('no sheet');const nx=lvs[lvs.indexOf(lv)+1];if(btn('next')&&nx===G.LEVELS[li+1]?.id)tap('next');else tap('title');run(1.5)}
+S('end');};
