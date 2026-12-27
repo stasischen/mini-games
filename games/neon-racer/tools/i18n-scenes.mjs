@@ -35,10 +35,10 @@ async function checkSave(page, before) {
   try {
     await setup(restored);
     await restored.goto(page.url() + '?lang=en', { waitUntil: 'networkidle' });
-    assert.equal(await restored.evaluate(() => MGI18N.lang), 'zh-Hant');
+    assert.equal(await restored.evaluate(() => MGI18N.lang), 'en');
     assert.deepEqual(await restored.evaluate(() => JSON.parse(JSON.stringify(inspectGame().save))), original.save);
     assert.deepEqual(errors, []);
-    console.log(page.viewportSize().width, 'old save and English fallback verified');
+    console.log(page.viewportSize().width, 'old save read in English: identical');
   } finally {
     await restored.close();
   }

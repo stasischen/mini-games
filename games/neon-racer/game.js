@@ -78,8 +78,11 @@ function T(s, x, y, size, o = {}, c = ctx) {
   s = String(s); c.font = `${o.w || 900} ${size}px ${FONT}`; c.textAlign = o.al || 'center'; c.textBaseline = o.bl || 'middle'; if (o.max) { const m = c.measureText(s).width; if (m > o.max) { size *= o.max / m; c.font = `${o.w || 900} ${size}px ${FONT}`; } }
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
+const english = () => MGI18N.lang === 'en';
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = [];
+  if (english()) { for (const para of String(s).split('\n')) { let line = ''; for (const word of para.split(' ')) { const next = line ? line + ' ' + word : word; if (line && c.measureText(next).width > max) { out.push(line); line = word; } else line = next; } if (line) out.push(line); } return out; }
+  for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -759,7 +762,7 @@ function scenery(p) {
   for (let k = Math.floor(a / 40); k * 40 < b; k++) if (hsh(Math.floor(k / 14) * 3.3 + 2) < .5) { const x = k * 40, y = hAt(x), x2 = x + 40, y2 = hAt(x2); rr(x - 3, y - 22, 6, 25, 1); ink('#c9c4b6', 1.6); line([[x, y - 17], [x2, y2 - 17]], 9, INK); line([[x, y - 17], [x2, y2 - 17]], 5.6, k % 2 ? '#ffd23f' : '#efe9da'); }
 }
 function gateA(g, t, big) { // 牌樓：市場或進香休息站
-  for (const x of [-92, 92]) { rr(x - 11, -170, 22, 172, 2, g); ink(big ? '#2f8f5a' : '#e8352b', 2.8, INK, g); rr(x - 15, -10, 30, 14, 2, g); ink('#b9b4aa', 2.4, INK, g); [...(big ? (x < 0 ? tr('gateA') : tr('gateA.2')) : (x < 0 ? tr('gateA.3') : tr('gateA.4')))].forEach((c, i) => T(c, x, -136 + i * 27, 17, { fill: '#ffe14a' }, g)); } g.beginPath(); g.moveTo(-128, -168); g.quadraticCurveTo(-104, -178, -98, -202); g.lineTo(98, -202); g.quadraticCurveTo(104, -178, 128, -168); g.quadraticCurveTo(0, -182, -128, -168); g.closePath(); ink('#ff9a2a', 3, INK, g); for (let x = -90; x < 96; x += 15) line([[x, -200], [x * 1.1, -178]], 1.6, 'rgba(120,40,10,.5)', g); rr(-82, -190, 164, 38, 4, g); ink(big ? '#1f5f8a' : '#8a1f2a', 2.8, INK, g); T(big ? tr('gateA.5') : tr('gateA.6'), 0, -170, 27, { fill: '#ffe14a', st: INK, lw: 6, max: 150 }, g);
+  for (const x of [-92, 92]) { rr(x - 11, -170, 22, 172, 2, g); ink(big ? '#2f8f5a' : '#e8352b', 2.8, INK, g); rr(x - 15, -10, 30, 14, 2, g); ink('#b9b4aa', 2.4, INK, g); const word = big ? (x < 0 ? tr('gateA') : tr('gateA.2')) : (x < 0 ? tr('gateA.3') : tr('gateA.4')); if (english()) { g.save(); g.translate(x, -88); g.rotate(-Math.PI / 2); T(word, 0, 0, 15, { fill: '#ffe14a', max: 130 }, g); g.restore(); } else [...word].forEach((c, i) => T(c, x, -136 + i * 27, 17, { fill: '#ffe14a' }, g)); } g.beginPath(); g.moveTo(-128, -168); g.quadraticCurveTo(-104, -178, -98, -202); g.lineTo(98, -202); g.quadraticCurveTo(104, -178, 128, -168); g.quadraticCurveTo(0, -182, -128, -168); g.closePath(); ink('#ff9a2a', 3, INK, g); for (let x = -90; x < 96; x += 15) line([[x, -200], [x * 1.1, -178]], 1.6, 'rgba(120,40,10,.5)', g); rr(-82, -190, 164, 38, 4, g); ink(big ? '#1f5f8a' : '#8a1f2a', 2.8, INK, g); T(big ? tr('gateA.5') : tr('gateA.6'), 0, -170, 27, { fill: '#ffe14a', st: INK, lw: 6, max: 150 }, g);
 }
 function eventsBack(p) {
   const t = clock; for (const e of G.ev) { const X = e.x; if (X < wxL() - 500 || X > wxR() + 400) { if (!(e.k === 'meet' && e.s >= 1 && e.s < 3)) continue; } const y = hAt(X);
@@ -840,7 +843,7 @@ const clk = q => { const m = 20 + Math.floor(q * 40), h = 4 + Math.floor(m / 60)
 function hud() {
   const st = G.st, c = st.cg, n = bed(), W = VW, p = price(), low = n <= c.need + 1; const pw = 124, pop1 = G.shk > 0 ? 1 + G.shk * .5 : 1;
   // 貨
-  rr(8, 8, pw, 52, 14); ink(low ? (Math.sin(clock * 12) > 0 ? '#ff7a5a' : '#ffd0b0') : '#fff6dc', 3); ctx.save(); ctx.translate(34, 34); ctx.scale(pop1, pop1); stamp(itemB(c.k, 0, low ? 'eek' : 'ok'), 0, 0, 0, c.k === 'god' ? .95 : 1.7); ctx.restore(); T(n, 78, 29, 30, { fill: low ? '#c8231a' : INK }); T(c.u, 108, 33, 15, { fill: INK }); T(tr('hud', { need: c.need, u: c.u }), 86, 50, 11.5, { fill: '#7a4a30' });
+  rr(8, 8, pw, 52, 14); ink(low ? (Math.sin(clock * 12) > 0 ? '#ff7a5a' : '#ffd0b0') : '#fff6dc', 3); ctx.save(); ctx.translate(34, 34); ctx.scale(pop1, pop1); stamp(itemB(c.k, 0, low ? 'eek' : 'ok'), 0, 0, 0, c.k === 'god' ? .95 : 1.7); ctx.restore(); T(n, 78, 29, 30, { fill: low ? '#c8231a' : INK }); T(c.u, english() ? 113 : 108, english() ? 37 : 33, english() ? 10 : 15, { fill: INK }); T(tr('hud', { need: c.need, u: c.u }), 86, 50, 11.5, { fill: '#7a4a30' });
   // 時間
   const bx = 8 + pw + 6, bw = Math.min(190, W - bx - 68); rr(bx, 8, bw, 52, 14); if (st.hell) { const q = G.tl < 10; ink(q && Math.sin(clock * 14) > 0 ? '#ff5a4a' : '#5a1f3a', 3); T(tr('hud.2'), bx + bw / 2, 21, 12, { fill: '#ffd98a' }); T(tr('hud.3', { value: Math.max(0, G.tl).toFixed(0) }), bx + bw / 2, 42, 25, { fill: '#ffe14a' }); } else { const late = G.gt > st.T; ink(late ? (Math.sin(clock * 10) > 0 ? '#ff5a4a' : '#c8352a') : '#1f3b4a', 3); T(late ? tr('hud.4') : tr('hud.5'), bx + bw / 2, 20, 12, { fill: '#cfe9e2' }); T(late ? Math.round(p * 100) + '%' : clk(G.gt / st.T), bx + bw / 2, 42, 26, { fill: late ? '#fff' : G.gt / st.T > .85 ? '#ff9a6a' : '#8fffc8' }); }
   button('pause', W - 62, 6, 54, 54, '', { fill: '#2f6f86', dk: '#173c4a', r: 14 }); ctx.fillStyle = '#fff'; ctx.fillRect(W - 42, 22, 6, 20); ctx.fillRect(W - 31, 22, 6, 20);
@@ -878,6 +881,8 @@ function playDraw() {
 }
 function mirStep(dt) { MT += dt * clamp(.3 + G.tr.vx / 220, 0, 2); for (const m of G.mir) m.t += dt; G.mirT = (G.mirT === undefined ? 2 : G.mirT) - dt; if (G.mirS) { G.mirS.t -= dt; if (G.mirS.t <= 0) G.mirS = null; } if (G.crowd && G.mirT <= 0) { G.mirT = rnd(4, 7); G.mirS = { s: pick(PICK[G.st.cg.k]), t: 2.2 }; } }
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) language.hidden = mode !== 'title' || !language.lang;
   clock += dt; if (mode === 'play') { if (!paused) { readPad(); const d = fxStep(dt); if (d) { step(d); if (mode === 'play') { camStep(d); mirStep(d); partStep(d); } } } if (mode === 'play') { playDraw(); if (paused) { UI = []; pauseDraw(); } music(); return; } }
   fxStep(dt); if (mode === 'title') titleUI(dt); else if (mode === 'result') resultUI(dt); else if (mode === 'shop') shopUI(dt); else titlesUI(dt); music(); fxDraw();
 }
