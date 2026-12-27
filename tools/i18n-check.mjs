@@ -334,9 +334,9 @@ try {
   const addedRow = boardChange?.public==='best' && !read(base+'/'+dir+'/game.js').includes("tr('board.value'");
   const urls=[await serve(base),await serve('.')];
   const args=['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
-  // Partial raster can reuse the preceding frame's antialiased dash rim on jump.
+  // Partial raster can reuse antialiased edges from the preceding frame (dash rim, settings focus).
   // Rasterize whole tiles for both versions, keeping the exact PNG comparison.
-  if(slug==='dog-run') args.push('--disable-partial-raster');
+  if(slug==='dog-run' || slug==='formosa-rush') args.push('--disable-partial-raster');
   browser=await chromium.launch({args});
   for(const [width,height] of [[390,844],[844,390]]) {
     let save, oldStorage;
@@ -393,12 +393,13 @@ try {
           console.log(width,name,'English',issues.length?'FAIL':'PASS');
           return;
         }
-        if(english && version==='after' && await page.locator('#language').isVisible()) {
+        const control=page.locator('#language:visible, #titleLang:visible');
+        if(english && version==='after' && await control.isVisible()) {
           await page.screenshot({path:path+'-switch.png',fullPage:home});
-          console.log(width,name,'switch',await page.locator('#language').boundingBox());
+          console.log(width,name,'switch',await control.boundingBox());
         }
         const buf=await page.screenshot({path:path+'.png',fullPage:home,
-          style:english && version==='after'?'#language { visibility:hidden!important }':''});
+          style:english && version==='after'?'#language, #titleLang { visibility:hidden!important }':''});
         if(before) originals.set(name,buf);
         else if(!qps) {
           if(!originals.has(name) || !buf.equals(originals.get(name))) fail(width,name,'DIFF');

@@ -6,7 +6,9 @@ export function compare(zh, en, path) {
   if (zh.type === 'StringLiteral') {
     const slots = node => (node.value.match(/\{\w+\}/g) || []).sort();
     assert.deepEqual(slots(en), slots(zh), path + ' placeholders');
-    assert(en.value.trim() && !/\p{Script=Han}/u.test(en.value), path + ' expected English');
+    const selfName = path.endsWith('.settings.languages.zh-Hant') &&
+      en.value === zh.value && en.value === '繁體中文';
+    assert(en.value.trim() && (selfName || !/\p{Script=Han}/u.test(en.value)), path + ' expected English');
   } else if (zh.type === 'ArrayExpression') {
     assert.equal(en.elements.length, zh.elements.length, path);
     zh.elements.forEach((v,i) => compare(v,en.elements[i],path+'['+i+']'));
@@ -43,9 +45,9 @@ export function watchEnglish() {
 
 export function auditEnglish(home) {
   const issues = new Set([...textIssues,...(window.buttonIssues || [])]);
-  const toggle=document.getElementById('language');
+  const toggle=document.querySelector('#titleLang,button#language');
   if (!toggle || toggle.textContent!=='繁體中文') issues.add('language switch');
-  if (toggle?.checkVisibility()) {
+  if (toggle?.checkVisibility({opacityProperty:true,visibilityProperty:true})) {
     const rect=toggle.getBoundingClientRect();
     if (rect.height<44 || document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)!==toggle)
       issues.add('language hit target');
@@ -61,16 +63,27 @@ export function auditEnglish(home) {
         if (![2,3].includes(n.nodeType)) continue;
         const s=n.nodeValue.trim();
         if (!s) continue;
-        if (/\p{Script=Han}/u.test(s) && !(el.id==='language' && n.nodeType===3 && s==='繁體中文'))
+        if (/\p{Script=Han}/u.test(s) && !(n.nodeType===3 && s==='繁體中文' &&
+            el.matches('button#language,button#titleLang,select#language > option[value="zh-Hant"]')))
           issues.add('DOM: '+s);
         if (n.nodeType!==3 || !el.checkVisibility({opacityProperty:true,visibilityProperty:true})) continue;
         if (el.closest('#banner:not(.on),#gsay:not(.on),#pop:not(.on),#live')) continue;
         const range=document.createRange();
         range.selectNodeContents(n);
         const box=el.closest('button,a,.card,#banner,#hint');
+        // A scrollable dialog can extend vertically, but every line must be reachable.
+        let bounds=screen;
+        const dialog=el.closest('dialog[open]');
+        if (dialog && /^(auto|scroll)$/.test(getComputedStyle(dialog).overflowY)) {
+          const r=dialog.getBoundingClientRect();
+          const top=r.top+dialog.clientTop-dialog.scrollTop;
+          const left=r.left+dialog.clientLeft;
+          bounds={left,right:left+dialog.clientWidth,top,bottom:top+dialog.scrollHeight};
+          if (outside(r,screen)) issues.add('dialog: '+dialog.id);
+        }
         for (const rect of range.getClientRects()) {
           if (!rect.width || !rect.height) continue;
-          if (outside(rect,screen)) issues.add('screen: '+s);
+          if (outside(rect,bounds)) issues.add('screen: '+s);
           if (box && outside(rect,box.getBoundingClientRect())) issues.add('box: '+s);
         }
       }
