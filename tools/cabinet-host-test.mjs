@@ -54,7 +54,7 @@ async function open(browser, url, options, scenes, host) {
     window.exits = [];
     if (!host) return;
     const {key, save, ...cabinet} = host;
-    localStorage.setItem(key, JSON.stringify({runs:7, sound:0, ...save}));
+    if (key) localStorage.setItem(key, JSON.stringify({runs:7, sound:0, ...save}));
     window.cabinetHost = {...cabinet, exit() {
       exits.push([cabinetGame.state(), scores.length, {...localStorage}]);
     }};
@@ -132,6 +132,10 @@ const appCases = {
   'pet-care': { key:'shop-cat-v1', overlay:'book', result:['again','book','title'], scores:1 },
   piano: { key:'alley-band-v1', save:{tut:3}, overlay:'album', back:'title', free:true, pauseExtra:['om','op'], result:['again','title','album'], scores:0 },
   garden: { key:'onion-king-v1', save:{tut:1}, overlay:'clip', shop:true, result:['again','title','clip'], scores:1 },
+  'clown-catch': { overlay:'dex', result:['again','home2','dex'], resultBack:'home2', scores:1 },
+  racing: { overlay:'album', back:'title', result:['again','title'], scores:0, idle:true, startKey:'ArrowUp' },
+  'memory-flip': { overlay:'book', result:['again','quit','book'], resultBack:'quit', scores:0 },
+  'neon-racer': { overlay:'shop', result:['again','titles','shop','quit'], resultBack:'quit', scores:0, idle:true, startKey:'h' },
 };
 
 async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
@@ -244,6 +248,13 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
     await click('day0');
   }
   await click('go');
+  async function startRide() {
+    if (!test.startKey) return;
+    await page.keyboard.down(test.startKey);
+    await page.evaluate(() => advance(60));
+    await page.keyboard.up(test.startKey);
+  }
+  await startRide();
   await page.evaluate(() => advance(35));
   await verify('play');
   assert.equal(await page.evaluate(() => cabinetGame.pause()), true);
@@ -265,24 +276,32 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
   await returnToTitle('quit');
   if (test.note) await click('day0');
   await click('go');
-  const finishRound = () => page.evaluate(() => {
+  const finishRound = () => page.evaluate(idle => {
     const done = window.finished ?? (() => inspectGame().mode === 'result');
     for (let i=0; i<9000 && !done(); i++) {
-      window.playFrame?.(i, false);
+      if (!idle) window.playFrame?.(i, false);
       advance(1);
     }
     advance(85);
-  });
+  }, test.idle);
+  await startRide();
   await finishRound();
   await verify('result');
   assert.equal((await read()).scores.length, test.scores);
-  await returnToTitle('title');
+  await returnToTitle(test.resultBack ?? 'title');
   if (lobbyLabel === 'Lobby' && test.result.includes(test.overlay)) {
     if (test.note) await click('day0');
     await click('go');
+    await startRide();
     await finishRound();
     await click(test.overlay);
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
+    if (test.result.includes('titles')) {
+      await click('back');
+      assert.equal((await read()).mode, 'result');
+      await click('titles');
+      assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
+    }
   }
   if (test.shop && lobbyLabel === '回大廳') {
     await click('go');
