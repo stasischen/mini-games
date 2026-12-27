@@ -270,6 +270,17 @@ function fixed() {
   };
 }
 // Read coordinates only. Send normal input, never edit balls, timers, saves or scores.
+async function setupBreakout(page) {
+  await page.route('**/game.js*',async r=>{
+    const response=await r.fetch();
+    const hook=`window.inspectGame=()=>{
+      const b=G?.balls.slice().sort((a,b)=>b.y-a.y)[0];
+      return {mode,x:b && (OX+b.x+Math.sin(clock*2)*13)*SC,serve:b?.on,
+        buttons:Object.fromEntries(UI.map(o=>[o.id,[(o.x+o.w/2)*SC,(o.y+o.h/2)*SC]]))};
+    };`;
+    await r.fulfill({response,body:(await response.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();')});
+  });
+}
 async function breakout(page, shot) {
   const tick=n=>page.evaluate(n=>advance(n),n);
   async function click(id) {
@@ -323,11 +334,27 @@ let browser;
 try {
   mkdirSync(base);
   // Other cards can land on main while a translation is under review.
-  const baseline=english ? execFileSync('git',['merge-base','HEAD','origin/main'],{encoding:'utf8'}).trim() : 'origin/main';
+  const baseline=english && !flags.includes('--cabinet') ? execFileSync('git',['merge-base','HEAD','origin/main'],{encoding:'utf8'}).trim() : 'origin/main';
   console.log('Baseline',baseline);
   execFileSync('git',['archive',baseline,'-o',resolve(out,'base.tar')]);
   execFileSync('tar',['-xf',out+'/base.tar','-C',base]);
   rmSync(out+'/base.tar');
+  if (flags.includes('--cabinet')) {
+    const { runCabinet } = await import('./cabinet-host-test.mjs');
+    await runCabinet({ slug, base, out, scenes: scenes ?? {setup: setupBreakout, play: breakout}, serve, fixed });
+  } else {
+    await checkTranslations();
+  }
+} finally {
+  reportUnused();
+  await browser?.close();
+  servers.forEach(p=>p.kill());
+  rmSync(base,{recursive:true,force:true});
+}
+
+async function checkTranslations() {
+  // Only a first-time English rollout adds a switch absent from the baseline.
+  const newSwitch = english && !existsSync(base+'/'+dir+'/lang/en.js');
   const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
     JSON.parse(read('coord/score-boards/one-board-b.json'))[slug];
   const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
@@ -363,15 +390,7 @@ try {
           };
         },labels);
       }
-      if(slug==='breakout') await page.route('**/game.js*',async r=>{
-        const response=await r.fetch();
-        const hook=`window.inspectGame=()=>{
-          const b=G?.balls.slice().sort((a,b)=>b.y-a.y)[0];
-          return {mode,x:b && (OX+b.x+Math.sin(clock*2)*13)*SC,serve:b?.on,
-            buttons:Object.fromEntries(UI.map(o=>[o.id,[(o.x+o.w/2)*SC,(o.y+o.h/2)*SC]]))};
-        };`;
-        await r.fulfill({response,body:(await response.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();')});
-      });
+      if(slug==='breakout') await setupBreakout(page);
       if(batchC && !qps && !en) await (await import('./one-board-c-i18n.mjs')).compare(page,slug,base);
       await scenes?.setup?.(page);
       await page.goto(urls[before?0:1]+(home?'':'games/'+slug+'/')+(qps||en?'?lang='+version:''),{waitUntil:'networkidle'});
@@ -399,7 +418,7 @@ try {
           console.log(width,name,'switch',await control.boundingBox());
         }
         const buf=await page.screenshot({path:path+'.png',fullPage:home,
-          style:english && version==='after'?'#language, #titleLang { visibility:hidden!important }':''});
+          style:newSwitch && version==='after'?'#language, #titleLang { visibility:hidden!important }':''});
         if(before) originals.set(name,buf);
         else if(!qps) {
           if(!originals.has(name) || !buf.equals(originals.get(name))) fail(width,name,'DIFF');
@@ -446,9 +465,4 @@ try {
       await page.close();
     }
   }
-} finally {
-  reportUnused();
-  await browser?.close();
-  servers.forEach(p=>p.kill());
-  rmSync(base,{recursive:true,force:true});
 }
