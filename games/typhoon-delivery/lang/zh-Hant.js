@@ -1,5 +1,6 @@
 MGI18N.add('typhoon-delivery', 'zh-Hant', {
-  "shift.value": "本單估算",
+  "shift.receipt": "快單",
+  "shift.value": "估算",
   "shift.condition": "{actual}%／目標 {goal}%",
   "shift.loading": "遊戲尚未載入完成，請上網重整。",
 

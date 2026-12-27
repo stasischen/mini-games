@@ -1,5 +1,6 @@
 MGI18N.add('typhoon-delivery', 'en', {
-  "shift.value": "Order value",
+  "shift.receipt": "Shift",
+  "shift.value": "Value",
   "shift.condition": "{actual}% / goal {goal}%",
   "shift.mode": "Quick shift",
   "shift.new": "New shift",
