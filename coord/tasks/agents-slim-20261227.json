@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "agents-slim-20261227",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "AGENTS.md 只留每次用得到的規則，完整流程搬到 docs/WORKFLOW_FULL.md",
+  "state": "peer_review",
+  "branch": "claude/agents-slim-20261227",
+  "pr": null,
+  "brief": "docs/WORKFLOW_FULL.md",
+  "next": "等 Dot 審；核准後合併，不影響遊戲。",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-27T02:40:00Z",
+  "updatedBy": "claude"
+}
