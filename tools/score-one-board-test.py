@@ -12,6 +12,9 @@ boards = json.loads((root / 'all.json').read_text())
 changes = json.loads((root / 'one-board-a.json').read_text())
 changes.update(json.loads((root / 'one-board-b.json').read_text()))
 changes.update(json.loads((root / 'one-board-c.json').read_text()))
+scooter = json.loads((root / 'scooter.json').read_text())
+assert scooter == {'grandpa-scooter': boards['grandpa-scooter']}
+changes['grandpa-scooter'] = dict(public='main', hidden=[])
 api = Path(os.getenv('SCORE_API_DIR', Path.home() / 'Dev/ops/games-site-social-20261226/work/api'))
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -58,5 +61,7 @@ with tempfile.TemporaryDirectory() as tmp:
         row = service.summary(db, now)['games'][slug]
         assert row['boards'] == {key: board['name']}
         assert row['first']['score'] == board['max' if board['higher'] else 'min']
+        if slug == 'grandpa-scooter':
+            assert row['first']['unit'] == ' 公尺' and row['first']['format'] == 'seconds'
         print('PASS', slug, key, 'hidden', len(rule['hidden']), 'range', board['min'], board['max'])
     db.close()

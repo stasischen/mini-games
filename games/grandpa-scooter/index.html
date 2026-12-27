@@ -110,10 +110,29 @@ if (!window.MGI18N) {
 })();
 }
 </script>
-<script src="lang/zh-Hant.js"></script>
+<script src="../../lang/score/zh-Hant.js"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('grandpa-scooter')) {
+if (!MGI18N.has('score')) {
+// Old HTML calls add/apply unconditionally before the entry can show its offline notice.
+if (typeof MGI18N === 'undefined') window.MGI18N = {add() {}, apply() {}, has: () => false};
+MGI18N.add('score', 'zh-Hant', {
+  nickname: '暱稱（1–12 字）',
+  skip: '不用了',
+  send: '送出分數',
+  retry: '請換個暱稱再試試',
+  prompt: '上排行榜，取個暱稱吧！',
+  lengthHint: '請輸入 1–12 字',
+  rank: '本週第 {week} 名'
+});
+}
+</script>
+<script src="lang/zh-Hant.js?v=20261227d"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('grandpa-scooter') || MGI18N.boardLabels !== 'grandpa-scooter') {
 MGI18N.add('grandpa-scooter', 'zh-Hant', {
+  'board.distance': '這趟最遠 {value} 公尺',
+  'board.trip': '這趟拿星星，不上榜。想比誰騎得遠，來玩「隨便改」！',
+  'board.check': '驗車只影響這趟的星星，排行榜看「隨便改」的最遠距離。',
   'loadError': '遊戲尚未載入完成，請連上網路後重新整理。',
   'error.page': '遊戲出了點問題，重新整理通常就好。（{detail}）',
   'missingFile': '檔案沒有載入',
@@ -345,6 +364,7 @@ MGI18N.add('grandpa-scooter', 'zh-Hant', {
     left: { neon: '車子怎麼會發光？', wing: '車上有燙衣板。', wheel: '第三個輪子？', boom: '車在跟著節奏跳。', soda: '汽水綁車上？', ball: '車要飛走了。', horn: '這不是貨車吧？', sign: '跑馬燈寫不好意思，我收下了。', broly: '騎車不能撐傘。', pipe: '排氣管比車還大。', fan: '電風扇吹誰？' },
   }
 });
+MGI18N.boardLabels = 'grandpa-scooter';
 }
 </script>
 <title data-i18n="title">阿公的車借我改</title>
@@ -365,7 +385,7 @@ MGI18N.add('grandpa-scooter', 'zh-Hant', {
 <script>MGI18N.apply()</script>
 <script>
   // 不管哪裡出錯，都說清楚，不留一片空白
-  window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
+  window.addEventListener('error', function (e) { if (e.target && /register-sw|score-client|site-icon/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
 </script>
 <dialog id="loadError"></dialog>
 <script>
@@ -377,10 +397,11 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
+<script async src="../../score-client.js"></script>
 <template id="gameScripts">
 <script src="lib/three.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/sim.js"></script>
+<script src="js/sim.js?v=20261227d"></script>
 <script src="js/build.js"></script>
 <script src="js/words.js"></script>
 <script src="js/geo.js"></script>
@@ -391,8 +412,8 @@ function showLoadError() {
 <script src="js/garage.js"></script>
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/main.js"></script>
+<script src="js/hud.js?v=20261227d"></script>
+<script src="js/main.js?v=20261227d"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.

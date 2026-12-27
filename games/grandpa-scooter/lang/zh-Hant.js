@@ -1,4 +1,7 @@
 MGI18N.add('grandpa-scooter', 'zh-Hant', {
+  'board.distance': '這趟最遠 {value} 公尺',
+  'board.trip': '這趟拿星星，不上榜。想比誰騎得遠，來玩「隨便改」！',
+  'board.check': '驗車只影響這趟的星星，排行榜看「隨便改」的最遠距離。',
   'loadError': '遊戲尚未載入完成，請連上網路後重新整理。',
   'error.page': '遊戲出了點問題，重新整理通常就好。（{detail}）',
   'missingFile': '檔案沒有載入',
@@ -230,3 +233,4 @@ MGI18N.add('grandpa-scooter', 'zh-Hant', {
     left: { neon: '車子怎麼會發光？', wing: '車上有燙衣板。', wheel: '第三個輪子？', boom: '車在跟著節奏跳。', soda: '汽水綁車上？', ball: '車要飛走了。', horn: '這不是貨車吧？', sign: '跑馬燈寫不好意思，我收下了。', broly: '騎車不能撐傘。', pipe: '排氣管比車還大。', fan: '電風扇吹誰？' },
   }
 });
+MGI18N.boardLabels = 'grandpa-scooter';
