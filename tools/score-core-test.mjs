@@ -149,7 +149,7 @@ async function overrides() {
   ];
   for(const [origin,value,allowed] of cases) {
     for(const enabled of allowed ? [false] : [false,true]) {
-      const page=await browser.newPage({serviceWorkers:'block'});
+      const page=await browser.newPage({locale:'zh-TW',serviceWorkers:'block'});
       await guard(page.context());
       const base=origin+'/mini-games/', requests=[], errors=[];
       page.on('pageerror',e=>errors.push(e.message));
@@ -191,7 +191,7 @@ async function overrides() {
 async function open(slug,mode) {
   const live=mode==='official'||mode==='publicOverride';
   const root=live ? publicRoot : web.url+'/';
-  const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
+  const ctx=await browser.newContext({locale:'zh-TW',viewport:{width:390,height:844},hasTouch:true,isMobile:true,
     serviceWorkers:mode==='off'?'allow':'block'});
   await guard(ctx);
   const p=await ctx.newPage();

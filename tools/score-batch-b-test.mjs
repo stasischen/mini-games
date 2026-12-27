@@ -107,7 +107,7 @@ const keys={'ice-cream-stacker':'half-sugar-v1','mario-like':'laundry-v1','rhyth
   'pet-care':'shop-cat-v1',piano:'alley-band-v1'};
 let browser,web,backend,api;
 async function open(slug,on,width=390,tutorial=false) {
-  const p=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
+  const p=await browser.newPage({locale:'zh-TW',serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
   await guard(p.context(),!on);
   p.setDefaultTimeout(6000);
   const errors=[],posts=[];

@@ -165,7 +165,7 @@ async function exclusions({page,slug,posts,errors}) {
   await page.context().setOffline(false);
 }
 async function open(slug,on) {
-  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const page=await browser.newPage({locale:'zh-TW',serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await guard(page.context(),!on);
   const errors=[],posts=[];
   page.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)});

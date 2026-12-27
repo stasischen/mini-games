@@ -119,7 +119,7 @@ const keys={garden:'onion-king-v1','clown-catch':'grandma-feast-v1',racing:'cloc
   'memory-flip':'poke-box-v1','neon-racer':'cabbage-truck-v1'};
 let web,backend,browser,api;
 async function open(slug,on,index=0,width=390,tutorial=false) {
-  const p=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},isMobile:true,hasTouch:true});
+  const p=await browser.newPage({locale:'zh-TW',serviceWorkers:'block',viewport:{width,height:width===390?844:390},isMobile:true,hasTouch:true});
   await guard(p.context(),!on);
   p.setDefaultTimeout(8000);
   const errors=[],posts=[];

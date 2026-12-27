@@ -50,7 +50,7 @@ try {
   const target=await origin(server)+'/games/api/';
   const args=process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-unsafe-swiftshader'];
   browser=await chromium.launch({args:[...localArgs,...args]});
-  const page=await browser.newPage({viewport:{width:740,height:360},isMobile:true,hasTouch:true});
+  const page=await browser.newPage({locale:'zh-TW',viewport:{width:740,height:360},isMobile:true,hasTouch:true});
   const ctx=page.context(), errors=[], posts=[];
   await guard(ctx);
   await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));

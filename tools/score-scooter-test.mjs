@@ -24,7 +24,7 @@ try {
   const [ready]=await once(api.stdout,'data');
   const target='http://127.0.0.1:'+String(ready).match(/ready (\d+)/)[1]+'/games/api/';
   browser=await chromium.launch({channel:'chrome',args:localArgs});
-  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
+  const page=await browser.newPage({locale:'zh-TW',viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
   await guard(page.context());
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>{
