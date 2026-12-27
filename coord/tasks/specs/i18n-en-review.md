@@ -12,6 +12,8 @@
 | `welcome` | 選一個遊戲來玩吧！ | Pick a game and jump in! | 用 jump in 邀玩家馬上開玩。 |
 | `formosa-rush.title` | 狂飆福爾摩沙 | Formosa Rush | 沿用指定名，保留台灣意象。 |
 | `formosa-rush.desc` | 3D 賽車，在台北、九份、太魯閣和澎湖四條賽道上飆車。 | Race in 3D through Taipei, Jiufen, Taroko Gorge and the islands of Penghu. |  |
+| `grandpa-scooter.title` | 阿公的車借我改 | Souped-Up Scooter | 用 souped-up 表達改裝升級，兩個 S 讓名字好記。 |
+| `grandpa-scooter.desc` | 幫阿公的小綿羊裝電風扇、綁氣球，騎出去看會飛還是會散。 | Strap a fan and balloons to Grandpa's scooter and see if it takes off or falls apart. | 把小綿羊說成速克達，保留飛起來或散架的懸念。 |
 | `dragon-king-shrimp.title` | 釣蝦場釣到龍王 | Reel Trouble | Reel 和 real 同音，釣蝦釣出大麻煩。 |
 | `dragon-king-shrimp.desc` | 小小一支蝦竿，勾到住在池底的龍王。牠往左你往右，牠衝你就放手。 | You went shrimp fishing and hooked the Dragon King, so pull against him and let go when he charges! | 把蝦竿和龍王的反差放在第一拍。 |
 | `xiaxia-live.title` | 呷呷開台囉！ | Pango Live! | 用 pangolin 取暱稱，Live 點出直播。 |
@@ -43,11 +45,11 @@
 | `piano.title` | 整條巷子都在吵 | Doorbell Jam | Jam 同時指即興合奏，呼應電鈴。 |
 | `piano.desc` | 按鄰居的電鈴，讓整條巷子的噪音湊成一首歌。 | Ring the neighbors' bells and turn a noisy alley into a hit single. | 用熱門單曲反襯噪音。 |
 | `garden.title` | 颱風前一天 | Scallion Fever | Fever 指蔥價引發的搶購熱。 |
-| `garden.desc` | 平常十塊的蔥今天三百，現在賣還是再等一下？ | With a typhoon coming and scallions up from $10 to $300 a bunch, do you sell or hold? | 用買賣口吻問玩家賣掉或續抱。 |
+| `garden.desc` | 平常十塊的蔥今天三百，現在賣還是再等一下？ | With a typhoon coming and scallions up from NT$10 to NT$300 a bunch, do you sell or hold? | 標明新台幣，保留賣掉或續抱的口吻。 |
 | `clown-catch.title` | 阿嬤覺得你餓 | One More Bowl | 直接讓阿嬤勸飯。 |
 | `clown-catch.desc` | 你說飽了，她說再一碗，飯塔疊到穿過天花板。 | Stack rice through the ceiling because Grandma heard "I'm full" as "more, please." | 讓阿嬤把吃飽聽成再添飯。 |
 | `racing.title` | 8:59 | Clock In or Bust | 用 or bust 演出非打卡不可的急迫感。 |
-| `racing.desc` | 全勤獎一千，罰單一張一千八，騎機車趕打卡。 | Race to work on a scooter for a $1,000 bonus and risk a $1,800 ticket. |  |
+| `racing.desc` | 全勤獎一千，罰單一張一千八，騎機車趕打卡。 | Race to work on a scooter for an NT$1,000 bonus and risk an NT$1,800 ticket. | 標明新台幣，凸顯罰單比獎金高。 |
 | `survivor.title` | 學期末再來拿 | Desk Escape | 從沒收物的角度替逃跑取名。 |
 | `survivor.desc` | 老師抽屜沒鎖，沒收的東西全跑出來了，值日生快掃！ | Everything the teacher confiscated just escaped the drawer and you're on cleanup duty! |  |
 | `memory-flip.title` | 大獎呢？ | Prize Peek | 用押頭韻點出偷看獎品的期待。 |
@@ -183,7 +185,7 @@
 | `grade.banana` | 健康香蕉 | Top Banana | Top banana 是頭號人物，也保留香蕉外形。 |
 | `grade.ice` | 霜淇淋級 | Soft Serve |  |
 | `grade.tower` | 便便高塔 | Tower of Poo |  |
-| `grade.gold` | 傳說黃金便 | The Golden Dump | 用金色大便戲仿最高榮譽。 |
+| `grade.gold` | 傳說黃金便 | Legendary Golden Poo | 用小朋友熟悉的 poo，保留傳說級的成就感。 |
 | `call.bark` | 汪汪——！ | Woof! | 改成英文狗叫聲。 |
 | `call.wait` | 等等我啦！ | Wait up! |  |
 | `call.food` | 不要亂吃！ | Don't eat that! |  |
@@ -342,7 +344,7 @@
 | `SAY.chief[3]` | 麥克風試音！ | Mic check! |  |
 | `SAY.goose[0]` | 嘎！ | Honk! |  |
 | `SAY.goose[1]` | 嘎嘎嘎！ | Honk honk! |  |
-| `SAY.goose[2]` | 呱你個頭！ | Honk off! | 用鵝叫改寫趕人用語。 |
+| `SAY.goose[2]` | 呱你個頭！ | Scram! Honk! | 先喊走開再補一聲鵝叫，避免粗話聯想。 |
 | `SAY.goose[3]` | 嘎？ | Honk? |  |
 | `SAY.rider[0]` | 借過借過！ | Coming through! |  |
 | `SAY.rider[1]` | 餐要涼了！ | Food's getting cold! |  |

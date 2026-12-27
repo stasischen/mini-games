@@ -86,7 +86,7 @@ MGI18N.add('dog-run', 'en', {
   "grade.banana": "Top Banana",
   "grade.ice": "Soft Serve",
   "grade.tower": "Tower of Poo",
-  "grade.gold": "The Golden Dump",
+  "grade.gold": "Legendary Golden Poo",
   "call.bark": "Woof!",
   "call.wait": "Wait up!",
   "call.food": "Don't eat that!",

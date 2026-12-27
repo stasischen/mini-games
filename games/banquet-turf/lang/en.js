@@ -166,7 +166,7 @@ MGI18N.add('banquet-turf', 'en', {
     "goose": [
       "Honk!",
       "Honk honk!",
-      "Honk off!",
+      "Scram! Honk!",
       "Honk?"
     ],
     "rider": [
