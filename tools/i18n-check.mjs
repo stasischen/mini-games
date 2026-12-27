@@ -333,7 +333,11 @@ try {
   const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
   const addedRow = boardChange?.public==='best' && !read(base+'/'+dir+'/game.js').includes("tr('board.value'");
   const urls=[await serve(base),await serve('.')];
-  browser=await chromium.launch({args:['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+  const args=['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
+  // Partial raster can reuse the preceding frame's antialiased dash rim on jump.
+  // Rasterize whole tiles for both versions, keeping the exact PNG comparison.
+  if(slug==='dog-run') args.push('--disable-partial-raster');
+  browser=await chromium.launch({args});
   for(const [width,height] of [[390,844],[844,390]]) {
     let save, oldStorage;
     const originals=new Map();
