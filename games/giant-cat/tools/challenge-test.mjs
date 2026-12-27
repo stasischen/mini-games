@@ -12,7 +12,7 @@ for (const [w,h] of [[390,844],[1280,800]]) {
     p.on('pageerror', e => errors.push(e.message));
     const info = () => p.evaluate(() => {
       const s = G.sim;
-      return { challenge:s.challenge, mode:s.mode, n:s.n, lives:s.lives, paw:s.paw, left:s.left,
+      return { challenge:s.challenge, mode:s.mode, n:s.n, lives:s.lives, paw:s.paw, left:s.left, busy:!!s.hold||!!s.acts.length,
         stages:s.stages.map(q=>({ id:q.id, pin:q.pin, paws:q.paws })), state:G.api.on() };
     });
     const wait = (fn, arg) => p.waitForFunction(fn, arg, { timeout: 18000 });
@@ -39,14 +39,21 @@ for (const [w,h] of [[390,844],[1280,800]]) {
     while (actions++ < 42 && loops++ < 150) {
       const s = await info();
       if (s.n >= 7 || s.state!=='play') break;
-      if (s.mode!=='aim' || !s.paw) { await p.waitForTimeout(450); actions--; continue; }
+      if (s.mode!=='aim' || !s.paw || s.busy) { await p.waitForTimeout(450); actions--; continue; }
       await p.waitForTimeout(350);
-      const points = await p.evaluate(() => {
-        const a=G.pickShot(G.sim,Object.keys(G.BOTS).at(-1),G.rng(81+G.sim.n*3+G.sim.paw+G.sim.fails*101));
+      const points = await p.evaluate(attempt => {
+        const a=G.pickShot(G.sim,Object.keys(G.BOTS).at(-1),G.rng(81+G.sim.n*3+G.sim.paw+G.sim.fails*101+attempt*13));
         if(!a) return null;
+        // Follow the visible round gesture near the center of the play area.
+        if (a.m==='tail') {
+          return {name:a.m,duration:.8,points:Array.from({length:21},(_,i)=>{
+            const angle=-a.dir*i*7/20-1.57;
+            return [Math.cos(angle)*.17,-.12+Math.sin(angle)*.17];
+          })};
+        }
         const path=G.path(G.sim,a), n=Math.max(5,Math.ceil(path.T*35));
         return { name:a.m, duration:path.T, points:Array.from({length:n+1},(_,i)=>path.at(i*path.T/n)) };
-      });
+      }, actions);
       if(!points) break;
       const coords = [];
       for (const a of points.points) coords.push(await moveTo(a));
@@ -62,6 +69,7 @@ for (const [w,h] of [[390,844],[1280,800]]) {
         await p.mouse.up();
       }
       await p.waitForTimeout(900);
+      const after=await info();if(after.n===s.n&&after.paw===s.paw&&after.left===s.left) console.log(w,'gesture no change',s.n,points.name);
     }
     const played=await info();
     const best=await p.evaluate(() => Number(localStorage.getItem('gc-challenge-best')||0));
