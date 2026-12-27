@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "tower-defense-endless",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Wallet Siege: new endless market mode",
+  "state": "doing",
+  "branch": "codex/tower-defense-endless",
+  "pr": null,
+  "brief": "coord/tasks/specs/tower-defense-endless.md",
+  "next": "Add replayable endless mode, verify actual mobile and desktop gameplay and save isolation, then independent review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T16:31:37.963327+00:00",
+  "updatedBy": "codex"
+}
