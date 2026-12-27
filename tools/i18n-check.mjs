@@ -322,7 +322,10 @@ const scenes=existsSync(custom) ? await import(resolve(custom)) : null;
 let browser;
 try {
   mkdirSync(base);
-  execFileSync('git',['archive','origin/main','-o',resolve(out,'base.tar')]);
+  // Other cards can land on main while a translation is under review.
+  const baseline=english ? execFileSync('git',['merge-base','HEAD','origin/main'],{encoding:'utf8'}).trim() : 'origin/main';
+  console.log('Baseline',baseline);
+  execFileSync('git',['archive',baseline,'-o',resolve(out,'base.tar')]);
   execFileSync('tar',['-xf',out+'/base.tar','-C',base]);
   rmSync(out+'/base.tar');
   const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
