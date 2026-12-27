@@ -12,7 +12,7 @@ const url='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1]+'/games/surviv
 const browser=await chromium.launch({args:['--mute-audio']});
 try{
  await mkdir(root+'test-results/loadout-contract',{recursive:true});
- for(const [width,height] of [[390,844],[1280,800]]){
+ for(const [width,height,lang] of [[390,844,'zh-Hant'],[1280,800,'en']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width===390,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
@@ -20,7 +20,7 @@ try{
    localStorage.setItem('arcade-survivor-best-seconds-v1','100');localStorage.setItem('arcade-survivor-trial-best-seconds-v1',JSON.stringify({teacher:22}));window.scores=[];window.GameCabinet={submit(...args){scores.push(args)}};
   });
   await page.route('**/score-client.js*',r=>r.fulfill({contentType:'text/javascript',body:''}));
-  await page.goto(url+'?lang=zh-Hant',{waitUntil:'domcontentloaded'});await page.locator('#contractButton:visible').waitFor({timeout:120000});
+  await page.goto(url+'?lang='+lang,{waitUntil:'domcontentloaded'});await page.locator('#contractButton:visible').waitFor({timeout:120000});
   const cd=width===390?await page.context().newCDPSession(page):null;
   const click=async selector=>{const b=page.locator(selector);if(cd)await b.tap();else await b.click();};
   const snapshot=()=>page.evaluate(()=>{const p=state.player;let best=-Infinity,dir=[0,0];if(state.mode==='playing')for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){

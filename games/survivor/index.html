@@ -75,6 +75,7 @@
           </div>
         </section>
         <div class="message-card" data-mode="ready">
+          <button id="language" type="button" hidden></button>
           <div id="messageIcon" class="message-icon" aria-hidden="true"><span data-icon="monster" aria-hidden="true"></span></div>
           <h2 data-i18n="index.title" id="messageTitle"></h2>
           <p data-i18n="index.messageText" id="messageText"></p>
@@ -947,11 +948,15 @@ MGI18N.contentVersions ??= {};
 MGI18N.contentVersions['survivor.zh-Hant'] = 'contract-1';
 }
 </script>
+  <script>MGI18N.load(['en'])</script>
+  <script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['survivor.en']!=='contract-1')document.write('<script src="lang/en.js?v=20261228ai"><\/script>');</script>
+  <script>MGI18N.load(['en'], '../../lang/score/')</script>
   <script>
     MGI18N.apply();
     document.getElementById('trialConfirmNo').title = MGI18N.t('index.trialConfirmNo2');
     for (const node of document.querySelectorAll('[data-title]')) node.title = MGI18N.t(node.dataset.title);
   </script>
+  <script src="../../lang/switch.js"></script>
   <dialog id="loadError"></dialog>
   <script>
     function showLoadError() {

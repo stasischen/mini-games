@@ -52,7 +52,7 @@ function resetGame() {
 let lastContract=-1,contractQueue=[];
 const contractPairs=[['water-ball','orbit-cookie'],['candy-hammer','return-donut'],['candy-sword','popcorn-bomb']];
 function beginContract(){
-  if(MAKER_MODE||PREVIEW_MODE||!SURVIVAL_MODE||!globalThis.SurvivorContractLoadout||!globalThis.SurvivorContractLoop||MGI18N.contentVersions?.['survivor.zh-Hant']!=='contract-1')return;
+  if(MAKER_MODE||PREVIEW_MODE||!SURVIVAL_MODE||!globalThis.SurvivorContractLoadout||!globalThis.SurvivorContractLoop||(MGI18N.contentVersions?.['survivor.zh-Hant']!=='contract-1'||MGI18N.lang==='en'&&MGI18N.contentVersions?.['survivor.en']!=='contract-1'))return;
   if(!contractQueue.length){
     contractQueue=[0,1,2];
     for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[contractQueue[i],contractQueue[j]]=[contractQueue[j],contractQueue[i]];}

@@ -848,6 +848,9 @@ MGI18N.contentVersions ??= {};
 MGI18N.contentVersions['survivor.zh-Hant'] = 'contract-1';
 }
 </script>
+  <script>MGI18N.load(['en'])</script>
+  <script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['survivor.en']!=='contract-1')document.write('<script src="lang/en.js?v=20261228ai"><\/script>');</script>
+  <script>MGI18N.load(['en'], '../../lang/score/')</script>
   <script>
     MGI18N.apply();
     for (const node of document.querySelectorAll('[data-title]')) node.title = MGI18N.t(node.dataset.title);

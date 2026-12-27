@@ -33,6 +33,12 @@ function dictionary(file, scope, code='zh-Hant', raw=false) {
   const [id, lang, data] = call?.arguments || [];
   assert(id?.value === scope && lang?.value === code && data?.type === 'ObjectExpression',
     file + ': expected MGI18N.add with a '+code+' object literal for ' + scope);
+  // A value may name a top-level `globalThis.X = {...}` table (survivor keeps its saved defaults that way).
+  for (const prop of data.properties) if (prop.value?.type === 'Identifier') {
+    const table = body.find(n => n.expression?.left?.object?.name === 'globalThis'
+      && n.expression.left.property.name === prop.value.name)?.expression.right;
+    if (table) prop.value = table;
+  }
   if (raw) return data;
   const entries = new Map();
   for (const prop of data.properties) {
