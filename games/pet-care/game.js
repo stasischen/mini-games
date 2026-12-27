@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['pet-care.zh-Hant'] === 'stealth-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['pet-care.en'] === 'stealth-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('pet-care') || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('pet-care') || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('pet-care')) document.write('<script src="lang/zh-Hant.js"><\/script>');
+  if (!window.MGI18N?.has('pet-care') || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228q"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228q"><\/script>');
   document.addEventListener('DOMContentLoaded', startPetCare, { once: true });
   return;
 }
@@ -699,20 +702,28 @@ const glow = (x, y, r, col, a) => { const b = bake('gl' + col, 200, 200, g => { 
 
 // ---------- 遊戲規則（畫面在 render.js；測試機器人直接叫 step） ----------
 const SV = store('shop-cat-v1', { stage: 0, best: {}, star: {}, total: 0, seen: {}, ranks: {}, cat: 0, sound: 1, h: {}, ep: 0, runs: 0, hell: 0 });
+const stealth = store('shop-cat-stealth-v1', {cleared:0});
 let G = null, mode = 'title', R = null; const IN = { hold: 0 };
 const tv = { m: 'play', ch: SV.ep % DRAMA.length, i: 0, t: 0, line: DRAMA[SV.ep % DRAMA.length].n[0], ad: ADS[0] };
 const catOf = () => CATS[SV.cat] || CATS[0], tx = s => s.replace(/\{c\}/g, catOf().n), say1 = k => tx(pick(SAY[k]));
 const nt = v => Math.round(v).toLocaleString('en-US');
-const hint = (k, s, t = 2.6, n = 2) => { if ((SV.h[k] || 0) >= n) return; SV.h[k] = (SV.h[k] || 0) + 1; SV.save(); G.hint = { s, t, T: t, k }; };
+const hint = (k, s, t = 2.6, n = 2) => { const hints = G?.mission ? G.missionHints : SV.h; if ((hints[k] || 0) >= n) return; hints[k] = (hints[k] || 0) + 1; if (!G?.mission) SV.save(); G.hint = { s, t, T: t, k }; };
 const banner = (s, sub, c = '#ffd23f', t = 1.9) => { G.ban = { s, sub, c, t, T: t }; };
 const amaSay = (s, t = 1.7, big = 0) => { G.am = { s: tx(s), t, T: t, big }; }, catSay = (s, t = 1.5) => { G.cb = { s: tx(s), t, T: t }; };
 const PUSHX = 1.9; const itX = () => LY.ex - RUN + (G.it ? G.it.x : 0), itY = () => LY.CY - 21;
 
-function newRun(si) {
-  const st = STAGES[si]; G = { si, st, t: 0, time: st.T, loss: 0, alert: 0, chain: 0, slots: [null, null, null], act: 0, it: null, paw: 0, holdT: 0, need: 0, noise: 0, relT: 9, fall: null, slow: 0, nextT: 0, frz: 0, over: 0, turn: 0, pose: 'idle', rub: 0, stare: 0, meowed: 0, dark: 0, ghost: 0, kid: null, rat: null, dog: null, ag: null, rels: [], rT: 99, sI: 0, evT: 9, pend: [], deb: [], mess: null, n: { drop: 0, cliff: 0, close: 0, caught: 0, meow: 0, ag: 0, dog: 0, rat: 0, heavy: 0, big: 0, taboo: 0, dark: 0, bang: 0, gold: 0 }, got: {}, log: [], gm: { s: 'watch', T: si ? 3 : 5.5, lt: 0, W: 1, cue: '' }, am: null, cb: null, ban: null, hint: null, reach: 0, exc: shuffle(SAY.crash.slice()), ei: 0, meowT: 0, newIt: [] };
-  FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; IN.hold = 0; for (let i = 0; i < 3; i++) fill(i); if (!si) { G.slots[0] = 'soda'; for (const i of [1, 2]) if (G.slots[i] === 'soda') fill(i); } setAct(0); tv.m = 'play'; tv.t = 0; mode = 'play'; SV.runs++; SV.save(); banner(st.n, st.hell ? tr('newRun') : tr('newRun.2', { value: nt(st.goal) }), st.hell ? '#ff7a5a' : '#ffd23f', 2.2); music(st.song); hint('push', tr('newRun.3'), 4, 3);
+function newStealth() {
+  const si = pick([0,1,2].filter(i=>i!==G?.mission?.si)), pool = STAGES[si].pool.map(([id])=>id).filter(id=>ITEMS[id].w>=45&&id!==G?.mission?.target);
+  const target=pick(pool);
+  start(si,{si,target,need:2,goal:1800,maxCaught:1});
 }
-function fill(i, id) { if (!id) { const P = G.st.pool.filter(([q]) => !G.slots.includes(q) && !(G.fall && G.fall.id === q)); let s = P.reduce((a, b) => a + b[1], 0) * Math.random(); id = P[0][0]; for (const [q, w] of P) { s -= w; if (s <= 0) { id = q; break; } } if (G.st.taboo && G.t > 12 && !G.slots.includes('taboo') && Math.random() < G.st.taboo) id = 'taboo'; } G.slots[i] = id; }
+function missionLabel(m, count, caught) {return tr('stealth.progress',{name:ITEMS[m.target].n,count,need:m.need,caught,max:m.maxCaught});}
+function newRun(si, mission = null) {
+  const base = STAGES[si], st = mission ? {...base,T:65,goal:mission.goal,watch:[2.2,4.4],warn:[.46,.74],add:35,script:base.script.filter(([t])=>t<60)} : base;
+  G = { si, st, mission, missionHints:{},  t: 0, time: st.T, loss: 0, alert: 0, chain: 0, slots: [null, null, null], act: 0, it: null, paw: 0, holdT: 0, need: 0, noise: 0, relT: 9, fall: null, slow: 0, nextT: 0, frz: 0, over: 0, turn: 0, pose: 'idle', rub: 0, stare: 0, meowed: 0, dark: 0, ghost: 0, kid: null, rat: null, dog: null, ag: null, rels: [], rT: 99, sI: 0, evT: 9, pend: [], deb: [], mess: null, n: { drop: 0, cliff: 0, close: 0, caught: 0, meow: 0, ag: 0, dog: 0, rat: 0, heavy: 0, big: 0, taboo: 0, dark: 0, bang: 0, gold: 0 }, got: {}, log: [], gm: { s: 'watch', T: si ? 3 : 5.5, lt: 0, W: 1, cue: '' }, am: null, cb: null, ban: null, hint: null, reach: 0, exc: shuffle(SAY.crash.slice()), ei: 0, meowT: 0, newIt: [] };
+  FX.p = []; FX.f = []; FX.sh = FX.hs = FX.fl = 0; IN.hold = 0; for (let i = 0; i < 3; i++) fill(i); if (!si && !mission) { G.slots[0] = 'soda'; for (const i of [1, 2]) if (G.slots[i] === 'soda') fill(i); } setAct(0); tv.m = 'play'; tv.t = 0; mode = 'play'; if (!mission) { SV.runs++; SV.save(); } banner(mission ? tr('stealth.title') : st.n, st.hell ? tr('newRun') : tr('newRun.2', { value: nt(st.goal) }), st.hell ? '#ff7a5a' : '#ffd23f', 2.2); music(st.song); hint('push', tr('newRun.3'), 4, 3);
+}
+function fill(i, id) { if (!id && G.mission && (G.got[G.mission.target]||0)<G.mission.need && !G.slots.some((q,j)=>j!==i&&q===G.mission.target)) id=G.mission.target; if (!id) { const P = G.st.pool.filter(([q]) => !G.slots.includes(q) && !(G.fall && G.fall.id === q)); let s = P.reduce((a, b) => a + b[1], 0) * Math.random(); id = P[0][0]; for (const [q, w] of P) { s -= w; if (s <= 0) { id = q; break; } } if (G.st.taboo && G.t > 12 && !G.slots.includes('taboo') && Math.random() < G.st.taboo) id = 'taboo'; } G.slots[i] = id; }
 function setAct(i) { G.act = i; G.it = { id: G.slots[i], x: 0, v: 0, in: .28, hang: 0, cl: 0, sc: 0 }; if (G.it.id === 'taboo') { hint('taboo', tr('setAct'), 3.4, 3); sfx('ghost'); } if (ITEMS[G.it.id].big) hint('big', tr('setAct.2'), 2.6, 1); }
 function choose(i) { // 換一個推
   if (!G || mode !== 'play' || G.frz > 0 || G.over || i === G.act || !G.it || !G.slots[i]) return; const old = G.act; sfx('hop'); setAct(i);
@@ -758,7 +769,7 @@ function drop() {
 function crash() {
   const f = G.fall, o = ITEMS[f.id], x = f.x, y = LY.FY + 12, g = G.gm; G.fall = null; G.nextT = .22; if (f.id === 'taboo') return tabooFall(x, y);
   const dog = G.dog && Math.abs(G.dog.x + G.dog.dir * 12 - x) < 34; let v = f.id === 'piggy' ? 180 + Math.floor(Math.random() * 30) * 10 : o.p; const cm = CL[f.cl] + (f.cl && catOf().id === 'tux' ? .4 : 0), ch = 1 + Math.min(15, G.chain) * .1, ag = G.ag ? 2 : 1, dk = G.dark > 0 ? 1.5 : 1; v = Math.round(v * cm * ch * ag * dk * (dog ? .25 : 1) / 5) * 5;
-  G.loss += v; G.chain++; G.n.drop++; if (o.w < 50) G.n.heavy++; if (o.big) G.n.big++; if (G.dark > 0) G.n.dark++; if (g.s === 'bang') G.n.bang++; if (g.s === 'gold') G.n.gold++; G.got[f.id] = (G.got[f.id] || 0) + 1; G.log.push([f.id, v]); if (!SV.seen[f.id]) { G.newIt.push(f.id); pop(tr('crash'), clamp(x - 40, 60, VW - 50), y - 118, '#9ff0a0', 14, { T: 1.3 }); } SV.seen[f.id] = (SV.seen[f.id] || 0) + 1;
+  G.loss += v; G.chain++; G.n.drop++; if (o.w < 50) G.n.heavy++; if (o.big) G.n.big++; if (G.dark > 0) G.n.dark++; if (g.s === 'bang') G.n.bang++; if (g.s === 'gold') G.n.gold++; G.got[f.id] = (G.got[f.id] || 0) + 1; G.log.push([f.id, v]); if (!G.mission && !SV.seen[f.id]) { G.newIt.push(f.id); pop(tr('crash'), clamp(x - 40, 60, VW - 50), y - 118, '#9ff0a0', 14, { T: 1.3 }); } if (!G.mission) SV.seen[f.id] = (SV.seen[f.id] || 0) + 1;
   const px = clamp(x - 34, 70, VW - 62); pop(`-${nt(v)}`, px, y - 56, '#ffd23f', v >= 1000 ? 42 : v >= 400 ? 34 : v >= 150 ? 28 : 23, { T: 1.2 }); const bits = [f.cl ? tr('crash.2', { value: (cm).toFixed(1) }) : '', G.chain > 2 ? tr('crash.3', { value: ch.toFixed(1) }) : '', ag > 1 ? tr('crash.4') : '', dk > 1 ? tr('crash.5') : ''].filter(Boolean).join(' '); if (bits) pop(bits, clamp(px, 100, VW - 100), y - 84, '#fff', 14, { T: 1.2 });
   if (G.st.hell) { const a = 2.4 + (RUN / o.w) * Math.max(.5, 1.9 - G.t * .009); G.time = Math.min(45, G.time + a); pop(tr('crash.6', { value: a.toFixed(0) }), CX, 104, '#9ff0a0', 18); }
   if (dog) { G.dog.eat = 1.4; G.dog.id = f.id; G.n.dog++; sfx('bark'); pop(tr('crash.7'), G.dog.x, y - 70, '#fff', 20); say3('dog', SAY.dog[0]); spark(G.dog.x, y - 30, 8, ['#fff']); }
@@ -841,9 +852,15 @@ function step(dt) {
   const f = G.fall; if (f) { let q = dt; if (G.slow > 0) { G.slow -= dt; q *= .3; } f.vy += 1800 * q; f.x += f.vx * q; f.y += f.vy * q; f.a += f.va * q; if (f.y >= LY.FY + 6) crash(); if (G.over) return; }
   if (seeing() && G.paw > .55) { caught(null); return; } amaStep(dt); events(dt);
 }
-function nextEp() { tv.ch = (tv.ch + 1) % DRAMA.length; tv.i = 0; tv.line = DRAMA[tv.ch].n[0]; SV.ep = tv.ch; }
+function nextEp() { tv.ch = (tv.ch + 1) % DRAMA.length; tv.i = 0; tv.line = DRAMA[tv.ch].n[0]; if (!G?.mission) SV.ep = tv.ch; }
 function tvStep(dt) { tv.t += dt; if (tv.m !== 'play') return; const D = DRAMA[tv.ch]; if (tv.t > 2.7) { tv.t = 0; tv.i++; if (tv.i >= D.n.length) nextEp(); tv.line = DRAMA[tv.ch].n[tv.i]; if (mode === 'play' && !watched()) sfx('tv', [.8, 1.5, .55, 1.8, .7][tv.line[0]]); } else if (!tv.line) tv.line = D.n[0]; if (tv.i < 0) { tv.i = 0; tv.line = D.n[0]; } }
 function finish() {
+  if (G.mission) {
+    const m=G.mission,count=G.got[m.target]||0,win=G.end==='time'&&count>=m.need&&G.n.caught<=m.maxCaught&&G.loss>=m.goal;
+    if(win){stealth.cleared++;stealth.save();}
+    R={mission:m,si:G.si,win,count,caught:G.n.caught,loss:Math.round(G.loss)};
+    mode='result';resT=0;music(null);sfx(win?'great':'gong');return;
+  }
   const st = G.st, si = G.si, loss = Math.round(G.loss), win = st.hell ? G.t > 90 : loss >= st.goal; R = { si, win, caught: G.end === 'caught', loss, t: G.t, stars: st.hell ? (G.t > 60) + (G.t > 100) + (G.t > 150) : win ? 1 + (loss >= st.goal * 1.25) + (loss >= st.goal * 1.5) : 0, k: 0 };
   const val = st.hell ? Math.round(G.t) : loss; R.best = Math.max(SV.best[si] || 0, val); R.rec = val > (SV.best[si] || 0) && val > 0; SV.best[si] = R.best; SV.star[si] = Math.max(SV.star[si] || 0, R.stars); if (win && !st.hell && SV.stage < si + 1) { SV.stage = si + 1; R.unlock = STAGES[si + 1].n; } const t0 = SV.total; SV.total += loss; R.cat = CATS.find(c => c.need > t0 && c.need <= SV.total); const rk = RANKS.find(r => r[3](R, G)); R.rank = rk; R.rnew = !SV.ranks[rk[0]]; SV.ranks[rk[0]] = 1;
   const w = R.caught ? pick(WHO.caught) : G.n.taboo ? tr('finish') : G.n.ag ? pick(WHO.agong) : G.n.dark && Math.random() < .5 ? tr('finish.2') : G.n.bang && Math.random() < .5 ? tr('finish.3') : pick(WHO.ok); R.who = tx(w); R.note = pick(R.caught ? NOTE.caught : win ? NOTE.win : NOTE.lose); const m = {}; for (const [id, v] of G.log) { m[id] = m[id] || { id, n: 0, v: 0 }; m[id].n++; m[id].v += v; } R.rows = Object.values(m).sort((a, b) => b.v - a.v); SV.save(); mode = 'result'; sfx(win ? 'win' : 'lose'); music(null);
@@ -927,7 +944,7 @@ function playDraw(dt) {
   if (G.am && G.frz <= 0) { const a = G.am; bubble(a.s, CX + 2, C - 252, { size: a.big ? 19 : 16, max: 170, k: clamp((a.T - a.t) * 6, 0, 1), fill: G.alert > 58 && g.s === 'look' ? '#ffe0d6' : '#fff' }); } if (G.by3 && G.dog) bubble(G.by3.s, G.dog.x, LY.FY - 34, { size: 13, dir: -.5 });
   if (G.cb && G.frz <= 0) bubble(G.cb.s, catX() + 18, C - 168, { size: 14, dir: -.3, max: 130, fill: '#fff3c9', k: clamp((G.cb.T - G.cb.t) * 6, 0, 1) }); else if (vis && g.lt > .35 && g.lt < 1.5 && !G.am) bubble(posew(), catX() + 18, C - 168, { size: 13, dir: -.3, max: 130, fill: '#fff3c9' });
   fxDraw(); shakeOff();
-  if (G.frz > 0) caughtPanel(); hud(); if (G.frz <= 0) cards();
+  if (G.frz > 0) caughtPanel(); hud(); if(G.mission) { const m=G.mission;tag(missionLabel(m,G.got[m.target]||0,G.n.caught),CX,100,14,{bg:'#2f5a48',fill:'#fff',max:UW-20}); } if (G.frz <= 0) cards();
   if (G.ban && G.frz <= 0) { const b = G.ban, q = clamp((b.T - b.t) * 6, 0, 1) * clamp(b.t * 6, 0, 1), y = C + 66; ctx.save(); ctx.globalAlpha = q; ctx.translate(CX, y); ctx.scale(.7 + .3 * back(q), .7 + .3 * back(q)); const w = Math.min(UW - 20, 330); rr(-w / 2, -30, w, b.sub ? 66 : 50, 14); ctx.fillStyle = 'rgba(42,20,14,.88)'; ctx.fill(); T(b.s, 0, -6, 27, { fill: b.c, st: INK, lw: 7, max: w - 24 }); if (b.sub) T(b.sub, 0, 21, 14.5, { max: w - 24 }); ctx.restore(); } else if (G.hint && G.frz <= 0) hintDraw();
 }
 let pw = '', pwk = null; const posew = () => { if (pwk !== G.gm.T0 || !pw) { pw = ''; } if (G.poseK !== G.pose || !pw) { G.poseK = G.pose; pw = pick(SAY.pose[G.pose] || ['……']); } return pw; };
@@ -970,13 +987,26 @@ function titleDraw(dt) {
   // 關卡
   const y = C + 32, x = CX - 128, h = 86; panel(x, y, 256, h, { fill: open ? '#fff6e0' : '#d8cbb4', r: 12 }); T(open ? st.n : tr('titleDraw.6'), CX, y + 22, 23, { fill: st.hell ? '#c8241a' : INK, max: 236 }); T(open ? st.sub : tr('titleDraw.7', { name: STAGES[selS - 1].n }), CX, y + 45, 13.5, { fill: '#7a4a2a', w: 700, max: 240 }); if (open) { const b = SV.best[selS]; T(st.hell ? (b ? tr('titleDraw.8', { b }) : tr('titleDraw.9')) : b ? tr('titleDraw.10', { value: nt(b) }) : tr('titleDraw.11', { value: nt(st.goal) }), CX - (st.hell && !b ? 0 : 34), y + 67, 13.5, { fill: '#c8352a', max: 156 }); if (!st.hell || b) for (let i = 0; i < 3; i++) star5(CX + 62 + i * 21, y + 66, 9, i < (SV.star[selS] || 0) ? '#ffd23f' : '#d8c8a8'); }
   button('prev', x - 47, y + 16, 41, 52, '', { fill: selS ? '#ffd23f' : '#a59c94', dk: '#a8782a', off: !selS }); button('next', x + 262, y + 16, 41, 52, '', { fill: '#ffd23f', dk: '#a8782a', off: selS > 2 }); for (const s of [-1, 1]) { const ax = CX + s * 154.5; poly([[ax + s * 7, y + 42], [ax - s * 6, y + 32], [ax - s * 6, y + 52]]); ink(INK, 0); }
-  const by = y + h + 14; button('go', CX - 112, by, 224, 58, open ? tr('titleDraw.12') : tr('titleDraw.13'), { size: 25, fill: '#e8452a', dk: '#8f2414', off: !open }); const sy = by + 73, sw = (UW - 40) / 3; button('home', ui() + 10, sy, sw, 46, tr('titleDraw.home'), { fill: '#7a6a72', dk: '#483c44', size: 15 }); button('book', ui() + 20 + sw, sy, sw, 46, tr('titleDraw.book'), { fill: '#3f9a5a', dk: '#22643a', size: 16 }); button('sound', ui() + 30 + sw * 2, sy, sw, 46, SV.sound ? tr('titleDraw.14') : tr('titleDraw.15'), { fill: '#3f86c8', dk: '#24547e', size: 16 });
+  const by = y + h + 14; button('go', CX - 173, by, 167, 58, open ? tr('titleDraw.12') : tr('titleDraw.13'), { size: 20, fill: '#e8452a', dk: '#8f2414', off: !open }); button('stealth',CX+6,by,167,58,tr('stealth.start'),{fill:'#2f5a48',dk:'#173d30',size:18,sub:tr('stealth.total',{n:stealth.cleared})}); const sy = by + 73, sw = (UW - 40) / 3; button('home', ui() + 10, sy, sw, 46, tr('titleDraw.home'), { fill: '#7a6a72', dk: '#483c44', size: 15 }); button('book', ui() + 20 + sw, sy, sw, 46, tr('titleDraw.book'), { fill: '#3f9a5a', dk: '#22643a', size: 16 }); button('sound', ui() + 30 + sw * 2, sy, sw, 46, SV.sound ? tr('titleDraw.14') : tr('titleDraw.15'), { fill: '#3f86c8', dk: '#24547e', size: 16 });
   tag(catOf().n, catX() + 2, C + 6, 13, { bg: '#fff6e0', fill: INK, lw: 2.4 });
 }
 const pick2 = s => s;
 // ---------- 結算：阿嬤的損失帳本 ----------
+function stealthResult() {
+  ctx.fillStyle='#a8683a';fillScreen();
+  const w=Math.min(UW-24,370),x=CX-w/2,y=(VH-282)/2;
+  panel(x,y,w,282,{fill:'#fff6e0'});
+  T(tr(R.win?'stealth.success':'stealth.failed'),CX,y+36,27,{fill:R.win?'#2f5a48':'#a3201c',max:w-20});
+  T(missionLabel(R.mission,R.count,R.caught),CX,y+76,16,{fill:INK,max:w-20});
+  T(tr('stealth.score',{n:nt(R.loss),goal:nt(R.mission.goal)}),CX,y+110,18,{fill:INK,max:w-20});
+  T(tr('stealth.total',{n:stealth.cleared}),CX,y+141,17,{fill:INK,max:w-20});
+  button('stealth',x+12,y+164,w-24,50,tr('stealth.new'),{size:20,fill:'#2f5a48',dk:'#173d30'});
+  button('again',x+12,y+224,w/2-16,44,tr('stealth.retry'),{size:17});
+  button('title',CX+4,y+224,w/2-16,44,tr('titleDraw.home'),{size:17});
+}
 function resultDraw(dt) {
-  resT += dt; const st = STAGES[R.si]; ctx.fillStyle = '#7a4a28'; fillScreen(); drawLayer(layer('desk', 'x', g => { g.translate(-bleedX, -bleedY); g.fillStyle = '#a8683a'; g.fillRect(0, 0, fullWidth, fullHeight); g.strokeStyle = 'rgba(70,30,8,.3)'; g.lineWidth = 2.4; for (let i = 0; i < fullHeight / 26; i++) { g.beginPath(); g.moveTo(0, i * 26); g.bezierCurveTo(fullWidth * .3, i * 26 + 16 * rs(i), fullWidth * .6, i * 26 - 14 * rs(i + 3), fullWidth, i * 26); g.stroke(); } for (let i = 1; i < 5; i++) line([[0, i * fullHeight / 5], [fullWidth, i * fullHeight / 5]], 3, 'rgba(50,20,6,.45)', g); g.translate(bleedX, bleedY); if (VW > 600) { const p = [['marble', -330, .2], ['abacus', -420, .72], ['phone', 330, .3], ['lolly', 430, .78], ['soda', 300, .62], ['egg', -300, .9]]; for (const [id, x, y] of p) { g.save(); g.translate(CX + x, VH * y); shade(g, 0, 0, 40, 10); g.scale(1.5, 1.5); ITEM_ART[id](g); g.restore(); } } }));
+  resT += dt;
+  if(R.mission) return stealthResult(); const st = STAGES[R.si]; ctx.fillStyle = '#7a4a28'; fillScreen(); drawLayer(layer('desk', 'x', g => { g.translate(-bleedX, -bleedY); g.fillStyle = '#a8683a'; g.fillRect(0, 0, fullWidth, fullHeight); g.strokeStyle = 'rgba(70,30,8,.3)'; g.lineWidth = 2.4; for (let i = 0; i < fullHeight / 26; i++) { g.beginPath(); g.moveTo(0, i * 26); g.bezierCurveTo(fullWidth * .3, i * 26 + 16 * rs(i), fullWidth * .6, i * 26 - 14 * rs(i + 3), fullWidth, i * 26); g.stroke(); } for (let i = 1; i < 5; i++) line([[0, i * fullHeight / 5], [fullWidth, i * fullHeight / 5]], 3, 'rgba(50,20,6,.45)', g); g.translate(bleedX, bleedY); if (VW > 600) { const p = [['marble', -330, .2], ['abacus', -420, .72], ['phone', 330, .3], ['lolly', 430, .78], ['soda', 300, .62], ['egg', -300, .9]]; for (const [id, x, y] of p) { g.save(); g.translate(CX + x, VH * y); shade(g, 0, 0, 40, 10); g.scale(1.5, 1.5); ITEM_ART[id](g); g.restore(); } } }));
   const k = back(resT / .35), W = Math.min(UW - 24, 380), x = CX - W / 2, btn = VH - 128, room = btn - 34, N = clamp(Math.floor((room - 330) / 29), 5, 8), H = Math.min(room, 86 + 29 * N + 24 + 90 + 150), y = 16 + (room - H) / 2; ctx.save(); ctx.translate(CX, VH / 2); ctx.rotate((1 - k) * .3 - .008); ctx.scale(.6 + k * .4, .6 + k * .4); ctx.translate(-CX, -VH / 2);
   rr(x - 5, y - 4, W + 12, H + 14, 8); ink('#2f5a48', 3.4); rr(x + 3, y, W, H + 4, 4); ink('#e8dcc0', 2.4); rr(x, y, W, H, 4); ink('#fffaea', 2.6); ctx.save(); rr(x, y, W, H, 4); ctx.clip(); ctx.strokeStyle = 'rgba(90,150,190,.35)'; ctx.lineWidth = 1.4; for (let i = y + 86; i < y + H; i += 29) { ctx.beginPath(); ctx.moveTo(x, i); ctx.lineTo(x + W, i); ctx.stroke(); } for (const q of [44, W - 98]) line([[x + q, y + 62], [x + q, y + 86 + 29 * N]], 1.6, 'rgba(220,70,60,.55)'); ctx.restore(); for (let i = 0; i < 9; i++) { el(x + 24 + i * (W - 48) / 8, y + 7, 4, 4); ink('#a8683a', 1.8); }
   T(tr('resultDraw'), x + 18, y + 38, english() ? 22 : 29, { al: 'left', fill: '#26456e' }); T(tr('resultDraw.2', { name: st.n }), x + W - 16, y + 32, english() ? 11 : 13, { al: 'right', fill: '#7a5a3a', w: 700 }); if (!st.hell) for (let i = 0; i < 3; i++) star5(x + W - 62 + i * 20, y + 50, resT > .9 + i * .25 && i < R.stars ? 9.5 : 8, resT > .9 + i * .25 && i < R.stars ? '#ffd23f' : '#e0d4b8', 1.8); else T(tr('resultDraw.3', { value: Math.floor(R.t) }), x + W - 16, y + 52, 16, { al: 'right', fill: '#c8241a' }); if (R.k < 3 && resT > .9 + R.k * .25) { if (R.k < R.stars) sfx('star', 1 + R.k * .18); R.k++; }
@@ -1008,15 +1038,15 @@ function frame(dt) {
 }
 function onDown(x, y) { noHold = 0; if (mode !== 'play' || paused || G.over) return; const k = G.kid; if (k && k.s === 'see' && Math.hypot(x - k.hx, y - k.hy) < 52) { noHold = 1; rub(); return; } const r = G.rat; if (r && Math.abs(x - r.x) < 46 && Math.abs(y - LY.CY + 72) < 48) { noHold = 1; catchRat(); return; } meow(); }
 function onDown2(x, y) { const h = noHold; onDown(x, y); noHold = h; } function onUp() { noHold = 0; }
-function start(si) { selS = si; paused = false; shownLoss = shownAl = 0; held = null; PTR.down = 0; newRun(si); }
+function start(si,mission) { if(!mission) selS = si; paused = false; shownLoss = shownAl = 0; held = null; PTR.down = 0; newRun(si,mission); }
 function onUI(id) {
   if (host && id === 'home') {
     if (mode === 'title') host.exit();
     return;
   }
   if (id === 'c0' || id === 'c1' || id === 'c2') { if (paused || !G) return; noHold = 0; const i = +id[1]; if (i !== G.act) choose(i); else meow(); return; } sfx('click');
-  if (id === 'go') { if (selS <= SV.stage) start(selS); } else if (id === 'prev') { selS = Math.max(0, selS - 1); sfx('page'); } else if (id === 'next') { selS = Math.min(3, selS + 1); sfx('page'); } else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); A.mute(!!SV.sound); } else if (id === 'book') { mode2 = mode; mode = 'book'; pickI = null; } else if (id === 'back') { mode = mode2; sfx('page'); }
-  else if (id === 'pause') { paused = true; music(null); } else if (id === 'resume') { paused = false; if (!watched()) music(G.gm.s === 'gold' ? 'gold' : G.st.song); } else if (id === 'again') start(mode === 'result' ? R.si : G.si); else if (id === 'nextst') start(R.si + 1); else if (id === 'quit' || id === 'title') { if (mode === 'result' && R.unlock) selS = R.si + 1; mode = 'title'; paused = false; titleT = 0; tv.m = 'play'; tv.t = 9; } else if (/^t\d$/.test(id)) { tab = +id[1]; sfx('page'); } else if (id[0] === 'i' && id[1] === '_') { pickI = id.slice(2); sfx(SV.seen[pickI] ? 'coin' : 'no'); } else if (/^k\d$/.test(id)) { SV.cat = +id[1]; SV.save(); sfx('meow'); }
+  if (id === 'go') { if (selS <= SV.stage) start(selS); } else if (id === 'stealth') newStealth(); else if (id === 'prev') { selS = Math.max(0, selS - 1); sfx('page'); } else if (id === 'next') { selS = Math.min(3, selS + 1); sfx('page'); } else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); A.mute(!!SV.sound); } else if (id === 'book') { mode2 = mode; mode = 'book'; pickI = null; } else if (id === 'back') { mode = mode2; sfx('page'); }
+  else if (id === 'pause') { paused = true; music(null); } else if (id === 'resume') { paused = false; if (!watched()) music(G.gm.s === 'gold' ? 'gold' : G.st.song); } else if (id === 'again') start(mode === 'result' ? R.si : G.si,G.mission); else if (id === 'nextst') start(R.si + 1); else if (id === 'quit' || id === 'title') { if (mode === 'result' && R.unlock) selS = R.si + 1; mode = 'title'; paused = false; titleT = 0; tv.m = 'play'; tv.t = 9; } else if (/^t\d$/.test(id)) { tab = +id[1]; sfx('page'); } else if (id[0] === 'i' && id[1] === '_') { pickI = id.slice(2); sfx(SV.seen[pickI] ? 'coin' : 'no'); } else if (/^k\d$/.test(id)) { SV.cat = +id[1]; SV.save(); sfx('meow'); }
 }
 let mode2 = 'title';
 function onKey(k) {

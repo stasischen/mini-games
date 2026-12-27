@@ -1,4 +1,14 @@
 MGI18N.add('pet-care', 'en', {
+  'stealth.title': "Stealth mission",
+  'stealth.start': "Stealth mission",
+  'stealth.progress': "{name} {count}/{need} · Caught {caught}/{max}",
+  'stealth.score': "Damage {n}/{goal}",
+  'stealth.total': "{n} cleared",
+  'stealth.success': "Mission complete!",
+  'stealth.failed': "Mission incomplete",
+  'stealth.new': "New mission",
+  'stealth.retry': "Retry mission",
+
   "loadError": "The game hasn't finished loading. Connect to the internet and refresh.",
   "title": "Wasn't Me | Life of a Corner-Shop Cat",
   "description": "You're the corner-shop cat. While Grandma watches TV, push things off one by one. When she turns round, remember to lick your paw.",
@@ -592,3 +602,6 @@ MGI18N.add('pet-care', 'en', {
   "receipt.items": "{name} ×{count}",
   "book.progress": "{earned} / {total}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['pet-care.en'] = 'stealth-1';
