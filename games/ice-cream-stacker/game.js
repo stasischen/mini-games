@@ -79,7 +79,9 @@ function T(s, x, y, size, o = {}, c = ctx) {
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = [];
+  if (MGI18N.lang === 'en') { for (const para of String(s).split('\n')) { let line = ''; for (const word of para.split(' ')) { const next = line ? line + ' ' + word : word; if (line && c.measureText(next).width > max) { out.push(line); line = word; } else line = next; } if (line) out.push(line); } return out; }
+  for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -352,7 +354,7 @@ const LEVELS = [
 ];
 // ---------- 台詞 ----------
 const SAY = {
-  hello: [msg('say.hello'), '{n}，{s}{i}。', msg('say.hello.2'), msg('say.hello.3'), msg('say.hello.4'), msg('say.hello.5'), msg('say.hello.6'), msg('say.hello.7')],
+  hello: [msg('say.hello'), MGI18N.lang === 'en' ? '{n}, {s}, {i}.' : '{n}，{s}{i}。', msg('say.hello.2'), msg('say.hello.3'), msg('say.hello.4'), msg('say.hello.5'), msg('say.hello.6'), msg('say.hello.7')],
   picky: words('say.picky'),
   ricer: words('say.ricer'),
   wait: words('say.wait'),
@@ -448,7 +450,7 @@ function house(g, x, y, w, h, n, sign, sc, lit, shortSign = sign) {
   const wall = ['#e8d9bd', '#d9c7b2', '#cfd8d2', '#e3cfc4', '#d4d2bf'][n % 5]; g.fillStyle = wall; g.fillRect(x, y - h, w, h); g.strokeStyle = 'rgba(42,23,18,.65)'; g.lineWidth = 2; g.strokeRect(x, y - h, w, h); g.fillStyle = 'rgba(120,90,70,.14)'; for (let i = 0; i < h; i += 6) g.fillRect(x, y - h + i, w, 1.4);
   for (let r = 0; r < Math.floor((h - 52) / 30); r++) for (let i = 0; i < 2; i++) { const wx = x + w * (.14 + i * .44), wy = y - h + 8 + r * 30, ww = w * .32, l = hs(n * 7 + r * 3 + i) < lit; g.fillStyle = l ? '#ffe08a' : '#7d9aa5'; g.fillRect(wx, wy, ww, 18); g.strokeStyle = '#6b5a50'; g.lineWidth = 1.6; g.strokeRect(wx, wy, ww, 18); g.lineWidth = .9; for (let q = 1; q < 5; q++) { g.beginPath(); g.moveTo(wx + ww * q / 5, wy); g.lineTo(wx + ww * q / 5, wy + 20); g.stroke(); } g.strokeRect(wx - 1.5, wy + 11, ww + 3, 9); if (hs(n + r * 5 + i * 3) > .55) { rr(wx + ww * .2, wy + 13, 14, 9, 1.5, g); ink('#e8ecea', 1.2, '#4a3a34', g); el(wx + ww * .2 + 5, wy + 17.5, 2.6, 2.6, 0, g); g.strokeStyle = '#4a3a34'; g.lineWidth = .8; g.stroke(); } }
   rr(x + 3, y - 46, w - 6, 15, 2, g); ink(sc, 2, INK, g); T(sign, x + w / 2, y - 38.2, 10.5, { fill: '#fff', max: w - 12 }, g); g.fillStyle = lit > .5 ? '#fff0b8' : '#5d5348'; g.fillRect(x + 5, y - 30, w - 10, 30); g.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 4; i++) g.fillRect(x + 8 + i * (w - 16) / 4, y - 30, 1.4, 30); g.fillStyle = '#b9ab98'; g.fillRect(x - 3, y - 31, 7, 31); g.strokeStyle = 'rgba(42,23,18,.5)'; g.lineWidth = 1.4; g.strokeRect(x - 3, y - 31, 7, 31);
-  if (n % 3 === 1) { rr(x + w * .55, y - h - 17, 20, 17, 3, g); ink('#c9d2d6', 1.8, INK, g); line([[x + w * .55 + 3, y - h - 11], [x + w * .55 + 17, y - h - 11]], 1, '#6b7a80', g); } if (n % 3 === 0) { rr(x + w - 7, y - h + 6, 12, 40, 2, g); ink(sc, 1.6, INK, g); [...shortSign].forEach((c, i) => T(c, x + w - 1, y - h + 14 + i * 12, 8.5, { fill: '#fff' }, g)); }
+  if (n % 3 === 1) { rr(x + w * .55, y - h - 17, 20, 17, 3, g); ink('#c9d2d6', 1.8, INK, g); line([[x + w * .55 + 3, y - h - 11], [x + w * .55 + 17, y - h - 11]], 1, '#6b7a80', g); } if (n % 3 === 0) { rr(x + w - 7, y - h + 6, 12, 40, 2, g); ink(sc, 1.6, INK, g); [...(MGI18N.lang === 'en' ? shortSign.slice(0, 3) : shortSign)].forEach((c, i) => T(c, x + w - 1, y - h + 14 + i * 12, 8.5, { fill: '#fff' }, g)); }
 }
 const SKY = { day: ['#bfe6ee', '#e9f5df'], school: ['#ffd9a0', '#ffeecb'], group: ['#bcd3ea', '#e8eef5'], hell: ['#3a3158', '#7a4a78'] };
 const SIGNS = [[msg('signs'), '#c8352a'], [msg('signs.2'), '#e08a1e'], [msg('signs.3'), '#2f73d9', msg('signs.vertical')], [msg('signs.4'), '#7a5ad0', msg('signs.vertical.2')], [msg('signs.5'), '#1f7a6a'], [msg('signs.6'), '#d9483a'], [msg('signs.7'), '#c94a86'], [msg('signs.8'), '#3a8a4a'], [msg('signs.9'), '#4a90b8'], [msg('signs.10'), '#b5481f']];
@@ -687,7 +689,7 @@ const scr = fn => { ctx.save(); ctx.translate(-OX, 0); fn(); ctx.restore(); };
 const instant = new Set(['send', 'dump', 'pause']); let selL = Math.min(SV.lv, SV.open), titleT = 0, OX = 0, lastX = 0, smp = [], D0 = null, cardMsg = '', Bq = [], resT = 0, nudge = 0;
 const TT = [], NEW = () => ({ mood: 'ok' }), hold = g => { const m = MENU.boba; miniCup(g, '#d9ab78'); };
 // 一行放不下就平均分成兩三行，不要最後剩一個字
-const bal = (s, z, m) => { if (s.includes('\n')) return s; ctx.font = `900 ${z}px ${FONT}`; const W = ctx.measureText(s).width, n = Math.ceil(W / (m + z)); if (n < 2) return s; return wrapText(s, z, W / n + z * .55, 900).join('\n'); };
+const bal = (s, z, m) => { if (s.includes('\n')) return s; ctx.font = `900 ${z}px ${FONT}`; if (MGI18N.lang === 'en') return wrapText(s, z, m, 900).join('\n'); const W = ctx.measureText(s).width, n = Math.ceil(W / (m + z)); if (n < 2) return s; return wrapText(s, z, W / n + z * .55, 900).join('\n'); };
 const say = (s, x, y, o) => Bq.push([s, x, y, o]);
 
 // ---------- 上半：街、客人、標籤 ----------
@@ -788,7 +790,7 @@ function titleScene(dt, cy, S) {
 }
 function title(dt) {
   titleT += dt; const L = LEVELS[selL], lk = selL > SV.open; titleScene(dt, VH < 740 ? 446 : 446 + (VH - 740) * .62, VH < 740 ? 2.75 : 3 + Math.min(.4, (VH - 740) * .003));
-  logo(msg('title.logo'), CX, 74, 82, titleT, { fill: '#ffd23f', mid: '#fffdf0', edge: '#1f4a30', max: Math.min(VW - 26, 420) }); tag(msg('title.2'), CX, 143, 17, { bg: '#c8352a', fill: '#fff', lw: 2.6 });
+  { const lines = msg('title.logo').split('\n'), two = lines.length > 1; lines.forEach((l, i) => logo(l, CX, two ? 46 + i * 56 : 74, two ? 58 : 82, titleT, { fill: '#ffd23f', mid: '#fffdf0', edge: '#1f4a30', max: Math.min(VW - 26, 420) })); } tag(msg('title.2'), CX, 143, 17, { bg: '#c8352a', fill: '#fff', lw: 2.6 });
   const y = VH - 226, w = 270; panel(CX - w / 2, y, w, 78, { fill: lk ? '#cfc8b8' : '#fff9e6' }); T(lk ? msg('locked') : L.n, CX, y + 21, 22, { fill: lk ? '#7a6f64' : INK, max: w - 20 }); T(lk ? msg('title.format', { n: LEVELS[selL - 1].n }) : L.sub, CX, y + 43, 13, { fill: '#6b5a50', w: 700, max: w - 20 }); if (!lk) { const m = SV.medal[L.id] || 0, b = SV.best[L.id]; T(b ? msg('title.format.2', { b }) : msg('title.3'), CX - 34, y + 63, 13, { fill: '#c8352a' }); for (let i = 0; i < 3; i++) { ctx.save(); ctx.globalAlpha = i < m ? 1 : .22; ctx.translate(CX + 40 + i * 20, y + 67); ctx.scale(.62, .62); miniCup(ctx, i < m ? '#d9ab78' : '#ccc', 1, 0); ctx.restore(); } }
   button('prev', CX - w / 2 - 48, y + 14, 44, 50, '◀', { fill: '#fff3d6', dk: '#b59a6a', col: INK, nost: 1, off: selL === 0 }); button('next', CX + w / 2 + 4, y + 14, 44, 50, '▶', { fill: '#ffd23f', dk: '#b5801a', col: INK, nost: 1, off: selL === 3 });
   button('go', CX - 116, VH - 138, 232, 58, L.hell && !lk ? msg('title.4') : msg('title.5'), { size: 27, off: lk, fill: L.hell ? '#e3362b' : '#ff7a2f', dk: L.hell ? '#8a1a14' : '#a33a12' }); const bw = 112; button('home', CX - 178, VH - 68, bw, 42, msg('button.home'), { fill: '#8a7078', dk: '#54424a', size: 15.5 }); button('card', CX - 56, VH - 68, bw, 42, msg('title.format.3', { count: stampN(), length: ODD.length }), { fill: '#c94a78', dk: '#7a2648', size: 15.5 }); button('sound', CX + 66, VH - 68, bw, 42, SV.sound ? msg('title.6') : msg('title.7'), { fill: '#4a90d9', dk: '#26578c', size: 15.5 });
@@ -818,6 +820,13 @@ function result(dt) {
 }
 // ---------- 主迴圈 ----------
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) {
+    language.hidden = mode !== 'title' || !language.lang;
+    // 直向時標題字佔滿上緣，切換鈕放到副標下面
+    language.style.top = insetTop + (VW > 760 ? 8 : 168 * SC) + 'px';
+  }
+
   clock += dt; OX = CX - 195; const g = paused ? 0 : fxStep(dt); A.play(mode === 'play' ? (G.L.hell ? SONGS.hell : G.grp ? SONGS.group : SONGS.play) : SONGS.title); A.mute(!!SV.sound && !(paused && 0));
   if (mode === 'play') { if (!paused) { if (G.ph === 'catch') { const v = (KEY.ArrowRight || KEY.d ? 1 : 0) - (KEY.ArrowLeft || KEY.a ? 1 : 0); if (v) G.tx += v * 520 * dt; } if (g > 0) step(g); } if (mode === 'play') playDraw(dt); else result(dt); if (paused) { pauseUI(msg('frame'), G.cur ? msg('frame.2') : msg('frame.3'), SV.sound); } } else if (mode === 'title') title(dt); else if (mode === 'card') cardUI(); else if (mode === 'result') { result(dt); fxDraw(); }
 }
