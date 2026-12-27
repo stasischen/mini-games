@@ -901,7 +901,10 @@ const onHide = () => { if (mode === 'play' && G.phase !== 'fin' && G.phase !== '
 let TT = 0, RT = 0, from = 'title', lockT = 0, buyT = {}, boom = null;
 const start = si => { sfx('click'); clearF(); newRun(si); };
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'shop' || id === 'titles') covered = mode;
   if (id === 'gas' || id === 'brk') return; if (id === 'horn') return horn(); if (id === 'kara') return toggleKara(); if (id === 'pause') { paused = true; clearF(); sfx('click'); return; } if (id === 'resume') { paused = false; sfx('click'); return; } if (id === 'again') return start(G ? G.si : selS); if (id === 'next') { selS = Math.min(5, G.si + 1); return start(selS); }
   if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); sfx('click'); return; } if (id === 'quit' || id === 'back') { sfx('click'); paused = false; if (mode === 'shop' && from === 'result') { mode = 'result'; return; } if (mode !== 'shop' && mode !== 'titles') { selS = R && R.unlock && mode === 'result' ? Math.min(5, R.si + 1) : G ? G.si : selS; TT = 0; } mode = 'title'; return; }

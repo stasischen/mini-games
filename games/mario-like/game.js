@@ -898,7 +898,10 @@ function onUp() { tapUp(); }
 function onHide() { if (mode === 'play') paused = true; tapUp(); }
 function onFit() { }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'phone') return phone(true); if (id !== 'go' && id !== 'again') sfx('click');
   if (id === 'pause') { paused = true; tapUp(); } else if (id === 'resume') paused = false; else if (id === 'again') { sfx('whoosh'); if (mode === 'result') selS = R.unlock ? R.si + 1 : R.si; newRun(selS); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); } else if (id === 'quit' || id === 'title') { mode = 'title'; paused = false; titleT = 1; FX.p = []; FX.f = []; } else if (id === 'home') goHome(); else if (id === 'closet') { mode = 'closet'; closetSel = -1; } else if (id === 'go') { if (selS <= SV.stage) { sfx('great'); newRun(selS); } } else if (id.startsWith('st')) { selS = +id[2]; if (selS > SV.stage) sfx('no'); } else if (id.startsWith('cl')) closetSel = +id.slice(2); else if (id.startsWith('fit')) { SV.fit = +id[3]; SV.save(); sfx('cloth', 5); }
 }

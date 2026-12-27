@@ -14,6 +14,11 @@ function observe() {
     clicks.push([id, mode, paused, JSON.stringify(localStorage)]);
     return result;
   };
+  if (window.cabinetHost) {
+    window.testLobbyDispatch = () => onUI('home');
+    window.testRound = () => typeof G === 'undefined' ? S : G;
+    window.testHeld = () => held;
+  }
   window.snapshot = () => ({
     mode, paused, buttons: UI, scale: SC, clicks, storage: {...localStorage},
     scores: window.scores, exits: window.exits
@@ -84,6 +89,64 @@ async function open(browser, url, options, scenes, host) {
   });
   await scenes?.ready?.(page);
   return {page, requests, errors};
+}
+
+// Exercise the actual stale pointer event, then the same lobby handler directly.
+// The clock is frozen: don't advance a frame between starting and releasing.
+export function lobbyRegression(page, point, selector) {
+  const navigations = [];
+  page.on('request', request => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations.push(request.url());
+  });
+  const url = page.url();
+  async function remember() {
+    if (selector) await page.evaluate(selector => {
+      window.testLobbyElement = document.querySelector(selector);
+      if (!testLobbyElement) throw Error('Missing lobby element: ' + selector);
+    }, selector);
+  }
+  async function unchanged(state, action, label) {
+    const before = await page.evaluate(() => {
+      window.testRoundBefore = window.testRound?.();
+      return {state:cabinetGame.state(), exits:exits.length, storage:{...localStorage}, scores:[...scores]};
+    });
+    assert.equal(before.state, state, label + ' before');
+    const count = navigations.length;
+    await action();
+    // Yield to the browser's navigation task as well as the click handler.
+    const after = await page.evaluate(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      return {state:window.cabinetGame?.state(), exits:window.exits?.length,
+        storage:{...localStorage}, scores:window.scores,
+        sameRound:window.testRound?.() === window.testRoundBefore};
+    }).catch(error => ({error:error.message}));
+    assert.equal(navigations.length, count, label + ' navigated: ' + navigations.join(', '));
+    assert.equal(page.url(), url, label + ' URL');
+    assert.deepEqual(after, {...before,sameRound:true}, label);
+    console.log('Lobby regression PASS', label, state, 'exit delta 0');
+  }
+  return {
+    remember,
+    async start(start) {
+      await remember();
+      const {x,y} = await point();
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      if (await page.evaluate(() => typeof window.testHeld === 'function'))
+        assert.equal(await page.evaluate(() => testHeld()), 'home');
+      await start();
+      await unchanged('play', () => page.mouse.up(), 'held lobby release');
+    },
+    async check(state) {
+      await unchanged(state, () => page.evaluate(() => {
+        if (window.testLobbyDispatch) testLobbyDispatch();
+        else {
+          if (!window.testLobbyElement) throw Error('Missing retained title lobby');
+          testLobbyElement.click();
+        }
+      }), 'direct lobby event');
+    }
+  };
 }
 
 async function compareWeb(browser, urls, options, scenes, out) {
@@ -157,8 +220,19 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
     await page.mouse.click(insets.left + (b.x + b.w/2)*scale, insets.top + (b.y + b.h/2)*scale);
     await page.evaluate(() => advance(3));
   };
+  const lobby = lobbyRegression(page, async () => {
+    const {buttons, scale} = await read();
+    const b = buttons.find(b => b.id === 'home');
+    assert(b && !b.off);
+    return {x:insets.left + (b.x+b.w/2)*scale, y:insets.top + (b.y+b.h/2)*scale};
+  });
+  const startWithLobby = async () => {
+    await lobby.start(() => page.keyboard.press('Enter'));
+    await page.evaluate(() => advance(3));
+  };
   let exits = 0;
   async function verify(state) {
+    if (state !== 'title') await lobby.check(state);
     for (const [width,height] of [[320,640],[390,844],[1080,2340],[844,390]]) {
       if (page.viewportSize().width !== width) {
         // A native resize resets the canvas. Finish it before advancing the frozen clock.
@@ -245,7 +319,7 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'title');
   }
   if (test.note) {
-    await click('go');
+    await startWithLobby();
     assert.equal((await read()).mode, 'note');
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'play');
     await click('ready');
@@ -254,7 +328,8 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
     await click('quit');
     await click('day0');
   }
-  await click('go');
+  if (test.note) await click('go');
+  else await startWithLobby();
   async function startRide() {
     if (!test.startKey) return;
     await page.keyboard.down(test.startKey);
@@ -371,7 +446,7 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
   if (slug === 'survivor') args.push('--disable-gpu');
   const browser = await chromium.launch({args});
   try {
-    for (const [width,height] of [[390,844],[844,390]]) {
+    if (!process.env.CABINET_REGRESSION_ONLY) for (const [width,height] of [[390,844],[844,390]]) {
       const options = {viewport:{width,height},fixed};
       if (dom) await compareDom(browser, urls, options, scenes, dom, web);
       else await compareWeb(browser, urls, options, scenes, web);
@@ -381,7 +456,7 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
     const options = {viewport,deviceScaleFactor:3,fixed};
     for (const label of ['回大廳','Lobby']) {
       if (dom) await checkDomApp(browser, urls[1], options, scenes, dom, label, folder);
-      else if (canvas) await checkCanvasApp(open, browser, urls[1], options, scenes, label, folder);
+      else if (canvas) await checkCanvasApp(open, browser, urls[1], options, scenes, label, folder, lobbyRegression);
       else await checkApp(browser, urls[1], options, scenes, label, folder, test);
     }
   } finally {
@@ -500,7 +575,16 @@ async function checkDomApp(browser, url, options, scenes, game, label, out) {
     insets:{left:0,right:0,top:0,bottom:0}};
   const {page, errors} = await open(browser, url, options, scenes, host);
   const status = () => page.evaluate(() => ({state:cabinetGame.state(), exits, storage:{...localStorage}, scores}));
+  const lobby = lobbyRegression(page, () => page.locator(game.home).evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2};
+  }), game.home);
+  await page.evaluate(() => {
+    window.testRound = () => window.__g ?? window.G?.api?.sim ?? window.G?.api?.live?.() ??
+      (typeof state === 'object' ? state.player : undefined);
+  });
   async function verify(state, name = state) {
+    if (state !== 'title') await lobby.check(state);
     for (const [width,height] of [[320,640],[1080,2340],[844,390],[390,844]]) {
       await resizeDom(page,width,height);
       const path = join(out, [width,label,name].join('-') + '.png');
@@ -568,6 +652,7 @@ async function checkDomApp(browser, url, options, scenes, game, label, out) {
     assert.deepEqual(await status(), {...before,state:'title'});
   }
   await verify('title');
+  await lobby.remember();
   if (!game.pause) {
     // The lobby button consumes keydown while focused. Use the canvas controls.
     async function tapCanvas(id) {
@@ -577,7 +662,7 @@ async function checkDomApp(browser, url, options, scenes, game, label, out) {
       }, id);
       await page.mouse.click(...point);
     }
-    await tapCanvas('start');
+    await lobby.start(() => page.evaluate(() => __g.hud.b.find(b => b.id === 'start').fn()));
     await scenes.play(page, async name => {
       if (name === 'debate') await verify('play');
       if (name === 'final') await verify('result');
@@ -587,7 +672,7 @@ async function checkDomApp(browser, url, options, scenes, game, label, out) {
     await page.locator('#portal').waitFor({state:'visible'});
     assert.equal((await status()).state, 'title');
   } else if (game.start === '#startButton') {
-    await tapDom(page, game.start);
+    await lobby.start(() => page.locator(game.start).evaluate(el => el.click()));
     await page.evaluate(() => advance(20));
     await verify('play');
     await checkPause();
@@ -607,7 +692,11 @@ async function checkDomApp(browser, url, options, scenes, game, label, out) {
       await tapDom(page, '#scr > button');
       await page.evaluate(() => runLive(3));
     };
-    await start();
+    await lobby.start(async () => {
+      await page.locator('#scr .row:first-of-type button').first().evaluate(el => el.click());
+      await page.locator('#scr > button').evaluate(el => el.click());
+    });
+    await page.evaluate(() => runLive(3));
     await verify('play');
     await checkPause();
     await start();
@@ -626,9 +715,13 @@ async function checkDomApp(browser, url, options, scenes, game, label, out) {
       if (name === game.result) await verify('result');
     }, {before:true});
     await back(game.back);
-    await tapDom(page, game.start);
-    await page.evaluate(() => advance(1));
-    await page.waitForFunction(() => cabinetGame.state() === 'play', null, {polling:50});
+    await lobby.start(async () => {
+      await page.locator(game.start).evaluate(el => el.click());
+      // Giant Cat schedules the start on its next frame.
+      if (game.introFrames) await page.evaluate(() => advance(1));
+      await page.waitForFunction(() => cabinetGame.state() === 'play', null, {polling:50});
+    });
+    if (!game.introFrames) await page.evaluate(() => advance(1));
     if (game.introFrames) await page.evaluate(n => framesTo(n), game.introFrames);
     await verify('play');
     await checkPause();

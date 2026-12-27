@@ -771,7 +771,10 @@ function frame(dt) {
 }
 const start = i => { newRun(i); };
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'pause') { paused = true; sfx('click'); return; } if (id.startsWith('k_')) { skill(id.slice(2)); return; } if (id.startsWith('st') && STALLS[id.slice(2)]) { const k = id.slice(2); if (G.pick === k) build(G.sel, k); else { G.pick = k; sfx('pick', 1 + SK.indexOf(k) * .06); } return; } if (id === 'up') { upgrade(G.sel); return; } if (id === 'sellst') { sellSt(G.sel); return; } if (id === 'next') { nextWave(); return; } sfx('click');
   if (id === 'shut') { G.sel = -1; G.pick = null; } else if (id === 'x2') { SV.x2 = SV.x2 ? 0 : 1; SV.save(); } else if (id === 'go') { if (selL <= SV.open) start(selL); } else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'nxt') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'wall') { from = mode; mode = 'wall'; } else if (id === 'back') mode = from; else if (id === 'title' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; selL = R && R.open ? SV.open : Math.min(G ? G.li : 0, SV.open); FX.p = []; FX.f = []; } else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false;
 }

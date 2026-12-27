@@ -163,7 +163,7 @@ if (!PREVIEW_MODE) {
     const lobby = document.createElement('button');
     lobby.className = 'settings-action cabinet-lobby';
     lobby.textContent = host.lobbyLabel;
-    lobby.onclick = () => host.exit();
+    lobby.onclick = () => { if (state.mode === 'ready') host.exit(); };
     const menu = document.createElement('button');
     menu.className = 'settings-action cabinet-menu';
     menu.textContent = host.menuLabel;

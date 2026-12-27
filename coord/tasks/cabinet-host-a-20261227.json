@@ -9,12 +9,12 @@
   "branch": "codex/cabinet-host-20261227",
   "pr": 88,
   "brief": "coord/tasks/specs/cabinet-host-a-20261227.md",
-  "next": "等待獨立審查，通過後合併並核對正式站。",
+  "next": "已修正 App 大廳按鈕的延遲事件，待推送及獨立複審，通過後合併並核對正式站。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-27T08:17:11Z",
+  "updated": "2026-12-27T09:21:29Z",
   "updatedBy": "codex",
   "base": "a82f5e89fb6642fa1c452428ff0aabbd871be150",
   "allowedFiles": [
@@ -81,6 +81,19 @@
     "titleExits": 192,
     "onlineScores": 0,
     "survivorLayoutSizes": 10,
-    "layoutRetries": 1
+    "layoutRetries": 1,
+    "fix1": {
+      "gamesChecked": 24,
+      "gamesChanged": 20,
+      "webIdenticalScreens": 442,
+      "lobbyRegressionEvents": 196,
+      "appScreens": 784,
+      "onlineScores": 0,
+      "staticEntries": 28,
+      "survivorSuiteChecks": 85,
+      "survivorLayoutSizes": 10,
+      "offlineCheck": "pass",
+      "giantCatTestRetries": 1
+    }
   }
 }

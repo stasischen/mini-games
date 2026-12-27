@@ -823,7 +823,10 @@ function frame(dt) {
 }
 const start = i => { newRun(i); smp = []; sfx('ready'); };
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'card') covered = mode;
   if (id === 'send') { if (!send(false)) send(true); return; } if (id === 'dump') return dumpCup(); if (id === 'pause') { paused = true; sfx('click'); return; } sfx('click');
   if (id === 'go') start(selL); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'card') { mode = 'card'; cardSel = SV.skin; } else if (id === 'back' || id === 'title' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; selL = Math.min(R && R.open ? SV.open : SV.lv, SV.open); FX.p = []; FX.f = []; } else if (id === 'sp') cardSel = (cardSel + SKINS.length - 1) % SKINS.length; else if (id === 'sn') cardSel = (cardSel + 1) % SKINS.length; else if (id === 'wear') { SV.skin = cardSel; SV.save(); sfx('stamp'); } else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false;

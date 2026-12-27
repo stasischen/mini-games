@@ -1022,7 +1022,10 @@ function onDown2(x, y) { if (mode === 'play' && !paused) { if (FIN[G.phase]) tap
 function onUp(x) { if (mode !== 'play' || !G) return; G.hold = !!kh; if (clock - tapT < .16 && Math.abs(x - tapX) < 8 && G.phase === 'ride' && !paused && G.v > 100) honk(); }
 function onHide() { if (mode === 'play') paused = true; if (G) G.hold = false; PTR.down = 0; }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'album') covered = mode;
   if (id.startsWith('it_')) return throwItem(id.slice(3)); if (id === 'horn') return honk(); if (id === 'coat') return putCoat(); if (id === 'helpY') { G.helper = 1; G.offer = null; sfx('good'); phoneMsg(words('onUI'), 2.6); return; } if (id === 'helpN') { G.offer = null; sfx('click'); phoneMsg(words('onUI.2'), 2.4); return; }
   if (id !== 'go' && id !== 'again') sfx('click'); if (id === 'pause') { paused = true; G.hold = false; } else if (id === 'resume') paused = false; else if (id === 'again') { sfx('honk'); if (mode === 'result') { selS = R.unlock ? R.si + 1 : R.si; newRun(selS); } else newRun(G.si); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); } else if (id === 'quit' || id === 'title') { mode = 'title'; paused = false; titleT = 1; FX.p = []; FX.f = []; } else if (id === 'home') goHome(); else if (id === 'album') { mode = 'album'; albSel = PHK.findIndex(k => SV.album[k]); } else if (id === 'go') { if (selS <= SV.stage) { sfx('honk'); newRun(selS); } } else if (id.startsWith('st')) { selS = +id[2]; if (selS > SV.stage) sfx('no'); } else if (id.startsWith('al')) { albSel = +id.slice(2); sfx(SV.album[PHK[albSel]] ? 'shutter' : 'no'); }

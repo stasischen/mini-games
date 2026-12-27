@@ -183,7 +183,7 @@
     const lobby = document.createElement('button');
     lobby.className = 'portal';
     lobby.textContent = host.lobbyLabel;
-    lobby.onclick = () => host.exit();
+    lobby.onclick = () => { if (state === 'title') host.exit(); };
     document.querySelector('#title .portal').replaceWith(lobby);
     $('lp').removeAttribute('href');
     function applyInsets() {

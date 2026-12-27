@@ -117,7 +117,17 @@
     window.addEventListener('cabinetinsets', applyInsets);
   }
   function home() {
-    if (host) return btn(host.lobbyLabel, () => host.exit(), 's lobby');
+    if (host) {
+      const lobby = mk('button', 'btn s lobby');
+      lobby.textContent = host.lobbyLabel;
+      lobby.addEventListener('click', () => {
+        if (mode !== 'title') return;
+        G.snd.unlock();
+        G.snd.play('ui');
+        host.exit();
+      });
+      return lobby;
+    }
     const a = mk('a', 'btn s', MGI18N.t('portal'));
     a.href = '../../';
     return a;

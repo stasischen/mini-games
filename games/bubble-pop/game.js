@@ -825,7 +825,10 @@ function frame(dt) {
 }
 function go(li) { selL = li; newRun(li); }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (host && id === 'book') covered = mode;
   if (id === 'prot') { if (!paused) protest(); return; } if (id === 'more') { if (!paused && G.ph === 'out' && G.pt > .35) more(); return; } if (/^o\d$/.test(id)) { if (G && G.ph === 'ask' && !paused) answer(+id[1]); return; } sfx('click'); if (id === 'noask') { if (G.ph === 'ask') { G.ph = 'play'; G.pt = 0; } } else if (id === 'go') { if (selL <= SV.open) go(selL); } else if (id === 'again') go(paused ? G.li : R.li); else if (id === 'nextL') go(Math.min(3, R.li + 1)); else if (/^l\d$/.test(id)) { selL = +id[1]; } else if (id === 'home') goHome(); else if (id === 'book') mode = 'book'; else if (id === 'back' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; if (id === 'quit') selL = Math.min(selL, SV.open); FX.p = []; FX.f = []; } else if (id === 'quitrun') finish(false, 'quit'); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.on = !!SV.sound; A.mute(A.on); SV.save(); } else if (id === 'pause') { if (mode === 'play') { paused = true; G.aim = 0; } } else if (id === 'resume') paused = false; else if (id.startsWith('p:')) bookSel = id.slice(2);
 }

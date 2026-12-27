@@ -19,13 +19,13 @@ function exposeUI(root, slug) {
   const source = readFileSync(path,'utf8');
   assert.match(source, marker);
   const hook = sea
-    ? 'window.readUI = () => ({mode, paused, UI, scale:SC});'
+    ? 'window.readUI = () => ({mode, paused, UI, scale:SC}); window.testLobbyDispatch = () => onUI("home"); window.testRound = () => G; window.testHeld = () => held;'
     : `window.readUI = () => {
         const rect = cv.getBoundingClientRect();
         const transform = g.getTransform();
         return {mode:S.mode, paused, UI, scale:K*rect.width/cv.width,
           x:rect.x+transform.e*rect.width/cv.width, y:rect.y+transform.f*rect.height/cv.height};
-      };`;
+      }; window.testStart = () => start(); window.testRound = () => S;`;
   writeFileSync(path, source.replace(marker, match => hook + match));
 }
 
@@ -72,6 +72,15 @@ function observeCanvas(slug) {
 }
 
 export function canvasScenes(slug, scenes, roots) {
+  if (slug === 'garbage-truck') {
+    for (const root of roots) {
+      const path = join(root, 'games', slug, 'index.html');
+      const source = readFileSync(path,'utf8');
+      const marker = 'o.addEventListener("pointerdown",z=>';
+      assert(source.includes(marker));
+      writeFileSync(path, source.replace(marker, 's.testLobbyDispatch = () => _("portal"); s.testRound = () => v.hero; ' + marker));
+    }
+  }
   if (['sea-survivor','night-shift'].includes(slug)) {
     for (const root of roots) exposeUI(root,slug);
   }
@@ -119,13 +128,23 @@ async function finish(page,slug) {
   } else await advanceGame(page,slug === 'pigeon-street' ? 3900 : 5050);
 }
 
-export async function checkCanvasApp(open,browser,url,options,scenes,lobbyLabel,out) {
+export async function checkCanvasApp(open,browser,url,options,scenes,lobbyLabel,out,lobbyRegression) {
   const {slug} = scenes, game = canvasGames[slug];
   const {page,errors} = await open(browser,url,{...options,hasTouch:true},scenes,
     {version:1,lobbyLabel,insets:{top:0,bottom:0,left:0,right:0}});
   const read = () => page.evaluate(() => snapshot());
   const state = () => page.evaluate(() => cabinetGame.state());
   const pause = () => page.evaluate(() => cabinetGame.pause());
+  const selector = ['sea-survivor','garbage-truck'].includes(slug) ? null : '#portal';
+  const lobby = lobbyRegression(page, async () => {
+    const b = (await read()).buttons.find(b => b.id === game.lobby);
+    assert(b);
+    return {x:b.x+b.w/2,y:b.y+b.h/2};
+  }, selector);
+  await page.evaluate(slug => {
+    if (slug === 'pigeon-street') window.testRound = () => __app.G;
+    if (slug === 'typhoon-delivery') window.testRound = () => __app.S;
+  }, slug);
   let exits = 0;
   async function click(id,frames=8) {
     const {buttons} = await read();
@@ -135,6 +154,7 @@ export async function checkCanvasApp(open,browser,url,options,scenes,lobbyLabel,
     await advanceGame(page,frames);
   }
   async function verify(expected) {
+    if (expected !== 'title') await lobby.check(expected);
     const initial = await read();
     for (const [width,height] of [[320,640],[390,844],[1080,2340],[844,390]]) {
       if (page.viewportSize().width !== width) {
@@ -223,7 +243,14 @@ export async function checkCanvasApp(open,browser,url,options,scenes,lobbyLabel,
     assert.equal(await state(),'title');
     await click(game.overlay[1]);
   }
-  await click(game.start,65);
+  await lobby.start(async () => {
+    if (slug === 'sea-survivor' || slug === 'garbage-truck') await page.keyboard.press('Enter');
+    else await page.evaluate(slug => {
+      if (slug === 'night-shift') testStart();
+      else __app.act(slug === 'pigeon-street' ? 'start' : 'go');
+    }, slug);
+  });
+  await advanceGame(page,65);
   await verify('play');
   assert.equal(await pause(),true);
   await advanceGame(page,2);

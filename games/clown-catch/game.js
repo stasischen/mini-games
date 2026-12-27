@@ -815,7 +815,10 @@ function frame(dt) {
   fxStep(dt); A.play(SONGS.title); if (mode === 'title') titleDraw(dt); else if (mode === 'dex') dexDraw(); else if (mode === 'result') { shakeOn(); resultDraw(dt); shakeOff(); } fxDraw();
 }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'dex') covered = mode;
   if (id === 'eat') return eat(); if (id === 'belt') return belt(); if (id === 'full') return sayFull(); if (id === 'feed') return feed(); if (id === 'ans0') return answer(0); if (id === 'ans1') return answer(1); sfx('click'); if (id === 'pause') { if (mode === 'play' && !G.over) paused = true; } else if (id === 'resume') paused = false; else if (id === 'again') { newRun(R && mode === 'result' ? R.li : G.li); } else if (id === 'sound' || id === 'snd') { SV.sound = SV.sound ? 0 : 1; SV.save(); A.mute(!!SV.sound); } else if (id === 'quit' || id === 'home2') { mode = 'title'; paused = false; titleT = 9; selL = Math.min(SV.lv, SV.open); FX.p = []; FX.f = []; } else if (id === 'back') { mode = 'title'; titleT = 9; } else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'go') newRun(selL); else if (id === 'nextL') { selL = R.li + 1; newRun(selL); } else if (id === 'home') goHome(); else if (id === 'dex') { mode = 'dex'; dexSel = ''; bowlMsg = ''; } else if (id.startsWith('d:')) { dexSel = id.slice(2); sfx('chop'); } else if (id.startsWith('b:')) { const i = +id.slice(2), b = BOWLS[i]; if (dexN() >= b.c) { SV.bowl = i; SV.save(); bowlMsg = msg('onUI.format', { n: b.n, d: b.d }); sfx('land'); } else { bowlMsg = msg('onUI.format.2', { count: b.c - dexN() }); sfx('no'); } }
 }

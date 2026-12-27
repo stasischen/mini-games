@@ -242,7 +242,7 @@
     const lobby = document.createElement('button');
     lobby.className = 'portal';
     lobby.textContent = host.lobbyLabel;
-    lobby.onclick = () => host.exit();
+    lobby.onclick = () => { if (state === 'title') host.exit(); };
     document.querySelector('#title .portal').replaceWith(lobby);
     function applyInsets() {
       for (const side of ['top', 'right', 'bottom', 'left']) {

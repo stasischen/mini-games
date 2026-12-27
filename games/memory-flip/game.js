@@ -854,7 +854,10 @@ function frame(dt) {
 }
 function go(li) { newRun(li); FX.p = []; }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'book') covered = mode;
   if (id === 'memo') { if (G && G.ph === 'show' && !paused) { sfx('click'); startClose(); } return; } if (id === 'grab') { if (!G.cam || G.cam.back) sfx('tap'); grab(); return; } sfx('click'); if (id === 'go') go(selL); else if (id === 'again') go(paused ? G.li : R.li); else if (id === 'nextL') { selL = Math.min(3, R.li + 1); go(selL); } else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'book') { mode = 'book'; } else if (id === 'back' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; if (id === 'quit') selL = Math.min(R && !G ? R.li : G.li, SV.open); hot(0); FX.p = []; FX.f = []; } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.on = !!SV.sound; A.mute(A.on); SV.save(); } else if (id === 'pause') { if (mode === 'play') paused = true; } else if (id === 'resume') paused = false; else if (id.startsWith('i:')) bookSel = id.slice(2); else if (id.startsWith('gun')) { SV.gun = +id.slice(3); SV.save(); }
 }

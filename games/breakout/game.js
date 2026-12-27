@@ -859,7 +859,10 @@ function pauseUI2() { dim(.68); const y = VH * .2; T(tr('pause.title'), CX, y, 4
 const setPx = x => { const w = padW() / 2 - 16; G.px = clamp(x, w, 390 - w); };
 const toTitle = () => { mode = 'title'; paused = false; titleT = 9; selS = SV.sel; FX.p = []; FX.f = []; FX.fl = 0; dexSel = ''; };
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (host && id === 'dex') covered = mode;
   sfx('click'); if (id === 'pause') { if (mode === 'play') paused = true; } else if (id === 'resume') paused = false; else if (id === 'again') newRun(mode === 'result' ? R.si : G.si); else if (id === 'snd') { SV.sound = SV.sound ? 0 : 1; SV.save(); A.mute(!!SV.sound); } else if (id === 'quit' || id === 'home2' || id === 'back') toTitle(); else if (id === 'go') { if (selS <= SV.open) { SV.sel = selS; newRun(selS); } } else if (id === 'nextL') newRun(Math.min(3, R.si + 1)); else if (id === 'home') goHome(); else if (id === 'dex') { mode = 'dex'; dexSel = ''; } else if (id.startsWith('d:')) { dexSel = id.slice(2); sfx(SV.dex[dexSel] ? 'tin' : 'no'); } else if (/^st\d$/.test(id)) { selS = +id[2]; if (selS > SV.open) sfx('no'); }
 }

@@ -861,7 +861,10 @@ function onDown(x, y) { if (mode === 'play' && !paused) joy = { x, y }; else if 
 function onUp() { joy = null; }
 function onHide() { if (mode === 'play') paused = true; joy = null; }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'mom') return callMom(); if (id.startsWith('card')) return choose(+id[4]); if (id === 'reroll') return reroll(); if (id !== 'go') sfx(id.startsWith('buy') ? 'coin' : 'tick');
   if (id === 'pause') { paused = true; joy = null; } else if (id === 'resume') paused = false; else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); save(); } else if (id === 'quit') { paused = false; finish(false); } else if (id === 'prev') selS = Math.max(0, selS - 1); else if (id === 'next') selS = Math.min(3, selS + 1); else if (id === 'go') { sfx('click'); joy = null; paused = false; newRun(selS); } else if (id === 'shop') { mode = 'shop'; shopMsg = ''; } else if (id === 'back' || id === 'title') { mode = 'title'; titleT = 0; } else if (id === 'again') { if (R.unlock) selS = R.si + 1; else selS = R.si; paused = false; newRun(selS); } else if (id === 'home') { location.href = '../../'; } else if (id.startsWith('buy')) { const s = SHOP[+id[3]], l = upg(s.id), c = Math.round(s.c * (1 + l * .7)); if (SV.cash >= c && l < s.m) { SV.cash -= c; SV.up[s.id] = l + 1; save(); shopMsg = pick(words('onUI')); } }
 }

@@ -745,7 +745,10 @@ function frame(dt) {
 function pauseDraw() { pauseUI(tr('pauseDraw'), tr('pauseDraw.2'), SV.sound); const y = VH * .22 + 74 + 258; T(tr('pauseDraw.3'), CX, y + 4, 14, { st: INK, lw: 4 }); button('om', CX - 120, y + 18, 60, 48, tr('pauseDraw.om'), { fill: '#5a4a8c', dk: '#352a60', size: 24 }); button('op', CX + 60, y + 18, 60, 48, tr('pauseDraw.op'), { fill: '#5a4a8c', dk: '#352a60', size: 24 }); T(`${SV.off > 0 ? '+' : ''}${SV.off}`, CX, y + 36, 22, { st: INK, lw: 6 }); T(tr('pauseDraw.4'), CX, y + 57, 12, { st: INK, lw: 3.4 }); }
 const setPause = v => { if (v === paused) return; paused = v; if (mode === 'free') return; if (S) S.an = null; if (!v && S && S.t > .3 && !S.over && !S.win && !S.frz) resume = 1.2; }, start = i => { newRun(i); sfx('ding'); PM = {}; };
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (host && mode === 'free' && id === 'again') {
     paused = false;
     return newFree();

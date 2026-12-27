@@ -1005,7 +1005,10 @@ function onDown(x, y) { noHold = 0; if (mode !== 'play' || paused || G.over) ret
 function onDown2(x, y) { const h = noHold; onDown(x, y); noHold = h; } function onUp() { noHold = 0; }
 function start(si) { selS = si; paused = false; shownLoss = shownAl = 0; held = null; PTR.down = 0; newRun(si); }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'c0' || id === 'c1' || id === 'c2') { if (paused || !G) return; noHold = 0; const i = +id[1]; if (i !== G.act) choose(i); else meow(); return; } sfx('click');
   if (id === 'go') { if (selS <= SV.stage) start(selS); } else if (id === 'prev') { selS = Math.max(0, selS - 1); sfx('page'); } else if (id === 'next') { selS = Math.min(3, selS + 1); sfx('page'); } else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); A.mute(!!SV.sound); } else if (id === 'book') { mode2 = mode; mode = 'book'; pickI = null; } else if (id === 'back') { mode = mode2; sfx('page'); }
   else if (id === 'pause') { paused = true; music(null); } else if (id === 'resume') { paused = false; if (!watched()) music(G.gm.s === 'gold' ? 'gold' : G.st.song); } else if (id === 'again') start(mode === 'result' ? R.si : G.si); else if (id === 'nextst') start(R.si + 1); else if (id === 'quit' || id === 'title') { if (mode === 'result' && R.unlock) selS = R.si + 1; mode = 'title'; paused = false; titleT = 0; tv.m = 'play'; tv.t = 9; } else if (/^t\d$/.test(id)) { tab = +id[1]; sfx('page'); } else if (id[0] === 'i' && id[1] === '_') { pickI = id.slice(2); sfx(SV.seen[pickI] ? 'coin' : 'no'); } else if (/^k\d$/.test(id)) { SV.cat = +id[1]; SV.save(); sfx('meow'); }

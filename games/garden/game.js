@@ -798,7 +798,10 @@ function frame(dt) {
 }
 let from = 'title'; const start = i => { newRun(i); };
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'sell') { if (!G.end) sell(); return; } if (id === 'pause') { paused = true; G.m = null; sfx('click'); return; } if (id.startsWith('sd')) { const k = G.L.crops[+id[2]]; if (k) { G.sel = k; sfx('pick'); } return; } if (id.startsWith('buy')) { if (buy(+id[3])) spark(PTR.x, PTR.y, 1); return; } sfx('click');
   if (id === 'go') { if (selL <= SV.open) start(selL); } else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'nxt') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'clip') { from = mode; mode = 'clip'; } else if (id === 'back') mode = from; else if (id === 'title' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; selL = R && R.open ? SV.open : Math.min(G ? G.li : 0, SV.open); FX.p = []; FX.f = []; } else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false; else if (id === 'next') nextRound();
 }

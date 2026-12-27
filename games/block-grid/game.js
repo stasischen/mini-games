@@ -801,7 +801,10 @@ function frame(dt) {
 const start = i => { newRun(i); hintC = null; tq = 0; };
 function toTitle() { mode = 'title'; paused = false; drag = null; titleT = 0; selL = Math.min(R && R.open ? SV.open : SV.lv, SV.open); FX.p = []; FX.f = []; }
 function onUI(id) {
-  if (host && mode === 'title' && id === 'home') return host.exit();
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (host && id === 'book') covered = mode;
   if (id === 'pause') { drag = null; paused = true; sfx('click'); return; } sfx('click'); if (id === 'go') start(selL); else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'next') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'book') { mode = 'book'; bookSel = null; } else if (id === 'back' || id === 'title' || id === 'quit') toTitle(); else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false; else if (id.slice(0, 2) === 'k:') bookSel = id.slice(2);
 }
