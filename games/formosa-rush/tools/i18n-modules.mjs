@@ -17,7 +17,7 @@ const modules=readdirSync(dir+'js').map(f=>dir+'js/'+f).filter(file=>
 assert(modules.includes(dir+'js/main.js') && modules.includes(dir+'js/core.js'));
 const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
 async function run(mode, target) {
-  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:844,height:390}});
+  const page=await browser.newPage({locale:'zh-TW',serviceWorkers:'block',viewport:{width:844,height:390}});
   const errors=[], builds=new Map();
   let broken=mode==='503';
   try {

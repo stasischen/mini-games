@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<script src="../../i18n.js?v=aba16584e399"></script>
+<script src="../../i18n.js?v=f76ca233322b"></script>
 <script data-mg-fallback>
 if (!window.MGI18N) {
 // Classic scripts only. The page and the shared score form have separate dictionaries.
@@ -110,7 +110,7 @@ if (!window.MGI18N) {
 })();
 }
 </script>
-<script src="../../lang/score/zh-Hant.js?v=aba16584e399"></script>
+<script src="../../lang/score/zh-Hant.js?v=f76ca233322b"></script>
 <script data-mg-fallback>
 if (!MGI18N.has('score')) {
 // Old HTML calls add/apply unconditionally before the entry can show its offline notice.
@@ -126,8 +126,8 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="../../score-client.js?v=aba16584e399" defer></script>
-<script src="lang/zh-Hant.js?v=aba16584e399"></script>
+<script src="../../score-client.js?v=f76ca233322b" defer></script>
+<script src="lang/zh-Hant.js?v=f76ca233322b"></script>
 <script data-mg-fallback>
 if (!MGI18N.has('formosa-rush')) {
 MGI18N.add('formosa-rush', 'zh-Hant', {
@@ -361,6 +361,8 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
   'settings.effects': "音效",
   'settings.help': "駕駛輔助",
   'settings.hints': {"easy": "車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。", "normal": "方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。", "pro": "完全不介入，煞車點和路線都靠自己。"},
+  'settings.language': "語言",
+  'settings.languages': {"zh-Hant": "繁體中文", "en": "English"},
   'settings.music': "音樂",
   'settings.quality': "畫質",
   'settings.steer': "觸控轉向",
@@ -505,12 +507,13 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
 });
 }
 </script>
+<script>MGI18N.load(['en'])</script><script>MGI18N.load(['en'], '../../lang/score/')</script>
 <title data-i18n="title">狂飆福爾摩沙</title>
 <meta name="claude:search" content="A 3D arcade racing game set in Taiwan, played in the browser: rainy neon Taipei streets under the 101 tower, the lantern-lit hill roads of Jiufen at dusk, the sea cliffs of Taroko, and the windswept Penghu bridge. Pick a car such as the clouded leopard GT, a yellow cab or a little blue truck, then race a four-stop tour, a single race or a time trial with drifting and bubble-tea nitro. Menus and HUD look like Taiwanese road signs. Also called Formosa Rush, a Need for Speed or Ridge Racer style driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00593a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300593a'/%3E%3Cpath fill='%23ffd23f' d='M8 7h7l8 9-8 9H8l8-9z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=aba16584e399">
+<link rel="stylesheet" href="css/style.css?v=f76ca233322b">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -539,6 +542,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
       <h1 class="logo" data-i18n="title"></h1>
       <p class="logoen" data-i18n="brand"></p>
     </div>
+    <button id="titleLang" class="plain" hidden></button>
     <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse" data-i18n="title.key"></span><span class="finger" data-i18n="title.tap"></span><i class="chev"></i></button>
   </section>
 
@@ -630,6 +634,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
     <label class="rng" for="sMusic"><span data-i18n="settings.music"></span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
     <label class="rng" for="sSfx"><span data-i18n="settings.effects"></span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
     <fieldset id="sCam"><legend data-i18n="settings.camera"></legend></fieldset>
+    <select id="language" hidden></select>
     <button class="yellow close" data-i18n="settings.done"></button>
   </dialog>
 
@@ -679,6 +684,27 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
 
 <script>
 MGI18N.apply();
+if (MGI18N.languages().includes('en') && MGI18N.lang !== 'qps') {
+  const select = document.getElementById('language');
+  const toggle = document.getElementById('titleLang');
+  const other = MGI18N.lang === 'en' ? 'zh-Hant' : 'en';
+  const names = MGI18N.get('settings.languages');
+  for (const code of ['zh-Hant', 'en']) {
+    const option = new Option(names[code], code, false, code === MGI18N.lang);
+    option.lang = code;
+    select.add(option);
+  }
+  select.setAttribute('aria-label', MGI18N.t('settings.language'));
+  select.onchange = () => MGI18N.set(select.value);
+  toggle.textContent = names[other];
+  toggle.lang = other;
+  toggle.onkeydown = event => event.stopPropagation();
+  toggle.onclick = event => {
+    event.stopPropagation();
+    MGI18N.set(other);
+  };
+  select.hidden = toggle.hidden = false;
+}
 // Keep links and styled numbers as nodes so translations can reorder them.
 function slots(parent, template, names) {
   const nodes = Object.fromEntries(names.map((name, i) => [name, parent.children[i]]));
@@ -709,11 +735,11 @@ const $ = i => document.getElementById(i), show = (p, t) => { $('bootLine').styl
 const big = [['vendor/three.module.min.js', 691648], ['js/carmesh.js', 1015624]], total = big.reduce((a, b) => a + b[1], 0); let got = 0;
 await Promise.all(big.map(async ([u]) => { try { const r = (await fetch(u)).body.getReader(); for (; ;) { const { done, value } = await r.read(); if (done) break; got += value.length; show(Math.min(1, got / total) * .5, MGI18N.t('boot.download', { received: (got / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) })); } } catch { } }));
 show(.5, MGI18N.t('boot.engine'));
-try { await import('./js/main.js?v=aba16584e399'); } catch (e) {
+try { await import('./js/main.js?v=f76ca233322b'); } catch (e) {
   if (e instanceof TypeError && /fetch dynamically imported module|importing a module script failed|loading dynamically imported module|load failed/i.test(e.message)) showLoadError();
   else { $('bootText').textContent = MGI18N.t('boot.failed'); throw e; }
 }
 </script>
-<script src="../../register-sw.js?v=aba16584e399" defer></script>
+<script src="../../register-sw.js?v=f76ca233322b" defer></script>
 </body>
 </html>

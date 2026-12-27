@@ -10,7 +10,7 @@ import { CARS, TINTS, CarModel } from './cars.js';
 import { FX } from './fx.js';
 import { Race, PTS, fmt } from './game.js';
 import { Input } from './input.js';
-import { UI } from './ui.js?v=aba16584e399';
+import { UI } from './ui.js?v=f76ca233322b';
 import { Audio } from './audio.js';
 import taipei from './stage-taipei.js';
 import jiufen from './stage-jiufen.js';

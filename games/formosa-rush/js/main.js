@@ -29,7 +29,7 @@ async function start() {
   if (!window.MGI18N?.has('formosa-rush')) return mgLoadFailed();
 
   try {
-    await import('./app.js?v=aba16584e399');
+    await import('./app.js?v=f76ca233322b');
   } catch (error) {
     mgLoadFailed();
     console.warn(error);
