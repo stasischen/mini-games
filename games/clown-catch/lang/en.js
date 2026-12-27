@@ -1,4 +1,13 @@
 MGI18N.add('clown-catch', 'en', {
+  'order.title': "Grandma’s order",
+  'order.start': "Meal orders · {n} cleared",
+  'order.count': "{name} {count}/{goal}",
+  'order.success': "Order complete!",
+  'order.failed': "Order incomplete",
+  'order.total': "{n} orders cleared",
+  'order.new': "New order",
+  'order.retry': "Retry order",
+
   "board.note": "Not ranked this time",
   "title": "Grandma Says You're Hungry | You're full. She says one more bowl.",
   "description": "Grandma keeps serving. Move your bowl to catch it all as the food tower grows through the ceiling, the neighbors upstairs and the roof. Saying you're full won't help. Grandma hears \"one more bowl.\"",
@@ -635,3 +644,6 @@ MGI18N.add('clown-catch', 'en', {
   "onUI.format.2": "Catch {count} more dishes first",
   "calendar.day": "22"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['clown-catch.en'] = 'orders-1';
