@@ -301,7 +301,7 @@ function showLoadError() {
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/hud.js?v=20261227c"></script>
-<script src="../../score-client.js"></script>
+<script src="../../score-client.js?v=20261227d"></script>
 <script src="js/main.js?v=20261227c"></script>
 </template>
 <script>
@@ -312,7 +312,7 @@ function showLoadError() {
   const script = document.createElement('script');
   script.src = source.getAttribute('src');
   script.onload = next;
-  script.onerror = script.src.endsWith('/score-client.js') ? next : showLoadError;
+  script.onerror = new URL(script.src).pathname.endsWith('/score-client.js') ? next : showLoadError;
   source.remove();
   document.head.append(script);
 })();

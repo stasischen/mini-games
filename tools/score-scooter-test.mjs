@@ -160,7 +160,7 @@ try {
   assert.match(success[0],/不上榜/);
   assert.equal(success[1],6);
   await page.screenshot({path:'test-results/scooter-trip.png'});
-  await page.route('**/score-client.js',route=>route.abort());
+  await page.route('**/score-client.js*',route=>route.abort());
   await page.reload();
   await page.evaluate(async()=>{
     await G.ready;

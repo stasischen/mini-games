@@ -331,7 +331,7 @@ try {
       await page.addInitScript(fixed);
       if(boardChange || batchC) {
         // Compare the game itself. The score suites exercise the nickname overlay separately.
-        await page.route('**/score-client.js',r=>r.fulfill({contentType:'text/javascript',body:'window.GameCabinet={submit(){}}'}));
+        await page.route('**/score-client.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.GameCabinet={submit(){}}'}));
       }
       if(addedRow && version==='after') {
         // Only the new receipt line has no baseline. Keep qps and score screenshots intact.

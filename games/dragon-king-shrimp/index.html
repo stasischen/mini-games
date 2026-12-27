@@ -307,7 +307,7 @@ MGI18N.boardLabels = 'dragon-king-shrimp';
   // 不管哪裡出錯，都說清楚，不留一片空白
   window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon|score-client/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
 </script>
-<script src="../../score-client.js" defer></script>
+<script src="../../score-client.js?v=20261227d" defer></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {

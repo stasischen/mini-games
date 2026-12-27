@@ -554,7 +554,7 @@ function showLoadError() {
 <script src="js/zap.js?v=20261226d"></script>
 <script src="js/lion.js?v=20261226d"></script>
 <script src="js/events.js?v=20261226d"></script>
-<script src="../../score-client.js"></script>
+<script src="../../score-client.js?v=20261227d"></script>
 <script src="js/main.js?v=20261227b"></script>
 </template>
 <script>
@@ -565,7 +565,7 @@ function showLoadError() {
   const script = document.createElement('script');
   script.src = source.getAttribute('src');
   script.onload = next;
-  script.onerror = script.src.endsWith('/score-client.js') ? next : showLoadError;
+  script.onerror = new URL(script.src).pathname.endsWith('/score-client.js') ? next : showLoadError;
   source.remove();
   document.head.append(script);
 })();

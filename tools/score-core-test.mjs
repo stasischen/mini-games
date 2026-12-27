@@ -217,7 +217,7 @@ async function open(slug,mode) {
         const path=new URL(url).pathname.slice('/mini-games/'.length);
         return route.fulfill({path:join(process.cwd(),path,path.endsWith('/')?'index.html':'')});
       }
-      if(mode==='off' && url===root+'score-client.js')
+      if(mode==='off' && new URL(url).pathname==='/score-client.js')
         return route.fulfill({contentType:'text/javascript',body:disabledSource});
       return route.continue();
     }
@@ -243,7 +243,7 @@ async function open(slug,mode) {
     window.before=Object.keys(localStorage).sort();
     window.__manual=true;
   },{api:mode==='local'||mode==='publicOverride'?api:null,slug});
-  await p.goto(root+'games/'+slug+'/');
+  await p.goto(root+'games/'+slug+'/'+(live?'#from=cabinet':''));
   await p.waitForFunction(()=>window.__game?.st==='title'||(window.__g && document.querySelector('#load.off')));
   await p.evaluate(()=>{
     window.calls=[];
@@ -265,7 +265,7 @@ async function disabled(slug) {
   await p.waitForFunction(async()=>navigator.serviceWorker.controller &&
     await caches.match(location.href) && await caches.match('/score-client.js'));
   await p.context().setOffline(true);
-  const res=p.waitForResponse(r=>r.url().endsWith('/score-client.js'));
+  const res=p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/score-client.js'));
   await p.reload();
   assert.ok((await res).fromServiceWorker());
   await p.waitForFunction(()=>window.GameCabinet && (window.__game?.st==='title'||window.__g?.mode==='title'));
