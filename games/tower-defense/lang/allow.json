@@ -158,5 +158,15 @@
     "file": "game.js",
     "text": "收攤王",
     "reason": "舊稱號存檔鍵"
+  },
+  {
+    "file": "tools/endless-test.mjs",
+    "text": "收攤王",
+    "reason": "測試用舊存檔的稱號鍵"
+  },
+  {
+    "file": "tools/endless-test.mjs",
+    "text": "繁體中文",
+    "reason": "語言鈕顯示的名稱"
   }
 ]

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-tower-defense",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Localize Night Market Defense",
+  "state": "doing",
+  "branch": "codex/i18n-en-tower-defense",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-tower-defense.md",
+  "next": "Sonnet English handback for original story and endless mode.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T20:57:08.582856+00:00",
+  "updatedBy": "claude"
+}

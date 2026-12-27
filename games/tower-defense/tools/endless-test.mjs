@@ -1,23 +1,27 @@
 import '../../../tools/test-lock.mjs';
+// --en: real Chrome, start in Chinese, switch with the title button, then play in English.
+import { watchEnglish } from '../../../tools/i18n-english.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+const EN = process.argv.includes('--en');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const port = 18731;
 const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
 const url = 'http://127.0.0.1:' + port + '/games/tower-defense/';
-const browser = await chromium.launch();
+const browser = await chromium.launch(EN ? { channel: 'chrome' } : {});
 try {
   for (let i = 0; i < 60; i++) {
     if (await fetch(url).then(r => r.ok).catch(() => false)) break;
     await new Promise(r => setTimeout(r, 100));
   }
-  await mkdir(root + 'test-results/endless', { recursive: true });
+  const shots = root + 'test-results/endless' + (EN ? '-en' : '') + '/';
+  await mkdir(shots, { recursive: true });
   for (const [width, height] of [[390,844], [1280,800]]) {
-    const page = await browser.newPage({ viewport: { width, height }, serviceWorkers: 'block', hasTouch: width === 390 });
+    const page = await browser.newPage({ viewport: { width, height }, serviceWorkers: 'block', hasTouch: width === 390, locale: 'zh-TW' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
@@ -34,8 +38,26 @@ try {
         }
       };
     });
+    if (EN) await page.addInitScript(() => {
+      // Record visible text that is squeezed below 9 px or runs off the screen.
+      window.tight = new Set();
+      const proto = CanvasRenderingContext2D.prototype, draw = proto.fillText;
+      proto.fillText = function (text, x, y, ...rest) {
+        const s = String(text);
+        if (this.canvas.isConnected && /[A-Za-z]{3}/.test(s)) {
+          const m = this.getTransform(), px = parseFloat(this.font.match(/([\d.]+)px/)[1]) * Math.hypot(m.a, m.b) / devicePixelRatio;
+          if (px > 4 && px < 9) tight.add('small ' + px.toFixed(1) + ' ' + s);
+          const w = this.measureText(s).width, from = this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x;
+          const ends = [from, from + w].map(v => (m.a * v + m.c * y + m.e) / devicePixelRatio);
+          // Effects and the title letters animate in from outside; only flag settled rows.
+          if (Math.abs(m.b) < .001 && s.length > 3 && (ends[0] < -2 || ends[1] > innerWidth + 2)) tight.add('off ' + s);
+        }
+        return draw.call(this, text, x, y, ...rest);
+      };
+    });
+    if (EN) await page.addInitScript(watchEnglish);
     await page.route('**/game.js*', async route => {
-      const response = await route.fetch();
+      const response = await route.fetch({ maxRetries: 3 });
       const hook = `window.inspectGame = () => ({
         mode, paused, selL, save: SV, completed: G?.completed, wave: G?.wave, face: G?.face,
         cash: G?.cash, choices: G?.perkChoices, buffs: G?.buffs, result: R?.wave,
@@ -59,9 +81,24 @@ try {
       assert(b && !b.off, id);
       await pointer(b.point);
     }
-    const shot = name => page.screenshot({ path: root + 'test-results/endless/' + width + '-' + name + '.png' });
+    const shot = name => page.screenshot({ path: shots + width + '-' + name + '.png' });
     await page.goto(url);
     await tick(15);
+    if (EN) {
+      await page.evaluate(() => localStorage.setItem('night-stall-v1', JSON.stringify({ open: 0, rk: { '收攤王': 1 }, best: { alley: 1234 }, tut: 1, sound: 1, seen: {} })));
+      await page.reload(); await tick(15);
+      await shot('home-zh');
+      assert.equal(await page.locator('#language').textContent(), 'English');
+      await Promise.all([page.waitForEvent('load'), width === 390 ? page.tap('#language') : page.click('#language')]);
+      await tick(70);
+      assert.equal(await page.evaluate(() => MGI18N.lang), 'en');
+      assert.equal(await page.locator('#language').textContent(), '繁體中文');
+      assert.equal((await state()).save.best.alley, 1234);
+      await shot('home-en');
+      await click('wall'); await shot('wall');
+      assert(await page.locator('#language').isHidden());
+      await click('back');
+    }
     await click('sound');
     await shot('home');
     await click('endless');
@@ -80,8 +117,21 @@ try {
     for (const i of [0,1,4,5,6,7]) {
       const s = await state(); await build(i, s.spots[i]);
     }
+    if (EN) {
+      let s = await state();
+      assert(await page.locator('#language').isHidden());
+      await pointer(s.spots[2].point); await shot('build-panel');
+      for (const k of ['1','2','3','4','5','6','7','8','9']) {
+        await key(k); if (k !== '3') await shot('pick-' + k);
+        if ((await state()).selected !== 2) break;
+        await key('Escape'); await pointer(s.spots[2].point);
+      }
+      await key('Escape');
+      await pointer((await state()).spots[0].point); await shot('stall-panel'); await key('Enter'); await key('Enter'); await shot('stall-max'); await key('Escape');
+    }
     await click('next');
     await tick(20);
+    if (EN) await shot('wave-start');
     assert.equal((await state()).wave, 0);
     assert((await state()).buttons.next.off);
     await shot('play');
@@ -109,6 +159,7 @@ try {
         assert.equal((await state()).choices, null);
         continue;
       }
+      if (EN && i % 6 === 0) await shot('live-' + String(i).padStart(3, '0'));
       const index = s.spots.findIndex(t => !t.level);
       if (s.cash >= 500 && index !== -1) await build(index, s.spots[index]);
       else if (s.cash >= 800) {
@@ -144,7 +195,21 @@ try {
     assert.equal((await state()).mode, 'result');
     assert.equal((await state()).result, 0);
     assert.equal((await state()).save.best.endless, max);
+    await tick(30);
     await shot('result');
+    if (EN) {
+      await page.evaluate(() => 0);
+      assert.deepEqual(await page.evaluate(() => [...textIssues]), []);
+      console.log(width, 'tight text', await page.evaluate(() => [...tight]));
+      await click('title'); await tick(40);
+      const before = (await state()).save;
+      await Promise.all([page.waitForEvent('load'), width === 390 ? page.tap('#language') : page.click('#language')]);
+      await tick(15);
+      assert.equal(await page.evaluate(() => MGI18N.lang), 'zh-Hant');
+      assert.deepEqual((await state()).save, before);
+      const han = await page.evaluate(() => [...textIssues]);
+      console.log(width, 'switch back kept save; canvas/Chinese after return ignored', han.length, 'tight', await page.evaluate(() => [...tight]));
+    }
     await page.close();
   }
 } finally {
