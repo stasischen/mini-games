@@ -124,7 +124,15 @@ async function compareWeb(browser, urls, options, scenes, out) {
   }
 }
 
-async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
+const appCases = {
+  'ice-cream-stacker': {overlay:'card', result:['again','title','card'], scores:1},
+  'clown-catch': {overlay:'dex', result:['again','home2','dex'], scores:1},
+  racing: {overlay:'album', back:'title', result:['again','title'], scores:0, idle:true, startKey:'ArrowUp'},
+  'memory-flip': {overlay:'book', result:['again','quit','book'], scores:0},
+  'neon-racer': {overlay:'shop', result:['again','titles','shop','quit'], resultBack:'quit', scores:0, idle:true, startKey:'h'},
+};
+
+async function checkApp(browser, url, options, scenes, lobbyLabel, out, game) {
   let insets;
   const {page, errors} = await open(browser, url, options, scenes,
     {version:1, lobbyLabel, insets:{top:0,bottom:0,left:0,right:0}});
@@ -167,7 +175,7 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
     if (state !== 'title') assert.equal(await page.evaluate(() => labelBox), null);
     if (state === 'play') assert(ids.includes('pause') && !ids.includes('quit'));
     if (state === 'pause') assert.deepEqual(ids.slice(-4), ['resume','again','sound','quit']);
-    if (state === 'result') assert.deepEqual(ids, ['again','title','card']);
+    if (state === 'result') assert.deepEqual(ids, game.result);
     for (const b of buttons) {
       assert(b.x >= 0 && b.y >= 0 && (b.x+b.w)*scale <= width-insets.left-insets.right+0.01 &&
         (b.y+b.h)*scale <= height-insets.top-insets.bottom+0.01, JSON.stringify(b));
@@ -203,10 +211,17 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
   });
   assert.notDeepEqual((await read()).buttons, original.buttons);
   await verify('title');
-  await click('card');
+  await click(game.overlay);
   assert.equal(await page.evaluate(() => cabinetGame.state()), 'title');
-  await click('back');
+  await click(game.back ?? 'back');
   await click('go');
+  async function startRide() {
+    if (!game.startKey) return;
+    await page.keyboard.down(game.startKey);
+    await page.evaluate(() => advance(60));
+    await page.keyboard.up(game.startKey);
+  }
+  await startRide();
   await page.evaluate(() => advance(35));
   await verify('play');
   assert.equal(await page.evaluate(() => cabinetGame.pause()), true);
@@ -227,22 +242,30 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out) {
   }
   await returnToTitle('quit');
   await click('go');
-  const finishRound = () => page.evaluate(() => {
-    for (let i=0; i<9000 && !finished(); i++) {
-      playFrame(i, false);
+  const finishRound = () => page.evaluate(idle => {
+    for (let i=0; i<9000 && (idle ? inspectGame().mode !== 'result' : !finished()); i++) {
+      if (!idle) playFrame(i, false);
       advance(1);
     }
     advance(85);
-  });
+  }, game.idle);
+  await startRide();
   await finishRound();
   await verify('result');
-  assert.equal((await read()).scores.length, 1);
-  await returnToTitle('title');
-  if (lobbyLabel === 'Lobby') {
+  assert.equal((await read()).scores.length, game.scores);
+  await returnToTitle(game.resultBack ?? game.result[1]);
+  if (lobbyLabel === 'Lobby' && game.result.includes(game.overlay)) {
     await click('go');
+    await startRide();
     await finishRound();
-    await click('card');
+    await click(game.overlay);
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
+    if (game.result.includes('titles')) {
+      await click('back');
+      assert.equal((await read()).mode, 'result');
+      await click('titles');
+      assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
+    }
   }
   assert.deepEqual(errors, []);
   console.log('App PASS', lobbyLabel, exits, 'exits');
@@ -262,12 +285,12 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
     for (const [width,height] of [[390,844],[844,390]]) {
       await compareWeb(browser, urls, {viewport:{width,height},fixed}, scenes, out);
     }
-    if (slug !== 'ice-cream-stacker') return;
+    if (!appCases[slug]) return;
     const folder = process.env.CABINET_SHOTS || out;
     mkdirSync(folder,{recursive:true});
     const options = {viewport:{width:320,height:640},deviceScaleFactor:3,fixed};
     for (const label of ['回大廳','Lobby']) {
-      await checkApp(browser, urls[1], options, scenes, label, folder);
+      await checkApp(browser, urls[1], options, scenes, label, folder, appCases[slug]);
     }
   } finally {
     await browser.close();
