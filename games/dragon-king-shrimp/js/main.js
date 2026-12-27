@@ -158,7 +158,7 @@
   async function boot() {
     const bar = $('bar').firstChild, lt = $('lt'), rest = () => new Promise((r) => setTimeout(r, 0)), P = (v) => { bar.style.transform = `scaleX(${clamp(v, 0.02, 1)})`; };
     await rest(); if (globalThis.FontFace) { try { const f = new FontFace('Shrimp', 'url(font/shrimp.woff2)', { weight: '900' }); await Promise.race([f.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 3500))]); } catch (e) {} } P(0.08);
-    if (!globalThis.G_RIG) { let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {} if (!gl) { lt.textContent = MGI18N.t('unsupported'); $('bar').hidden = true; $('lp').hidden = false; return; } const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); }
+    if (!globalThis.G_RIG) { let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {} if (!gl) { lt.textContent = MGI18N.t('unsupported'); $('bar').hidden = true; $('lp').hidden = !!host; return; } const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); }
     view = G.view = new G.View(canvas, opt); hud = G.hud = new G.Hud(over2); g = G.gest = new G.Gest((k, v) => { if (state !== 'play') return; if (k === 'turn') sim.turn(v); else sim.flick(v, k === 'rise'); }); view.w = 0; au = G.au = new G.Audio(); au.on = opt.sound; fit(true);
     for (const p of view.load()) { P(0.08 + p * 0.55); await rest(); } view.onBolt = () => { if (state !== 'pause' && state !== 'over') au.play('thunder', 0.4, { at: au.later(0.5), rate: 0.8 + rnd() * 0.3 }); }; lt.textContent = MGI18N.t('seating');
     for (const p of au.bake()) { P(0.63 + p * 0.25); await rest(); }
@@ -166,6 +166,34 @@
     for (const n of [2, 3, 1]) { put(n); if (n === 3) sim.go('dizzy'); view.frame(0.016, sim, false); P(0.88 + 0.04 * (n === 2 ? 1 : 2)); await rest(); }
     toTitle(); P(1); await rest(); $('load').style.opacity = 0; $('load').style.pointerEvents = 'none'; setTimeout(() => show('load', false), 700); requestAnimationFrame(frame);
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('contextLost'); });
+  }
+  const host = window.cabinetHost;
+  window.cabinetGame = {
+    state() {
+      if (state === 'load') return 'title';
+      return state === 'over' ? 'result' : state;
+    },
+    pause() {
+      if (state !== 'play') return false;
+      pause();
+      return state === 'pause';
+    }
+  };
+  if (host) {
+    const lobby = document.createElement('button');
+    lobby.className = 'portal';
+    lobby.textContent = host.lobbyLabel;
+    lobby.onclick = () => host.exit();
+    document.querySelector('#title .portal').replaceWith(lobby);
+    $('lp').removeAttribute('href');
+    function applyInsets() {
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        document.documentElement.style.setProperty('--s' + side[0], (host.insets[side] || 0) + 'px');
+      }
+      if (hud) hud.size(view.w, view.h, devicePixelRatio, inset());
+    }
+    applyInsets();
+    window.addEventListener('cabinetinsets', applyInsets);
   }
   G.api = { begin, get state() { return state; }, get sim() { return sim; }, get run() { return run; } };
   boot().catch((e) => { const b = $('err'); b.hidden = false; b.textContent = MGI18N.t('error.boot', { detail: String((e && e.message) || e).slice(0, 140) }); if (globalThis.console) console.error(e); });
