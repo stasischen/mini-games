@@ -1,0 +1,4 @@
+module.exports=async({run,shot,w})=>{const A=G.api;const b=()=>A.build;const T=()=>A.R;run(1);
+A.enter(G.LEVELS[5]);for(const [k,x,y,a,t] of G.HELP.sea){const f=b().find({k,a},x,y,.6);b().tie(b().add(k,f,a),t)}G.view.put(b());A.ride();while(!T().over&&T().t<30)run(.1);run(14);
+A.enter(G.FREE);run(.5);console.log('back',!!G.view.bike.back,'who',G.view.bike.who);shot('n_after'+w);let c=0;for(let n=0;n<4;n++){A.enter(G.FREE);for(const [k,x,y] of [['soda',-1,.6],['soda',-.6,.7],['pipe',-.9,.3]]){const f=b().find({k,a:G.PARTS[k].a0},x,y,.7);f&&b().add(k,f,G.PARTS[k].a0)}G.view.put(b());A.ride();const N=new Set();while(!T().over&&T().t<40){T().keys;T().P.forEach((q,i)=>{if(!N.has(i)&&T().t>1+i){N.add(i);T().use&&T().use(i)}});run(.1)}console.log(T().over);if(T().over=='crash')c++;run(3)}shot('n_cr'+w);
+A.enter(G.LEVELS[5]);run(.5);console.log('sea back',!!G.view.bike.back,G.view.bike.who)}

@@ -1,7 +1,31 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Frozen lunchbox and steam vent trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "frozen-lunch",
-  "name": "忘記蒸的便當",
+  "name": SurvivorZh['trial.frozen-lunch'].name,
   "artId": "character/frozen-lunch",
   "hp": 2400,
   "radius": 30,
@@ -51,7 +75,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "ice-slide",
-      "name": "從走廊滑過來",
+      "name": SurvivorZh['trial.frozen-lunch.ice-slide'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -98,7 +122,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "ice-drop",
-      "name": "冰塊掉滿地",
+      "name": SurvivorZh['trial.frozen-lunch.ice-drop'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -150,3 +174,4 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     }
   ]
 });
+})();

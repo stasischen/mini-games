@@ -9,7 +9,8 @@ const PREVIEW_MODE = !!globalThis.SURVIVOR_PREVIEW;
 const MAKER_MODE = PREVIEW_MODE || typeof location !== "undefined" && new URLSearchParams(location.search).get("maker") === "1";
 const SURVIVAL_MODE=!MAKER_MODE || !PREVIEW_MODE && new URLSearchParams(location.search).get('survival')==='1';
 const MAKER_LOAD = PREVIEW_MODE ? { data: globalThis.SURVIVOR_PREVIEW.data, valid: true } : MAKER_MODE ? SurvivorData.load() : null;
-const GAME_DATA = MAKER_MODE ? MAKER_LOAD.data : SurvivorData.defaults();
+const sourceData = MAKER_MODE ? MAKER_LOAD.data : SURVIVOR_DEFAULTS;
+const GAME_DATA = SurvivorData.display?.(sourceData) ?? sourceData;
 // ✏️ 設定區：改下面的數字，就能改變遊戲玩法。
 const UPGRADE_TUNING = GAME_DATA.tuning;
 // ✏️ 可以改：每場重抽次數預設 2；在 data/defaults.js 的 levelupRerolls 或 Maker 調整（0～9）。
@@ -21,7 +22,7 @@ const BOSS_MOVES = GAME_DATA.boss.moves;
 const BUILD_TUNING = GAME_DATA.build;
 // ✏️ 可以改：技能閃光最多同時幾個；閃電留幾秒（建議 0.15～0.25）。
 const VFX_TUNING = { limit: 48, lightningSeconds: 0.22 };
-const BUILD_SLOTS = { attack: "普攻", skill: "技能", dash: "衝刺", passive: "被動" };
+const BUILD_SLOTS = { get attack() { return MGI18N.t('state.attack'); }, get skill() { return MGI18N.t('state.skill'); }, get dash() { return MGI18N.t('index.dashButton'); }, get passive() { return MGI18N.t('state.passive'); } };
 const SETTINGS_KEY = "arcade-survivor-settings-v3";
 const PLAYER_SETTINGS_KEY = "arcade-survivor-player-settings-v1";
 const TRIAL_RECORD_KEY = "arcade-survivor-trial-best-seconds-v1";
@@ -48,31 +49,31 @@ const SETTING_DEFAULTS = {
   ...SurvivorData.playerDefaults(GAME_DATA)
 };
 const SETTING_CONTROLS = [
-  { key: "dashCooldown", label: "衝刺後休息幾秒", min: 1, max: 8, step: 0.5, unit: " 秒" },
-  { key: "dashSeconds", label: "衝刺持續幾秒", min: 0.1, max: 0.4, step: 0.05, unit: " 秒" },
-  { key: "dashMultiplier", label: "衝刺是平常速度的幾倍", min: 2, max: 5, step: 0.5, unit: " 倍" },
-  { key: "bombCooldown", label: "水桶用完休息幾秒", min: 2, max: 15, step: 1, unit: " 秒" },
-  { key: "bombDelay", label: "水桶放下後幾秒翻倒", min: 0.2, max: 1.5, step: 0.1, unit: " 秒" },
-  { key: "bombDamage", label: "水桶翻倒扣多少敵人的血", min: 20, max: 300, step: 10, unit: "" },
-  { key: "bombRadius", label: "水桶能潑到多遠", min: 50, max: 180, step: 10, unit: "" },
-  { key: "bombKnockback", label: "水桶把敵人沖多遠", min: 10, max: 100, step: 5, unit: "" },
-  { key: "actionButtonSize", label: "動作按鈕有多大", min: 72, max: 104, step: 4, unit: " px" },
+  { key: "dashCooldown", get label() { return MGI18N.t('control.dashCooldown'); }, min: 1, max: 8, step: 0.5, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "dashSeconds", get label() { return MGI18N.t('control.dashSeconds'); }, min: 0.1, max: 0.4, step: 0.05, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "dashMultiplier", get label() { return MGI18N.t('control.dashMultiplier'); }, min: 2, max: 5, step: 0.5, get unit() { return MGI18N.t('unit.times'); } },
+  { key: "bombCooldown", get label() { return MGI18N.t('control.bombCooldown'); }, min: 2, max: 15, step: 1, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "bombDelay", get label() { return MGI18N.t('control.bombDelay'); }, min: 0.2, max: 1.5, step: 0.1, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "bombDamage", get label() { return MGI18N.t('control.bombDamage'); }, min: 20, max: 300, step: 10, unit: "" },
+  { key: "bombRadius", get label() { return MGI18N.t('control.bombRadius'); }, min: 50, max: 180, step: 10, unit: "" },
+  { key: "bombKnockback", get label() { return MGI18N.t('control.bombKnockback'); }, min: 10, max: 100, step: 5, unit: "" },
+  { key: "actionButtonSize", get label() { return MGI18N.t('control.actionButtonSize'); }, min: 72, max: 104, step: 4, unit: " px" },
 
-  { key: "playerSpeed", label: "值日生速度", min: 100, max: 320, step: 10, unit: "" },
-  { key: "playerHealth", label: "值日生血量", min: 40, max: 200, step: 10, unit: "" },
-  { key: "enemySpeed", label: "作業簿速度", min: 30, max: 130, step: 5, unit: "" },
-  { key: "enemyHealth", label: "作業簿血量", min: 40, max: 240, step: 10, unit: "" },
-  { key: "secondEnemySpeed", label: "聯絡簿速度", min: 45, max: 170, step: 5, unit: "" },
-  { key: "secondEnemyHealth", label: "聯絡簿血量", min: 30, max: 180, step: 10, unit: "" },
-  { key: "waveSeconds", label: "老師出場時間", min: 60, max: 300, step: 10, unit: " 秒" },
-  { key: "teacherHealth", label: "老師血量", min: 500, max: 3000, step: 100, unit: "" },
-  { key: "shotInterval", label: "水球發射間隔", min: 0.25, max: 1.5, step: 0.05, unit: " 秒" },
-  { key: "enemyShootLevel", label: "簿子開始丟字等級", min: 2, max: 20, step: 1, unit: " 級" },
-  { key: "enemyShotInterval", label: "作業簿丟字間隔", min: 1, max: 10, step: 0.5, unit: " 秒" },
-  { key: "secondEnemyShotInterval", label: "聯絡簿丟字間隔", min: 1, max: 12, step: 0.5, unit: " 秒" },
-  { key: "enemyShotSpeed", label: "簿子丟的字速度", min: 50, max: 200, step: 10, unit: "" },
-  { key: "enemyShotDamage", label: "簿子丟的字傷害", min: 1, max: 30, step: 1, unit: "" },
-  { key: "spawnScale", label: "波次出怪速度", min: 0.5, max: 2, step: 0.1, unit: " 倍", format: (value) => value.toFixed(1) }
+  { key: "playerSpeed", get label() { return MGI18N.t('control.playerSpeed'); }, min: 100, max: 320, step: 10, unit: "" },
+  { key: "playerHealth", get label() { return MGI18N.t('control.playerHealth'); }, min: 40, max: 200, step: 10, unit: "" },
+  { key: "enemySpeed", get label() { return MGI18N.t('control.enemySpeed'); }, min: 30, max: 130, step: 5, unit: "" },
+  { key: "enemyHealth", get label() { return MGI18N.t('control.enemyHealth'); }, min: 40, max: 240, step: 10, unit: "" },
+  { key: "secondEnemySpeed", get label() { return MGI18N.t('control.secondEnemySpeed'); }, min: 45, max: 170, step: 5, unit: "" },
+  { key: "secondEnemyHealth", get label() { return MGI18N.t('control.secondEnemyHealth'); }, min: 30, max: 180, step: 10, unit: "" },
+  { key: "waveSeconds", get label() { return MGI18N.t('control.waveSeconds'); }, min: 60, max: 300, step: 10, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "teacherHealth", get label() { return MGI18N.t('control.teacherHealth'); }, min: 500, max: 3000, step: 100, unit: "" },
+  { key: "shotInterval", get label() { return MGI18N.t('control.shotInterval'); }, min: 0.25, max: 1.5, step: 0.05, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "enemyShootLevel", get label() { return MGI18N.t('control.enemyShootLevel'); }, min: 2, max: 20, step: 1, get unit() { return MGI18N.t('unit.level'); } },
+  { key: "enemyShotInterval", get label() { return MGI18N.t('control.enemyShotInterval'); }, min: 1, max: 10, step: 0.5, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "secondEnemyShotInterval", get label() { return MGI18N.t('control.secondEnemyShotInterval'); }, min: 1, max: 12, step: 0.5, get unit() { return MGI18N.t('unit.seconds'); } },
+  { key: "enemyShotSpeed", get label() { return MGI18N.t('control.enemyShotSpeed'); }, min: 50, max: 200, step: 10, unit: "" },
+  { key: "enemyShotDamage", get label() { return MGI18N.t('control.enemyShotDamage'); }, min: 1, max: 30, step: 1, unit: "" },
+  { key: "spawnScale", get label() { return MGI18N.t('control.spawnScale'); }, min: 0.5, max: 2, step: 0.1, get unit() { return MGI18N.t('unit.times'); }, format: (value) => value.toFixed(1) }
 ];
 function loadSavedSettings() {
   try {
@@ -274,7 +275,16 @@ const actionControls = document.getElementById("actionControls");
 const dashButton = document.getElementById("dashButton");
 const skillButton = document.getElementById("skillButton");
 const enemyNotice = document.getElementById("enemyNotice");
-const BOOK_CHARACTERS = ["罰", "寫", "訂", "正", "背", "考"];
+let BOOK_CHARACTERS;
+initBookLetters();
+function initBookLetters() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initBookLetters;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
+  BOOK_CHARACTERS = MGI18N.get('enemy.letters');
+}
 
 const state = { bossZone: null, stageIndex: 0, stageElapsed: 0, stageTransition: 0, enemyHazards: [], makerFields: [], makerTimers: {}, bossMoves: [], bossMovePool: [], bossPhase: 1, bossPhasePause: 0, bossRest: 0, lastBossMoves: [], bossShout: 0, bossShake: 0, vfx: [], vfxPool: [], dashTimer: 0, dashCooldown: 0, dashCharges: UPGRADE_TUNING.dashCharges, dashAttack: 0, slowMotion: 0, dashGhosts: [], skillCooldown: 0, dashX: 1, dashY: 0, faceX: 1, faceY: 0, bomb: null, bombBlast: null, fields: [], fieldPool: [], trailDistance: 0, mode: "ready", player: { x: 0, y: 0, r: 18, health: PLAYER_HEALTH, invincible: 0, hitFlash: 0, walkPhase: 0, moving: false, facing: 1 }, enemies: [], projectiles: [], enemyShots: [], enemyShotPool: [], bookShotTimer: 0, bookNoticeTimer: 0, bookShootingStarted: false, gems: [], effects: [], projectilePool: [], gemPool: [], effectPool: [], keys: new Set(), pointerId: null, joy: null, elapsed: 0, spawnTimer: 0, shotTimer: 0, healTimer: 0, boss: null, bossIntro: 0, xp: 0, level: 1, upgrades: {}, pendingChoices: [], rerollsRemaining: LEVELUP_REROLLS, lastTime: 0, width: 0, height: 0 };
 

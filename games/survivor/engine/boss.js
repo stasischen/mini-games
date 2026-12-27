@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 純規則：世界距離與固定抽樣 → 可用招式；血量按本局已升級次數成長。
 function teacherHealth(base,stageScale,upgrades,perUpgrade) {return (base+Math.max(0,upgrades)*perUpgrade)*stageScale;}
 function teacherChoices(moves,phase,distance,visible,policy,previous=[]) {
@@ -100,7 +102,7 @@ function fireBossFan(move) {
     const a = move.angle + (i - (move.count - 1) / 2) * spread;
     state.enemyShots.push(takeFromPool(state.enemyShotPool, {
       dodged: false, phaseShot:false, remote:bossKind(move)==='sniper', source: "teacher", feedback:feedbackPayload(moveFeedback(bossDefinition(move),'move')), x: move.x, y: move.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
-      r: ["chalk","sniper"].includes(bossKind(move)) ? 10 : 17, text: ["chalk","sniper"].includes(bossKind(move)) ? "粉筆" : ["罰寫！", "坐好！", "安靜！"][i % 3],
+      r: ["chalk","sniper"].includes(bossKind(move)) ? 10 : 17, text: ["chalk","sniper"].includes(bossKind(move)) ? "粉筆" : [MGI18N.t('boss.copy'), MGI18N.t('boss.sit'), MGI18N.t('boss.quiet')][i % 3],
       damage: bossDefinition(move).damage, life: 4
     }));
   }

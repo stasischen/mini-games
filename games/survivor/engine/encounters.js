@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 // 精英與小頭目共用普通怪的攻擊、碰撞、影子與環形世界。
 function resetEncounters() {
   state.eliteTimer = GAME_DATA.elites.interval;
@@ -30,7 +32,7 @@ function spawnChocobear() {
     maxArmor:b.armor, alive:true, flash:0, wobble:0, shadowSize:1.1,
     shotCooldown:Infinity, slamTimer:b.slamInterval, behavior:'chase' };
   state.enemies.push(bear); state.miniboss = bear; state.bearSpawned = true;
-  if(b.sound!=='none') playSound('warning');if(b.hint) {enemyNotice.textContent=b.name+'來了！';enemyNotice.hidden=false;state.bookNoticeTimer=4;} updateHud(); return true;
+  if(b.sound!=='none') playSound('warning');if(b.hint) {enemyNotice.textContent=MGI18N.t('encounters.enemyNotice2', survivorArgs({ name: b.name }));enemyNotice.hidden=false;state.bookNoticeTimer=4;} updateHud(); return true;
 }
 // 回傳 true 代表這下被護盾／盔甲擋住；破甲這下不穿透到本體。
 function encounterShield(enemy, damage) {
@@ -71,7 +73,7 @@ function updateEncounters(dt) {
     state.eliteTimer = countdown(state.eliteTimer,dt);
     if (!state.eliteTimer) {
       state.eliteTimer = c.interval;
-      if (state.enemies.filter(e => e.alive && e.elite).length < c.limit && Math.random() < c.chance) {for(let i=0;i<(c.count||1);i++) spawnEnemy({elite:true,typeId:c.typeId==='pacing'?undefined:c.typeId,side:SurvivorPacing.side(c.position,i),offscreen:c.position==='random'});if(c.sound==='warning') playSound('warning');if(c.hint) {enemyNotice.textContent='精英怪靠近了！';enemyNotice.hidden=false;state.bookNoticeTimer=2;}}
+      if (state.enemies.filter(e => e.alive && e.elite).length < c.limit && Math.random() < c.chance) {for(let i=0;i<(c.count||1);i++) spawnEnemy({elite:true,typeId:c.typeId==='pacing'?undefined:c.typeId,side:SurvivorPacing.side(c.position,i),offscreen:c.position==='random'});if(c.sound==='warning') playSound('warning');if(c.hint) {enemyNotice.textContent=MGI18N.t('encounters.enemyNotice');enemyNotice.hidden=false;state.bookNoticeTimer=2;}}
     }
   }
   // 分裂的小怪也在畫面外進場；滿額／無安全位置時保留佇列。
@@ -145,7 +147,7 @@ function drawEncounterGroundPlaceholder() {
     if (!e.alive || !e.elite) continue;
     ctx.fillStyle = e.shotWarning > 0 ? '#b84958' : '#72512c';
     ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(e.shotWarning > 0 ? '準備出招' : SurvivorData.ELITE_ABILITIES[e.elite],e.x,e.y-e.r-22);
+    ctx.fillText(e.shotWarning > 0 ? MGI18N.t('encounters.drawEncounterGroundPlaceholder') : MGI18N.get('defaults')['elite.names'][e.elite],e.x,e.y-e.r-22);
     const haste = e.elite === 'haste';
     ctx.strokeStyle = haste ? 'rgba(92,190,128,.6)' : 'rgba(255,222,117,.8)';
     ctx.lineWidth = 3+Math.sin(state.elapsed*5);

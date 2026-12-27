@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function startAudio() { Survivor.audio.unlock(); }
 function playSound(id) { return Survivor.audio.play(id); }
 
@@ -8,9 +10,9 @@ function updateAttackModeButtons() {
     button.hidden=!canChangeAttackMode();
     const manual = GAME_DATA.attackMode === 'manual';
     button.setAttribute('aria-checked', String(manual));
-    button.setAttribute('aria-label', '手動攻擊');
-    button.title = manual ? '切換為自動攻擊' : '切換為手動攻擊';
-    button.innerHTML = '<span class="mode-pixel" aria-hidden="true"></span><span>攻擊：' + (manual ? '手動' : '自動') + '　切換</span>';
+    button.setAttribute('aria-label', MGI18N.t('index.pauseAttackMode'));
+    button.title = manual ? MGI18N.t('settings.switchAuto') : MGI18N.t('settings.switchManual');
+    button.innerHTML = '<span class="mode-pixel" aria-hidden="true"></span><span>' + (manual ? MGI18N.t('settings.manual') : MGI18N.t('settings.auto')) + '</span>';
   }
 }
 function setAttackMode(mode) {
@@ -29,17 +31,17 @@ for (const id of ['startAttackMode', 'pauseAttackMode']) {
 }
 function updateSettingsButtons() {
   updateAttackModeButtons();
-  for (const [id, key, icon, label] of [["soundToggle", "sound", "sound", "音效"], ["musicToggle", "music", "music", "音樂"]]) {
+  for (const [id, key, icon, label] of [["soundToggle", "sound", "sound", MGI18N.t('settings.sound')], ["musicToggle", "music", "music", MGI18N.t('settings.music')]]) {
     const button = document.getElementById(id);
     if (!button) continue;
     button.innerHTML = SurvivorIcons.html(gameSettings[key] ? icon : key === "music" ? "music-off" : "mute");
-    button.setAttribute("aria-label", label + (gameSettings[key] ? "：開" : "：關"));
-    button.setAttribute("title", label + (gameSettings[key] ? "：開" : "：關"));
+    button.setAttribute("aria-label", gameSettings[key] ? MGI18N.t('settings.on', survivorArgs({ label })) : MGI18N.t('settings.off', survivorArgs({ label })));
+    button.setAttribute("title", gameSettings[key] ? MGI18N.t('settings.on', survivorArgs({ label })) : MGI18N.t('settings.off', survivorArgs({ label })));
     button.setAttribute("aria-pressed", String(gameSettings[key]));
   }
   Survivor.audio.sync();
   vibrationToggle.setAttribute("aria-pressed",String(gameSettings.vibration));
-  vibrationToggle.innerHTML = SurvivorIcons.html("vibration") + (gameSettings.vibration ? " 畫面震動：開" : " 畫面震動：關");
+  vibrationToggle.innerHTML = SurvivorIcons.html("vibration") + (gameSettings.vibration ? MGI18N.t('settings.vibrationToggle2') : MGI18N.t('settings.vibrationToggle'));
 }
 
 function updateSettingValue(key, value) {
@@ -62,23 +64,23 @@ function makeSettingsControls() {
   for (const id of ["pauseAttackMode","musicToggle","soundToggle","vibrationToggle"]) fixed[id]=document.getElementById(id);
   settingsControls.innerHTML = "";
   const groups = [
-    ['操作',['joystickFollow','joystickRadius','joystickDeadZone']],
-    ['手感',['hitFeedback','feedbackIntensity']],
-    ['聲音',['musicVolume','soundVolume']],
-    ['顯示',['lowEffects']]
+    [MGI18N.t('settings.controls'),['joystickFollow','joystickRadius','joystickDeadZone']],
+    [MGI18N.t('settings.feedback'),['hitFeedback','feedbackIntensity']],
+    [MGI18N.t('settings.audio'),['musicVolume','soundVolume']],
+    [MGI18N.t('settings.display'),['lowEffects']]
   ];
-  const labels={...SurvivorData.PLAYER_LABELS,joystickFollow:'搖桿跟隨',hitFeedback:'打擊回饋',lowEffects:'低特效（省電）'};
+  const labels={...MGI18N.get('defaults')['settings.labels'],joystickFollow:MGI18N.t('settings.joystickFollow'),hitFeedback:MGI18N.t('settings.hitFeedback'),lowEffects:MGI18N.t('settings.lowEffects')};
   for (const [title,keys] of groups) {
     const group=document.createElement('fieldset'), legend=document.createElement('legend');
     legend.textContent=title;group.appendChild(legend);settingsControls.appendChild(group);
-    if (title==='操作') group.appendChild(fixed.pauseAttackMode);
-    if (title==='手感') group.appendChild(vibrationToggle);
-    if (title==='聲音') for(const id of ['musicToggle','soundToggle']) group.appendChild(fixed[id]);
+    if (keys.includes('joystickFollow')) group.appendChild(fixed.pauseAttackMode);
+    if (keys.includes('hitFeedback')) group.appendChild(vibrationToggle);
+    if (keys.includes('musicVolume')) for(const id of ['musicToggle','soundToggle']) group.appendChild(fixed[id]);
     for (const key of keys) {
       const bounds=SurvivorData.PLAYER_BOUNDS[key];
       if (!bounds) {
         const button=document.createElement('button');button.type='button';button.className='settings-action';button.id='setting-'+key;
-        const refresh=()=>{button.textContent=labels[key]+'：'+(gameSettings[key]?'開':'關');button.setAttribute('aria-checked',String(gameSettings[key]));};
+        const refresh=()=>{button.textContent=MGI18N.t(gameSettings[key]?'settings.on':'settings.off', survivorArgs({ label: labels[key] }));button.setAttribute('aria-checked',String(gameSettings[key]));};
         button.setAttribute('role','switch');button.addEventListener('click',()=>{gameSettings[key]=!gameSettings[key];applyPlayerSettings();state.joy=null;state.pointerId=null;if(!gameSettings.hitFeedback){state.hitStop=0;state.hitShake=0;}saveSettings();refresh();});
         refresh();group.appendChild(button);continue;
       }

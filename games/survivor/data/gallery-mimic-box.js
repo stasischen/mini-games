@@ -1,7 +1,31 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Confiscation box mimic trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "mimic-box",
-  "name": "沒收箱",
+  "name": SurvivorZh['trial.mimic-box'].name,
   "artId": "character/mimic-box",
   "hp": 2400,
   "radius": 30,
@@ -43,7 +67,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "coin-burst",
-      "name": "通通還給你",
+      "name": SurvivorZh['trial.mimic-box.coin-burst'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -99,7 +123,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "box-leap",
-      "name": "學期末再來拿",
+      "name": SurvivorZh['trial.mimic-box.box-leap'].name,
       "minPhase": 1,
       "weight": 1,
       "ai": {
@@ -150,3 +174,4 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     }
   ]
 });
+})();

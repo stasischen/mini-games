@@ -1,7 +1,31 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Complete gatekeeper trial Boss definition.
 SURVIVOR_DEFAULTS.gallery.bosses.push({
   "id": "gatekeeper",
-  "name": "校門口警衛",
+  "name": SurvivorZh['trial.gatekeeper'].name,
   "artId": "character/gatekeeper",
   "hp": 1800,
   "radius": 34,
@@ -19,7 +43,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
   "moves": [
     {
       "id": "shield",
-      "name": "訪客登記！",
+      "name": SurvivorZh['trial.gatekeeper.shield'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -63,7 +87,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "axe",
-      "name": "指揮棒左右揮",
+      "name": SurvivorZh['trial.gatekeeper.axe'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -107,7 +131,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "leap",
-      "name": "跳起來抓遲到",
+      "name": SurvivorZh['trial.gatekeeper.leap'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -151,7 +175,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "spin",
-      "name": "交通指揮大旋轉",
+      "name": SurvivorZh['trial.gatekeeper.spin'].name,
       "minPhase": 2,
       "weight": 1,
       "blocks": {
@@ -195,7 +219,7 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     },
     {
       "id": "charge",
-      "name": "外送不能進來",
+      "name": SurvivorZh['trial.gatekeeper.charge'].name,
       "minPhase": 1,
       "weight": 1,
       "blocks": {
@@ -279,3 +303,4 @@ SURVIVOR_DEFAULTS.gallery.bosses.push({
     ]
   }
 });
+})();
