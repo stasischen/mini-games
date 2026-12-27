@@ -7,6 +7,8 @@ MGI18N.add('home', 'zh-Hant', {
   "welcome": "選一個遊戲來玩吧！",
   "formosa-rush.title": "狂飆福爾摩沙",
   "formosa-rush.desc": "3D 賽車，在台北、九份、太魯閣和澎湖四條賽道上飆車。",
+  "grandpa-scooter.title": "阿公的車借我改",
+  "grandpa-scooter.desc": "幫阿公的小綿羊裝電風扇、綁氣球，騎出去看會飛還是會散。",
   "dragon-king-shrimp.title": "釣蝦場釣到龍王",
   "dragon-king-shrimp.desc": "小小一支蝦竿，勾到住在池底的龍王。牠往左你往右，牠衝你就放手。",
   "xiaxia-live.title": "呷呷開台囉！",

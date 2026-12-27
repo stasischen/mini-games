@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="lang/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('grandpa-scooter')) {
+MGI18N.add('grandpa-scooter', 'zh-Hant', {
+  'loadError': '遊戲尚未載入完成，請連上網路後重新整理。',
+  'error.page': '遊戲出了點問題，重新整理通常就好。（{detail}）',
+  'missingFile': '檔案沒有載入',
+  'unsupported': '這個瀏覽器畫不出立體畫面，請換 Chrome 或 Safari 再開一次。',
+  'contextLost': '畫面被手機收走了，重新整理就能再玩。',
+  'title': '阿公的車借我改',
+  'description': '幫阿公的小綿羊裝電風扇、燙衣板尾翼、跑馬燈，騎出去看會飛還是會散的組裝手機小遊戲，驗車前還要把改裝全部藏好',
+  'canvasLabel': '遊戲畫面',
+  'portal': '回電動間',
+  'loading': '阿公還在睡午覺',
+  'loading.sound': '阿公還在找鑰匙',
+  'shop': '阿公機車行',
+
+  // 標題
+  'logo': ['阿公的車', '借我改'],
+  'logo.hot': '改',
+  'tagline': '裝好就騎，看會飛還是會散',
+  'locked': '還沒解鎖',
+  'locked.tap': '先送完前一趟',
+  'start': '開始改車',
+  'free': '隨便改，看能騎多遠',
+  'farthest.metres': '最遠 {value} 公尺',
+  'farthest': '最遠 {value}',
+
+  // 改車
+  'swag': '氣勢 {value}/{goal}',
+  'hint.remove': '拖到旁邊放開就拆掉',
+  'hint.drop': '放到車上亮亮的地方',
+  'hint.part': '{name}：{what}',
+  'hint.tap': '點車上的零件可以轉、換固定',
+  'hint.drag': '把零件拖到車上',
+  'hint.bright': '點車上亮亮的地方',
+  'cannot': '那裡裝不上去',
+  'clear': '全拆',
+  'ride': '發動！',
+  'left': '還有 {count} 個',
+  'left.none': '用完了',
+  'put': '裝{place}',
+  'here': '這裡',
+  'balance': '重心',
+  'balance.bad': '重心太後面，會翹車頭',
+  'degrees': '{value}度',
+
+  // 阿公教的裝法，一句一句接起來
+  'grandpa': '阿公說：{text}',
+  'quote': '「{name}」',
+  'advice.clear': '其他的先拆掉',
+  'advice.remove': '先拆掉{parts}',
+  'advice.put': '{part}裝{place}',
+  'advice.front': '前面的{place}',
+  'advice.zip': '，用束帶綁',
+  'advice.turn': '{part}歪了，轉正',
+  'advice.tie': '{part}用{tie}',
+  'advice.right': '這樣裝就對了，再衝一次',
+  'advice.comma': '，',
+  'advice.stop': '。',
+  'TEACH_USE': { night: '狗一叫就按叭。' },
+
+  // 路上
+  'metres': '{value} 公尺',
+  'seconds': '{value} 秒',
+  'gone': '掉了',
+  'tweak': '再改一下',
+  'card.free': '看你能騎多遠',
+  'card.freeNote': '零件掉光也要騎',
+  'loose': '鬆了',
+  'off.wind': '{name}被風吹走',
+  'off.torn': '{name}破光了',
+  'off.sign': '{name}被招牌打掉',
+  'off.shaken': '{name}震掉了',
+  'fx.horn': '叭！',
+  'fx.soda': '噴！',
+  'fx.flip': '開花了！',
+  'fx.clang': '鏘！',
+  'cue.soda': '現在噴！',
+  'dogs.bored': '覺得無聊，走了',
+  'dogs.horn': '嚇跑了',
+  'dogs.swag': '被氣勢嚇跑',
+
+  // 停下來、設定
+  'settings': '設定',
+  'paused': '停在路邊',
+  'sound': '聲音',
+  'calm': '減少閃光和搖晃',
+  'quality': '畫面',
+  'quality.auto': '自動',
+  'quality.finest': '最細',
+  'quality.smoother': '順一點',
+  'ok': '好了',
+  'resume': '繼續騎',
+  'quit': '回到標題',
+
+  // 單子
+  'end': { pit: '掉下去', crash: '翻車', stuck: '卡住', home: '騎回家', dogs: '被狗擋住' },
+  'end.other': '到底了',
+  'record': '新紀錄！',
+  'rode': '騎了 {value} 公尺',
+  'row.high': '跳最高',
+  'row.air': '飛最久',
+  'row.lost': '掉了',
+  'row.lostRoad': '路上掉了',
+  'row.record': '最遠紀錄',
+  'parts': '{count} 個零件',
+  'parts.none': '沒掉',
+  'again': '再衝一次',
+  'again.same': '同一台再衝一次',
+  'back': '回標題',
+  'help': '請阿公裝一台',
+  'next': '下一趟',
+  'free.short': '隨便改',
+  'tip.off': '「{name}」半路掉了，換牢一點的固定方式。',
+  'tip.stockHill': '原廠車爬不動，裝個會推的，再想辦法壓住車頭。',
+  'tip.stock': '原廠車不夠力，把零件拖到車上再試一次。',
+  'short.gap': '還差 {value} 公尺就到對面',
+  'short.goal': '{text}離終點 {value} 公尺',
+  'star.there': '送到了',
+  'star.swag': '氣勢 {goal}',
+  'star.check': '驗車過關',
+  'star.keep': '零件沒掉',
+  'ticket': '勸導單一張',
+
+  // 驗車
+  'check.title': '警察伯伯要來驗車',
+  'check.left': '按住拆下來，拖去藏好　還有 {count} 個',
+  'check.hidden': '都藏好了，看起來很乖',
+  'check.untie': '拆{tie}',
+  'check.late': '來不及了，請他看',
+  'check.ready': '好了，請他看',
+  'check.recheck': '再藏一次',
+  'check.above': '先拆上面那個',
+  'check.natural': '很自然',
+  'check.odd': '有一個怪怪的，算了。',
+  'check.clean': '他什麼都沒發現。',
+  'check.onBike': '有東西還留在車上。',
+  'check.wrong': '東西放錯地方，被看出來了。',
+
+  // 零件、固定方式、裝在哪
+  'PARTS': {
+    fan: { name: '工業電風扇', what: '一直往前推', arrow: '推' },
+    wing: { name: '燙衣板尾翼', what: '翹頭往上飛，低頭往下壓', arrow: '風' },
+    wheel: { name: '菜籃車輪', what: '碰到地會滾，不怕翻' },
+    boom: { name: '重低音喇叭', what: '很重，每一拍踢一下', arrow: '踢' },
+    soda: { name: '搖過的汽水', btn: '噴', what: '按下去噴一次，很猛', arrow: '噴' },
+    ball: { name: '一大把氣球', what: '一直往上拉，怕刮到' },
+    horn: { name: '聯結車氣笛', btn: '叭', what: '按一下叭一聲，趕狗，也會往後彈', arrow: '叭' },
+    neon: { name: '霓虹燈管', what: '很有氣勢，也能當支架' },
+    sign: { name: '跑馬燈', what: '氣勢最強，字很有禮貌' },
+    broly: { name: '菜市場大傘', btn: '開', what: '按下去打開，慢慢飄' },
+    pipe: { name: '大管排氣管', what: '引擎更有力，超級吵' }
+  },
+  'TIES': {
+    tape: { name: '膠帶', short: '好撕，會掉' },
+    zip: { name: '束帶', short: '還算牢' },
+    bolt: { name: '螺絲', short: '最牢' }
+  },
+  'MOUNTS': { head: '車頭', bar: '龍頭', rack: '後架', tail: '車尾', floor: '踏板底下', helmet: '安全帽', helmetAma: '阿嬤的安全帽', helmetAgong: '阿公的安全帽', box: '便當箱' },
+
+  // 六趟出門
+  'LEVELS': {
+    soy: { name: '巷口買醬油', ask: '水溝蓋被借走了，要跳過去。' },
+    hill: { name: '載阿嬤上山', ask: '阿嬤坐後面，坡很陡，車頭會翹起來。' },
+    river: { name: '便當送過河', ask: '橋斷了，對岸在等便當。' },
+    night: { name: '夜市接妹妹', ask: '三隻狗擋路，招牌掛很低。' },
+    rough: { name: '颱風過後', ask: '產業道路都是坑，沒鎖緊的會掉光。' },
+    sea: { name: '載阿公看海', ask: '從山上一路衝到海邊，最後那一下很高。' },
+    free: { name: '隨便改', ask: '零件隨便裝，看你能騎多遠。' }
+  },
+
+  // 藏東西的地方
+  'SPOTS': {
+    pole: { name: '曬衣竿' },
+    shop: { name: '門口招牌' },
+    shelf: { name: '花架' },
+    sofa: { name: '阿公旁邊' },
+    cart: { name: '菜籃車' }
+  },
+
+  // 畫在場景裡的字
+  'led': '不好意思借過一下　謝謝　辛苦了',
+  'plate': '阿公 66',
+  'lunchbox': '便當',
+  'shaken': '搖過了',
+  'lowSign': '小心頭',
+  'lowSign.short': '低',
+  'arrived': '到了',
+  'GOAL': { soy: '阿菊柑仔店', hill: '山頂茶亭', river: '對岸便當站', night: '妹妹在這', rough: '阿姨家', sea: '看海座位' },
+  'SIGNV': ['阿嬤麵店', '睡醒再剪', '修到好行', '老闆去釣魚', '慢慢來旅社', '有夠冰果室', '差不多五金', '隔壁有停車'],
+  'SIGNH': ['便當不用等', '昨天有開', '水電都會漏', '純粹路過', '早餐賣到晚', '免費打氣', '老師很兇補習班', '看牙不痛錢包痛', '蛋餅研究所', '洗到褪色乾洗', '今天老闆娘說了算', '最後兩天賣了三年'],
+
+  // 台詞。只笑情況，不笑人
+  'say.lend': '車借你，驗車前還我。',
+  'say.shop': ['輕一點，骨董耶。', '我睡一下，你慢慢弄。', '那個鎖緊一點。', '我什麼都沒看到。'],
+  'say.cop': '警察伯伯來了，快藏！',
+  'say.odd': ['那個放那裡怪怪的。', '這樣看得出來啦。', '換個地方比較像。'],
+  'say.agong': '阿公！',
+  'say.watch': '看好了，要這樣裝。',
+  // 阿明（騎車的）、阿嬤、阿公
+  'SAY': {
+    meng: {
+      start: ['油門給它催落去！', '阿公說不可以超過四十。', '看起來很兇，其實我很怕。', '借過，不好意思，借過。'],
+      air: ['啊啊啊啊啊！', '我想下車！', '媽，我在天上！', '安全帽有扣好嗎！'],
+      land: ['屁股裂開了。', '還活著！', '我剛剛是故意的。'],
+      off: ['那個是我的！', '後面掉了什麼？', '沒關係，還有。', '那個要賠嗎？'],
+      dogs: ['欸，不要追我，拜託。', '我有吃素，真的。', '狗狗乖。'],
+      dogrun: ['看吧，牠們怕我。', '好險。'],
+      crash: ['我沒事，車呢？', '阿公不要罵我。', '可以再一次嗎？'],
+      pit: ['水好冰。', '有魚。'],
+      win: ['帥吧？', '腿軟了。', '我就說會到。'],
+      stuck: ['推不動。', '是不是裝反了？'],
+    },
+    ama: { start: ['慢慢騎，阿嬤不趕。', '這聲音是正常的嗎？'], air: ['哎呦，飛起來了，好涼！', '再高一點！'], land: ['這條路要修了。'], crash: ['沒事，阿嬤練過。', '再來一次！'], win: ['下山也給你載。', '比公車快。'], off: ['掉東西了喔。'] },
+    agong: { start: ['我那台車怎麼變這樣？', '這是誰裝的？'], air: ['喔喔，有感覺了！', '我年輕的時候更高。'], land: ['避震還可以。'], crash: ['我這台骨董耶。', '沒關係，我有練過。'], win: ['看海就是要這樣來。'], off: ['那個不用撿。'] },
+    fin: ['我年輕的時候，一個輪子就到了。', '換我騎。'],
+  },
+  // 沒到的時候：標題、怎麼會這樣、可以怎麼改
+  'FAIL': {
+    pit: { h: ['下去了', '噗通', '差一點點'], w: '沒有跳過去。', tip: { slow: '速度不夠。電風扇朝前面吹，或裝大管排氣管。', nose: '車頭先掉下去。前面太重，把重的往後放。', tail: '車頭翹太高。後面太重，或尾翼太翹。', far: '已經很接近了。加一點推力，或裝尾翼。' } },
+    crash: { h: ['翻了', '睡在路上', '臉先到了'], w: '頭碰到地了。', tip: { back: '往後翻。後面太重，把重的往車頭放。', front: '往前翻。車頭裝了太多東西。', flip: '在空中轉太多圈。拆掉一個尾翼試試。' } },
+    stuck: { h: ['不動了', '卡住了'], w: '車子停在路上。', tip: { up: '爬不上去。後輪要壓得住，車頭不能翹。', flat: '有東西在拖地板，換一個地方裝。' } },
+    home: { h: ['騎回家了', '方向反了'], w: '一路倒退回到阿公家。', tip: { any: '電風扇的箭頭要朝前面。' } },
+    dogs: { h: ['被狗留下來了', '狗不讓你走'], w: '三隻狗一直叫，不敢過去。', tip: { any: '叭一聲牠們就跑，或氣勢裝到 90。' } },
+  },
+  'WINH': ['到了！', '到了到了！', '平安抵達'],
+  // 警察伯伯看到每樣東西會說什麼
+  'COP': {
+    hi: '例行檢查，車子借看一下。', ok: ['車況很好，阿公保養得不錯。', '這台很單純，繼續保持。'], bad: ['這個，開一張勸導單給你。', '回去慢慢改，不急。'],
+    right: { neon: '衣架還會發光，很先進。', wing: '燙衣板也要曬喔？', broly: '傘曬乾再收。', sign: '你們店很有禮貌。', ball: '今天開幕嗎？', horn: '花瓶很有質感。', pipe: '這花瓶真粗。', soda: '汽水不要曬到。', fan: '阿公好命，有風吹。', boom: '這茶几很穩。', wheel: '買菜喔？', },
+    wrong: { neon: '這裡怎麼會有燈管？', wing: '燙衣板放這裡？', wheel: '輪子放這裡？', boom: '這箱子在震動。', soda: '這瓶在冒泡。', ball: '氣球綁這裡？', horn: '這支喇叭好大。', sign: '字還在跑。', broly: '傘放這裡？', pipe: '這根管子還是熱的。', fan: '電風扇怎麼在這裡？' },
+    left: { neon: '車子怎麼會發光？', wing: '車上有燙衣板。', wheel: '第三個輪子？', boom: '車在跟著節奏跳。', soda: '汽水綁車上？', ball: '車要飛走了。', horn: '這不是貨車吧？', sign: '跑馬燈寫不好意思，我收下了。', broly: '騎車不能撐傘。', pipe: '排氣管比車還大。', fan: '電風扇吹誰？' },
+  }
+});
+}
+</script>
+<title data-i18n="title">阿公的車借我改</title>
+<meta name="description" content="幫阿公的小綿羊裝電風扇、燙衣板尾翼、跑馬燈，騎出去看會飛還是會散的組裝手機小遊戲，驗車前還要把改裝全部藏好" data-i18n="description" data-i18n-attr="content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2624">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
+<link rel="preload" href="font/agong.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="view" aria-label="遊戲畫面" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<a class="portal" id="home" href="../../" hidden data-i18n="portal"></a>
+<div id="live" role="status"></div>
+<div id="load"><h1 data-i18n="title"></h1><div id="bar"><i></i></div><p id="lt" data-i18n="loading"></p><a class="portal" id="lp" href="../../" hidden data-i18n="portal"></a></div>
+<div id="err" hidden></div>
+<script>MGI18N.apply()</script>
+<script>
+  // 不管哪裡出錯，都說清楚，不留一片空白
+  window.addEventListener('error', function (e) { if (e.target && /register-sw|site-icon/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
+</script>
+<dialog id="loadError"></dialog>
+<script>
+function showLoadError() {
+  const box = document.getElementById('loadError');
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
+<template id="gameScripts">
+<script src="lib/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/build.js"></script>
+<script src="js/words.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/tex.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/bike.js"></script>
+<script src="js/world.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/main.js"></script>
+</template>
+<script>
+// An inert list keeps the original URLs and order. Stop at a missing dependency.
+(function next() {
+  const source = document.getElementById('gameScripts').content.querySelector('script');
+  if (!source) { return; }
+  const script = document.createElement('script');
+  script.src = source.getAttribute('src');
+  script.onload = next;
+  script.onerror = showLoadError;
+  source.remove();
+  document.head.append(script);
+})();
+</script>
+<script src="../../register-sw.js" defer></script>
+</body></html>
