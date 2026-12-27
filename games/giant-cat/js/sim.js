@@ -49,7 +49,7 @@
 
   G.Sim = class {
     constructor(level = 'normal', from = 0, seed = 1, aspect = 390 / 844, challengeSeed = null) {
-      this.challenge = challengeSeed != null; this.level = this.challenge ? 'normal' : level; this.lv = this.challenge ? { ...G.LEVELS.normal, lives: 3 } : G.LEVELS[level]; this.R = G.rng(seed * 7919 + 13); this.town = G.town(seed, challengeSeed); this.stages = this.town.stages; this.props = this.town.props; this.aspect = aspect; for (const p of this.props) p.o = { x: p.x, y: p.y, s: p.s, st: p.st, yaw: p.yaw };
+      this.challenge = challengeSeed != null; this.level = this.challenge ? 'normal' : level; this.lv = this.challenge ? { ...G.LEVELS.normal, lives: 5 } : G.LEVELS[level]; this.R = G.rng(seed * 7919 + 13); this.town = G.town(seed, challengeSeed); this.stages = this.town.stages; this.props = this.town.props; this.aspect = aspect; for (const p of this.props) p.o = { x: p.x, y: p.y, s: p.s, st: p.st, yaw: p.yaw };
       this.t = 0; this.mt = 0; this.x = 0; this.v = 0; this.y = 0; this.zoom = 1; this.ev = []; this.bodies = []; this.bill = {}; this.cost = 0; this.lives = this.lv.lives; this.fish = []; this.fails = 0; this.tries = 0; this.best = 0; this.hold = null; this.grab = null; this.acts = []; this.lo = 0; this.shots = 0; this.uses = {};
       this.paws = [0, 1].map((i) => ({ i, dn: false, on: false, g: [0, 0], o: [0, 0], tr: [], w: [i ? 6 : -6, 1, 0], k: 0, end: 0, read: null, rk: 0, turn: 0, len: 0 }));
       this.enter(from); this.cam = G.camAt(this, aspect); while (this.lo < this.props.length && this.props[this.lo].s0 < this.s - 30) this.lo++;

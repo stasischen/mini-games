@@ -26,7 +26,7 @@ for (const [w,h] of [[390,844],[1280,800]]) {
     await challengeButton.click();
     await wait(() => G.api.on()==='play' && G.sim.mode==='aim' && G.view.camK>.95);
     const first = await info();
-    assert(first.challenge && first.lives===3);
+    assert(first.challenge && first.lives===5);
     assert.notDeepEqual(first.stages,normal.stages);
     assert.equal(first.stages.length,10);
     await p.screenshot({ path:path+'/'+w+'-play.png' });
@@ -78,7 +78,7 @@ for (const [w,h] of [[390,844],[1280,800]]) {
     await p.click('#challenge');
     await wait(()=>G.api.on()==='play' && G.sim.mode==='aim');
     const replay=await info();
-    assert(replay.challenge && replay.lives===3);
+    assert(replay.challenge && replay.lives===5);
     assert.notDeepEqual(replay.stages,first.stages);
     assert.deepEqual(errors,[]);
     assert.equal(await p.evaluate(()=>localStorage.getItem('gc-fish-normal')),null);
