@@ -39,8 +39,15 @@ try {
     const click=async selector=>{const el=page.locator(selector);if(width===390)await el.tap();else await el.click();};
     await shot('title');
     const rect=await page.locator('#mission').boundingBox();assert(rect.y+rect.height<=height);
-    await click('#mission');await idle();await shot('start');
-    const first=await status();assert(first.mission);
+    await click('#mission');await idle();
+    const desired=process.env.SKY_TEST_KIND;
+    let first=await status();
+    for(let attempt=0;desired&&first.mission?.kind!==desired&&attempt<14;attempt++){
+      await click('#pause');await click('#m2');await idle();first=await status();
+    }
+    assert(first.mission);
+    if(desired)assert.equal(first.mission.kind,desired);
+    await shot('start');
     assert.equal(await page.evaluate(()=>G.api.sim.obs.some(o=>o.s===G.api.run.mission.center&&(o.k==='cloud'||o.k==='wind'))),true);
     await click('#pause');await shot('pause');await click('#m1');
     const cd=width===390?await page.context().newCDPSession(page):null;
