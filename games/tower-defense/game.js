@@ -26,8 +26,50 @@ const { t: tr, get: words } = MGI18N;
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 let VW = 390, VH = 780, SC = 1, DPR = 1, UW = 390, CX = 195;
+// cabinetHost supplies CSS pixels. Keep the canvas full size and move both
+// rendering and hit testing to the same safe origin.
+const host = window.cabinetHost;
+let insetLeft = 0, insetTop = 0, bleedX = 0, bleedY = 0;
+let fullWidth = VW, fullHeight = VH;
+window.cabinetGame = {
+  state() {
+    if (mode === 'play') return paused ? 'pause' : 'play';
+    if (mode === 'title' || mode === 'result') return mode;
+    return from;
+  },
+  pause() {
+    if (mode !== 'play' || paused) return false;
+    onUI('pause');
+    return paused;
+  }
+};
+if (host) window.addEventListener('cabinetinsets', fit);
+
+function fillScreen(x = 0, y = 0, w = VW, h = VH) {
+  if (!host) return ctx.fillRect(x, y, w, h);
+  ctx.save();
+  ctx.resetTransform();
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.restore();
+}
+
 function fit() {
-  const w = window.innerWidth, h = window.innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2.5); SC = Math.min(w / 390, h / 700); VW = w / SC; VH = h / SC; UW = Math.min(VW, 430); CX = VW / 2;
+  const w = window.innerWidth, h = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const insets = host?.insets;
+  insetLeft = insets?.left || 0;
+  insetTop = insets?.top || 0;
+  const width = host ? Math.max(1, w - insetLeft - (insets?.right || 0)) : w;
+  const height = host ? Math.max(1, h - insetTop - (insets?.bottom || 0)) : h;
+  SC = Math.min(width / 390, height / 700);
+  VW = width / SC;
+  VH = height / SC;
+  UW = Math.min(VW, 430);
+  CX = VW / 2;
+  bleedX = insetLeft / SC;
+  bleedY = insetTop / SC;
+  fullWidth = w / SC;
+  fullHeight = h / SC;
   cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px'; if (typeof onFit === 'function') onFit();
 }
 // 文字：fill 顏色、st 描邊色、lw 描邊粗細、al 對齊、w 字重、max 最大寬度（超過就縮小）
@@ -70,6 +112,7 @@ function btnMat(m, x, y, w, h, r) {
   else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(x, y, w, 4); }
 }
 function button(id, x, y, w, h, label, o = {}) {
+  if (host && mode === 'title' && id === 'home') label = host.lobbyLabel;
   const B = btnOpt(); if (B.q && QUIET[id] && !o.keep) o = { ...o, fill: B.q[0], dk: B.q[1] };
   UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0), r = o.r || B.r || 14;
   if (!o.flat) { rr(x, y + d, w, h, r); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, r); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
@@ -77,7 +120,7 @@ function button(id, x, y, w, h, label, o = {}) {
   if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 13, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 3, w: 800, max: w - 14 });
 }
 const hitUI = (x, y) => { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6) return b; } return null; };
-const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / SC, (e.clientY - r.top) / SC]; };
+const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - insetLeft) / SC, (e.clientY - r.top - insetTop) / SC]; };
 cv.addEventListener('pointerdown', e => { e.preventDefault && e.preventDefault(); A.init(); const [x, y] = pt(e); const b = hitUI(x, y); if (b) { if (!b.off) { held = b.id; PTR.uid = e.pointerId; if (b.now || (typeof instant !== 'undefined' && instant.has(b.id))) onUI(b.id); } return; } if (PTR.down) { if (typeof onDown2 === 'function') onDown2(x, y); return; } PTR.down = 1; PTR.id = e.pointerId; PTR.x = x; PTR.y = y; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 沒關係 */ } if (typeof onDown === 'function') onDown(x, y); });
 cv.addEventListener('pointermove', e => { const [x, y] = pt(e); if (PTR.down && e.pointerId === PTR.id) { PTR.x = x; PTR.y = y; } if ((PTR.down && e.pointerId === PTR.id || e.pointerType === 'mouse') && typeof onMove === 'function') onMove(x, y); });
 const ptrUp = e => { const [x, y] = pt(e); if (held && e.pointerId === PTR.uid) { const b = hitUI(x, y), h = held; held = null; if (b && b.id === h && !b.off && e.type === 'pointerup' && !(typeof instant !== 'undefined' && instant.has(h))) onUI(h); return; } if (PTR.down && e.pointerId === PTR.id) { PTR.down = 0; if (typeof onUp === 'function') onUp(x, y); } };
@@ -112,7 +155,7 @@ const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? nul
 
 let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
 function loop(t) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * insetLeft, DPR * insetTop); UI = [];
   try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
   try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
 }
@@ -126,7 +169,7 @@ function store(key, def) { let d = {}; try { d = JSON.parse(localStorage.getItem
 const goHome = () => { location.href = '../../'; };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { /* 沒有震動 */ } };
 // 放射光背景
-function rays(x, y, c1, c2, t = 0, n = 14) { ctx.fillStyle = c1; ctx.fillRect(0, 0, VW, VH); ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.fillStyle = c2; const R = VW + VH; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * TAU / n, (i + .5) * TAU / n); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function rays(x, y, c1, c2, t = 0, n = 14) { ctx.fillStyle = c1; fillScreen(); ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.fillStyle = c2; const R = VW + VH; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * TAU / n, (i + .5) * TAU / n); ctx.closePath(); ctx.fill(); } ctx.restore(); }
 // 標題大字：一個字一個字彈進來。回傳寬度
 function logo(s, x, y, size, t = 9, o = {}) {
   const ch = [...s], g = o.gap === undefined ? .98 : o.gap; ctx.font = `900 ${size}px ${FONT}`; const W = ch.map(c => ctx.measureText(c).width * g), w = W.reduce((a, b) => a + b, 0), q = o.max && w > o.max ? o.max / w : 1;
@@ -136,7 +179,7 @@ function logo(s, x, y, size, t = 9, o = {}) {
 // 牌子（標語、副標）
 function tag(s, x, y, size, o = {}) { ctx.font = `900 ${size}px ${FONT}`; let w = ctx.measureText(s).width + size * 1.5; if (o.max && w > o.max) { size *= o.max / w; w = o.max; } rr(x - w / 2, y - size * .85, w, size * 1.7, o.r === undefined ? size * .45 : o.r); ink(o.bg || INK, o.lw === undefined ? 0 : o.lw); T(s, x, y + .5, size, { fill: o.fill || '#ffd23f' }); return w; }
 function panel(x, y, w, h, o = {}) { rr(x, y + (o.d === undefined ? 5 : o.d), w, h, o.r || 16); ctx.fillStyle = o.sh || 'rgba(30,12,6,.45)'; ctx.fill(); rr(x, y, w, h, o.r || 16); ink(o.fill || '#fff6e0', o.lw === undefined ? 3.4 : o.lw, o.ink || INK); }
-const dim = a => { ctx.fillStyle = `rgba(20,8,6,${a})`; ctx.fillRect(-60, -60, VW + 120, VH + 120); };
+const dim = a => { ctx.fillStyle = `rgba(20,8,6,${a})`; fillScreen(-60, -60, VW + 120, VH + 120); };
 // 對話框：(x,y) 是嘴巴的位置，框在上方；dir=1 框往右、-1 往左、0 置中
 function bubble(s, x, y, o = {}) { const size = o.size || 15, L = wrapText(s, size, o.max || 190, 900); ctx.font = `900 ${size}px ${FONT}`; const w = Math.max(...L.map(l => ctx.measureText(l).width)) + size * 1.4, h = L.length * size * 1.3 + size * .8, k = o.k === undefined ? 1 : back(o.k), d = o.dir || 0; let bx = clamp(x - w / 2 + d * w * .3, 6, Math.max(6, VW - w - 6)) - x, by = -h - size * .9; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); rr(bx, by, w, h, Math.min(size * .8, h / 2)); ink(o.fill || '#fff', 2.6); poly([[-6, by + h - 1.6], [0, 0], [8, by + h - 1.6]]); ctx.fillStyle = o.fill || '#fff'; ctx.fill(); line([[-6, by + h], [0, 0], [8, by + h]], 2.6, INK); L.forEach((l, i) => T(l, bx + w / 2, by + size * 1.05 + i * size * 1.3, size, { fill: o.col || INK })); ctx.restore(); return { w, h }; }
 // ---------- 特效：粒子、飄字、震動、頓格 ----------
@@ -148,7 +191,7 @@ const shake = v => { FX.sh = Math.max(FX.sh, v); }, stopFor = s => { FX.hs = Mat
 function fxStep(dt) { for (const p of FX.p) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; } FX.p = FX.p.filter(p => p.t < p.T); for (const f of FX.f) { f.t += dt; f.y += f.vy * dt * (1 - f.t / f.T); } FX.f = FX.f.filter(f => f.t < f.T); FX.sh = Math.max(0, FX.sh - dt * 40 * (.25 + FX.sh / 22)); FX.fl = Math.max(0, FX.fl - dt * 3); if (FX.hs > 0) { FX.hs -= dt; return 0; } return dt; }
 const shakeOn = () => { ctx.save(); if (FX.sh > 0) ctx.translate(rnd(-1, 1) * FX.sh, rnd(-1, 1) * FX.sh); }, shakeOff = () => ctx.restore();
 function fxDraw() { for (const p of FX.p) { const q = 1 - p.t / p.T; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.min(1, q * 2); if (p.k === 'text') T(p.s, 0, 0, p.r * 3.4, { fill: p.c, st: INK, lw: 3 }); else if (p.k === 'paper') { ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6 * Math.cos(p.a * 2), p.r * 2, p.r * 1.2 * Math.cos(p.a * 2)); } else if (p.k === 'star') { ctx.beginPath(); for (let i = 0; i < 10; i++) ctx.lineTo(Math.cos(i * TAU / 10) * p.r * (i % 2 ? .45 : 1.2) * q, Math.sin(i * TAU / 10) * p.r * (i % 2 ? .45 : 1.2) * q); ctx.closePath(); ctx.fillStyle = p.c; ctx.fill(); } else { el(0, 0, p.r * q); ctx.fillStyle = p.c; ctx.fill(); } ctx.restore(); }
-  for (const f of FX.f) { const q = f.t / f.T; ctx.globalAlpha = q > .7 ? (1 - q) / .3 : 1; const s = back(f.t / .16); T(f.s, f.x, f.y, f.size * s, { fill: f.col, st: f.st, lw: f.size * .26 }); ctx.globalAlpha = 1; } if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; ctx.fillRect(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; } }
+  for (const f of FX.f) { const q = f.t / f.T; ctx.globalAlpha = q > .7 ? (1 - q) / .3 : 1; const s = back(f.t / .16); T(f.s, f.x, f.y, f.size * s, { fill: f.col, st: f.st, lw: f.size * .26 }); ctx.globalAlpha = 1; } if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; fillScreen(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; } }
 // 進度條、暫停鈕、暫停畫面。暫停畫面的按鈕 id：resume again sound quit home
 function bar(x, y, w, h, q, c, o = {}) { rr(x, y, w, h, h / 2); ink(o.bg || '#4a3630', 2.8); q = clamp(q, 0, 1); if (q > .01) { ctx.save(); rr(x, y, w, h, h / 2); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(x, y, w * q, h); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x, y + 2, w * q, h * .3); ctx.restore(); rr(x, y, w, h, h / 2); ink(null, 2.8); } if (o.label) T(o.label, x + w / 2, y + h / 2 + .5, h * .72, { st: INK, lw: 3.4 }); }
 function pauseBtn(x = VW - 50, y = 10) { button('pause', x, y, 40, 40, '', { fill: '#5b4a44', dk: '#2a1712', r: 12 }); ctx.fillStyle = '#fff'; ctx.fillRect(x + 13, y + 11, 5, 17); ctx.fillRect(x + 22, y + 11, 5, 17); }
@@ -443,8 +486,16 @@ const THEME = [ // 地、磚線、走道、走道邊、走道亮
 function pathDraw(g, li, W, c) { g.lineJoin = 'round'; g.lineCap = 'butt'; g.strokeStyle = c; g.lineWidth = W; for (const r of MAPS[li].routes) { g.beginPath(); r.forEach((p, i) => { let [x, y] = p; if (i === 0) y -= 700; if (i === r.length - 1) y += 700; const q = F(x, y); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); } }
 // 整張背景先畫好存起來
 function sceneB(li) {
-  return bake('bg' + li, VW + 48, VH + 48, g => {
-    const t = THEME[li], x0 = -VW / 2 - 24, y0 = -VH / 2 - 24, W = VW + 48, H = VH + 48; g.fillStyle = t.g; g.fillRect(x0, y0, W, H); g.translate(-VW / 2 + OX, -VH / 2 + OY); g.scale(S, S); const L = (-OX - 24) / S, Rr = (VW - OX + 24) / S, U = (-OY - 24) / S, D = (VH - OY + 24) / S;
+  const width = fullWidth + 48, height = fullHeight + 48;
+  return bake('bg' + li, width, height, g => {
+    const t = THEME[li];
+    g.fillStyle = t.g;
+    g.fillRect(-width / 2, -height / 2, width, height);
+    const x = OX + bleedX, y = OY + bleedY;
+    g.translate(x - fullWidth / 2, y - fullHeight / 2);
+    g.scale(S, S);
+    const L = (-x - 24) / S, Rr = (fullWidth - x + 24) / S;
+    const U = (-y - 24) / S, D = (fullHeight - y + 24) / S;
     // 地磚
     g.fillStyle = t.g2; for (let y = Math.floor(U / 26) * 26, r = 0; y < D; y += 26, r++) for (let x = Math.floor(L / 26) * 26; x < Rr; x += 26) if (((x / 26 | 0) + (y / 26 | 0)) % 2 === 0) g.fillRect(x + 1, y + 1, 24, 24); if (li === 1) { g.strokeStyle = 'rgba(255,190,120,.10)'; g.lineWidth = 1.4; for (let x = Math.floor(L / 52) * 52; x < Rr; x += 52) { g.beginPath(); g.moveTo(x, U); g.lineTo(x, D); g.stroke(); } }
     if (li === 2) riverArt(g, L, Rr, U, D);
@@ -598,7 +649,7 @@ const tc = s => { ctx.font = `900 ${s}px ${FONT}`; };
 
 // ---------- 場地 ----------
 function drawField() {
-  stamp(sceneB(G.li), VW / 2, VH / 2, 0, 1); ctx.save(); ctx.translate(OX, OY); ctx.scale(S, S); const lit = G.light > 0;
+  stamp(sceneB(G.li), fullWidth / 2 - bleedX, fullHeight / 2 - bleedY, 0, 1); ctx.save(); ctx.translate(OX, OY); ctx.scale(S, S); const lit = G.light > 0;
   const gw = glow('warm', '#ffca6a'); for (const s of G.sp) if (s.k && !(G.cop > 0)) { const [x, y] = F(s.x, s.y); ctx.globalAlpha = (lit ? .85 + .15 * Math.sin(clock * 30 + s.i) : .5 + .08 * TWK(s.i)); stamp(gw, x, y + 8, 0, lit ? 1.05 : .8); } ctx.globalAlpha = 1;
   // 空地
   const first = G.tut === 1; for (const s of G.sp) if (!s.k) { const [x, y] = F(s.x, s.y), on = G.sel === s.i; ctx.globalAlpha = on ? 1 : first && s.i === 0 ? .7 + .3 * Math.sin(clock * 6) : .8; stamp(bake('spot', 62, 60, g => { rr(-27, -25, 54, 50, 7, g); g.fillStyle = 'rgba(255,246,220,.12)'; g.fill(); g.strokeStyle = 'rgba(255,240,200,.75)'; g.lineWidth = 2; g.setLineDash([7, 5]); g.stroke(); g.setLineDash([]); line([[-7, 0], [7, 0]], 3.4, 'rgba(255,240,200,.85)', g); line([[0, -7], [0, 7]], 3.4, 'rgba(255,240,200,.85)', g); }, 3), x, y); if (on) { const q = Math.sin(clock * 7) * 1.5; rr(x - 28 - q, y - 26 - q, 56 + q * 2, 52 + q * 2, 8); ink('rgba(255,210,63,.28)', 3.4, '#ffd23f'); } } ctx.globalAlpha = 1;
@@ -612,8 +663,8 @@ function drawField() {
   for (const p of G.pj) if (p.t >= 0) { const a = F(p.s.x, p.s.y), b = F(p.c.x, p.c.y), q = clamp(p.t / p.T, 0, 1), x = lerp(a[0], b[0], q), y = lerp(a[1] - 14, b[1] - 18, q) - Math.sin(q * Math.PI) * (p.k === 'balloon' ? 6 : 22); if (p.k === 'balloon') at2(bake('dart', 40, 20, ITEM.dart, 3), x, y, 0, p.cr ? 1 : .75, p.cr ? 1 : .75, Math.atan2(b[1] - a[1], b[0] - a[0])); else at2(item(p.k), x, y, 0, .72, .72, p.t * 9); }
   if (G.arm) { const A1 = G.arm, c = A1.c, [x, y] = F(c.x, c.y), a = A1.s ? F(A1.s.x, A1.s.y) : [x + (x > 195 ? -1 : 1) * 60, y + 160], q = A1.t < .14 ? A1.t / .14 : A1.t > .55 ? Math.max(0, 1 - (A1.t - .55) / .25) : 1, hx = lerp(a[0], x, q), hy = lerp(a[1] - 14, y - 20, q), mx = (a[0] + hx) / 2 + Math.sin(clock * 18) * 5, my = (a[1] - 14 + hy) / 2 - 16; for (const [w, k] of [[13, INK], [8.4, '#f2c39a']]) { ctx.beginPath(); ctx.moveTo(a[0], a[1] - 14); ctx.quadraticCurveTo(mx, my, hx, hy); ctx.strokeStyle = k; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke(); } el(hx, hy, 8, 7.4); ink('#f2c39a', 2.2); for (const d of [-5, 0, 5]) { line([[hx + d, hy - 3], [hx + d * 1.2, hy - 10]], 5.4, INK); line([[hx + d, hy - 3], [hx + d * 1.2, hy - 10]], 3, '#f2c39a'); } }
   ctx.restore();
-  if (G.rain > 0) { ctx.fillStyle = 'rgba(40,80,160,.16)'; ctx.fillRect(-30, TOP, VW + 60, VH - TOP - PH); ctx.beginPath(); for (let i = 0; i < 60; i++) { const x = (hs(i) * VW + clock * 90) % VW, y = TOP + (hs(i + 80) * 700 + clock * 900) % (VH - PH - TOP); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 15); } ctx.strokeStyle = 'rgba(190,225,255,.6)'; ctx.lineWidth = 1.6; ctx.stroke(); }
-  if (lit) { ctx.fillStyle = `rgba(255,220,130,${.09 + .03 * Math.sin(clock * 24)})`; ctx.fillRect(-30, TOP, VW + 60, VH - TOP - PH); } if (G.cop > 0) { ctx.fillStyle = Math.sin(clock * 14) > 0 ? 'rgba(255,40,60,.15)' : 'rgba(50,110,255,.17)'; ctx.fillRect(-30, TOP, VW + 60, VH - TOP - PH); }
+  if (G.rain > 0) { ctx.fillStyle = 'rgba(40,80,160,.16)'; ctx.fillRect(-30 - bleedX, TOP, fullWidth + 60, VH - TOP - PH); ctx.beginPath(); for (let i = 0; i < 60; i++) { const x = (hs(i) * VW + clock * 90) % VW, y = TOP + (hs(i + 80) * 700 + clock * 900) % (VH - PH - TOP); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 15); } ctx.strokeStyle = 'rgba(190,225,255,.6)'; ctx.lineWidth = 1.6; ctx.stroke(); }
+  if (lit) { ctx.fillStyle = `rgba(255,220,130,${.09 + .03 * Math.sin(clock * 24)})`; ctx.fillRect(-30 - bleedX, TOP, fullWidth + 60, VH - TOP - PH); } if (G.cop > 0) { ctx.fillStyle = Math.sin(clock * 14) > 0 ? 'rgba(255,40,60,.15)' : 'rgba(50,110,255,.17)'; ctx.fillRect(-30 - bleedX, TOP, fullWidth + 60, VH - TOP - PH); }
   if (G.fwk) { const q = (clock - G.fwk.t) / 1.1; if (q < 1) { ctx.globalAlpha = 1 - q; for (let i = 0; i < 16; i++) { const a = i * TAU / 16, r = ease(q) * 46; el(G.fwk.x + Math.cos(a) * r, G.fwk.y + Math.sin(a) * r + q * q * 14, 2.8 * (1 - q * .5)); ctx.fillStyle = i % 2 ? '#fff' : G.fwk.c; ctx.fill(); } ctx.globalAlpha = 1; } }
   for (const c of G.coins) { const q = c.t / c.T, e = q * q, x = lerp(c.x, HX.cash, e) + Math.sin(q * Math.PI) * c.a, y = lerp(c.y, 24, e); at2(bake('coin', 16, 16, g => { el(0, 0, 6, 6, 0, g); ik(g, '#ffd23f', 1.8); T('$', 0, .4, 8, { fill: '#a3640a' }, g); }, 3), x, y, 0, 1); }
 }
@@ -642,13 +693,13 @@ function drawCust(c) {
 const HX = { cash: 130 };
 function chip(x, w, c) { rr(x, 6, w, 34, 11); ink('#1a1c44', 2.6, INK); rr(x + 2, 8, w - 4, 12, 9); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill(); }
 function hud() {
-  const g = ctx.createLinearGradient(0, 0, 0, TOP + 4); g.addColorStop(0, 'rgba(12,12,40,.94)'); g.addColorStop(1, 'rgba(12,12,40,.55)'); ctx.fillStyle = g; ctx.fillRect(-30, -30, VW + 60, TOP + 28); const x0 = LS ? CX - 200 : 6, q = G.face / G.L.face; HX.cash = x0 + 116; chip(x0, 84); ctx.save(); ctx.translate(x0 + 21 + (G.faceFx > 0 ? rnd(-2, 2) : 0), 25); ctx.scale(.8, .8); headArt(ctx, { ...YOU, t: clock, mood: G.faceFx > 0 ? 'shock' : q > .6 ? 'happy' : q > .3 ? 'sad' : 'scared' }); ctx.restore(); T(tr('hud'), x0 + 53, 14.5, 13, { fill: '#ffd9c0', w: 700 }); T(G.face, x0 + 55, 29, 18, { fill: q > .3 ? '#fff' : '#ff8f7a' });
+  const g = ctx.createLinearGradient(0, 0, 0, TOP + 4); g.addColorStop(0, 'rgba(12,12,40,.94)'); g.addColorStop(1, 'rgba(12,12,40,.55)'); ctx.fillStyle = g; ctx.fillRect(-30 - bleedX, -30 - bleedY, fullWidth + 60, TOP + 28 + bleedY); const x0 = LS ? CX - 200 : 6, q = G.face / G.L.face; HX.cash = x0 + 116; chip(x0, 84); ctx.save(); ctx.translate(x0 + 21 + (G.faceFx > 0 ? rnd(-2, 2) : 0), 25); ctx.scale(.8, .8); headArt(ctx, { ...YOU, t: clock, mood: G.faceFx > 0 ? 'shock' : q > .6 ? 'happy' : q > .3 ? 'sad' : 'scared' }); ctx.restore(); T(tr('hud'), x0 + 53, 14.5, 13, { fill: '#ffd9c0', w: 700 }); T(G.face, x0 + 55, 29, 18, { fill: q > .3 ? '#fff' : '#ff8f7a' });
   chip(x0 + 90, 124); at2(bake('coin2', 26, 26, k => { el(0, 0, 11, 11, 0, k); ik(k, '#ffd23f', 2.2); T('$', 0, .6, 15, { fill: '#a3640a' }, k); }, 3), x0 + 107, 23, 0, 1 + (G.cashFx > 0 ? .12 : 0)); T(wan(G.cash), x0 + 166, 24, 21, { fill: G.cashNo > 0 ? '#ff6a5a' : '#ffd23f', max: 86 }); chip(x0 + 220, 80); T(G.L.hell ? tr('hud.2') : tr('hud.3'), x0 + 260, 14.5, 13, { fill: '#c0d0ff', w: 700 }); T(G.L.hell ? tr('hud.4', { value: G.wave + 1 }) : tr('wave.progress', { current: Math.max(0, G.wave + 1), total: G.L.waves.length }), x0 + 260, 29, 17); pauseBtn(VW - 47, 2); UI.push({ id: 'pause', x: VW - 60, y: 0, w: 60, h: 54 });
 }
 // ---------- 下面的檯面：平常放技能，選了空地就換成攤位 ----------
 const PW = () => Math.min(VW - 14, LS ? 760 : 416);
 const ICO = { light: g => { el(0, -3, 9, 9.6, 0, g); ik(g, '#fff0a8', 2.2); rr(-4.4, 5.4, 8.8, 7, 2, g); ik(g, '#cfd5e2', 2); line([[-3, -2], [0, 2], [3, -2]], 1.6, '#e08a12', g); for (let i = 0; i < 5; i++) { const a = -2.8 + i * .62; line([[Math.cos(a) * 12.5, -3 + Math.sin(a) * 12.5], [Math.cos(a) * 16, -3 + Math.sin(a) * 16]], 2.4, '#fff', g); } }, call: g => { poly([[-4, -5], [10, -12], [10, 11], [-4, 4]], g); ik(g, '#fff', 2.2); rr(-12, -5, 9, 9, 2, g); ik(g, '#ffd23f', 2.2); line([[-8, 4], [-6, 12]], 4, INK, g); for (const r of [4, 8]) { g.beginPath(); g.arc(11, 0, r, -.8, .8); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } }, rain: g => { g.scale(.82, .82); g.translate(0, 6); g.drawImage(ponchoB().c, -20, -36, 40, 44); el(0, -17, 5.6, 5.6, 0, g); ik(g, '#f2c39a', 1.8); }, cop: g => { rr(-11, 3, 22, 8, 2, g); ik(g, '#3a3f5c', 2.2); g.beginPath(); g.moveTo(-8, 3); g.quadraticCurveTo(-8, -10, 0, -10); g.quadraticCurveTo(8, -10, 8, 3); g.closePath(); ik(g, '#ff5a5a', 2.2); el(-2, -3, 2, 3, .3, g); g.fillStyle = '#fff'; g.fill(); for (const a of [-2.5, -1.57, -.64]) line([[Math.cos(a) * 14, -2 + Math.sin(a) * 13], [Math.cos(a) * 18, -2 + Math.sin(a) * 17]], 2.4, '#ffe27a', g); } }, ico = k => bake('ico' + k, 42, 42, ICO[k], 3);
-function panelBg() { const y = VH - PH; ctx.fillStyle = '#191b45'; ctx.fillRect(-40, y, VW + 80, PH + 40); ctx.fillStyle = '#23265a'; ctx.fillRect(-40, y + 7, VW + 80, 5); for (let x = -36, i = 0; x < VW + 30; x += 18, i++) { ctx.fillStyle = i % 2 ? '#fff3e0' : '#e3362b'; ctx.beginPath(); ctx.rect(x, y - 3, 18, 7); ctx.arc(x + 9, y + 4, 9, 0, Math.PI); ctx.fill(); } line([[-40, y - 3], [VW + 40, y - 3]], 2.6, INK); }
+function panelBg() { const y = VH - PH; ctx.fillStyle = '#191b45'; ctx.fillRect(-40 - bleedX, y, fullWidth + 80, PH + 40 + (fullHeight - VH)); ctx.fillStyle = '#23265a'; ctx.fillRect(-40 - bleedX, y + 7, fullWidth + 80, 5); for (let x = -36 - 36 * Math.ceil(bleedX / 36), i = 0; x < fullWidth - bleedX + 30; x += 18, i++) { ctx.fillStyle = i % 2 ? '#fff3e0' : '#e3362b'; ctx.beginPath(); ctx.rect(x, y - 3, 18, 7); ctx.arc(x + 9, y + 4, 9, 0, Math.PI); ctx.fill(); } line([[-40 - bleedX, y - 3], [fullWidth + 40, y - 3]], 2.6, INK); }
 function panelMain() {
   const y = VH - PH, w = PW(), x = CX - w / 2, ks = G.L.sk, sw = 58, bw = (w - sw - 6 * ks.length) / ks.length; ks.forEach((k, i) => { const Q = SKILL[k], cd = G.sk[k], X = x + i * (bw + 6), rdy = cd <= 0; button('k_' + k, X, y + 18, bw, 50, '', { fill: rdy ? Q.c : '#4a4d7a', dk: rdy ? Q.dk : '#2a2c52', r: 12 }); const wide = bw > 104, dn = held === 'k_' + k ? 4 : 0; ctx.globalAlpha = rdy ? 1 : .45; at2(ico(k), X + (wide ? 25 : bw / 2), y + 40 + dn - (wide ? 0 : 5), 0, wide ? .95 : .72); ctx.globalAlpha = 1; if (wide) T(rdy ? Q.n : Math.ceil(cd), X + 25 + (bw - 28) / 2, y + 44 + dn, rdy ? 17 : 20, { st: INK, lw: 4, max: bw - 48 }); else T(rdy ? Q.n : Math.ceil(cd), X + bw / 2, y + 57 + dn, 13, { st: INK, lw: 3.4, max: bw - 6 }); if (!rdy) { rr(X + 5, y + 61, bw - 10, 4, 2); ctx.fillStyle = '#2a2c52'; ctx.fill(); rr(X + 5, y + 61, Math.max(4, (bw - 10) * (1 - cd / Q.cd)), 4, 2); ctx.fillStyle = Q.c; ctx.fill(); } });
   button('x2', x + w - sw, y + 18, sw, 50, SV.x2 ? tr('panelMain') : tr('panelMain.2'), { size: 17, fill: SV.x2 ? '#ff7a2f' : '#6a6fa8', dk: SV.x2 ? '#a33a12' : '#3a3e70', r: 12 });
@@ -675,7 +726,7 @@ function overlay(dt) {
 function playDraw(dt) { shakeOn(); drawField(); shakeOff(); fxDraw(); if (G.tut === 1 && G.sel >= 0) G.tut = 2; if (G.tut === 2 && G.pick) G.tut = 3; if ((G.tut === 2 || G.tut === 3) && G.sel < 0) G.tut = 1; if (G.tut === 3 && !G.pick) G.tut = 2; hud(); panelBg(); if (G.sel >= 0 && G.sp[G.sel].k) panelStall(); else if (G.sel >= 0) panelBuild(); else panelMain(); overlay(dt); }
 
 // ---------- 標題：一個只想散步的人 ----------
-function neonBg(t) { ctx.drawImage(bake('tibg', VW, VH, g => { g.translate(-VW / 2, -VH / 2); const q = g.createLinearGradient(0, 0, 0, VH); q.addColorStop(0, '#10133c'); q.addColorStop(.5, '#2c2a6e'); q.addColorStop(.75, '#7a3a7a'); q.addColorStop(1, '#2a1c4e'); g.fillStyle = q; g.fillRect(0, 0, VW, VH); const by = VH * .62; let i = 3; for (let x = -20; x < VW; i++) { const w = 62 + hs(i) * 46, h = 150 + hs(i + 3) * 170; shopHouse(g, x, by, w, h, i, .5); const c = ['#ff6fa8', '#6fe0ff', '#ffd23f', '#8ff09a', '#ff9a4a'][i % 5]; neonV(g, SIGN[i % SIGN.length], x + w - 6, by - h * .8, c); x += w; } g.fillStyle = '#3a2a5e'; g.fillRect(0, by, VW, VH - by); poly([[VW * .5 - 60, by], [VW * .5 + 60, by], [VW * .5 + VW * .55 + 120, VH], [VW * .5 - VW * .55 - 120, VH]], g); g.fillStyle = '#c98f6a'; g.fill(); poly([[VW * .5 - 34, by], [VW * .5 + 34, by], [VW * .5 + VW * .3 + 60, VH], [VW * .5 - VW * .3 - 60, VH]], g); g.fillStyle = '#e0ab80'; g.fill(); for (let d = 0; d < 26; d++) { const y = by + 14 + hs(d) * (VH - by), k = (y - by) / (VH - by); litter(g, VW * .5 + (hs(d + 30) - .5) * (120 + VW * k), y, d); } }, Math.min(2.5, DPR * SC)).c, 0, 0, VW, VH); }
+function neonBg(t) { ctx.drawImage(bake('tibg', fullWidth, fullHeight, g => { g.translate(-fullWidth / 2, -fullHeight / 2); const q = g.createLinearGradient(0, 0, 0, fullHeight); q.addColorStop(0, '#10133c'); q.addColorStop(.5, '#2c2a6e'); q.addColorStop(.75, '#7a3a7a'); q.addColorStop(1, '#2a1c4e'); g.fillStyle = q; g.fillRect(0, 0, host ? fullWidth + 1 : fullWidth, host ? fullHeight + 1 : fullHeight); const by = fullHeight * .62; let i = 3; for (let x = -20; x < fullWidth; i++) { const w = 62 + hs(i) * 46, h = 150 + hs(i + 3) * 170; shopHouse(g, x, by, w, h, i, .5); const c = ['#ff6fa8', '#6fe0ff', '#ffd23f', '#8ff09a', '#ff9a4a'][i % 5]; neonV(g, SIGN[i % SIGN.length], x + w - 6, by - h * .8, c); x += w; } g.fillStyle = '#3a2a5e'; g.fillRect(0, by, fullWidth, fullHeight - by); poly([[fullWidth * .5 - 60, by], [fullWidth * .5 + 60, by], [fullWidth * .5 + fullWidth * .55 + 120, fullHeight], [fullWidth * .5 - fullWidth * .55 - 120, fullHeight]], g); g.fillStyle = '#c98f6a'; g.fill(); poly([[fullWidth * .5 - 34, by], [fullWidth * .5 + 34, by], [fullWidth * .5 + fullWidth * .3 + 60, fullHeight], [fullWidth * .5 - fullWidth * .3 - 60, fullHeight]], g); g.fillStyle = '#e0ab80'; g.fill(); for (let d = 0; d < 26; d++) { const y = by + 14 + hs(d) * (fullHeight - by), k = (y - by) / (fullHeight - by); litter(g, fullWidth * .5 + (hs(d + 30) - .5) * (120 + fullWidth * k), y, d); } }, Math.min(2.5, DPR * SC)).c, -bleedX, -bleedY, fullWidth, fullHeight); }
 function bulbs(y, n, amp, ph = 0) { ctx.beginPath(); const P = i => { const q = i / n; return [q * VW, y + Math.sin(q * Math.PI * 2 + ph) * 5 + Math.abs(Math.sin(q * Math.PI * 3)) * amp]; }; for (let i = 0; i <= n * 2; i++) { const p = P(i / 2); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = '#120e30'; ctx.lineWidth = 2; ctx.stroke(); for (let i = 0; i < n; i++) { const [x, yy] = P(i + .5), a = TWK(i); ctx.globalAlpha = a * .8; stamp(glow('warm', '#ffca6a'), x, yy + 5, 0, .42); ctx.globalAlpha = 1; el(x, yy + 5, 4, 4.8); ink(['#fff0a8', '#ff9a8a', '#a8f0d8', '#ffc46a'][i % 4], 1.6); } }
 // 八隻手，從四面八方塞東西
 const ARMS = [['sausage', -2.62, '#e3362b', 1.75], ['tea', -.5, '#ff7fa6', 1.8], ['tofu', 2.9, '#5f9e3a', 1.75], ['steak', .16, '#4a4a5a', 1.8], ['claw', 2.38, '#d94fb0', 1.7], ['fish', .78, '#2fa7b8', 1.7], ['mic', -2.12, '#ff9f1c', 1.6], ['fortune', -1.02, '#7a4fd0', 1.6]];
@@ -720,6 +771,7 @@ function frame(dt) {
 }
 const start = i => { newRun(i); };
 function onUI(id) {
+  if (host && mode === 'title' && id === 'home') return host.exit();
   if (id === 'pause') { paused = true; sfx('click'); return; } if (id.startsWith('k_')) { skill(id.slice(2)); return; } if (id.startsWith('st') && STALLS[id.slice(2)]) { const k = id.slice(2); if (G.pick === k) build(G.sel, k); else { G.pick = k; sfx('pick', 1 + SK.indexOf(k) * .06); } return; } if (id === 'up') { upgrade(G.sel); return; } if (id === 'sellst') { sellSt(G.sel); return; } if (id === 'next') { nextWave(); return; } sfx('click');
   if (id === 'shut') { G.sel = -1; G.pick = null; } else if (id === 'x2') { SV.x2 = SV.x2 ? 0 : 1; SV.save(); } else if (id === 'go') { if (selL <= SV.open) start(selL); } else if (id === 'prev') selL = Math.max(0, selL - 1); else if (id === 'nxt') selL = Math.min(3, selL + 1); else if (id === 'home') goHome(); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; SV.save(); } else if (id === 'wall') { from = mode; mode = 'wall'; } else if (id === 'back') mode = from; else if (id === 'title' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; selL = R && R.open ? SV.open : Math.min(G ? G.li : 0, SV.open); FX.p = []; FX.f = []; } else if (id === 'again') start(G.li); else if (id === 'nextL') start(Math.min(3, R.li + 1)); else if (id === 'resume') paused = false;
 }

@@ -136,6 +136,10 @@ const appCases = {
   racing: { overlay:'album', back:'title', result:['again','title'], scores:0, idle:true, startKey:'ArrowUp' },
   'memory-flip': { overlay:'book', result:['again','quit','book'], resultBack:'quit', scores:0 },
   'neon-racer': { overlay:'shop', result:['again','titles','shop','quit'], resultBack:'quit', scores:0, idle:true, startKey:'h' },
+  'tower-defense': { key:'night-stall-v1', save:{tut:2}, overlay:'wall', result:['again','title','wall'], scores:0, startWave:true },
+  breakout: { key:'demolition-v1', save:{tut:2}, overlay:'dex', result:['again','home2','dex'], resultBack:'home2', scores:0, sound:'snd', serve:true },
+  'block-grid': { key:'moms-fridge-v1', save:{tut:{drag:1}}, overlay:'book', result:['again','title','book'], scores:0 },
+  'bubble-pop': { key:'crooked-gun-v1', save:{tut:2}, overlay:'book', result:['again','quit','book'], resultBack:'quit', scores:0 },
 };
 
 async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
@@ -181,7 +185,7 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
     if (state !== 'title') assert.equal(await page.evaluate(() => labelBox), null);
     if (state === 'play') assert(ids.includes('pause') && !ids.includes('quit'));
     if (state === 'pause') {
-      const controls = ['resume','again','sound','quit', ...(test.pauseExtra ?? [])];
+      const controls = ['resume','again',test.sound ?? 'sound','quit', ...(test.pauseExtra ?? [])];
       assert.deepEqual(ids.slice(-controls.length), controls);
     }
     if (state === 'result') assert.deepEqual(ids, test.result);
@@ -263,6 +267,7 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
   assert.equal((await read()).scores.length, 0);
   await click('resume');
   await click('pause');
+  assert.equal(await page.evaluate(() => cabinetGame.state()), 'pause');
   async function returnToTitle(id) {
     const before = await read();
     await click(id);
@@ -276,15 +281,27 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
   await returnToTitle('quit');
   if (test.note) await click('day0');
   await click('go');
-  const finishRound = () => page.evaluate(idle => {
-    const done = window.finished ?? (() => inspectGame().mode === 'result');
-    for (let i=0; i<9000 && !done(); i++) {
-      if (!idle) window.playFrame?.(i, false);
-      advance(1);
-    }
-    advance(85);
-  }, test.idle);
-  await startRide();
+  async function finishRound() {
+    await startRide();
+    if (test.startWave) await page.keyboard.press('Space');
+    await page.evaluate(({idle, startWave, serve}) => {
+      const done = window.finished ?? (() => inspectGame().mode === 'result');
+      for (let i = 0; i < 9000 && !done(); i++) {
+        if (serve) {
+          if (inspectGame().serve) {
+            dispatchEvent(new KeyboardEvent('keydown', {key:'Enter'}));
+            dispatchEvent(new KeyboardEvent('keyup', {key:'Enter'}));
+          }
+        } else if (!idle && !startWave) {
+          window.playFrame?.(i, false);
+        }
+        advance(1);
+      }
+      advance(85);
+    }, test);
+    assert.equal((await read()).mode, 'result');
+    assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
+  }
   await finishRound();
   await verify('result');
   assert.equal((await read()).scores.length, test.scores);
@@ -292,7 +309,6 @@ async function checkApp(browser, url, options, scenes, lobbyLabel, out, test) {
   if (lobbyLabel === 'Lobby' && test.result.includes(test.overlay)) {
     if (test.note) await click('day0');
     await click('go');
-    await startRide();
     await finishRound();
     await click(test.overlay);
     assert.equal(await page.evaluate(() => cabinetGame.state()), 'result');
