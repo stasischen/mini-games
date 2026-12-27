@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "banquet-turf-venue-challenges",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Banquet Turf: variable venue and table objectives",
+  "state": "doing",
+  "branch": "codex/banquet-turf-venue-challenges",
+  "pr": null,
+  "brief": "coord/tasks/specs/banquet-turf-venue-challenges.md",
+  "next": "Add optional procedurally varied venue sizes and table objectives with local result; test actual on-screen input and preserved campaign records.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:02:00.930342+00:00",
+  "updatedBy": "codex"
+}

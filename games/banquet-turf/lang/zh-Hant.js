@@ -1,4 +1,12 @@
 MGI18N.add('banquet-turf', 'zh-Hant', {
+  'trial.start': "搶桌挑戰",
+  'trial.total': "完成 {n} 次",
+  'trial.tables': "桌數 {value}/{goal}",
+  'trial.big': "最大圈地 {value}/{goal} 桌",
+  'trial.rank': "目前第 {value} 名 · 目標前 {goal} 名",
+  'trial.success': "挑戰完成",
+  'trial.failed': "挑戰未完成",
+
   "board.value": "占地 {count} 格",
   "board.rule": "巷口空地拚場才上榜",
   "board.range": "成績超出範圍，不上榜",
@@ -122,3 +130,6 @@ MGI18N.add('banquet-turf', 'zh-Hant', {
   'GRADES': { 1: ['總舖師', '整條街都來吃你的'], 2: ['大廚', '就差那幾桌'], 3: ['二廚', '湯還熱著，再來'], 4: ['端菜的', '至少盤子沒破'], 5: ['洗碗的', '水很冰，辛苦了'], 6: ['發筷子的', '筷子有發完嗎'] },
 });
 MGI18N.boardLabels = 'banquet-turf';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['banquet-turf.zh-Hant'] = 'venue-1';

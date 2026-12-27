@@ -1,4 +1,12 @@
 MGI18N.add('banquet-turf', 'en', {
+  'trial.start': "Venue challenge",
+  'trial.total': "{n} cleared",
+  'trial.tables': "Tables {value}/{goal}",
+  'trial.big': "Largest capture {value}/{goal} tables",
+  'trial.rank': "Rank {value} · Top {goal} goal",
+  'trial.success': "Challenge complete",
+  'trial.failed': "Challenge incomplete",
+
   "board.value": "Tiles claimed: {count}",
   "board.rule": "Ranked only in Corner Lot on Cook-Off.",
   "board.range": "Score out of range. Unranked.",
@@ -254,3 +262,6 @@ MGI18N.add('banquet-turf', 'en', {
     ]
   }
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['banquet-turf.en'] = 'venue-1';

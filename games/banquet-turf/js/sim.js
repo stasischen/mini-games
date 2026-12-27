@@ -11,8 +11,9 @@
   const segD = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz || 1e-9, t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / l, 0, 1); return [Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t), t]; };
 
   class Sim {
+    static layoutTrials = true;
     constructor(venue, level, seed = 1, o = {}) {
-      this.v = G.VENUES[venue]; this.venue = venue; this.level = level; this.L = Object.assign({}, G.LEVELS[level]); { const e = this.v.soft || 1; this.L.greed *= e; this.L.mean *= e; this.L.react /= e; } this.seed = seed * 7919 + 13; this.o = o;
+      this.v = o.layout ? {...G.VENUES[venue],...o.layout} : G.VENUES[venue]; this.venue = venue; this.level = level; this.L = Object.assign({}, G.LEVELS[level]); { const e = this.v.soft || 1; this.L.greed *= e; this.L.mean *= e; this.L.react /= e; } this.seed = seed * 7919 + 13; this.o = o;
       this.t = 0; this.left = o.time || this.v.time; this.ev = []; this.done = null; this.rain = false; this.items = []; this.itemT = 3; this.shy = !!o.shy; this.sirens = 0;
       this.own = new Uint8Array(N * N); this.n = [0, 0, 0, 0, 0, 0, 0]; this.tables = [0, 0, 0, 0, 0, 0, 0]; this.mark = new Uint8Array(N * N); this.q = new Int32Array(N * N); this.area = 0;
       for (let i = 0; i < N * N; i++) { if (sdf(this.v, cx(i), cz(i)) > 0) this.own[i] = 255; else this.area++; }
