@@ -13,13 +13,13 @@ const url='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1]+'/games/typhoo
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--mute-audio']});
 try{
  await mkdir(root+'test-results/shift',{recursive:true});
- for(const [width,height] of [[390,844],[1280,800]]){
+ for(const [width,height,lang] of [[390,844,'zh-Hant'],[1280,800,'en']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width===390,serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await setup(page);await page.addInitScript(()=>{
    let seed=17,ms=0,id=0;const q=new Map();Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);Date.now=()=>1700000000000+ms;performance.now=()=>ms;
    window.requestAnimationFrame=fn=>{q.set(++id,fn);return id;};window.cancelAnimationFrame=i=>q.delete(i);window.advance=n=>{for(let i=0;i<n;i++){ms+=50;const b=[...q.values()];q.clear();b.forEach(fn=>fn(ms));}};window.scores=[];window.GameCabinet={submit(...args){scores.push(args)}};
   });
-  await page.route('**/score-client.js*',r=>r.fulfill({contentType:'text/javascript',body:''}));await page.goto(url+'?lang=zh-Hant');await page.waitForFunction(()=>window.__app?.scr==='title'&&document.querySelector('#l').style.display==='none',null,{timeout:120000});await page.evaluate(()=>{advance(2);advance(3);});await page.waitForFunction(()=>__app.hud.btn.some(b=>b.id==='shift'),null,{timeout:30000});
+  await page.route('**/score-client.js*',r=>r.fulfill({contentType:'text/javascript',body:''}));await page.goto(url+'?lang='+lang);await page.waitForFunction(()=>window.__app?.scr==='title'&&document.querySelector('#l').style.display==='none',null,{timeout:120000});await page.evaluate(()=>{advance(2);advance(3);});await page.waitForFunction(()=>__app.hud.btn.some(b=>b.id==='shift'),null,{timeout:30000});
   const cd=width===390?await page.context().newCDPSession(page):null;
   const step=n=>page.evaluate(n=>{const v=__app.v,r=v.render;v.render=()=>{};try{advance(n-1);}finally{v.render=r;}advance(1);},n);
   const point=id=>page.evaluate(id=>{const b=__app.hud.btn.find(b=>b.id===id);return b&&{x:b.x+b.w/2,y:b.y+b.h/2};},id);
