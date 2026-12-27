@@ -33,7 +33,7 @@
     stages.forEach((q, n) => {
       const add = (k, x, s, o) => put(k, 3, x, q.s + s, 0, { n, x0: x, sq: 0, lean: 0, yaw: 0, ...o }), D = C.shed;
       // 兩邊的鐵皮屋，水塔和手搖飲大杯站在屋頂上；小貨車停在馬路上。這些貓掌構得到
-      q.roof.forEach((k, i) => { const sg = i ? 1 : -1; add('shed', sg * (ST + D.x) / 2, (D.s0 + D.s1) / 2, { sg, tint: (n * 0.27 + i * 0.4) % 1 }); if (k) { const p = add(k, sg * 6.4, 14.6, { ammo: true, yaw: (T() - 0.5) * 0.5, tint: T() }); p.base = D.h; p.y = D.h + K[k].h / 2; } });
+      q.roof.forEach((k, i) => { const sg = i ? 1 : -1; add('shed', sg * (ST + D.x) / 2, (D.s0 + D.s1) / 2, { sg, visual:(n+i)%2===0&&k&&['tower','blue','big'].includes(k)?'shedOpen':null, tint: (n * 0.27 + i * 0.4) % 1 }); if (k) { const p = add(k, sg * 6.4, 14.6, { ammo: true, yaw: (T() - 0.5) * 0.5, tint: T() }); p.base = D.h; p.y = D.h + K[k].h / 2; } });
       (q.road || []).forEach(([x, s], i) => add('truck', x, s, { ammo: true, yaw: 0.35 - (x > 0 ? 0.7 : 0), tint: (i * 0.5 + n * 0.3) % 1 }));
       for (const k of ['gas', 'box', 'cuke', 'pin', 'van', 'winch']) (q[k] || []).forEach(([x, s], i) => add(k, x, s, { goal: k === 'pin' || k === 'van' || k === 'winch', yaw: k === 'pin' ? (T() - 0.5) * 0.2 : k === 'box' ? 0 : (T() - 0.5) * 0.6, tint: k === 'pin' ? ((i * 0.34) % 1) + 0.01 : T() }));
       for (let i = 0; i < 13; i++) add('pearl', 0, 0, { spare: 1, st: 2 });
