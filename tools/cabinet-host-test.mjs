@@ -36,8 +36,9 @@ async function open(browser, url, options, scenes, host) {
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   page.on('request', request => {
     const target = new URL(request.url());
-    target.searchParams.delete('v');
-    requests.push([request.method(), target.pathname + target.search, request.postData()]);
+    // Ignore only the asset version. Keep every other query field byte for byte.
+    const query = target.search.slice(1).split('&').filter(field => !field.startsWith('v=')).join('&');
+    requests.push([request.method(), target.pathname + (query ? '?' + query : ''), request.postData()]);
   });
   await page.route('**/*', route => {
     const target = new URL(route.request().url());

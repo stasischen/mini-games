@@ -353,6 +353,8 @@ try {
 }
 
 async function checkTranslations() {
+  // Only a first-time English rollout adds a switch absent from the baseline.
+  const newSwitch = english && !existsSync(base+'/'+dir+'/lang/en.js');
   const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
     JSON.parse(read('coord/score-boards/one-board-b.json'))[slug];
   const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
@@ -416,7 +418,7 @@ async function checkTranslations() {
           console.log(width,name,'switch',await control.boundingBox());
         }
         const buf=await page.screenshot({path:path+'.png',fullPage:home,
-          style:english && version==='after'?'#language, #titleLang { visibility:hidden!important }':''});
+          style:newSwitch && version==='after'?'#language, #titleLang { visibility:hidden!important }':''});
         if(before) originals.set(name,buf);
         else if(!qps) {
           if(!originals.has(name) || !buf.equals(originals.get(name))) fail(width,name,'DIFF');
