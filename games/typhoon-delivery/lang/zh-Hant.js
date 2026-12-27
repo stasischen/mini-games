@@ -1,4 +1,6 @@
 MGI18N.add('typhoon-delivery', 'zh-Hant', {
+  "shift.loading": "遊戲尚未載入完成，請上網重整。",
+
   "shift.mode": "限時快單",
   "shift.new": "換張快單",
   "shift.goal": "送完 {distance} 公尺，貨物保留 {condition}%",
