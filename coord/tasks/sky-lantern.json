@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "sky-lantern",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "新增遊戲：天燈不想下來",
+  "state": "peer_review",
+  "branch": "claude/sky-lantern",
+  "pr": 89,
+  "brief": "coord/tasks/specs/sky-lantern.md",
+  "next": "獨立審查：在真的瀏覽器直式、橫式都從頭玩到結局，只照遊戲自己的「按住」「放開」提示，特別看第三段雨雲和第四段里長回收隊；再確認目錄卡片、回電動間和斷網重開。通過後合併並確認 Pages 上線。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-27T12:09:50Z",
+  "updatedBy": "claude"
+}

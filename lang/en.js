@@ -5,6 +5,8 @@ MGI18N.add('home', 'en', {
   "welcome": "Pick a game and jump in!",
   "formosa-rush.title": "Formosa Rush",
   "formosa-rush.desc": "Race in 3D through Taipei, Jiufen, Taroko Gorge and the islands of Penghu.",
+  "sky-lantern.title": "Stay Lit",
+  "sky-lantern.desc": "Hold to burn and let go to sink as a stubborn sky lantern that won't come down for anyone.",
   "grandpa-scooter.title": "Souped-Up Scooter",
   "grandpa-scooter.desc": "Strap a fan and balloons to Grandpa's scooter and see if it takes off or falls apart.",
   "dragon-king-shrimp.title": "Reel Trouble",
