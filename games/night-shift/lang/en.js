@@ -1,4 +1,16 @@
 MGI18N.add('night-shift', 'en', {
+  'service.start': "Service challenge",
+  'service.best': "{n} shifts cleared",
+  'service.progress': "Guests served {n}/{all}",
+  'service.limits': "Anger ≤ {anger} · Complaints ≤ {comp}",
+  'service.score': "Anger {anger}/{max} · Complaints {comp}/{limit}",
+  'service.success': "Shift complete!",
+  'service.failed': "Shift incomplete",
+  'service.new': "New shift",
+  'service.retry': "Retry shift",
+  'service.home': "Title screen",
+  'service.load': "Game did not load. Get online and refresh.",
+
   "board.value": "Fought {time} s",
   "board.rule": "Only Normal clock-outs rank",
   "board.range": "Out of range, not ranked",
@@ -601,3 +613,6 @@ MGI18N.add('night-shift', 'en', {
   "pickup": "{item}!",
   "album.quote": "\"{line}\""
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['night-shift.en'] = 'service-1';
