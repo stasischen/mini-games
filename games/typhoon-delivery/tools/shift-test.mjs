@@ -26,7 +26,7 @@ try{
   const state=()=>page.evaluate(()=>{let a=__app,S=a.S;return{scr:a.scr,item:S?.o.id,len:S?.len,par:S?.o.par,c:S?.cg,dist:S?.p.s,t:S?.t,R:a.R};});
   const save=()=>page.evaluate(()=>JSON.stringify(__app.save));const shot=name=>page.screenshot({path:root+'test-results/shift/'+width+'-'+name+'.png'});
   const original=await save();await shot('title');await click('shift');let prior;
-  for(let round=0;round<3;round++){
+  const rounds=Number(process.env.SHIFT_ROUNDS||3);for(let round=0;round<rounds;round++){
    await step(40);let st=await state();assert.notEqual(st.item,prior);prior=st.item;await shot('ride-'+round);let held=false,keys=new Set();
    const careful=st.item!=='chicken';const gas=cd?await point(careful?'hold':'gas'):null;assert(!cd||gas);
    const release=async()=>{if(cd&&held){await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});held=false;}for(const k of keys)await page.keyboard.up(k);keys.clear();};
@@ -36,8 +36,8 @@ try{
     if(cd){const base={x:width*.32,y:height*.66,id:1};if(!held){await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[base,{...gas,id:2}]});held=true;}const dx=Math.max(-48,Math.min(48,s.dx*(careful?12:26)));await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...base,x:base.x+dx},{...gas,id:2}]});}else{const want=new Set([careful?'Space':'ArrowUp',s.dx>(careful?.65:.3)?'ArrowRight':s.dx<-(careful?.65:.3)?'ArrowLeft':null].filter(Boolean));for(const k of keys)if(!want.has(k)){await page.keyboard.up(k);keys.delete(k);}for(const k of want)if(!keys.has(k)){await page.keyboard.down(k);keys.add(k);}}
     await step(4);
    }
-   await release();await step(55);st=await state();console.log(width,round,st,errors);assert.equal(st.scr,'result');assert(st.R.ok);assert.deepEqual(await save(),original);assert.deepEqual(await page.evaluate(()=>scores),[]);assert.deepEqual(errors,[]);await shot('result-'+round);if(round<2)await click('shift');
+   await release();await step(55);st=await state();console.log(width,round,st,errors);assert.equal(st.scr,'result');assert(st.R.ok);assert.deepEqual(await save(),original);assert.deepEqual(await page.evaluate(()=>scores),[]);assert.deepEqual(errors,[]);await shot('result-'+round);if(round<rounds-1)await click('shift');
   }
-  assert.equal(await page.evaluate(()=>localStorage.getItem('typhoon-shifts-v1')),'3');await page.close();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('typhoon-shifts-v1')),String(rounds));await page.close();
  }
 }finally{await browser.close();server.kill();}
