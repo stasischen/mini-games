@@ -11,10 +11,11 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" data-i18n="siteName" data-i18n-attr="content" content="巷口電動間">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228g">
 </head>
 <body>
 <canvas id="game" role="img" data-i18n="canvasLabel" data-i18n-attr="aria-label" aria-label="頂樓不能加蓋：左右移動怪手的鏟斗接住鐵球，打垮一整棟頂樓加蓋的遊戲"></canvas>
+<button id="language" type="button" hidden></button>
 <script src="../../i18n.js"></script>
 <script data-mg-fallback>
 if (!window.MGI18N) {
@@ -514,7 +515,10 @@ MGI18N.add('breakout', 'zh-Hant', {
 MGI18N.boardLabels = 'breakout';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js?v=20261227f"></script>
 <dialog id="loadError"></dialog>
@@ -527,6 +531,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228g" onerror="showLoadError()"></script>
 </body>
 </html>

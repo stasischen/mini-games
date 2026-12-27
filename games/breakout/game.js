@@ -852,6 +852,8 @@ function resultDraw(dt) {
 const scafMini = q => { ctx.save(); ctx.scale(.98, .98); scaf({ k: 'store', w: 1, b: q, tough: 0, ti: 1 }, 50, clock); ctx.restore(); };
 // ---------- 每一格 ----------
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) language.hidden = mode !== 'title' || !language.lang;
   clock += dt; OX = CX - 195; if (mode === 'play') { if (!paused) { const g = fxStep(dt), v = 470 * dt; if (KEY.ArrowLeft || KEY.a) setPx(G.px - v); if (KEY.ArrowRight || KEY.d) setPx(G.px + v); for (let s = g; s > 1e-6 && mode === 'play'; s -= .017) step(Math.min(s, .017)); } if (mode === 'play') { A.play(paused ? null : G.boss ? SONGS.boss : SONGS[G.st.song]); playDraw(paused ? 0 : dt); if (paused) pauseUI2(); return; } }
   fxStep(dt); if (mode === 'title') { A.play(SONGS.title); titleDraw(dt); } else if (mode === 'dex') { A.play(SONGS.title); dexDraw(); } else { A.play(SONGS.end); shakeOn(); resultDraw(dt); shakeOff(); } fxDraw();
 }
