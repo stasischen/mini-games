@@ -266,15 +266,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #fail[hidden],#portal[hidden]{display:none}
 #portal{position:fixed;left:10px;top:10px;display:flex;align-items:center;height:42px;padding:0 13px;border:2px solid #ffcf5a;border-radius:13px;background:rgba(109,11,19,.86);color:#fff2d0;text-decoration:none;font:900 16px/1 "Table","Noto Sans TC","PingFang TC",sans-serif;touch-action:manipulation}
 #portal:focus-visible{outline:3px solid #fff}
+#portal[hidden] + #language { display:none }
+#language { top:10px; left:116px }
 </style>
 </head>
 <body>
 <canvas id="view" aria-hidden="true"></canvas>
 <canvas id="hud" tabindex="0" role="application" aria-label="辦桌搶地盤，拖手指或按方向鍵跑" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 <a id="portal" href="../../" hidden data-i18n="portal"></a>
+<button id="language" type="button" hidden></button>
 <div id="live" aria-live="polite"></div>
 <div id="fail" hidden><p><span data-i18n="error.3d"></span><br><span data-i18n="error.retry"></span><br><br><a href="../../" style="color:inherit" data-i18n="portal"></a></p></div>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {

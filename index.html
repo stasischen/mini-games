@@ -15,6 +15,7 @@
   <body>
     <header class="portal-header">
       <div class="portal-title">
+        <button id="language" type="button" hidden></button>
         <h1 data-i18n="siteName"></h1>
         <p data-i18n="welcome"></p>
       </div>
@@ -383,7 +384,9 @@ MGI18N.add('home', 'zh-Hant', {
 });
 }
 </script>
-    <script>MGI18N.apply()</script>
+    <script>MGI18N.load(['en'])</script>
+<script>MGI18N.apply()</script>
+<script src="lang/switch.js"></script>
     <script src="assets/street.js" onerror="document.getElementById('street').src='assets/street.svg'"></script>
     <script src="register-sw.js" defer></script>
   </body>

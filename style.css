@@ -172,3 +172,6 @@ a.game-card:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .game-card img { transition: none; }
 }
+
+#language { top: max(24px, env(safe-area-inset-top)); right: max(16px, (100% - 1160px) / 2); }
+html:lang(en) .portal-title h1 { padding-right: 98px; }
