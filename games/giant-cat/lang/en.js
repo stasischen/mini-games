@@ -194,3 +194,6 @@ MGI18N.add('giant-cat', 'en', {
   ],
   'LOSE': ['All nine lives used up', 'Cat is tired. Home for dinner.'],
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['giant-cat.en'] = 'street-1';

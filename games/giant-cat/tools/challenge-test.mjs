@@ -1,3 +1,4 @@
+import '../../../tools/test-lock.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { open } from './look.mjs';

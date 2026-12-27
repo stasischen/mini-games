@@ -7,6 +7,7 @@
   const inGap = (s) => G.STAGES.some((q) => q.id !== 'dock' && s > q.s + 53 && s < q.s + 66); // 橫的那條路
 
   // ── 蓋一條街：房子和屋頂上的東西
+  G.challengeSimVersion = 'street-1';
   G.town = function (seed, challengeSeed = null) {
     const stages = challengeSeed == null ? G.STAGES : G.challengeStages(challengeSeed);
     const R = G.rng(seed), rr = (a, b) => a + (b - a) * R(), lots = [[], []], props = []; let id = 0; const ST = C.street;

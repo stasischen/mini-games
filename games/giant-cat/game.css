@@ -79,3 +79,4 @@ html[lang=en] #left { font-size: 16px; }
 #challenge { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; min-height: 46px; margin-top: 8px; background: #28676aeb; }
 #challenge small { font: 700 13px/1.2 var(--f); color: #ffe3b0; }
 @media (orientation: landscape) and (max-height: 560px) { #challenge { min-height: 42px; margin-top: 6px; } }
+

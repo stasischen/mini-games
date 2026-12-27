@@ -195,3 +195,6 @@ MGI18N.add('giant-cat', 'zh-Hant', {
   'LOSE': ['九條命用完了', '貓累了，先回家吃飯'],
 });
 MGI18N.boardLabels = 'giant-cat';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['giant-cat.zh-Hant'] = 'street-1';

@@ -86,6 +86,7 @@
   G.LENGTH = 690; // 走到碼頭邊
   G.STAGES.forEach((q, i) => (q.s = i === G.STAGES.length - 1 ? G.LENGTH : G.CFG.first + i * G.CFG.gap));
   // 挑戰用熟悉的物件和組合，但每次路口順序、位置不同。
+  G.challengeConfigVersion = 'street-1';
   G.challengeStages = seed => {
     const random = G.rng(seed), order = G.STAGES.slice(4, 9);
     for (let i = order.length - 1; i > 0; i--) {

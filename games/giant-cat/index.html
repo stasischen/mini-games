@@ -126,9 +126,9 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227c"></script>
+<script src="lang/zh-Hant.js?v=20261228h"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('giant-cat') || MGI18N.boardLabels !== 'giant-cat') {
+if (!MGI18N.has('giant-cat') || MGI18N.boardLabels !== 'giant-cat' || MGI18N.contentVersions?.["giant-cat.zh-Hant"] !== "street-1") {
 MGI18N.add('giant-cat', 'zh-Hant', {
   "challenge.name": "街區連戰",
   "challenge.best": "3 條命・隨機路口・紀錄 {count}/10",
@@ -326,6 +326,9 @@ MGI18N.add('giant-cat', 'zh-Hant', {
   'LOSE': ['九條命用完了', '貓累了，先回家吃飯'],
 });
 MGI18N.boardLabels = 'giant-cat';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['giant-cat.zh-Hant'] = 'street-1';
 }
 </script>
 <title data-i18n="title">巨貓逛大街</title>
@@ -334,7 +337,7 @@ MGI18N.boardLabels = 'giant-cat';
 <meta name="theme-color" content="#3a1a22">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
 <link rel="preload" href="font/cat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=20261228b">
+<link rel="stylesheet" href="game.css?v=20261228h">
 <script defer src="../../score-client.js?v=20261227f"></script>
 </head>
 <body>
@@ -369,7 +372,7 @@ MGI18N.boardLabels = 'giant-cat';
   <div class="panel">
     <div class="seg" id="lv" role="group" data-i18n="difficulty" data-i18n-attr="aria-label"></div>
     <button class="go" id="start" data-i18n="start"></button>
-    <button class="btn" id="challenge"><span data-i18n="challenge.name"></span><small id="challengeBest"></small></button>
+    <button class="btn" id="challenge" hidden><span data-i18n="challenge.name"></span><small id="challengeBest"></small></button>
     <div class="foot"><a class="portal" href="../../" data-i18n="portal"></a><label class="tog"><b data-i18n="calm"></b><input type="checkbox" class="calm"></label></div>
   </div>
 </div>
@@ -405,8 +408,8 @@ function showLoadError() {
 </script>
 <template id="gameScripts">
 <script src="lib/three.min.js"></script>
-<script src="js/config.js?v=20261226c"></script>
-<script src="js/sim.js?v=20261226c"></script>
+<script src="js/config.js?v=20261228h"></script>
+<script src="js/sim.js?v=20261228h"></script>
 <script src="js/tex.js?v=20261226c"></script>
 <script src="js/town.js?v=20261226c"></script>
 <script src="js/cat.js"></script>
@@ -414,7 +417,7 @@ function showLoadError() {
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/words.js?v=20261226c"></script>
-<script src="js/main.js?v=20261227e"></script>
+<script src="js/main.js?v=20261228h"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.

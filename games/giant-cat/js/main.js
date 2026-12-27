@@ -18,13 +18,25 @@
     window.gameReady = (window.gameReady || import('./legacy.js').catch(mgLoadFailed)).then(start);
     return;
   }
-  if (MGI18N.boardLabels !== 'giant-cat') {
-    import('../lang/zh-Hant.js?v=20261227c').then(() => {
-      if (MGI18N.boardLabels !== 'giant-cat') return mgLoadFailed();
+  const zhReady = () => MGI18N.boardLabels === 'giant-cat' && MGI18N.contentVersions?.['giant-cat.zh-Hant'] === 'street-1';
+  const enReady = () => MGI18N.lang !== 'en' || MGI18N.contentVersions?.['giant-cat.en'] === 'street-1';
+  if (!zhReady()) {
+    import('../lang/zh-Hant.js?v=20261228h').then(() => {
+      if (!zhReady()) return mgLoadFailed();
       start();
     }, mgLoadFailed);
     return;
   }
+  if (!enReady()) {
+    import('../lang/en.js?v=20261228h').then(() => {
+      if (!enReady()) return mgLoadFailed();
+      start();
+    }, mgLoadFailed);
+    return;
+  }
+  if (globalThis.G?.challengeConfigVersion !== 'street-1' || globalThis.G?.challengeSimVersion !== 'street-1'
+      || !document.getElementById('challenge') || !document.getElementById('challengeBest')) return mgLoadFailed();
+  MGI18N.apply();
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
   const store = { get(k, d) { try { const v = localStorage.getItem('gc-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gc-' + k, JSON.stringify(v)); } catch (e) {} } };
   const opt = (G.opt = { calm: store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), level: store.get('level', 'normal'), sound: store.get('sound', true), q: store.get('q', -1), tier: 1 }); if (!G.LEVELS[opt.level]) opt.level = 'normal';
@@ -97,7 +109,7 @@
     au.play('meow', 0.8); buzz(20);
   }
   const save = (n) => { ck = { n, bill: { ...sim.bill }, cost: sim.cost, fish: sim.fish.slice(), tries: sim.tries, best: sim.best }; };
-  function toTitle() { challengeSeed = null; $('challengeBest').textContent = MGI18N.t('challenge.best', { count: store.get('challenge-best', 0) }); put(0); hush(); state = 'title'; last = 0; for (const k of ['menu', 'result', 'hud']) show(k, false); show('title', true); }
+  function toTitle() { challengeSeed = null; $('challenge').hidden = false; $('challengeBest').textContent = MGI18N.t('challenge.best', { count: store.get('challenge-best', 0) }); put(0); hush(); state = 'title'; last = 0; for (const k of ['menu', 'result', 'hud']) show(k, false); show('title', true); }
   function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = MGI18N.t('resting'); $('mp').textContent = ''; $('m1').textContent = MGI18N.t('resume'); show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
   function resume() { show('menu', false); au.pause(false); if (state === 'pause') { state = 'play'; last = 0; } else if (state === 'over') begin(ck.n); }
   function over() {
