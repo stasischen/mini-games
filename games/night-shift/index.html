@@ -22,7 +22,7 @@ canvas{display:block;touch-action:none;outline:none}
 @media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{display:block}}
 @media (orientation:landscape){[data-game="night-shift"]{max-width:min(48vw,max(280px,50vw - 31vh - 12px))}}
 </style>
-<script defer src="../../score-client.js?v=20261227d"></script>
+<script defer src="../../score-client.js?v=20261227f"></script>
 </head>
 <body>
 <a id="portal" href="../../" data-i18n="portal"></a>
@@ -1357,8 +1357,56 @@ const D = {
   heal: v => S.hell ? Math.max(4, Math.round(v * (.7 - .07 * lv()))) : v,
 };
 
+const cabinet = window.cabinetHost;
+const portal = document.getElementById('portal');
+const turn = document.getElementById('turn');
+let originX = 0, originY = 0, bleedX = 0, bleedY = 0;
+window.cabinetGame = {
+  state() {
+    if (paused) return 'pause';
+    if (S.mode === 'album') return S.back || 'title';
+    return S.mode === 'title' || S.mode === 'result' ? S.mode : 'play';
+  },
+  pause() {
+    if (paused || !canPause()) return false;
+    pause(true);
+    return paused;
+  }
+};
+if (cabinet) {
+  portal.textContent = cabinet.lobbyLabel;
+  portal.addEventListener('click', event => {
+    event.preventDefault();
+    if (S.mode === 'title') cabinet.exit();
+  });
+  addEventListener('cabinetinsets', resize);
+}
+function fillScreen(c) {
+  if (!cabinet) return c.fillRect(0, 0, VW, VH);
+  c.fillRect(-bleedX, -bleedY, VW + 2 * bleedX, cv.height / K);
+}
 function resize() {
   const w = innerWidth, h = innerHeight, cw = Math.min(w, h * .64), ch = h, d = Math.min(window.devicePixelRatio || 1, 2);
+  if (cabinet) {
+    const {top, right, bottom, left} = cabinet.insets;
+    const height = Math.max(1, h - top - bottom);
+    const width = Math.max(1, w - left - right);
+    const sceneWidth = Math.min(width, height * .64);
+    originX = left + (width - sceneWidth) / 2;
+    originY = top;
+    cv.style.width = w + 'px';
+    cv.style.height = h + 'px';
+    cv.width = Math.round(w * d);
+    cv.height = Math.round(h * d);
+    K = sceneWidth * d / VW;
+    VH = height * d / K;
+    bleedX = Math.max(originX, w - originX - sceneWidth) * d / K;
+    bleedY = originY * d / K;
+    portal.style.left = (left + 10) + 'px';
+    portal.style.top = (top + 10) + 'px';
+    turn.style.right = (right + 14) + 'px';
+    return;
+  }
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.width = Math.round(cw * d); cv.height = Math.round(ch * d);
   K = cv.width / VW; VH = cv.height / K;
 }
@@ -1832,17 +1880,29 @@ const canPause = () => ['talk', 'spree', 'back', 'soup', 'fight', 'boss', 'finis
 function pause(on) { if (on === paused || on && !canPause()) return; paused = on; down = null; keys.sp = 0; if (P) P.chg = P.hold = 0; if (on && A.x) A.wire(); A.sync(); A.sfx('tick'); }
 function pauseBtn() { const y = btn('pause', VW - 48, 10, 38, 38, () => pause(true), { r: 19, c: '#fff' }); for (const k of [-1, 1]) line(g, [[VW - 29 + k * 5, y + 12], [VW - 29 + k * 5, y + 26]], INK, 5); }
 function pauseUI() {
-  UI = []; g.fillStyle = 'rgba(13,49,64,.8)'; g.fillRect(0, 0, VW, VH); const y = VH / 2 - 130; txt(g, MGI18N.t("pauseUI.1"), VW / 2, y, 46, '#fff', { a: 'center', k: 11 });
+  UI = []; g.fillStyle = 'rgba(13,49,64,.8)'; fillScreen(g); const y = VH / 2 - 130; txt(g, MGI18N.t("pauseUI.1"), VW / 2, y, 46, '#fff', { a: 'center', k: 11 });
   [['resume', MGI18N.t("pauseUI.2"), CORAL, () => pause(false)], ['pmute', A.on ? MGI18N.t("pauseUI.3") : MGI18N.t("pauseUI.4"), '#fff', () => { A.init(); A.mute(); }], ['quit', MGI18N.t("pauseUI.5"), '#fff', () => { paused = false; A.sync(); A.music(''); A.hell = 0; reset(); titleT = 0; }]].forEach((q, i) => { const yy = btn(q[0], 55, y + 40 + i * 74, VW - 110, 58, q[3], { c: q[2], r: 18 }); txt(g, q[1], VW / 2, yy + 39, 25, i ? INK : '#fff', { a: 'center', k: i ? 0 : 7 }); });
 }
 function muteBtn() { const x = VW - 48, y = 10; btn('mute', x, y, 38, 38, () => { A.init(); A.mute(); }, { r: 19, c: '#fff' }); const oy = down && down.ui === 'mute' ? 4 : 0; g.save(); g.translate(x + 17, y + 19 + oy); g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-8, -4); g.lineTo(-3, -4); g.lineTo(3, -9); g.lineTo(3, 9); g.lineTo(-3, 4); g.lineTo(-8, 4); g.closePath(); g.fillStyle = INK; g.fill(); if (A.on) { g.beginPath(); g.arc(4, 0, 6, -.9, .9); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); } else { line(g, [[7, -4], [13, 4]], CORAL, 3); line(g, [[13, -4], [7, 4]], CORAL, 3); } g.restore(); }
 const hhmm = m => { m = Math.floor(m) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
 function render() {
-  UI = []; g.setTransform(K, 0, 0, K, 0, 0); g.lineCap = g.lineJoin = 'round'; const m = S.mode;
+  if (cabinet) portal.hidden = turn.hidden = S.mode !== 'title';
+  UI = []; g.setTransform(K, 0, 0, K, originX * cv.width / innerWidth, originY * cv.height / innerHeight); g.lineCap = g.lineJoin = 'round'; const m = S.mode;
   if (m === 'title') return title(); if (m === 'album') return album(); if (m === 'star') return starScene(); if (m === 'result') return resultCard();
-  g.fillStyle = '#8fc4bd'; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = '#8fc4bd'; fillScreen(g);
   g.save(); const z = cam.z * (1 + cam.kick), sx = cam.sh ? (Math.random() - .5) * cam.sh : 0, sy = cam.sh ? (Math.random() - .5) * cam.sh : 0; g.translate(VW / 2 + sx, VH / 2 + sy); g.scale(z, z); g.translate(-cam.x, -cam.y);
+  if (cabinet && innerWidth > innerHeight) {
+    // Extend the shop behind the fixed play area in landscape.
+    for (let offset = 640; offset < bleedX + 640; offset += 640) {
+      for (const direction of [-1, 1]) {
+        const x = direction * offset - 90;
+        g.drawImage(BG, x, -330, 640, 1180);
+        g.fillStyle = 'rgba(10,39,51,.6)';
+        g.fillRect(x, -330, 640, 1180);
+      }
+    }
+  }
   g.drawImage(BG, -90, -330, 640, 1180); drawDoor(g, door);
   drawParts(true);
   if (S.hell && m !== 'talk') { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#b4585f'; g.fillRect(-140, -340, 760, 1240); g.globalCompositeOperation = 'source-over'; }
@@ -1867,7 +1927,7 @@ function render() {
   g.restore();
   const said = []; for (const e of [...E].sort((a, b) => b.y - a.y)) if (e.sayT > 0 && e.st !== 'splat' && e.st !== 'air') { const [x, y] = toS(e.x, e.y - 100 * PS * e.k); if (y > 60 && x > 0 && x < VW) { let ty = Math.max(y - 6, 175); for (const r of said) if (Math.abs(x - r[0]) < 170 && Math.abs(ty - r[1]) < 56) ty = r[1] - 58; said.push([x, ty]); bubble(e.say, clamp(x, 40, e.boss && S.combo > 2 ? 160 : VW - 40), Math.max(ty, 118), { size: e.boss ? 17 : 15, w: 210, c: e.boss ? BUTTER : '#fff' }); } }
   for (const e of E) if (e.st === 'splat') drawSplat(e);
-  if (flash > 0 && !calm) { g.fillStyle = `rgba(255,255,255,${Math.min(.85, flash)})`; g.fillRect(0, 0, VW, VH); }
+  if (flash > 0 && !calm) { g.fillStyle = `rgba(255,255,255,${Math.min(.85, flash)})`; fillScreen(g); }
   if (m === 'talk') talkUI(); else if (m === 'snap') snapUI(); else if (m === 'soup') soupUI(); else fightUI();
   if (S.banner) banner(S.banner); if (S.call !== undefined && S.call !== null) callUI();
   if (paused) pauseUI(); else if (canPause()) pauseBtn(); else if (m !== 'snap') muteBtn();
@@ -1896,7 +1956,7 @@ function hudTalk() {
   hudPill(258, 11, 76, 34, '#fff'); txt(g, MGI18N.t("hudTalk.2",{count:S.comp}), 296, 34, 17, S.comp > 6 ? CORAL : INK, { a: 'center' });
 }
 function talkUI() {
-  hudTalk(); const k = S.talk; if (!k) return; const e = k.e, by = VH - 246; S.pan = k.ph === 'say' ? Math.min(1, (S.pan || 0) + .12) : Math.max(0, (S.pan || 0) - .12); if (S.pan > 0) { const y = VH - 262 * ease(S.pan); g.fillStyle = NIGHT; g.fillRect(0, y, VW, 270); line(g, [[-4, y], [VW + 4, y]], INK, 4); } const [hx, hy] = toS(e.x, e.y - 106 * PS);
+  hudTalk(); const k = S.talk; if (!k) return; const e = k.e, by = VH - 246; S.pan = k.ph === 'say' ? Math.min(1, (S.pan || 0) + .12) : Math.max(0, (S.pan || 0) - .12); if (S.pan > 0) { const y = VH - 262 * ease(S.pan); g.fillStyle = NIGHT; g.fillRect(-bleedX, y, VW + 2 * bleedX, cabinet ? cv.height / K : 270); line(g, [[-4 - bleedX, y], [VW + 4 + bleedX, y]], INK, 4); } const [hx, hy] = toS(e.x, e.y - 106 * PS);
   if (k.ph === 'say' || k.ph === 're') { const s = k.ph === 'say' ? k.full : k.re, r = bubble(s.slice(0, k.n), clamp(hx, 90, 300), Math.max(hy - 4, 148), { full: s, size: 20, w: 300 }); const nm = GUESTS[k.id].name, nw = wide(g, nm, 15) + 18; box(g, r[0] + 10, r[1] - 14, nw, 24, 8, BUTTER, 3); txt(g, nm, r[0] + 19, r[1] + 3.5, 15, INK); }
   if (k.ph === 'mine') { const [px, py] = toS(P.x, P.y - 106 * PS); bubble(k.mine.slice(0, k.n), clamp(px, 40, 200), Math.min(py - 2, by + 30), { full: k.mine, size: 19, w: 280, c: CORAL, tc: '#fff', at: .25 }); }
   if (k.ph === 'say') { const q = back(clamp(k.t / .22 + (k.second && k.pre ? 1 : 0), 0, 1)), oy = (1 - q) * 80; const tags = [[MGI18N.t("talkUI.1"), '#d5efe6'], [MGI18N.t("talkUI.2"), '#ffe28c'], [MGI18N.t("talkUI.3"), '#ffb3b0']];
@@ -1918,18 +1978,18 @@ function fightUI() {
     const hint = m === 'fight' && S.wave === 0 && seen.tap < 4 ? MGI18N.t("fightUI.10") : m !== 'dead' && seen.tap > 3 && seen.hold < 2 && !P.chg ? MGI18N.t("fightUI.11") : m !== 'dead' && !seen.item && S.it.length ? MGI18N.t("fightUI.12") : ''; if (hint && !S.banner) { const wv = Math.sin(clock * 5) * 3; const hw = wide(g, hint, 21) + 40; rr(g, VW / 2 - hw / 2, VH - (P.wp ? 112 : 68) + wv, hw, 42, 21); g.fillStyle = INK; g.fill(); txt(g, hint, VW / 2, VH - (P.wp ? 83.5 : 39.5) + wv, 21, BUTTER, { a: 'center' }); }
   }
   if (m === 'finish' && S.t > .9 && S.hitT === undefined) { const q = 1 + Math.sin(clock * 9) * .04; g.save(); g.translate(VW / 2, VH - 120); g.scale(q, q); txt(g, P.chg > .6 ? MGI18N.t("fightUI.13") : MGI18N.t("fightUI.14"), 0, 0, 38, P.chg > .6 ? CORAL : BUTTER, { a: 'center', k: 11 }); g.restore(); box(g, 60, VH - 92, 270, 26, 13, '#fff', 3.5); g.fillStyle = CORAL; rr(g, 64, VH - 88, Math.max(18, 262 * P.chg), 18, 9); g.fill(); }
-  if (m === 'dead') { g.fillStyle = `rgba(13,49,64,${clamp(S.t - .6, 0, .75)})`; g.fillRect(0, 0, VW, VH); if (S.t > .9) txt(g, MGI18N.t("fightUI.15"), VW / 2, VH / 2, 46, '#fff', { a: 'center', k: 11 }); }
+  if (m === 'dead') { g.fillStyle = `rgba(13,49,64,${clamp(S.t - .6, 0, .75)})`; fillScreen(g); if (S.t > .9) txt(g, MGI18N.t("fightUI.15"), VW / 2, VH / 2, 46, '#fff', { a: 'center', k: 11 }); }
 }
 function banner(b) {
   const q = b.t < .16 ? back(b.t / .16) : b.t > b.d - .15 ? (b.d - b.t) / .15 : 1; g.save(); if (b.small) { g.translate(VW / 2, VH * .27); g.rotate(-.05); g.scale(q, q); txt(g, b.s, 0, 0, 38, CORAL, { a: 'center', k: 11, kc: '#fff' }); g.restore(); return; }
   g.translate(VW / 2, VH * .33); g.rotate(-.05); g.scale(1, Math.max(.01, q)); g.fillStyle = INK; g.fillRect(-260, -52, 520, 112); g.fillStyle = b.boss ? CORAL : b.ev ? TEAL : BUTTER; g.fillRect(-260, -45, 520, 98); txt(g, b.s, 0, 8, 46, b.boss || b.ev ? '#fff' : INK, { a: 'center', k: b.boss || b.ev ? 9 : 0 }); if (b.s2) txt(g, b.s2, 0, 38, 20, b.boss || b.ev ? '#fff' : INK, { a: 'center', w: 700 }); g.restore();
 }
 function callUI() {
-  const t = S.call, y = VH * .3; g.fillStyle = 'rgba(13,49,64,.72)'; g.fillRect(0, 0, VW, VH); g.save(); g.translate(VW / 2 + (t < .7 ? Math.sin(t * 70) * 4 : 0), y); box(g, -160, 0, 320, 196, 22, '#fff', 4); box(g, -146, 16, 292, 44, 12, '#6fcf97', 3); txt(g, MGI18N.t("callUI.1"), 0, 46, 24, INK, { a: 'center' });
+  const t = S.call, y = VH * .3; g.fillStyle = 'rgba(13,49,64,.72)'; fillScreen(g); g.save(); g.translate(VW / 2 + (t < .7 ? Math.sin(t * 70) * 4 : 0), y); box(g, -160, 0, 320, 196, 22, '#fff', 4); box(g, -146, 16, 292, 44, 12, '#6fcf97', 3); txt(g, MGI18N.t("callUI.1"), 0, 46, 24, INK, { a: 'center' });
   wrap(g, MGI18N.t("callUI.2"), 21, 270).forEach((l, i) => txt(g, l, -136, 96 + i * 31, 21, INK, { w: 700 })); txt(g, MGI18N.t("callUI.3"), 0, 178, 20, CORAL, { a: 'center' }); g.restore();
 }
 function soupUI() {
-  const t = S.t, q = ease(clamp(t / .25, 0, 1)), h = 92, y0 = VH / 2 - 176; g.fillStyle = `rgba(13,49,64,${.78 * q})`; g.fillRect(0, 0, VW, VH);
+  const t = S.t, q = ease(clamp(t / .25, 0, 1)), h = 92, y0 = VH / 2 - 176; g.fillStyle = `rgba(13,49,64,${.78 * q})`; fillScreen(g);
   g.save(); g.translate(t < .6 && !calm ? Math.sin(t * 70) * 3 : 0, (1 - q) * 60); box(g, 26, y0 - 46, VW - 52, 78, 20, '#6fcf97', 4); txt(g, MGI18N.t("soupUI.1"), VW / 2, y0 - 16, 18, INK, { a: 'center', w: 700 }); txt(g, soupN() ? MGI18N.t("soupUI.2") : MGI18N.t("soupUI.3"), VW / 2, y0 + 15, 25, INK, { a: 'center' });
   S.sp.o.forEach((k, i) => { const d = SOUPS[k], y = y0 + 48 + i * (h + 12), s = back(clamp((t - .12 - i * .07) / .2, 0, 1)); g.save(); g.translate(VW / 2, y + h / 2); g.scale(s, s); g.translate(-VW / 2, -y - h / 2); const yy = btn('s' + i, 26, y, VW - 52, h, () => pickSoup(i), { r: 20 }); oval(g, 76, yy + h / 2, 32, 32, '#c98a3a', 3.5); soupIcon(k, 76, yy + h / 2 + Math.sin(clock * 3 + i) * 2, d.c); txt(g, d.n, 126, yy + 42, 27, INK); fit(d.s, 126, yy + 70, 18, VW - 170, INK, { w: 700 }); g.restore(); }); g.restore();
 }
@@ -1960,24 +2020,25 @@ function album() {
 }
 function rays(c, x, y, R, n, col, rot) { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = rot + i / n * TAU; c.beginPath(); c.moveTo(x, y); c.arc(x, y, R, a, a + PI / n); c.closePath(); c.fill(); } }
 function snapUI() {
-  const t = S.t, q = ease(clamp(t / .3, 0, 1)), sn = t > .95; g.save(); g.globalAlpha = q; g.fillStyle = sn ? CORAL : NIGHT; g.fillRect(0, 0, VW, VH); if (sn) rays(g, VW / 2, VH * .52, 900, 16, 'rgba(255,211,90,.55)', clock * .6); g.restore();
+  const t = S.t, q = ease(clamp(t / .3, 0, 1)), sn = t > .95; g.save(); g.globalAlpha = q; g.fillStyle = sn ? CORAL : NIGHT; fillScreen(g); if (sn) rays(g, VW / 2, VH * .52, 900, 16, 'rgba(255,211,90,.55)', clock * .6); g.restore();
   const sh = sn && t < 1.5 && !calm ? rnd(-6, 6) : 0; g.save(); g.translate(VW / 2 + sh, VH * .52 + (1 - q) * 300 + 420); g.scale(5, 5); person(g, CLERK, { t: clock, mood: sn ? 'rage' : 'tired', flush: sn ? 1 : 0, armL: .2, armR: .2 }); g.restore();
   // 理智線
   const y = VH * .32; g.lineCap = 'round'; if (!sn) { const w = Math.sin(clock * 60) * (1 + t * 5); g.beginPath(); g.moveTo(-10, y); g.quadraticCurveTo(VW / 2, y + w * 2, VW + 10, y); g.strokeStyle = INK; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 6 - t * 4; g.stroke(); txt(g, MGI18N.t("snapUI.1"), VW / 2, y - 22, 28, '#fff', { a: 'center', k: 8 }); }
   else { const p = clamp((t - .95) / .4, 0, 1); for (const k of [-1, 1]) { g.beginPath(); g.moveTo(VW / 2 + k * 210, y); g.bezierCurveTo(VW / 2 + k * 150, y - 60 * p, VW / 2 + k * (60 + 90 * p), y + 130 * p, VW / 2 + k * (20 + 120 * p), y + 60 * p); g.strokeStyle = INK; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); }
     const s = back(clamp((t - .95) / .2, 0, 1)); g.save(); g.translate(VW / 2, VH * .2); g.rotate(-.07); g.scale(s, s); txt(g, MGI18N.t("snapUI.2"), 0, 0, 86, '#fff', { a: 'center', k: 18 }); g.restore(); const r = { anger: MGI18N.t("snapUI.3"), comp: MGI18N.t("snapUI.4"), end: MGI18N.t("snapUI.5") }[S.reason]; if (t > 1.25) { box(g, 30, VH - 96, VW - 60, 54, 14, '#fff', 3.5); txt(g, r, VW / 2, VH - 61, 23, INK, { a: 'center' }); } }
 }
-function sky(c) { const G = c.createLinearGradient(0, 0, 0, VH); G.addColorStop(0, '#0a2733'); G.addColorStop(.7, '#1b5f70'); G.addColorStop(1, '#3f97a0'); c.fillStyle = G; c.fillRect(0, 0, VW, VH); for (let i = 0; i < 42; i++) { const x = (i * 241.03) % VW, y = (i * i * 17.3 + i * 71) % (VH * .55); oval(c, x, y, 1 + (i % 3) * .5, 1 + (i % 3) * .5, `rgba(255,244,220,${.45 + .4 * Math.sin(clock * 2 + i)})`); } }
-function town(c, y, col, lit) { for (let i = 0; i < 9; i++) { const x = -10 + i * 47, h = 60 + (i * 53) % 90; c.fillStyle = col; c.fillRect(x, y - h, 44, h + 40); if (i % 3 === 0) { c.fillRect(x + 8, y - h - 12, 20, 12); c.fillRect(x + 12, y - h - 18, 3, 8); } if (lit) for (let j = 0; j < 8; j++) if ((i * 5 + j * 3) % 4 === 0) { c.fillStyle = '#ffd98a'; c.fillRect(x + 7 + (j % 2) * 18, y - h + 10 + (j / 2 | 0) * 18, 10, 9); } } }
+function sky(c) { const G = c.createLinearGradient(0, 0, 0, VH); G.addColorStop(0, '#0a2733'); G.addColorStop(.7, '#1b5f70'); G.addColorStop(1, '#3f97a0'); c.fillStyle = G; fillScreen(c); for (let i = 0; i < 42; i++) { const x = (i * 241.03) % VW, y = (i * i * 17.3 + i * 71) % (VH * .55); oval(c, x, y, 1 + (i % 3) * .5, 1 + (i % 3) * .5, `rgba(255,244,220,${.45 + .4 * Math.sin(clock * 2 + i)})`); } }
+function town(c, y, col, lit) { const extra = Math.ceil(bleedX / 47); for (let jx = -extra; jx < 9 + extra; jx++) { const i = Math.abs(jx), x = -10 + jx * 47, h = 60 + (i * 53) % 90; c.fillStyle = col; c.fillRect(x, y - h, 44, h + 40); if (i % 3 === 0) { c.fillRect(x + 8, y - h - 12, 20, 12); c.fillRect(x + 12, y - h - 18, 3, 8); } if (lit) for (let j = 0; j < 8; j++) if ((i * 5 + j * 3) % 4 === 0) { c.fillStyle = '#ffd98a'; c.fillRect(x + 7 + (j % 2) * 18, y - h + 10 + (j / 2 | 0) * 18, 10, 9); } } }
 function storeFront(c, y) { // y = 店面上緣
-  c.fillStyle = '#0f3a48'; c.fillRect(0, y - 6, VW, VH - y + 6); box(c, -10, y, VW + 20, 70, 0, CORAL, 4); c.fillStyle = BUTTER; c.fillRect(-10, y + 56, VW + 20, 12); line(c, [[-10, y + 70], [VW + 10, y + 70]], INK, 4); txt(c, MGI18N.t("storeFront.1"), 26, y + 44, 34, '#fff', { k: 8 }); box(c, VW - 104, y + 11, 84, 37, 9, '#fff', 3.5); txt(c, MGI18N.t("storeFront.2"), VW - 62, y + 37, 20, CORAL, { a: 'center' });
-  const w = c.createLinearGradient(0, y + 70, 0, VH); w.addColorStop(0, '#fffdf0'); w.addColorStop(1, '#ffeebf'); c.fillStyle = w; c.fillRect(0, y + 72, VW, VH - y);
+  c.fillStyle = '#0f3a48'; c.fillRect(-bleedX, y - 6, VW + 2 * bleedX, VH - y + 6); box(c, -10 - bleedX, y, VW + 20 + 2 * bleedX, 70, 0, CORAL, 4); c.fillStyle = BUTTER; c.fillRect(-10 - bleedX, y + 56, VW + 20 + 2 * bleedX, 12); line(c, [[-10 - bleedX, y + 70], [VW + 10 + bleedX, y + 70]], INK, 4); txt(c, MGI18N.t("storeFront.1"), 26, y + 44, 34, '#fff', { k: 8 }); box(c, VW - 104, y + 11, 84, 37, 9, '#fff', 3.5); txt(c, MGI18N.t("storeFront.2"), VW - 62, y + 37, 20, CORAL, { a: 'center' });
+  const w = c.createLinearGradient(0, y + 70, 0, VH); w.addColorStop(0, '#fffdf0'); w.addColorStop(1, '#ffeebf'); c.fillStyle = w; c.fillRect(-bleedX, y + 72, VW + 2 * bleedX, cabinet ? cv.height / K : VH - y);
   for (const x of [6, 268]) for (let r = 0; r < 3; r++) { const yy = y + 122 + r * 44; for (let i = 0; i < 6; i++) { box(c, x + 4 + i * 19, yy - 27 + (i * r % 3) * 3, 14, 27 - (i * r % 3) * 3, 3, PRODC[(i * 3 + r + (x > 9 ? 2 : 0)) % 7], 2); } box(c, x, yy, 118, 6, 1, '#fff', 2.2); }
 }
 let titleT = 0;
 let portalB = 0; // 「回電動間」底邊（畫面座標），剛從遊戲回來、按鈕還沒冒出來時沿用上次的
 function titleTop(fs) { // 按鈕蓋到標題時，標題往下讓；電腦上按鈕在畫面外就不用讓
   const q = document.getElementById('portal').getBoundingClientRect(), c = cv.getBoundingClientRect();
+  if (cabinet) return q.right <= originX ? 14 : Math.max(14, (q.bottom + 8 - originY) * cv.width / innerWidth / K - fs * .35);
   if (q.width) portalB = q.right <= c.left ? 0 : (q.bottom + 8 - c.top) * VW / c.width;
   return Math.max(14, portalB - fs * .35);
 }
@@ -1986,7 +2047,7 @@ function title() {
   const y = Math.round(VH * .37), t = clock; sky(g); oval(g, 318, 84, 44, 44, '#fff1c9'); oval(g, 306, 74, 9, 9, 'rgba(230,190,120,.4)'); oval(g, 330, 98, 13, 13, 'rgba(230,190,120,.4)'); town(g, y + 6, '#0e3a49', 1); storeFront(g, y);
   // 門口奧客
   const ids = [['fish', 'coach', 'way', 'receipt', 'drunk', 'pay'], ['coin', 'live', 'print', 'over', 'fate', 'points']][SV.runs % 2], gy = VH - 170;
-  g.fillStyle = '#c9ad84'; g.fillRect(0, gy + 6, VW, VH); g.fillStyle = 'rgba(16,34,43,.14)'; g.fillRect(0, gy + 6, VW, 7);
+  g.fillStyle = '#c9ad84'; g.fillRect(-bleedX, gy + 6, VW + 2 * bleedX, cabinet ? cv.height / K : VH); g.fillStyle = 'rgba(16,34,43,.14)'; g.fillRect(-bleedX, gy + 6, VW + 2 * bleedX, 7);
   ids.forEach((id, i) => { const l = i % 2, x = [40, 350, 92, 300, 8, 386][i], s = [1.32, 1.32, 1.12, 1.12, 1, 1][i], yy = gy + [22, 22, 2, 2, -8, -8][i]; ids[i] = [yy, () => { g.save(); g.translate(x, yy); oval(g, 0, 2, 26 * s, 7 * s, 'rgba(16,34,43,.2)'); g.scale(s, s); person(g, GUESTS[id].look, { t: t + i, mood: ['angry', 'talk', 'angry', 'talk', 'smug', 'smug'][i], look: l ? -1 : 1, armL: l ? 1.5 : .4, armR: 1.4 + Math.sin(t * 3 + i) * .15, lean: Math.sin(t * 2.2 + i) * .03 }); g.restore(); }]; }); ids.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   // 店員
   const s = clamp((VH - 90) / 310, 1.65, 2.4); g.save(); g.translate(195, gy + 44); oval(g, 0, 3, 34 * s * .8, 9 * s * .8, 'rgba(16,34,43,.28)'); g.scale(s, s); person(g, CLERK, { t, mood: 'tired', armR: 2.25, armL: .9, lean: Math.sin(t * 1.6) * .015 }); g.save(); g.translate(20, -73); g.rotate(.32 + Math.sin(t * 2.1) * .07); ladle(g, 1.15, .5); oval(g, 0, 0, 6.5, 6.5, CLERK.skin, 2.8); g.restore(); g.restore();
@@ -2004,7 +2065,7 @@ function starScene() {
   else { if (!S.tw) { S.tw = 1; A.sfx('star'); } const w = t - 1.7, r = Math.max(0, Math.sin(clamp(w / .8, 0, 1) * PI)) * 46 + 7; star(g, 92, VH * .13, r, '#fff', 0, 4, .16, clock); star(g, 92, VH * .13, r * .5, BUTTER, 0, 4, .3, clock + .7); if (w > .35) { g.globalAlpha = clamp((w - .35) * 3, 0, 1); txt(g, S.hell ? MGI18N.t("starScene.1") : S.boss.s.bye, VW / 2, VH * .53, 40, '#fff', { a: 'center', k: 11 }); txt(g, MGI18N.t("starScene.2"), VW / 2, VH * .53 + 40, 24, BUTTER, { a: 'center', k: 7 }); g.globalAlpha = 1; } }
 }
 function resultCard() {
-  const t = S.t, q = S.st; g.fillStyle = CORAL; g.fillRect(0, 0, VW, VH); rays(g, VW / 2, VH * .4, 900, 14, 'rgba(255,211,90,.28)', clock * .08);
+  const t = S.t, q = S.st; g.fillStyle = CORAL; fillScreen(g); rays(g, VW / 2, VH * .4, 900, 14, 'rgba(255,211,90,.28)', clock * .08);
   const x = 20, w = VW - 40, bh = 74, f = clamp((VH - bh - 526) / 140, 0, 1), H = Math.min(VH - bh - 26, 478 + f * 52 + 0 + (S.pay.r.length - 4) * (21 + 3 * f) + 46), y = Math.max(12, (VH - bh - H) / 2), sl = (1 - ease(clamp(t / .7, 0, 1))) * -VH;
   g.save(); g.translate(0, sl); const zig = () => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + H); for (let i = 0; i <= 14; i++) g.lineTo(x + w - (i + .5) * w / 15, y + H - (i % 2 ? 0 : 9)); g.lineTo(x, y + H); g.closePath(); }; g.save(); g.translate(5, 7); zig(); g.fillStyle = 'rgba(16,34,43,.35)'; g.fill(); g.restore(); zig(); ink(g, '#fffdf6', 3.5);
   let cy = y + 30 + f * 5;
@@ -2046,7 +2107,11 @@ function retryWave() { // 輸給奧客：從倒下的那一波重來，湯料和
 function openAlbum(tab) { S.tab = tab; S.back = S.back || (S.mode === 'album' ? 'title' : S.mode); S.pickG = null; setMode('album'); }
 
 // ----- 輸入 -----
-const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH]; };
+const pt = e => {
+  const r = cv.getBoundingClientRect();
+  if (cabinet) return [(e.clientX - r.left - originX) * cv.width / r.width / K,
+    (e.clientY - r.top - originY) * cv.height / r.height / K];
+  return [(e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH]; };
 const inB = (b, x, y) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6;
 function onDown(e) {
   if (e.cancelable) e.preventDefault(); if (down && down.id !== e.pointerId) return; const [x, y] = pt(e); A.init(); const b = [...UI].reverse().find(q => inB(q, x, y)); down = { id: e.pointerId, x, y, ui: b ? b.id : null, in: true, t: clock }; try { cv.setPointerCapture(e.pointerId); } catch (_) { }
@@ -2073,7 +2138,7 @@ function frame(ts) { const dt = Math.min(.034, Math.max(.001, (ts - last) / 1000
 resize(); bake(); reset(); requestAnimationFrame(frame);
 if (document.fonts && document.fonts.load) document.fonts.load('900 20px "NightShift"', '好累超商').then(bake).catch(() => 0);
 
-{ const a = document.getElementById('portal'); setInterval(() => { a.hidden = document.getElementById('turn').hidden = S.mode !== 'title'; }, 200); }
+if (!cabinet) { const a = document.getElementById('portal'); setInterval(() => { a.hidden = document.getElementById('turn').hidden = S.mode !== 'title'; }, 200); }
 }
 </script>
 <script src="../../register-sw.js" defer></script>

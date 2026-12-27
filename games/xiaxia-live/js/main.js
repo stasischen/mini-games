@@ -92,7 +92,46 @@
     return MGI18N.lang === 'qps' ? text.replace(/(<[^>]+>)/g, '］$1［') : text;
   };
   const card = (h, c = '') => mk('div', 'card ' + c, h), hostPose = (x, y, z, ry = 0, s = 1) => { const g = G.view.host.g; g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); };
-  const home = () => { const a = mk('a', 'btn s', MGI18N.t('portal')); a.href = '../../'; return a; };
+  const host = window.cabinetHost;
+  window.cabinetGame = {
+    state() {
+      if (mode === 'live' || mode === 'count') return 'play';
+      if (mode === 'pause') return 'pause';
+      if (mode === 'result' || mode === 'gift' || mode === 'end') return 'result';
+      return 'title';
+    },
+    pause() {
+      if (mode !== 'live' && mode !== 'count') return false;
+      pause();
+      return mode === 'pause';
+    }
+  };
+  if (host) {
+    document.body.classList.add('cabinet');
+    function applyInsets() {
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        document.documentElement.style.setProperty('--' + side[0], (host.insets[side] || 0) + 'px');
+      }
+    }
+    applyInsets();
+    window.addEventListener('cabinetinsets', applyInsets);
+  }
+  function home() {
+    if (host) {
+      const lobby = mk('button', 'btn s lobby');
+      lobby.textContent = host.lobbyLabel;
+      lobby.addEventListener('click', () => {
+        if (mode !== 'title') return;
+        G.snd.unlock();
+        G.snd.play('ui');
+        host.exit();
+      });
+      return lobby;
+    }
+    const a = mk('a', 'btn s', MGI18N.t('portal'));
+    a.href = '../../';
+    return a;
+  }
   function title() {
     mode = 'title'; live = null; E.hud.hidden = true; free = false; const V = G.view, n = Math.min(6, S.n); V.set(n < 1 ? 'candy' : ['candy', 'tea', 'zap', 'lion'][n % 4], n, S.gifts); V.camTo('title', 1); hostPose(0, 0, -0.4); const H = V.host; H.hat(G.NIGHTS[n].hat); H.mood('ok', 'smile'); H.look = null; G.music.start('soft');
     const L = mk('h1', 'logo', `${MGI18N.t('host')}<small>${MGI18N.t('logo')}</small>`), p = mk('p', '', MGI18N.t('tagline')), r = mk('div', 'row'); r.append(btn(S.n && !S.done ? MGI18N.t('continue') : MGI18N.t('start'), () => prep(S.done ? 0 : S.n))); const q = mk('div', 'row'); q.append(btn(MGI18N.t('free'), freeMenu, 's'), btn(MGI18N.t('settings'), () => settings(title), 's'), home()); if (S.done) r.firstChild.addEventListener('click', () => {}); scr('t', L, p, r, q);
@@ -111,7 +150,9 @@
     const L = live, V = G.view, lot = has('invoice') ? pick([5, 5, 10, 10, 15, 20, 30]) : 0; L.raw *= 1 + lot / 100; const f = L.fans, need = L.need, r = f / need; L.end(); G.snd.loop('rain', 0); mode = 'result'; E.hud.hidden = true; const st = free ? 0 : r >= 1.8 ? 3 : r >= 1.35 ? 2 : r >= 1 ? 1 : 0, win = free || st > 0; V.camTo('prep', 0, 5); hostPose(0, V.port ? 1.1 : 0, -0.4); const H = V.host; H.heal(); H.look = null; H.mood(win ? 'happy' : 'tear', win ? 'open' : 'wavy'); H.act(win ? 'up' : 'cheek', 3); G.snd.play(win ? 'clap' : 'bad'); if (win) { G.snd.play('gift'); H.hop(1.3); confetti(); } G.music.start('soft', 2);
     const v = pick(G.FANS), q = win ? (L.cnt.ask ? MGI18N.t('loyal') : L.maxH >= 4 ? MGI18N.t('hot', { heat: L.maxH.toFixed(1) }) : pick(G.SAY.win)) : pick(G.SAY.lose); const c = card(`<h2>${free ? MGI18N.t('finish') : win ? MGI18N.t('success') : MGI18N.t('almost')}</h2><div class="num" id="rn">+0</div>`); if (!free) { const s = mk('div', 'stars'); for (let i = 0; i < 3; i++) s.append(mk('i')); c.append(s, mk('p', '', MGI18N.t('result.goal', { count: fmt(need) }))); [...s.children].forEach((e, i) => { if (i < st) setTimeout(() => { e.className = 'on'; G.snd.play('ready', { p: 1 + i * 0.2 }); }, 700 + i * 320); }); }
     const m = mk('div', 'm'); m.style.cssText = 'margin:10px auto 0;width:max-content;max-width:100%;text-align:left'; const p = mk('p'); p.style.background = '#8f4a3a'; const sm = mk('small'); sm.textContent = v[1]; p.append(sm, document.createTextNode(q)); m.append(U.av(v[0]), p); c.append(m, mk('p', '', MGI18N.t(lot ? 'stats.lottery' : 'stats', { heat: L.maxH.toFixed(1), combo: L.maxC, lot })));
-    const b = mk('div', 'row'), n = L.n, sub = L.sub; let bb = S.best[sub] || 0; if (f > bb && free) S.best[sub] = f; if (free) b.append(btn(MGI18N.t('again'), () => go(n, sub)), btn(MGI18N.t('back'), title, 's')); else if (win) { const neu = n >= S.n; S.stars[n] = Math.max(S.stars[n] || 0, st); S.last = sub; if (neu) S.n = Math.min(7, n + 1); keep(); b.append(btn(n === 6 ? MGI18N.t('finale') : neu ? MGI18N.t('parcel') : MGI18N.t('next'), () => (n === 6 ? ending() : neu ? parcel(n) : prep(n + 1))), btn(MGI18N.t('again'), () => go(n, sub), 's')); } else { keep(); b.append(btn(MGI18N.t('again'), () => go(n, sub)), btn(MGI18N.t('switch'), () => prep(n), 's')); if (G.NIGHTS[n].sub) b.lastChild.remove(); } scr('', c, b);
+    const b = mk('div', 'row'), n = L.n, sub = L.sub; let bb = S.best[sub] || 0; if (f > bb && free) S.best[sub] = f; if (free) b.append(btn(MGI18N.t('again'), () => go(n, sub)), btn(MGI18N.t('back'), title, 's')); else if (win) { const neu = n >= S.n; S.stars[n] = Math.max(S.stars[n] || 0, st); S.last = sub; if (neu) S.n = Math.min(7, n + 1); keep(); b.append(btn(n === 6 ? MGI18N.t('finale') : neu ? MGI18N.t('parcel') : MGI18N.t('next'), () => (n === 6 ? ending() : neu ? parcel(n) : prep(n + 1))), btn(MGI18N.t('again'), () => go(n, sub), 's')); } else { keep(); b.append(btn(MGI18N.t('again'), () => go(n, sub)), btn(MGI18N.t('switch'), () => prep(n), 's')); if (G.NIGHTS[n].sub) b.lastChild.remove(); }
+    if (host && !free) b.append(btn(host.menuLabel, title, 's menu'));
+    scr('', c, b);
     if (!free && n === 0) {
       try { window.GameCabinet?.submit('xiaxia-live', f, { board: 'main' }); } catch {}
     }

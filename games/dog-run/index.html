@@ -347,6 +347,14 @@ MGI18N.add('dog-run', 'zh-Hant', {
     #again { padding-inline: 19px; }
   }
   @media (orientation: landscape) { #result { bottom: auto; top: 20%; right: auto; left: 3%; max-width: 40vw; } }
+  #language { top: 8px; left: 10px; }
+  @media (orientation: landscape) {
+    #language { left: auto; right: 120px; }
+    html:lang(en) #title h1 { margin-top: 7vh; font-size: clamp(44px, 16vh, 110px); }
+  }
+  html:lang(en) #dash b { font-size: 19px; }
+  html:lang(en) #banner { max-width: 100vw; box-sizing: border-box; }
+  html:lang(en) #gsay { left: 60% !important; }
 </style>
 </head>
 <body>
@@ -367,6 +375,7 @@ MGI18N.add('dog-run', 'zh-Hant', {
   <button id="dash"><i><b class="ol" data-i18n="dash"></b><span id="gas" data-i18n="hud.empty"></span></i></button>
 </div>
 <div id="title" hidden>
+  <button id="language" type="button" hidden></button>
   <h1><span data-i18n="logo.dog"></span><em data-i18n="logo.run"></em></h1>
   <p data-i18n="intro"></p>
   <a class="portal" href="../../" data-i18n="portal"></a>
@@ -377,7 +386,10 @@ MGI18N.add('dog-run', 'zh-Hant', {
 <div id="result" hidden><div class="card"><div id="grade"></div><div id="stats"></div><button id="again" class="ol" data-i18n="again"></button><br><a class="portal" href="../../" data-i18n="portal"></a></div></div>
 <div id="load"><div><b data-i18n="title"></b><span data-i18n="loading"></span></div></div>
 
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -522,7 +534,7 @@ for (const side of [-1, 1]) {
 /* 橫幅 */
 // Leave room for audit brackets on fixed-width textures.
 function signText(c, text, x, y) {
-  if (MGI18N.lang === 'qps') c.fillText(text, x, y, c.canvas.width - 32);
+  if (MGI18N.lang !== 'zh-Hant') c.fillText(text, x, y, c.canvas.width - 32);
   else c.fillText(text, x, y);
 }
 const banners = [[60, MGI18N.t('banner.cheer')], [300, MGI18N.t('banner.market')], [BOBA1 + 12, MGI18N.t('banner.wedding')], [POT1 + 40, MGI18N.t('banner.hold')], [L - 40, MGI18N.t('banner.toilet')]];
@@ -2018,7 +2030,7 @@ window.__game = { get route(){return route}, routeCount:routes.length, get runT(
 }
 await start();
 </script>
-<script src="../../score-client.js?v=20261227d" defer></script>
+<script src="../../score-client.js?v=20261227f" defer></script>
 <script src="../../register-sw.js" defer></script>
 </body>
 </html>

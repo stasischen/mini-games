@@ -136,3 +136,51 @@ if(!PREVIEW_MODE) {
   document.getElementById('trialConfirmNo').onclick=()=>confirmTrialMenu(false);
   document.getElementById('trialBack').onclick=closeTrialMenu;
 }
+
+if (!PREVIEW_MODE) {
+  window.cabinetGame = {
+    state() {
+      const mode = state.mode === 'maker' ? messageCard.dataset.mode : state.mode;
+      switch (mode) {
+        case 'won': case 'over': return 'result';
+        case 'paused': case 'trial-confirm': return 'pause';
+        case 'playing': case 'transition': case 'levelup': return 'play';
+        default: return 'title';
+      }
+    },
+    pause() {
+      if (state.mode !== 'playing') return false;
+      togglePause();
+      return state.mode === 'paused';
+    }
+  };
+  const host = window.cabinetHost;
+  if (host) {
+    gameShell.classList.add('cabinet');
+    document.querySelector('.topbar .back').remove();
+    // The pause button is taller than the bar. Keep its top inside the safe area.
+    pauseButton.style.alignSelf = 'flex-start';
+    const lobby = document.createElement('button');
+    lobby.className = 'settings-action cabinet-lobby';
+    lobby.textContent = host.lobbyLabel;
+    lobby.onclick = () => { if (state.mode === 'ready') host.exit(); };
+    const menu = document.createElement('button');
+    menu.className = 'settings-action cabinet-menu';
+    menu.textContent = host.menuLabel;
+    menu.onclick = closeTrialMenu;
+    messageCard.append(lobby, menu);
+
+    function applyInsets() {
+      // The game shell rotates clockwise in portrait.
+      const sides = ['top', 'right', 'bottom', 'left'];
+      const offset = innerHeight > innerWidth ? 1 : 0;
+      sides.forEach((side, i) => {
+        const inset = host.insets[sides[(i + offset) % 4]] || 0;
+        gameShell.style.setProperty('--safe-' + side, inset + 'px');
+      });
+    }
+    applyInsets();
+    window.addEventListener('resize', applyInsets);
+    window.addEventListener('cabinetinsets', applyInsets);
+  }
+}

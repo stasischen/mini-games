@@ -402,3 +402,28 @@ button { transition:background-color .15s, border-color .15s; }
   .game-shell[data-short~="compact"] .score-space .message-card .survival-route small { display:none; }
   .game-shell[data-short~="compact"] .score-space .trial-choices { margin-inline:36px; }
 }
+
+.message-card[data-mode="ready"] > .cabinet-lobby { position:absolute; top:10px; left:10px; }
+.message-card:not([data-mode="ready"]) > .cabinet-lobby,
+.message-card[data-mode="ready"] > .cabinet-menu { display:none; }
+.cabinet-menu { margin-left:8px; }
+.cabinet .message-card:not([data-mode="ready"]) > .start-button { position:static; }
+.cabinet[data-short~="small"] .hud .health-wrap { max-width:calc(50% - var(--safe-left) - 82px); }
+
+/* Keep all three actions in one row below the loadout or route picker. */
+.cabinet[data-short~="compact"] .message-card:not([data-mode="ready"]):not([hidden]) {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  column-gap:8px; padding:12px 24px 16px;
+}
+.cabinet[data-short~="compact"] .message-card:not([data-mode="ready"]) > :is(h2,p,.pause-build,.survival-route) { flex:0 0 100%; }
+.cabinet[data-short~="compact"] .message-card:not([data-mode="ready"]) h2 { font-size:24px; margin:0; }
+.cabinet[data-short~="compact"] .message-card:not([data-mode="ready"]) p { margin:4px 0 8px; }
+.cabinet[data-short~="compact"] .message-card:not([data-mode="ready"]) .trial-entry { order:1; }
+.cabinet[data-short~="compact"] .cabinet-menu { margin:0; }
+.cabinet[data-short~="compact"] .pause-build h3 { margin:0 0 5px; }
+.cabinet[data-short~="compact"] .pause-build .tree-details { margin:4px 0; }
+.cabinet .pause-build {
+  max-height:min(42vmin, 420px); overflow:auto; overscroll-behavior:contain;
+  margin-bottom:10px; touch-action:pan-x pan-y;
+}
+.cabinet[data-short~="small"] .pause-build { max-height:96px; }

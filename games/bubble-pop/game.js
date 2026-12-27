@@ -26,8 +26,51 @@ const { t: msg, get: words } = MGI18N;
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 let VW = 390, VH = 780, SC = 1, DPR = 1, UW = 390, CX = 195;
+// cabinetHost supplies CSS pixels. Keep the canvas full size and move both
+// rendering and hit testing to the same safe origin.
+const host = window.cabinetHost;
+let insetLeft = 0, insetTop = 0, bleedX = 0, bleedY = 0;
+let fullWidth = VW, fullHeight = VH;
+let covered = 'title';
+window.cabinetGame = {
+  state() {
+    if (mode === 'play') return paused ? 'pause' : 'play';
+    if (mode === 'title' || mode === 'result') return mode;
+    return covered;
+  },
+  pause() {
+    if (mode !== 'play' || paused) return false;
+    onUI('pause');
+    return paused;
+  }
+};
+if (host) window.addEventListener('cabinetinsets', fit);
+
+function fillScreen(x = 0, y = 0, w = VW, h = VH) {
+  if (!host) return ctx.fillRect(x, y, w, h);
+  ctx.save();
+  ctx.resetTransform();
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.restore();
+}
+
 function fit() {
-  const w = window.innerWidth, h = window.innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2.5); SC = Math.min(w / 390, h / 700); VW = w / SC; VH = h / SC; UW = Math.min(VW, 430); CX = VW / 2;
+  const w = window.innerWidth, h = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const insets = host?.insets;
+  insetLeft = insets?.left || 0;
+  insetTop = insets?.top || 0;
+  const width = host ? Math.max(1, w - insetLeft - (insets?.right || 0)) : w;
+  const height = host ? Math.max(1, h - insetTop - (insets?.bottom || 0)) : h;
+  SC = Math.min(width / 390, height / 700);
+  VW = width / SC;
+  VH = height / SC;
+  UW = Math.min(VW, 430);
+  CX = VW / 2;
+  bleedX = insetLeft / SC;
+  bleedY = insetTop / SC;
+  fullWidth = w / SC;
+  fullHeight = h / SC;
   cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px'; if (typeof onFit === 'function') onFit();
 }
 // 文字：fill 顏色、st 描邊色、lw 描邊粗細、al 對齊、w 字重、max 最大寬度（超過就縮小）
@@ -70,6 +113,7 @@ function btnMat(m, x, y, w, h, r) {
   else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(x, y, w, 4); }
 }
 function button(id, x, y, w, h, label, o = {}) {
+  if (host && mode === 'title' && id === 'home') label = host.lobbyLabel;
   const B = btnOpt(); if (B.q && QUIET[id] && !o.keep) o = { ...o, fill: B.q[0], dk: B.q[1] };
   UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0), r = o.r || B.r || 14;
   if (!o.flat) { rr(x, y + d, w, h, r); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, r); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
@@ -77,7 +121,7 @@ function button(id, x, y, w, h, label, o = {}) {
   if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 13, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 3, w: 800, max: w - 14 });
 }
 const hitUI = (x, y) => { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6) return b; } return null; };
-const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / SC, (e.clientY - r.top) / SC]; };
+const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - insetLeft) / SC, (e.clientY - r.top - insetTop) / SC]; };
 cv.addEventListener('pointerdown', e => { e.preventDefault && e.preventDefault(); A.init(); const [x, y] = pt(e); const b = hitUI(x, y); if (b) { if (!b.off) { held = b.id; PTR.uid = e.pointerId; if (b.now || (typeof instant !== 'undefined' && instant.has(b.id))) onUI(b.id); } return; } if (PTR.down) { if (typeof onDown2 === 'function') onDown2(x, y); return; } PTR.down = 1; PTR.id = e.pointerId; PTR.x = x; PTR.y = y; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 沒關係 */ } if (typeof onDown === 'function') onDown(x, y); });
 cv.addEventListener('pointermove', e => { const [x, y] = pt(e); if (PTR.down && e.pointerId === PTR.id) { PTR.x = x; PTR.y = y; } if ((PTR.down && e.pointerId === PTR.id || e.pointerType === 'mouse') && typeof onMove === 'function') onMove(x, y); });
 const ptrUp = e => { const [x, y] = pt(e); if (held && e.pointerId === PTR.uid) { const b = hitUI(x, y), h = held; held = null; if (b && b.id === h && !b.off && e.type === 'pointerup' && !(typeof instant !== 'undefined' && instant.has(h))) onUI(h); return; } if (PTR.down && e.pointerId === PTR.id) { PTR.down = 0; if (typeof onUp === 'function') onUp(x, y); } };
@@ -112,7 +156,7 @@ const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? nul
 
 let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
 function loop(t) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * insetLeft, DPR * insetTop); UI = [];
   try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
   try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
 }
@@ -126,7 +170,7 @@ function store(key, def) { let d = {}; try { d = JSON.parse(localStorage.getItem
 const goHome = () => { location.href = '../../'; };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { /* 沒有震動 */ } };
 // 放射光背景
-function rays(x, y, c1, c2, t = 0, n = 14) { ctx.fillStyle = c1; ctx.fillRect(0, 0, VW, VH); ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.fillStyle = c2; const R = VW + VH; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * TAU / n, (i + .5) * TAU / n); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function rays(x, y, c1, c2, t = 0, n = 14) { ctx.fillStyle = c1; fillScreen(); ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.fillStyle = c2; const R = VW + VH; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * TAU / n, (i + .5) * TAU / n); ctx.closePath(); ctx.fill(); } ctx.restore(); }
 // 標題大字：一個字一個字彈進來。回傳寬度
 function logo(s, x, y, size, t = 9, o = {}) {
   const ch = [...s], g = o.gap === undefined ? .98 : o.gap; ctx.font = `900 ${size}px ${FONT}`; const W = ch.map(c => ctx.measureText(c).width * g), w = W.reduce((a, b) => a + b, 0), q = o.max && w > o.max ? o.max / w : 1;
@@ -136,7 +180,7 @@ function logo(s, x, y, size, t = 9, o = {}) {
 // 牌子（標語、副標）
 function tag(s, x, y, size, o = {}) { ctx.font = `900 ${size}px ${FONT}`; let w = ctx.measureText(s).width + size * 1.5; if (o.max && w > o.max) { size *= o.max / w; w = o.max; } rr(x - w / 2, y - size * .85, w, size * 1.7, o.r === undefined ? size * .45 : o.r); ink(o.bg || INK, o.lw === undefined ? 0 : o.lw); T(s, x, y + .5, size, { fill: o.fill || '#ffd23f' }); return w; }
 function panel(x, y, w, h, o = {}) { rr(x, y + (o.d === undefined ? 5 : o.d), w, h, o.r || 16); ctx.fillStyle = o.sh || 'rgba(30,12,6,.45)'; ctx.fill(); rr(x, y, w, h, o.r || 16); ink(o.fill || '#fff6e0', o.lw === undefined ? 3.4 : o.lw, o.ink || INK); }
-const dim = a => { ctx.fillStyle = `rgba(20,8,6,${a})`; ctx.fillRect(-60, -60, VW + 120, VH + 120); };
+const dim = a => { ctx.fillStyle = `rgba(20,8,6,${a})`; fillScreen(-60, -60, VW + 120, VH + 120); };
 // 對話框：(x,y) 是嘴巴的位置，框在上方；dir=1 框往右、-1 往左、0 置中
 function bubble(s, x, y, o = {}) { const size = o.size || 15, L = wrapText(s, size, o.max || 190, 900); ctx.font = `900 ${size}px ${FONT}`; const w = Math.max(...L.map(l => ctx.measureText(l).width)) + size * 1.4, h = L.length * size * 1.3 + size * .8, k = o.k === undefined ? 1 : back(o.k), d = o.dir || 0; let bx = clamp(x - w / 2 + d * w * .3, 6, Math.max(6, VW - w - 6)) - x, by = -h - size * .9; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); rr(bx, by, w, h, Math.min(size * .8, h / 2)); ink(o.fill || '#fff', 2.6); poly([[-6, by + h - 1.6], [0, 0], [8, by + h - 1.6]]); ctx.fillStyle = o.fill || '#fff'; ctx.fill(); line([[-6, by + h], [0, 0], [8, by + h]], 2.6, INK); L.forEach((l, i) => T(l, bx + w / 2, by + size * 1.05 + i * size * 1.3, size, { fill: o.col || INK })); ctx.restore(); return { w, h }; }
 // ---------- 特效：粒子、飄字、震動、頓格 ----------
@@ -148,7 +192,7 @@ const shake = v => { FX.sh = Math.max(FX.sh, v); }, stopFor = s => { FX.hs = Mat
 function fxStep(dt) { for (const p of FX.p) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; } FX.p = FX.p.filter(p => p.t < p.T); for (const f of FX.f) { f.t += dt; f.y += f.vy * dt * (1 - f.t / f.T); } FX.f = FX.f.filter(f => f.t < f.T); FX.sh = Math.max(0, FX.sh - dt * 40 * (.25 + FX.sh / 22)); FX.fl = Math.max(0, FX.fl - dt * 3); if (FX.hs > 0) { FX.hs -= dt; return 0; } return dt; }
 const shakeOn = () => { ctx.save(); if (FX.sh > 0) ctx.translate(rnd(-1, 1) * FX.sh, rnd(-1, 1) * FX.sh); }, shakeOff = () => ctx.restore();
 function fxDraw() { for (const p of FX.p) { const q = 1 - p.t / p.T; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.min(1, q * 2); if (p.k === 'text') T(p.s, 0, 0, p.r * 3.4, { fill: p.c, st: INK, lw: 3 }); else if (p.k === 'paper') { ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6 * Math.cos(p.a * 2), p.r * 2, p.r * 1.2 * Math.cos(p.a * 2)); } else if (p.k === 'star') { ctx.beginPath(); for (let i = 0; i < 10; i++) ctx.lineTo(Math.cos(i * TAU / 10) * p.r * (i % 2 ? .45 : 1.2) * q, Math.sin(i * TAU / 10) * p.r * (i % 2 ? .45 : 1.2) * q); ctx.closePath(); ctx.fillStyle = p.c; ctx.fill(); } else { el(0, 0, p.r * q); ctx.fillStyle = p.c; ctx.fill(); } ctx.restore(); }
-  for (const f of FX.f) { const q = f.t / f.T; ctx.globalAlpha = q > .7 ? (1 - q) / .3 : 1; const s = back(f.t / .16); T(f.s, f.x, f.y, f.size * s, { fill: f.col, st: f.st, lw: f.size * .26 }); ctx.globalAlpha = 1; } if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; ctx.fillRect(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; } }
+  for (const f of FX.f) { const q = f.t / f.T; ctx.globalAlpha = q > .7 ? (1 - q) / .3 : 1; const s = back(f.t / .16); T(f.s, f.x, f.y, f.size * s, { fill: f.col, st: f.st, lw: f.size * .26 }); ctx.globalAlpha = 1; } if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; fillScreen(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; } }
 // 進度條、暫停鈕、暫停畫面。暫停畫面的按鈕 id：resume again sound quit home
 function bar(x, y, w, h, q, c, o = {}) { rr(x, y, w, h, h / 2); ink(o.bg || '#4a3630', 2.8); q = clamp(q, 0, 1); if (q > .01) { ctx.save(); rr(x, y, w, h, h / 2); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(x, y, w * q, h); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x, y + 2, w * q, h * .3); ctx.restore(); rr(x, y, w, h, h / 2); ink(null, 2.8); } if (o.label) T(o.label, x + w / 2, y + h / 2 + .5, h * .72, { st: INK, lw: 3.4 }); }
 function pauseBtn(x = VW - 50, y = 10) { button('pause', x, y, 40, 40, '', { fill: '#5b4a44', dk: '#2a1712', r: 12 }); ctx.fillStyle = '#fff'; ctx.fillRect(x + 13, y + 11, 5, 17); ctx.fillRect(x + 22, y + 11, 5, 17); }
@@ -445,7 +489,7 @@ function awn(g, x0, x1, y, h, cols, n, sc = 10) { const w = (x1 - x0) / n; for (
 const bulb = (g, x, y, on = 1, r = 5.4, c = '#fff2b0') => { if (on) { el(x, y + 4, r * 2.4, r * 2.4, 0, g); g.fillStyle = 'rgba(255,225,120,.24)'; g.fill(); } rr(x - 3, y - 5, 6, 6, 1.4, g); ink('#3a3140', 1.6, INK, g); el(x, y + 4, r, r * 1.1, 0, g); ink(on ? c : '#5a5070', 2, INK, g); if (on) { el(x - 1.6, y + 2, 1.4, 1.8, 0, g); g.fillStyle = '#fff'; g.fill(); } };
 // 遠景
 function skyline(g, li, W, H, hz) {
-  const P = PAL[li]; g.fillStyle = vgrad(g, 0, hz + 60, P.s1, P.s2, P.s3); g.fillRect(0, 0, W, H); for (let i = 0; i < W / 14; i++) { el(hs(i) * W, hs(i + 99) * hz * .7, .7 + hs(i + 7) * 1.3, undefined, 0, g); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill(); }
+  const P = PAL[li]; g.fillStyle = vgrad(g, 0, hz + 60, P.s1, P.s2, P.s3); g.fillRect(0, 0, host ? W + 1 : W, host ? H + 1 : H); for (let i = 0; i < W / 14; i++) { el(hs(i) * W, hs(i + 99) * hz * .7, .7 + hs(i + 7) * 1.3, undefined, 0, g); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill(); }
   const mx = W * .86, my = 90; if (li !== 1) { el(mx, my, 34, 34, 0, g); g.fillStyle = 'rgba(255,240,180,.25)'; g.fill(); el(mx, my, 25, 25, 0, g); g.fillStyle = '#fff3c4'; g.fill(); }
   if (li === 0) { g.fillStyle = '#2a1766'; g.fillRect(0, hz - 150, W, 200); for (let x = -20; x < W; x += 210) { rr(x, hz - 230 - hs(x) * 30, 190, 260, 3, g); ink('#33207a', 2.4, '#1a1146', g); for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { g.fillStyle = hs(x + r * 9 + c) > .72 ? '#ffe28a' : '#241560'; g.fillRect(x + 14 + c * 29, hz - 208 + r * 40, 19, 24); } if (hs(x + 5) > .4) { rr(x + 60, hz - 266, 74, 26, 4, g); ink('#ff4d8f', 2.4, '#1a1146', g); T(msg('skyline'), x + 97, hz - 252, 14, {}, g); } } }
   if (li === 1) for (let x = W * .5 % 420 - 420; x < W + 200; x += 420) { const y = hz - 96; g.fillStyle = '#5a0f28'; g.fillRect(x - 120, y, 240, 160); for (const [w, yy] of [[170, y], [118, y - 56]]) { g.beginPath(); g.moveTo(x - w, yy + 6); g.quadraticCurveTo(x - w * .9, yy - 2, x - w * .72, yy - 34); g.lineTo(x + w * .72, yy - 34); g.quadraticCurveTo(x + w * .9, yy - 2, x + w, yy + 6); g.quadraticCurveTo(x, yy + 20, x - w, yy + 6); g.closePath(); ink('#e8742a', 3, '#3a0a1c', g); for (let i = -6; i <= 6; i++) line([[x + i * w * .115, yy - 32], [x + i * w * .13, yy + 9]], 2, '#a83c12', g); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * w * .72, yy - 34); g.quadraticCurveTo(x + s * w * .92, yy - 44, x + s * w * .88, yy - 62); g.strokeStyle = '#ffcf4a'; g.lineWidth = 6; g.lineCap = 'round'; g.stroke(); } } el(x, y - 104, 9, 9, 0, g); ink('#ffcf4a', 2.6, '#3a0a1c', g); }
@@ -474,7 +518,14 @@ function shelfArt(g, li, y, h) { const P = PAL[li]; g.fillStyle = P.ln; g.fillRe
 // 靜態的東西整張先畫好：遠景＋攤子的框
 let bgKey = ''; function bgDraw(li, title = 0) {
   const key = `bg${li}${title}`; if (bgKey !== key) { for (const k in BK) if (k.startsWith('bg')) delete BK[k]; bgKey = key; } const res = Math.min(2, Math.max(1, DPR * SC)), hz = title ? VH * .62 : VH - Y.bot - 60;
-  const b = bake(key, VW, VH, g => { g.translate(-VW / 2, -VH / 2); skyline(g, li, VW, VH, hz); if (title) { neighbours(g, li, VW, VH, CX, hz); return; } neighbours(g, li, VW, VH, CX, hz); g.save(); g.translate(OX, 0); const w = 390; g.save(); g.translate(195, Y.b1 + 4); g.beginPath(); g.rect(-w / 2, 0, w, Y.ln + 4); g.clip(); laneArt(g, li, w, Y.ln + 2); g.restore(); for (const x of [-3, 379]) { rr(x, Y.aw + 20, 14, VH - Y.bot - Y.aw - 18, 3, g); ink(PAL[li].fr2, 3, INK, g); } g.fillStyle = 'rgba(15,0,35,.6)'; g.fillRect(9, Y.aw + 20, 372, Y.b1 - Y.aw - 10); if (Y.sh > 30) shelfArt(g, li, Y.b0 - Y.sh - 14, Y.sh + 6); g.save(); g.translate(X0, Y.b0); boardArt(g, li, X1 - X0, Y.b1 - Y.b0); g.restore(); g.save(); g.translate(195, VH - Y.bot); counterArt(g, li, 394, Y.bot + 20); g.restore(); awn(g, -12, 402, Y.aw, Y.b0 - Y.sh - Y.aw - 14, PAL[li].stripe, 16, 9); g.restore(); }, res); stamp(b, VW / 2, VH / 2);
+  const b = bake(key, fullWidth, fullHeight, g => {
+    g.translate(-fullWidth / 2, -fullHeight / 2);
+    skyline(g, li, fullWidth, fullHeight, hz + bleedY);
+    neighbours(g, li, fullWidth, fullHeight, CX + bleedX, hz + bleedY);
+    if (title) return;
+    g.save();
+    g.translate(OX + bleedX, bleedY);
+    const w = 390; g.save(); g.translate(195, Y.b1 + 4); g.beginPath(); g.rect(-w / 2, 0, w, Y.ln + 4); g.clip(); laneArt(g, li, w, Y.ln + 2); g.restore(); for (const x of [-3, 379]) { rr(x, Y.aw + 20, 14, VH - Y.bot - Y.aw - 18, 3, g); ink(PAL[li].fr2, 3, INK, g); } g.fillStyle = 'rgba(15,0,35,.6)'; g.fillRect(9, Y.aw + 20, 372, Y.b1 - Y.aw - 10); if (Y.sh > 30) shelfArt(g, li, Y.b0 - Y.sh - 14, Y.sh + 6); g.save(); g.translate(X0, Y.b0); boardArt(g, li, X1 - X0, Y.b1 - Y.b0); g.restore(); g.save(); g.translate(195, VH - Y.bot); counterArt(g, li, 394, Y.bot + 20 + (fullHeight - VH - bleedY)); g.restore(); awn(g, -12, 402, Y.aw, Y.b0 - Y.sh - Y.aw - 14, PAL[li].stripe, 16, 9); g.restore(); }, res); stamp(b, fullWidth / 2 - bleedX, fullHeight / 2 - bleedY);
 }
 
 // ---------- 規則（不碰畫面，機器人可以直接跑）。場地座標寬 390 ----------
@@ -708,7 +759,7 @@ const optionLabels = {
 };
 const ICON = { '偏左': Math.PI, '偏右': 0, '偏上': -1.571, '偏下': 1.571, '偏左上': -2.356, '偏右上': -.785, '偏左下': 2.356, '偏右下': .785 };
 function optIcon(q, x, y) { if (ICON[q] !== undefined) return arrow(x, y, ICON[q], .9, '#ffe14d'); const L = (p, w = 3.4, c = '#ffe14d') => { line(p, w + 3, INK); line(p, w, c); }; if (q === '越射越高') { for (let i = 0; i < 3; i++) { el(x - 9 + i * 9, y + 8 - i * 8, 4, 4); ink('#ffe14d', 2); } } else if (q === '左右輪流歪') { arrow(x, y - 7, 0, .62, '#ffe14d'); arrow(x, y + 8, Math.PI, .62, '#ffe14d'); } else if (q === '左右相反') { L([[x, y - 12], [x, y + 12]], 2.4); arrow(x - 11, y, Math.PI, .55, '#ffe14d'); arrow(x + 11, y, 0, .55, '#ffe14d'); } else if (q === '慢半拍') { el(x, y, 11, 11); ink('#fff', 2.8); line([[x, y - 7], [x, y], [x + 5, y + 2]], 2.6, INK); } else if (q === '會放空槍') { el(x, y, 9, 9); ink('#fff', 2.8); line([[x - 9, y + 9], [x + 9, y - 9]], 4, '#ff2f7d'); } else if (q === '準星在抖') { for (const d of [-6, 0, 6]) { el(x + d, y, 8, 8); ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 2.4; ctx.stroke(); } } else if (q === '都往中間跑') { arrow(x - 10, y, 0, .6, '#ffe14d'); arrow(x + 10, y, Math.PI, .6, '#ffe14d'); } else { L([[x, y - 12], [x, y + 12]], 4, '#8ff0a8'); } }
-function askDraw() { ctx.fillStyle = 'rgba(20,5,40,.35)'; ctx.fillRect(-OX - 60, Y.b1 + 8, VW + 120, VH); const h = 236, y = VH - h - 6 + (1 - ease(G.pt / .15)) * 200; panel(6, y, 378, h, { fill: '#fff3fa' }); T(msg('askDraw'), 195, y + 24, 21, { fill: '#e0145f' }); T(msg('askDraw.2'), 195, y + 48, 14.5, { fill: '#5a2a60', w: 700 }); G.opt.forEach((q, i) => { const x = 14 + (i % 2) * 184, yy = y + 64 + (i / 2 | 0) * 60; button('o' + i, x, yy, 178, 50, '', { fill: '#7a3fd0', dk: '#43207a' }); const p = held === 'o' + i ? 4 : 0; optIcon(q, x + 28, yy + 26 + p); T(optionLabels[q], x + 106, yy + 26 + p, 20, { st: INK, lw: 4.5, max: 122 }); }); button('noask', 118, y + 184, 154, 44, msg('button.noask'), { fill: '#8a7a98', dk: '#54485f', size: 17 }); }
+function askDraw() { ctx.fillStyle = 'rgba(20,5,40,.35)'; ctx.fillRect(-OX - bleedX - 60, Y.b1 + 8, fullWidth + 120, fullHeight); const h = 236, y = VH - h - 6 + (1 - ease(G.pt / .15)) * 200; panel(6, y, 378, h, { fill: '#fff3fa' }); T(msg('askDraw'), 195, y + 24, 21, { fill: '#e0145f' }); T(msg('askDraw.2'), 195, y + 48, 14.5, { fill: '#5a2a60', w: 700 }); G.opt.forEach((q, i) => { const x = 14 + (i % 2) * 184, yy = y + 64 + (i / 2 | 0) * 60; button('o' + i, x, yy, 178, 50, '', { fill: '#7a3fd0', dk: '#43207a' }); const p = held === 'o' + i ? 4 : 0; optIcon(q, x + 28, yy + 26 + p); T(optionLabels[q], x + 106, yy + 26 + p, 20, { st: INK, lw: 4.5, max: 122 }); }); button('noask', 118, y + 184, 154, 44, msg('button.noask'), { fill: '#8a7a98', dk: '#54485f', size: 17 }); }
 function repDraw() {
   const r = G.rep, t = G.pt, cy = (Y.b0 + Y.b1) / 2 - 6; if (r.ok) { ctx.save(); ctx.beginPath(); ctx.rect(X0, Y.b0, X1 - X0, Y.b1 - Y.b0); ctx.clip(); ctx.globalAlpha = .93; ctx.translate(195, cy); ctx.rotate(clock * .5); ctx.fillStyle = '#ff4d8f'; ctx.fillRect(-500, -500, 1000, 1000); ctx.fillStyle = '#ff7fb0'; for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 500, i * TAU / 12, (i + .5) * TAU / 12); ctx.closePath(); ctx.fill(); } ctx.restore(); const k = bk(t / .3), g = r.g, B = g.k === 'dir' ? [g.d[0] * 4.4, g.d[1] * 2.2] : g.k === 'str' ? [0, 0] : [Math.sin(clock * 9) * 3.4, 0]; ctx.save(); ctx.translate(195, cy + 62); ctx.scale(k * 1.05, k * 1.05); ctx.rotate(Math.sin(clock * 3) * .05); ctx.save(); ctx.beginPath(); ctx.rect(-190, -190, 380, 236); ctx.clip(); gunArt(ctx, { c: GUNC[g.c], txt: g.txt, bend: B }); ctx.restore(); ctx.restore(); T(g.k === 'str' ? msg('repDraw') : msg('repDraw.2'), 195, Y.b0 + 34, 30 * k, { fill: '#ffe14d', st: INK, lw: 8, max: 330 }); if (t > .35) tag(msg('repDraw.format', { name: g.name }), 195, cy + 104, 19 * bk((t - .35) / .2), { bg: '#fff', fill: '#c81f5a', lw: 3 }); if (t > .6) T(msg('repDraw.3'), 195, cy + 138, 20 * bk((t - .6) / .2), { fill: '#fff', st: INK, lw: 6 }); }
   else { const k = bk(t / .25); ctx.save(); ctx.beginPath(); ctx.rect(X0, Y.b0, X1 - X0, Y.b1 - Y.b0); ctx.clip(); ctx.fillStyle = 'rgba(40,10,70,.55)'; ctx.fillRect(X0, Y.b0, 400, 500); ctx.translate(195, Y.b1 + 20 - k * 118); ctx.scale(2.5, 2.5); ctx.rotate(Math.sin(clock * 16) * .06); bossHead(ctx, { mood: 'laugh', talk: 1, t: clock }); ctx.restore(); for (let i = 0; i < 3; i++) T(msg('repDraw.4'), [92, 296, 200][i], Y.b0 + [96, 80, 46][i], (28 + i * 5) * bk((t - .1 - i * .12) / .2), { fill: '#ffe14d', st: INK, lw: 7 }); if (t > .3) { tag(msg('repDraw.5'), 195, Y.b1 - 22, 19, { bg: '#c81f3a', fill: '#fff', lw: 3 }); } }
@@ -722,6 +773,8 @@ function amaDraw() { if (!G.ama) return; if (G.ama.t > .9 && G.ama.t < 2.6) tag(
 function paperDraw() { const p = G.paper; if (!p) return; const k = bk(p.t / .2), a = p.t > 1.7 ? (2 - p.t) / .3 : 1, s = p.s; ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.translate(clamp(p.x, 100, 290), Math.min(p.y + 26 + p.t * 10, Y.b1 - 26)); ctx.rotate(Math.sin(p.t * 4) * .06); ctx.scale(k, k); ctx.font = `900 16px ${FONT}`; const w = ctx.measureText(s).width + 26; rr(-w / 2, -16, w, 32, 2); ink('#fffbe0', 2.6); T(s, 0, 1, 16, { fill: '#2f4fb0' }); ctx.restore(); }
 function playDraw() {
   bgDraw(G.li); if (OX > 60) sideLive(); shakeOn(); ctx.save(); ctx.translate(OX, 0); boardDraw(); guide(); laneDraw(); crowdDraw(); reticle(); shotsDraw(); gunDraw(); hud(); if (G.ph === 'rep') repDraw(); paperDraw(); amaDraw(); bannerDraw(); if (G.ph === 'kick') { const y = (Y.b0 + Y.b1) / 2; tag(msg('playDraw'), 195, y, 34 * bk(G.pt / .3), { bg: '#c81f3a', fill: '#fff', lw: 4 }); } if (G.ph === 'clear' && G.pt > .3) { const k = bk((G.pt - .3) / .3); ctx.save(); ctx.translate(195, Y.b0 + 58); ctx.rotate(-.05); T(msg('playDraw.2'), 0, 0, 52 * k, { fill: '#ffe14d', st: INK, lw: 13 }); ctx.restore(); } lowBar(); tutor(); sayDraw(); if (G.warn > 0) tag(msg('playDraw.3'), 195, Y.b0 + 26, 17, { bg: '#c81f3a', fill: '#fff', lw: 3 }); if (G.cancel && G.aim) tag(msg('playDraw.4'), 195, Y.b1 - 24, 17, { bg: '#fff', fill: INK, lw: 3 }); if (G.ph === 'ask') askDraw(); if (G.ph === 'out') outDraw(); if (G.ph === 'broke') { panel(6, VH - 150, 378, 142, { fill: '#fff3c4' }); T(msg('playDraw.5'), 195, VH - 98, 34, { fill: '#c81f3a' }); T(msg('playDraw.6'), 195, VH - 55, 19, { fill: '#5a2a30', w: 700 }); } ctx.restore(); fxDraw(); shakeOff();
+  // The play controls are drawn in the translated stall, including pause.
+  if (host) for (const control of UI) control.x += OX;
 }
 function sideLive() { const L = words('sideLive'), i = Math.floor(clock / 3.2) % 6, s = i % 2 ? 1 : -1, x = CX + s * (258 + (i >> 1) * 92); if (x > 90 && x < VW - 90 && clock % 3.2 < 2.4) bubble(L[i], x, VH - 178, { size: 15.5, max: 170, k: (clock % 3.2) / .2 }); }
 // ---------- 標題 ----------
@@ -737,7 +790,7 @@ function heroDraw(cx, y0, h, t) { // 主視覺：老闆比讚，槍打了結，�
 }
 function bubTo(s, k) { const z = 19; ctx.font = `900 ${z}px ${FONT}`; const w = ctx.measureText(s).width + 26, h = 35; k = bk(k); ctx.scale(k, k); rr(-w / 2, -h - 10, w, h, 14); ink('#fff', 3); poly([[-8, -12], [0, 1], [8, -12]]); ctx.fillStyle = '#fff'; ctx.fill(); line([[-8, -10], [0, 1], [8, -10]], 3, INK); T(s, 0, -h / 2 - 9.5, z, { fill: INK }); }
 function title(dt) {
-  titleT += dt; const t = titleT, L = LEVELS[selL], P = PAL[selL]; bgDraw(selL, 1); if (VW > 470) { ctx.fillStyle = 'rgba(15,5,40,.35)'; ctx.fillRect(CX - 222, 0, 444, VH); } awn(ctx, CX - 226, CX + 226, -8, 22, P.stripe, 16, 9); for (let i = 0; i < 12; i++) bulb(ctx, CX - 200 + i * 36.4, 34 + Math.sin(i / 11 * Math.PI) * 5, (i + (clock * 3 | 0)) % 4 > 0, 5.6, '#fff2b0');
+  titleT += dt; const t = titleT, L = LEVELS[selL], P = PAL[selL]; bgDraw(selL, 1); if (VW > 470) { ctx.fillStyle = 'rgba(15,5,40,.35)'; ctx.fillRect(CX - 222, -bleedY, 444, fullHeight); } awn(ctx, CX - 226, CX + 226, -8 - bleedY, 22 + bleedY, P.stripe, 16, 9); for (let i = 0; i < 12; i++) bulb(ctx, CX - 200 + i * 36.4, 34 + Math.sin(i / 11 * Math.PI) * 5, (i + (clock * 3 | 0)) % 4 > 0, 5.6, '#fff2b0');
   const e = clamp((VH - 700) / 144, 0, 1.4), y1 = 80 + e * 10; logo(msg('title.logo'), CX - 62 - e * 4, y1, 62 + e * 10, t, { fill: '#fff', mid: '#ff4d8f', edge: INK, max: 250 }); ctx.save(); ctx.translate(CX + 10, y1 + 78 + e * 14); ctx.rotate(.055 + Math.sin(t * 2.2) * .012); logo(msg('title.logo.2'), 0, 0, 76 + e * 12, t - .15, { fill: '#ffe14d', mid: '#fff', edge: INK, max: 352, tilt: 1.8 }); ctx.restore(); if (t > .6) { ctx.save(); ctx.translate(CX + 118, y1 - 16); ctx.rotate(.12); tag(msg('title.2'), 0, 0, 18 * bk((t - .6) / .2), { bg: '#2fae5a', fill: '#fff', lw: 3 }); ctx.restore(); }
   const yT = VH - 262, h0 = y1 + 121 + e * 22; heroDraw(CX, h0, yT - h0 - 4, clock); // 檯面蓋住腳
   rr(CX - 260, yT - 4, 520, 14, 3); ink('#e8b06a', 3); ctx.fillStyle = P.ct; ctx.fillRect(CX - (VW > 470 ? 222 : VW / 2), yT + 10, VW > 470 ? 444 : VW, VH); ctx.fillStyle = P.ct2; for (let i = -5; i < 5; i++) if (Math.abs(i * 44 + 11) < 222) ctx.fillRect(CX + i * 44, yT + 10, 22, VH);
@@ -746,14 +799,14 @@ function title(dt) {
 }
 // ---------- 獎品牆 ----------
 function book() {
-  const li = Math.min(selL, SV.open); bgDraw(li, 1); ctx.fillStyle = 'rgba(20,5,45,.62)'; ctx.fillRect(0, 0, VW, VH); const w = 372, x = CX - w / 2, top = 74, H = Math.min(VH - 74 - 74, 640), rows = 4, dh = 92, ch = (H - dh - 48) / rows; awn(ctx, x - 6, x + w + 6, 20, 26, PAL[li].stripe, 14, 9); ctx.save(); ctx.translate(CX, 34); ctx.rotate(-.03); tag(msg('book'), 0, 0, 25, { bg: '#ffe14d', fill: '#c81f3a', lw: 3.4 }); ctx.restore(); panel(x, top, w, H, { fill: '#5231a8' });
+  const li = Math.min(selL, SV.open); bgDraw(li, 1); ctx.fillStyle = 'rgba(20,5,45,.62)'; fillScreen(); const w = 372, x = CX - w / 2, top = 74, H = Math.min(VH - 74 - 74, 640), rows = 4, dh = 92, ch = (H - dh - 48) / rows; awn(ctx, x - 6, x + w + 6, 20, 26, PAL[li].stripe, 14, 9); ctx.save(); ctx.translate(CX, 34); ctx.rotate(-.03); tag(msg('book'), 0, 0, 25, { bg: '#ffe14d', fill: '#c81f3a', lw: 3.4 }); ctx.restore(); panel(x, top, w, H, { fill: '#5231a8' });
   PK.forEach((k, i) => { const cx = x + 8 + (i % 4) * 89.5, cy = top + 8 + (i >> 2) * ch, got = SV.got[k], on = bookSel === k; UI.push({ id: 'p:' + k, x: cx, y: cy, w: 86, h: ch - 5 }); rr(cx, cy, 86, ch - 5, 8); ink(on ? '#ffe14d' : got ? '#fff0d2' : '#3b2184', on ? 3.6 : 2.4); if (k === 'dusty' && got) { ctx.globalAlpha = .5; el(cx + 43, cy + ch * .42, 34, 28); ctx.fillStyle = '#d5cfe0'; ctx.fill(); ctx.globalAlpha = 1; } prize(k, cx + 43, cy + ch / 2 - (got ? 11 : 2), Math.min(1.12, ch / 76), !got); if (got) T(PRIZE[k].n, cx + 43, cy + ch - 17, 13.5, { fill: INK, max: 80 }); });
   const p = PRIZE[bookSel], got = SV.got[bookSel], y = top + H - dh - 34; rr(x + 8, y, w - 16, dh - 6, 10); ink('#fff', 2.8); prize(bookSel, x + 52, y + 43, 1.25, !got); if (got) { T(p.n, x + 98, y + 24, 20, { fill: '#c81f3a', al: 'left', max: 170 }); T(msg('book.format', { v: p.v }), x + w - 20, y + 24, 16, { fill: '#1f7a4a', al: 'right' }); TW(p.s, x + 98, y + 54, 16.5, w - 124, { fill: INK, al: 'left' }); } else { T(msg('book.2'), x + 98, y + 26, 20, { fill: '#7a6a90', al: 'left' }); T(p.t === 5 ? msg('book.3') : words('book.4')[p.t], x + 98, y + 55, 15.5, { fill: '#5a4a70', al: 'left', max: w - 122, w: 700 }); }
   T(msg('book.format.2', { length: Object.keys(SV.guns).length, length1: Object.keys(SV.titles).length, length2: RANKS.length }), CX, top + H - 19, 16, { fill: '#ffe14d' }); button('back', CX - 90, VH - 62, 180, 52, msg('button.back'), { fill: '#ff2f7d', dk: '#9a0f4a' });
 }
 // ---------- 結算：夜市獎品兌換券 ----------
 function result(dt) {
-  R.t += dt; const t = R.t, w = 366, x = CX - w / 2, avail = VH - 134, h = 556, y = clamp(avail - h - 16, 8, 104), P = PAL[R.li]; bgDraw(R.li, 1); ctx.fillStyle = 'rgba(20,5,45,.5)'; ctx.fillRect(0, 0, VW, VH); ctx.save(); const q0 = ease(t / .35); ctx.translate(CX, y + h / 2 + (1 - q0) * 500); ctx.rotate(-.012); ctx.translate(-CX, -(y + h / 2)); if (y > 46) { ctx.save(); ctx.translate(CX - 96, y + 26 - Math.min(60, y - 8) * ease((t - .5) / .4)); bossHead(ctx, { mood: R.kick ? 'angry' : R.win ? 'cry' : 'laugh', t: clock, look: .4 }); ctx.restore(); for (const k of [-54, 54]) { rr(CX - 96 + k - 9, y - 7, 18, 20, 8); ink(SKIN, 2.8); } }
+  R.t += dt; const t = R.t, w = 366, x = CX - w / 2, avail = VH - 134, h = 556, y = clamp(avail - h - 16, 8, 104), P = PAL[R.li]; bgDraw(R.li, 1); ctx.fillStyle = 'rgba(20,5,45,.5)'; fillScreen(); ctx.save(); const q0 = ease(t / .35); ctx.translate(CX, y + h / 2 + (1 - q0) * 500); ctx.rotate(-.012); ctx.translate(-CX, -(y + h / 2)); if (y > 46) { ctx.save(); ctx.translate(CX - 96, y + 26 - Math.min(60, y - 8) * ease((t - .5) / .4)); bossHead(ctx, { mood: R.kick ? 'angry' : R.win ? 'cry' : 'laugh', t: clock, look: .4 }); ctx.restore(); for (const k of [-54, 54]) { rr(CX - 96 + k - 9, y - 7, 18, 20, 8); ink(SKIN, 2.8); } }
   // 票的形狀：左右有撕線的齒
   const shape = d => { ctx.beginPath(); ctx.moveTo(x, y + d); ctx.lineTo(x + w, y + d); for (let i = 0; i < 23; i++) ctx.arc(x + w, y + d + 12 + i * (h - 24) / 22, 5.4, -Math.PI / 2, Math.PI / 2, true); ctx.lineTo(x + w, y + h + d); ctx.lineTo(x, y + h + d); for (let i = 22; i >= 0; i--) ctx.arc(x, y + d + 12 + i * (h - 24) / 22, 5.4, Math.PI / 2, -Math.PI / 2, true); ctx.closePath(); }; shape(7); ctx.fillStyle = 'rgba(15,0,30,.5)'; ctx.fill(); shape(0); ink('#ffd9e8', 3.4); const l = x + 20, r = x + w - 20; rr(l - 6, y + 10, w - 28, h - 20, 6); ink('#fffaf0', 2.6, '#e0145f'); rr(l - 6, y + 10, w - 28, 48, 6); ink('#b80f4c', 2.6, '#b80f4c'); T(msg('result'), l + 6, y + 35, 25, { fill: '#fff', al: 'left' }); T(R.li ? msg('board.note') : msg('result.format', { count: String(R.no).padStart(6, '0') }), r - 2, y + 26, 13, { fill: '#ffe9f2', al: 'right' }); T(R.hell ? msg('result.format.2', { n: LEVELS[R.li].n, wall: R.wall }) : R.win ? msg('result.format.3', { n: LEVELS[R.li].n }) : msg('result.format.4', { n: LEVELS[R.li].n, wall: R.wall }), r - 2, y + 44, 14, { fill: '#ffe14d', al: 'right' });
   const pz = R.prize && PRIZE[R.prize], py = y + 128; ctx.save(); ctx.translate(l + 64, py); for (let i = 0; i < 14; i++) { ctx.save(); ctx.rotate(i * TAU / 14 + t * .2); poly([[0, 0], [-9, -58], [9, -58]]); ctx.fillStyle = i % 2 ? '#ffe9a8' : '#ffc7dc'; ctx.fill(); ctx.restore(); } el(0, 0, 44, 44); ink(R.prize ? '#fff' : '#e6dff0', 3); ctx.restore(); const kz = bk((t - .45) / .35); if (R.prize) { if (t > .45) prize(R.prize, l + 64, py, 1.45 * kz); } else { ctx.save(); ctx.translate(l + 64, py + 8); ctx.scale(.86, .86); bossHead(ctx, { mood: 'angry', t: clock }); ctx.restore(); } if (R.isNew && t > .8) { ctx.save(); ctx.translate(l + 24, py - 44); ctx.rotate(-.2); tag(msg('result.2'), 0, 0, 15, { bg: '#15784e', fill: '#fff', lw: 2.4 }); ctx.restore(); }
@@ -772,6 +825,11 @@ function frame(dt) {
 }
 function go(li) { selL = li; newRun(li); }
 function onUI(id) {
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
+  if (host && id === 'book') covered = mode;
   if (id === 'prot') { if (!paused) protest(); return; } if (id === 'more') { if (!paused && G.ph === 'out' && G.pt > .35) more(); return; } if (/^o\d$/.test(id)) { if (G && G.ph === 'ask' && !paused) answer(+id[1]); return; } sfx('click'); if (id === 'noask') { if (G.ph === 'ask') { G.ph = 'play'; G.pt = 0; } } else if (id === 'go') { if (selL <= SV.open) go(selL); } else if (id === 'again') go(paused ? G.li : R.li); else if (id === 'nextL') go(Math.min(3, R.li + 1)); else if (/^l\d$/.test(id)) { selL = +id[1]; } else if (id === 'home') goHome(); else if (id === 'book') mode = 'book'; else if (id === 'back' || id === 'quit') { mode = 'title'; paused = false; titleT = 0; if (id === 'quit') selL = Math.min(selL, SV.open); FX.p = []; FX.f = []; } else if (id === 'quitrun') finish(false, 'quit'); else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.on = !!SV.sound; A.mute(A.on); SV.save(); } else if (id === 'pause') { if (mode === 'play') { paused = true; G.aim = 0; } } else if (id === 'resume') paused = false; else if (id.startsWith('p:')) bookSel = id.slice(2);
 }
 const offY = () => PT === 'mouse' ? 0 : 84, aimAt = (x, y) => { setAim(x - OX, y - offY()); G.cancel = PT !== 'mouse' && y > VH - 58; };

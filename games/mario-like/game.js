@@ -26,8 +26,49 @@ const { t: msg, get: words } = MGI18N;
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const FONT = 'TW,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 let VW = 390, VH = 780, SC = 1, DPR = 1, UW = 390, CX = 195;
+// cabinetHost supplies CSS pixels. Keep the canvas full size and move both
+// rendering and hit testing to the same safe origin.
+const host = window.cabinetHost;
+let insetLeft = 0, insetTop = 0, bleedX = 0, bleedY = 0;
+let fullWidth = VW, fullHeight = VH;
+window.cabinetGame = {
+  state() {
+    if (mode === 'play') return paused ? 'pause' : 'play';
+    return mode === 'closet' ? 'title' : mode;
+  },
+  pause() {
+    if (mode !== 'play' || paused) return false;
+    onUI('pause');
+    return paused;
+  }
+};
+if (host) window.addEventListener('cabinetinsets', fit);
+
+function fillScreen(x = 0, y = 0, w = VW, h = VH) {
+  if (!host) return ctx.fillRect(x, y, w, h);
+  ctx.save();
+  ctx.resetTransform();
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.restore();
+}
+
 function fit() {
-  const w = window.innerWidth, h = window.innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2.5); SC = Math.min(w / 390, h / 700); VW = w / SC; VH = h / SC; UW = Math.min(VW, 430); CX = VW / 2;
+  const w = window.innerWidth, h = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const insets = host?.insets;
+  insetLeft = insets?.left || 0;
+  insetTop = insets?.top || 0;
+  const width = host ? Math.max(1, w - insetLeft - (insets?.right || 0)) : w;
+  const height = host ? Math.max(1, h - insetTop - (insets?.bottom || 0)) : h;
+  SC = Math.min(width / 390, height / 700);
+  VW = width / SC;
+  VH = height / SC;
+  UW = Math.min(VW, 430);
+  CX = VW / 2;
+  bleedX = insetLeft / SC;
+  bleedY = insetTop / SC;
+  fullWidth = w / SC;
+  fullHeight = h / SC;
   cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px'; if (typeof onFit === 'function') onFit();
 }
 // 文字：fill 顏色、st 描邊色、lw 描邊粗細、al 對齊、w 字重、max 最大寬度（超過就縮小）
@@ -70,6 +111,7 @@ function btnMat(m, x, y, w, h, r) {
   else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(x, y, w, 4); }
 }
 function button(id, x, y, w, h, label, o = {}) {
+  if (host && mode === 'title' && id === 'home') label = host.lobbyLabel;
   const B = btnOpt(); if (B.q && QUIET[id] && !o.keep) o = { ...o, fill: B.q[0], dk: B.q[1] };
   UI.push({ id, x, y, w, h, off: o.off }); const p = held === id && !o.off, d = o.flat ? 0 : 5, yy = y + (p ? d - 1 : 0), r = o.r || B.r || 14;
   if (!o.flat) { rr(x, y + d, w, h, r); ink(o.off ? '#6b625c' : o.dk || '#a33a12', 3, o.ink || '#2a1712'); } rr(x, yy, w, h, r); ink(o.off ? '#a59c94' : o.fill || '#ff7a2f', o.lw === undefined ? 3 : o.lw, o.ink || '#2a1712');
@@ -77,7 +119,7 @@ function button(id, x, y, w, h, label, o = {}) {
   if (label) T(label, x + w / 2, yy + h / 2 + (o.sub ? -8 : 1), o.size || 20, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 4.5, max: w - 14 }); if (o.sub) T(o.sub, x + w / 2, yy + h / 2 + 13, 13, { fill: o.col || '#fff', st: o.nost ? null : o.ink || '#2a1712', lw: 3, w: 800, max: w - 14 });
 }
 const hitUI = (x, y) => { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 6) return b; } return null; };
-const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / SC, (e.clientY - r.top) / SC]; };
+const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - insetLeft) / SC, (e.clientY - r.top - insetTop) / SC]; };
 cv.addEventListener('pointerdown', e => { e.preventDefault && e.preventDefault(); A.init(); const [x, y] = pt(e); const b = hitUI(x, y); if (b) { if (!b.off) { held = b.id; PTR.uid = e.pointerId; if (b.now || (typeof instant !== 'undefined' && instant.has(b.id))) onUI(b.id); } return; } if (PTR.down) { if (typeof onDown2 === 'function') onDown2(x, y); return; } PTR.down = 1; PTR.id = e.pointerId; PTR.x = x; PTR.y = y; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 沒關係 */ } if (typeof onDown === 'function') onDown(x, y); });
 cv.addEventListener('pointermove', e => { const [x, y] = pt(e); if (PTR.down && e.pointerId === PTR.id) { PTR.x = x; PTR.y = y; } if ((PTR.down && e.pointerId === PTR.id || e.pointerType === 'mouse') && typeof onMove === 'function') onMove(x, y); });
 const ptrUp = e => { const [x, y] = pt(e); if (held && e.pointerId === PTR.uid) { const b = hitUI(x, y), h = held; held = null; if (b && b.id === h && !b.off && e.type === 'pointerup' && !(typeof instant !== 'undefined' && instant.has(h))) onUI(h); return; } if (PTR.down && e.pointerId === PTR.id) { PTR.down = 0; if (typeof onUp === 'function') onUp(x, y); } };
@@ -112,7 +154,7 @@ const seq = s => s.trim().split(/\s+/).map(q => q === '.' ? '' : q === '-' ? nul
 
 let lastT = 0; // 先排下一格再畫：萬一有一格出錯，遊戲也不會整個停住
 function loop(t) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); UI = [];
+  requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t; ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * insetLeft, DPR * insetTop); UI = [];
   try { frame(dt); } catch (e) { if (window.RIG) throw e; console.error(e); for (let i = 0; i < 24; i++) ctx.restore(); ctx.globalAlpha = 1; }
   try { A.tick(); } catch (e) { if (window.RIG) throw e; console.error(e); A.next = 0; A.i++; }
 }
@@ -126,7 +168,7 @@ function store(key, def) { let d = {}; try { d = JSON.parse(localStorage.getItem
 const goHome = () => { location.href = '../../'; };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { /* 沒有震動 */ } };
 // 放射光背景
-function rays(x, y, c1, c2, t = 0, n = 14) { ctx.fillStyle = c1; ctx.fillRect(0, 0, VW, VH); ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.fillStyle = c2; const R = VW + VH; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * TAU / n, (i + .5) * TAU / n); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function rays(x, y, c1, c2, t = 0, n = 14) { ctx.fillStyle = c1; fillScreen(); ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.fillStyle = c2; const R = VW + VH; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * TAU / n, (i + .5) * TAU / n); ctx.closePath(); ctx.fill(); } ctx.restore(); }
 // 標題大字：一個字一個字彈進來。回傳寬度
 function logo(s, x, y, size, t = 9, o = {}) {
   const ch = [...s], g = o.gap === undefined ? .98 : o.gap; ctx.font = `900 ${size}px ${FONT}`; const W = ch.map(c => ctx.measureText(c).width * g), w = W.reduce((a, b) => a + b, 0), q = o.max && w > o.max ? o.max / w : 1;
@@ -136,7 +178,7 @@ function logo(s, x, y, size, t = 9, o = {}) {
 // 牌子（標語、副標）
 function tag(s, x, y, size, o = {}) { ctx.font = `900 ${size}px ${FONT}`; let w = ctx.measureText(s).width + size * 1.5; if (o.max && w > o.max) { size *= o.max / w; w = o.max; } rr(x - w / 2, y - size * .85, w, size * 1.7, o.r === undefined ? size * .45 : o.r); ink(o.bg || INK, o.lw === undefined ? 0 : o.lw); T(s, x, y + .5, size, { fill: o.fill || '#ffd23f' }); return w; }
 function panel(x, y, w, h, o = {}) { rr(x, y + (o.d === undefined ? 5 : o.d), w, h, o.r || 16); ctx.fillStyle = o.sh || 'rgba(30,12,6,.45)'; ctx.fill(); rr(x, y, w, h, o.r || 16); ink(o.fill || '#fff6e0', o.lw === undefined ? 3.4 : o.lw, o.ink || INK); }
-const dim = a => { ctx.fillStyle = `rgba(20,8,6,${a})`; ctx.fillRect(-60, -60, VW + 120, VH + 120); };
+const dim = a => { ctx.fillStyle = `rgba(20,8,6,${a})`; fillScreen(-60, -60, VW + 120, VH + 120); };
 // 對話框：(x,y) 是嘴巴的位置，框在上方；dir=1 框往右、-1 往左、0 置中
 function bubble(s, x, y, o = {}) { const size = o.size || 15, L = wrapText(s, size, o.max || 190, 900); ctx.font = `900 ${size}px ${FONT}`; const w = Math.max(...L.map(l => ctx.measureText(l).width)) + size * 1.4, h = L.length * size * 1.3 + size * .8, k = o.k === undefined ? 1 : back(o.k), d = o.dir || 0; let bx = clamp(x - w / 2 + d * w * .3, 6, Math.max(6, VW - w - 6)) - x, by = -h - size * .9; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); rr(bx, by, w, h, Math.min(size * .8, h / 2)); ink(o.fill || '#fff', 2.6); poly([[-6, by + h - 1.6], [0, 0], [8, by + h - 1.6]]); ctx.fillStyle = o.fill || '#fff'; ctx.fill(); line([[-6, by + h], [0, 0], [8, by + h]], 2.6, INK); L.forEach((l, i) => T(l, bx + w / 2, by + size * 1.05 + i * size * 1.3, size, { fill: o.col || INK })); ctx.restore(); return { w, h }; }
 // ---------- 特效：粒子、飄字、震動、頓格 ----------
@@ -148,7 +190,7 @@ const shake = v => { FX.sh = Math.max(FX.sh, v); }, stopFor = s => { FX.hs = Mat
 function fxStep(dt) { for (const p of FX.p) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; } FX.p = FX.p.filter(p => p.t < p.T); for (const f of FX.f) { f.t += dt; f.y += f.vy * dt * (1 - f.t / f.T); } FX.f = FX.f.filter(f => f.t < f.T); FX.sh = Math.max(0, FX.sh - dt * 40 * (.25 + FX.sh / 22)); FX.fl = Math.max(0, FX.fl - dt * 3); if (FX.hs > 0) { FX.hs -= dt; return 0; } return dt; }
 const shakeOn = () => { ctx.save(); if (FX.sh > 0) ctx.translate(rnd(-1, 1) * FX.sh, rnd(-1, 1) * FX.sh); }, shakeOff = () => ctx.restore();
 function fxDraw() { for (const p of FX.p) { const q = 1 - p.t / p.T; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.min(1, q * 2); if (p.k === 'text') T(p.s, 0, 0, p.r * 3.4, { fill: p.c, st: INK, lw: 3 }); else if (p.k === 'paper') { ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6 * Math.cos(p.a * 2), p.r * 2, p.r * 1.2 * Math.cos(p.a * 2)); } else if (p.k === 'star') { ctx.beginPath(); for (let i = 0; i < 10; i++) ctx.lineTo(Math.cos(i * TAU / 10) * p.r * (i % 2 ? .45 : 1.2) * q, Math.sin(i * TAU / 10) * p.r * (i % 2 ? .45 : 1.2) * q); ctx.closePath(); ctx.fillStyle = p.c; ctx.fill(); } else { el(0, 0, p.r * q); ctx.fillStyle = p.c; ctx.fill(); } ctx.restore(); }
-  for (const f of FX.f) { const q = f.t / f.T; ctx.globalAlpha = q > .7 ? (1 - q) / .3 : 1; const s = back(f.t / .16); T(f.s, f.x, f.y, f.size * s, { fill: f.col, st: f.st, lw: f.size * .26 }); ctx.globalAlpha = 1; } if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; ctx.fillRect(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; } }
+  for (const f of FX.f) { const q = f.t / f.T; ctx.globalAlpha = q > .7 ? (1 - q) / .3 : 1; const s = back(f.t / .16); T(f.s, f.x, f.y, f.size * s, { fill: f.col, st: f.st, lw: f.size * .26 }); ctx.globalAlpha = 1; } if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; fillScreen(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; } }
 // 進度條、暫停鈕、暫停畫面。暫停畫面的按鈕 id：resume again sound quit home
 function bar(x, y, w, h, q, c, o = {}) { rr(x, y, w, h, h / 2); ink(o.bg || '#4a3630', 2.8); q = clamp(q, 0, 1); if (q > .01) { ctx.save(); rr(x, y, w, h, h / 2); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(x, y, w * q, h); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x, y + 2, w * q, h * .3); ctx.restore(); rr(x, y, w, h, h / 2); ink(null, 2.8); } if (o.label) T(o.label, x + w / 2, y + h / 2 + .5, h * .72, { st: INK, lw: 3.4 }); }
 function pauseBtn(x = VW - 50, y = 10) { button('pause', x, y, 40, 40, '', { fill: '#5b4a44', dk: '#2a1712', r: 12 }); ctx.fillStyle = '#fff'; ctx.fillRect(x + 13, y + 11, 5, 17); ctx.fillRect(x + 22, y + 11, 5, 17); }
@@ -443,7 +485,7 @@ const farImg = (si, L) => bake(`far${si}${L}`, BW, L === 2 ? 480 : 260, g => {
   if (L === 1) for (const pass of [0, 1]) for (let x = -W2; x < W2 - 20;) { const w = 46 + r() * 56, h = (pass ? 70 : 120) + r() * 90, lit = r(), hr = r(), c = st.city[pass]; const X = x; wrap(X, w, q => { g.fillStyle = c; g.fillRect(q, 130 - h, w + 1, h); g.fillStyle = pass ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.05)'; g.fillRect(q, 130 - h, 5, h); if (hr < .4) { rr(q + w * .3, 130 - h - 18, 18, 14, 4, g); g.fillStyle = c; g.fill(); g.fillRect(q + w * .3 + 2, 130 - h - 6, 2, 6); g.fillRect(q + w * .3 + 13, 130 - h - 6, 2, 6); } else if (hr < .7) { g.fillRect(q + w * .5, 130 - h - 24, 2, 24); g.fillRect(q + w * .5 - 7, 130 - h - 20, 16, 2); g.fillRect(q + w * .5 - 5, 130 - h - 14, 12, 2); } else { poly([[q - 3, 130 - h], [q + w * .5, 130 - h - 16], [q + w + 3, 130 - h]], g); g.fillStyle = st.city[1 - pass]; g.fill(); } for (let Y = 130 - h + 12, k = 0; Y < 126; Y += 16) for (let Q = q + 9; Q < q + w - 10; Q += 14, k++) { const on = st.lit && (k * 7 + (lit * 50 | 0)) % 5 < 2; g.fillStyle = on ? '#ffd98a' : pass ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.2)'; g.fillRect(Q, Y, 7, 8); } }); x += w; }
   if (L === 2) { g.fillStyle = st.alley; g.fillRect(-W2, -180, BW, 440); for (let x = -W2, i = 0; x < W2 - 10; i++) { const w = i === 6 ? W2 - x : 110 + r() * 30, h = r() * 60; g.fillStyle = 'rgba(255,255,255,.07)'; if (i % 2) g.fillRect(x, -180, w, 420); g.clearRect(x, -242, w, 62 + h); g.fillStyle = 'rgba(20,10,40,.25)'; g.fillRect(x, -180 + h, w, 6); for (let y = -140 + h; y < 240; y += 62) for (let q = x + 14; q < x + w - 34; q += 46) { const on = r(); g.fillStyle = st.lit && on < .5 ? '#ffc870' : 'rgba(20,16,50,.28)'; g.fillRect(q, y, 28, 30); g.fillStyle = 'rgba(255,255,255,.14)'; for (let e = 4; e < 28; e += 6) g.fillRect(q + e, y - 2, 1.6, 34); if (on > .8) { g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(q - 2, y + 34, 24, 14); } } x += w; if (i > 9) break; } }
 }, L === 1 ? 2 : 1.5);
-function strip(si, L, sx, y, s = 1) { const b = farImg(si, L), w = BW * s; let x = -(((sx % w) + w) % w); for (; x < VW; x += w) ctx.drawImage(b.c, x, y, w + 1, b.h * s); }
+function strip(si, L, sx, y, s = 1) { const b = farImg(si, L), w = BW * s; let x = -(((sx % w) + w) % w); while (x > -bleedX) x -= w; for (; x < fullWidth - bleedX; x += w) ctx.drawImage(b.c, x, y, w + 1, b.h * s); }
 
 // ---------- 烏雲媽媽 ----------
 // 臉在原點，半徑大約 70；a 生氣程度 0..1；lk 往哪看
@@ -686,16 +728,16 @@ const heroX = () => VW < 520 ? VW * .245 : Math.min(VW * .32, 380), groundY = ()
 const sx = x => (x - G.cam.x) * Z + heroX(), sy = y => (y - G.cam.y) * Z + groundY();
 let gloom = 0;
 
-function sky(st, q) { const g = ctx.createLinearGradient(0, 0, 0, VH * .72); g.addColorStop(0, mixC(st.sky[0], '#2b2547', q)); g.addColorStop(1, mixC(st.sky[1], '#77729c', q * .9)); ctx.fillStyle = g; ctx.fillRect(-20, -20, VW + 40, VH + 40); }
+function sky(st, q) { const g = ctx.createLinearGradient(0, 0, 0, VH * .72); g.addColorStop(0, mixC(st.sky[0], '#2b2547', q)); g.addColorStop(1, mixC(st.sky[1], '#77729c', q * .9)); ctx.fillStyle = g; fillScreen(-20, -20, VW + 40, VH + 40); }
 function clouds(t, q, cx) { for (let i = 0; i < 6; i++) { const s = 1 + (i % 3) * .35, w = VW + 260, x = ((i * 197 - cx * (.05 + i * .012) - t * (6 + i * 3)) % w + w) % w - 130, y = VH * (.1 + (i * 37 % 30) / 100); ctx.fillStyle = q > .5 ? 'rgba(60,52,92,.55)' : `rgba(255,255,255,${.75 - q})`; ctx.beginPath(); for (const [a, b, r] of [[-34, 4, 17], [-12, -8, 24], [16, -4, 21], [38, 5, 15]]) { ctx.moveTo(x + (a + r) * s, y + b * s); ctx.ellipse(x + a * s, y + b * s, r * s, r * s * .8, 0, 0, TAU); } ctx.fill(); } }
 function backdrop(si, camx, camy, q, t) {
   const st = STAGES[si], gy = groundY(); sky(st, q); if (q < .5 && si !== 3) { const a = 1 - q * 2; ctx.globalAlpha = a; if (si === 2) { el(VW * .7, VH * .43, 46, 46); ctx.fillStyle = '#ffdf8a'; ctx.fill(); } else { el(VW * .82, VH * .2, 34, 34); ctx.fillStyle = '#fff2a8'; ctx.fill(); el(VW * .82, VH * .2, 46, 46); ctx.fillStyle = 'rgba(255,242,168,.35)'; ctx.fill(); } ctx.globalAlpha = 1; }
-  clouds(t, q, camx); const yy = gy - camy * .25; strip(si, 0, camx * .06, yy - 300); strip(si, 1, camx * .16, yy - 206); const s2 = 1; strip(si, 2, camx * .42, gy - camy * .6 - 100, s2); const by = gy - camy * .6 - 100 + 478; if (by < VH) { ctx.fillStyle = st.alley; ctx.fillRect(0, by, VW, VH - by); }
-  if (q > .02) { ctx.fillStyle = `rgba(38,30,74,${q * .34})`; ctx.fillRect(-20, -20, VW + 40, VH + 40); }
+  clouds(t, q, camx); const yy = gy - camy * .25; strip(si, 0, camx * .06, yy - 300); strip(si, 1, camx * .16, yy - 206); const s2 = 1; strip(si, 2, camx * .42, gy - camy * .6 - 100, s2); const by = gy - camy * .6 - 100 + 478; if (by < fullHeight - bleedY) { ctx.fillStyle = st.alley; ctx.fillRect(-bleedX, by, fullWidth, fullHeight - by); }
+  if (q > .02) { ctx.fillStyle = `rgba(38,30,74,${q * .34})`; fillScreen(-20, -20, VW + 40, VH + 40); }
 }
 // 雨：從左邊到 X（螢幕座標）
 function rainCurtain(X, t, a = 1) {
-  if (X < -30) return; const g = 34; ctx.fillStyle = `rgba(48,58,112,${.42 * a})`; ctx.beginPath(); ctx.moveTo(-30, -30); ctx.lineTo(X + 34, -30); for (let y = 0, i = 0; y <= VH + 40; y += 40, i++) ctx.lineTo(X + 34 - (y + 30) / (VH) * 60 + Math.sin(t * 9 + i * 2.1) * 7, y); ctx.lineTo(-30, VH + 40); ctx.closePath(); ctx.fill(); ctx.beginPath(); const n = Math.min(110, 24 + X / 7 | 0); for (let i = 0; i < n; i++) { const u = (i * .6180339) % 1, x = u * (X + 40) - 10, v = 900 + (i % 5) * 160, y = ((i * 137.5 + t * v) % (VH + 120)) - 60; ctx.moveTo(x + 34 - y / VH * 60, y); ctx.lineTo(x + 34 - (y + g) / VH * 60, y + g); } ctx.strokeStyle = 'rgba(205,228,255,.72)'; ctx.lineWidth = 2; ctx.stroke();
+  if (X < -30 - bleedX) return; const g = 34; ctx.fillStyle = `rgba(48,58,112,${.42 * a})`; ctx.beginPath(); ctx.moveTo(-30 - bleedX, -30 - bleedY); ctx.lineTo(X + 34, -30 - bleedY); for (let y = 0, i = 0; y <= fullHeight + 40; y += 40, i++) ctx.lineTo(X + 34 - (y + 30) / (VH) * 60 + Math.sin(t * 9 + i * 2.1) * 7, y); ctx.lineTo(-30 - bleedX, fullHeight + 40); ctx.closePath(); ctx.fill(); ctx.beginPath(); const n = Math.min(110, 24 + X / 7 | 0); for (let i = 0; i < n; i++) { const u = (i * .6180339) % 1, x = u * (X + 40) - 10, v = 900 + (i % 5) * 160, y = ((i * 137.5 + t * v) % (VH + 120)) - 60; ctx.moveTo(x + 34 - y / VH * 60, y); ctx.lineTo(x + 34 - (y + g) / VH * 60, y + g); } ctx.strokeStyle = 'rgba(205,228,255,.72)'; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); for (let i = 0; i < 26; i++) { const y = ((i * 71 + t * 1300) % (VH + 80)) - 40, x = X + 34 - y / VH * 60 + Math.sin(i * 9) * 9; ctx.moveTo(x, y); ctx.lineTo(x - 3.4, y + 44); } ctx.strokeStyle = '#eaf4ff'; ctx.lineWidth = 3; ctx.stroke();
 }
 function drizzle(t, a) { if (a <= 0) return; ctx.beginPath(); const n = 34 * a | 0; for (let i = 0; i < n; i++) { const x = (i * 97.3 + t * 40) % (VW + 60) - 20, y = (i * 173 + t * (760 + i % 4 * 90)) % (VH + 60) - 40; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 20); } ctx.strokeStyle = 'rgba(220,235,255,.42)'; ctx.lineWidth = 1.6; ctx.stroke(); }
@@ -711,7 +753,7 @@ function world(dt) {
   const rx = sx(G.W), a = clamp(near() * 1.15 + (G.rage > 0 ? .5 : 0) - (G.calm > 0 ? .4 : 0), 0, 1), cs0 = lerp(.62, .92, near()) * (VW < 520 ? 1 : 1.25), cx = Math.max(rx - 20, VW < 520 ? 24 : 80), cy = VH * (VW < 520 ? .27 : .3) + Math.sin(clock * 1.6) * 6; const dq = G.phase === 'dead' ? ease(G.pt * 1.4) : 0, cX = lerp(Math.min(cx, heroX() + 40), CX, dq), cs = cs0 * (1 + dq * .5);
   if (G.bolt) bolt(cX + 40 + G.bolt.x, cy + 60 * cs, 2.6, -.2); cloudMom(cX, cy, cs, clock, a, { talk: !!G.mom && G.mom.t > .5, lk: 1, ly: 5, arm: near() > .6 ? .5 : 0 });
   // 世界
-  SAYS = []; ctx.save(); ctx.translate(heroX() - G.cam.x * Z, groundY() - G.cam.y * Z); ctx.scale(Z, Z); const L = G.cam.x - heroX() / Z - 20, Rr = L + VW / Z + 40, bot = G.cam.y + (VH - groundY()) / Z + 20;
+  SAYS = []; ctx.save(); ctx.translate(heroX() - G.cam.x * Z, groundY() - G.cam.y * Z); ctx.scale(Z, Z); const L = G.cam.x - (heroX() + bleedX) / Z - 20, Rr = L + fullWidth / Z + 40, bot = G.cam.y + (fullHeight - bleedY - groundY()) / Z + 20;
   for (const h of G.pl) if (h.bw && h.x < Rr && h.x + h.w > L) backWall(h.x, h.y, h.w, G.si); for (const d of G.dec) if (d.x > L - 80 && d.x < Rr + 80) { const b = decImg(d.k, G.si); ctx.drawImage(b.c, d.x - b.w / 2 * d.s, d.y - b.h * d.s + 4, b.w * d.s, b.h * d.s); }
   for (const o of G.ob) if (o.t === 'hole' && o.x < Rr && o.x + o.w > L) { ctx.fillStyle = '#2a1c2e'; ctx.fillRect(o.x - 4, o.y + 2, o.w + 8, bot - o.y); ctx.fillStyle = '#ffd98a'; ctx.globalAlpha = .55; ctx.fillRect(o.x, o.y + 96, o.w, bot - o.y); ctx.globalAlpha = 1; ctx.save(); ctx.translate(o.x + o.w / 2, o.y + 190); el(0, 0, 40, 12); ink('#e3503e', 2.6); el(-12, -8, 11, 5); ink('#fff', 2); el(12, -6, 11, 5); ink('#fff', 2); for (const s of [-1, 1]) { ctx.save(); ctx.translate(s * 34, 16); ctx.scale(s * -.9, .9); headArt(ctx, { ...(s < 0 ? FOLKS.dad : FOLKS.ama), mood: G.phase === 'fall' ? 'shock' : 'happy', t: clock }); ctx.restore(); } ctx.restore(); }
   for (const h of G.pl) if (h.x < Rr + 20 && h.x + h.w > L - 20) houseDraw(h, h.kind === 'tarp' ? bot : bot, G.si, L, Rr);
@@ -735,8 +777,8 @@ function world(dt) {
   for (const [s, x, y, z, c] of SAYS) { const X = sx(x); if (X > -60 && X < VW + 60) bubble(s, clamp(X, 20, VW - 20), Math.max(150, sy(y)), { size: z || 14.5, max: 176, fill: c }); }
   if (G.hero && G.phase !== 'home') { const u = p.open ? 1 : 0; bubble(G.hero.s, sx(p.x + 24 + u * 34), Math.max(170, sy(p.y - 72)), { size: 15, k: G.hero.k, dir: 1, fill: '#fff6c9' }); }
   if (G.mom) { const X = cX + 34 * cs, Y = cy - 62 * cs; bubble(G.mom.s, X, Math.max(148, Y), { size: 16.5, max: Math.min(210, VW * .5), dir: 1, k: Math.min(1, (G.mom.T - G.mom.t) * 5), fill: a > .55 ? '#ffd6cf' : '#fff', col: a > .55 ? '#a81f1f' : INK }); }
-  shakeOff(); if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; ctx.fillRect(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; }
-  if (G.face > 0) faceDraw(); if (G.wet > 0 && G.phase !== 'home') { const g = Math.min(.55, G.wet * .6); ctx.strokeStyle = `rgba(80,130,220,${g})`; ctx.lineWidth = 34; ctx.strokeRect(-6, -6, VW + 12, VH + 12); }
+  shakeOff(); if (FX.fl > 0) { ctx.globalAlpha = Math.min(1, FX.fl); ctx.fillStyle = FX.flc; fillScreen(-60, -60, VW + 120, VH + 120); ctx.globalAlpha = 1; }
+  if (G.face > 0) faceDraw(); if (G.wet > 0 && G.phase !== 'home') { const g = Math.min(.55, G.wet * .6); ctx.strokeStyle = `rgba(80,130,220,${g})`; ctx.lineWidth = 34; ctx.strokeRect(-6 - bleedX, -6 - bleedY, fullWidth + 12, fullHeight + 12); }
 }
 function heroNow(t) {
   const p = G.p, dead = G.phase === 'dead'; if (G.phase === 'home') { const k = ease(G.pt * 1.5); ctx.save(); ctx.translate(p.x, p.y); heroDraw({ t: clock, fit: SV.fit, mood: 'happy', quilt: 1, step: 0 }); ctx.restore(); return; }
@@ -801,12 +843,12 @@ function hud(dt) {
 const TTW = Array.from({ length: 58 }, (_, i) => ({ i: (i * 7 + 3) % CL.length, w: 0, t: 0 }));
 function titleUI(dt) {
   titleT += dt; const t = titleT, S = STAGES[selS], wide = VW > 560, lock = selS > SV.stage, bh = 304, y0 = VH - bh, gy = y0 - (VH > 760 ? 44 : 14), hx = wide ? CX + 250 : CX + 78;
-  sky(STAGES[0], .28); clouds(t, .12, t * 60); strip(0, 0, t * 12, gy - 276); strip(0, 1, t * 28, gy - 196); ctx.fillStyle = 'rgba(60,40,90,.14)'; ctx.fillRect(0, 0, VW, VH);
+  sky(STAGES[0], .28); clouds(t, .12, t * 60); strip(0, 0, t * 12, gy - 276); strip(0, 1, t * 28, gy - 196); ctx.fillStyle = 'rgba(60,40,90,.14)'; fillScreen();
   // 雨從左邊來
-  const cS = wide ? 1.4 : clamp((gy - 150) / 260, .8, 1.16), cX = wide ? CX - 310 : CX - 112, cY = wide ? gy - 176 : Math.max(264, gy - 216);
+  const cS = wide ? 1.4 : clamp((gy - 150) / 260, .8, 1.16), cX = wide ? CX - 310 : CX - 112, cY = wide ? gy - 176 : Math.max(host ? 188 + 78 * cS : 264, gy - 216);
   rainCurtain(cX + 58 * cS, t); if (Math.sin(t * 1.9) > .55) bolt(cX - 30, cY + 60 * cS, 2.3, .12);
   // 屋頂
-  ctx.save(); const run = t * 210, hw = 560; for (let i = -1; i < VW / hw + 2; i++) { const X = i * hw - run % hw, id = Math.floor(run / hw) + i; houseDraw({ x: X, y: gy, w: hw - 46, kind: id % 3 === 1 ? 'tin' : 'tile', s: 5 + ((id % 7) + 7) % 7 * 3, sq: 0 }, VH, 0, -10, VW + 10); } ctx.restore();
+  ctx.save(); const run = t * 210, hw = 560; for (let i = -1; i < VW / hw + 2; i++) { const X = i * hw - run % hw, id = Math.floor(run / hw) + i; houseDraw({ x: X, y: gy, w: hw - 46, kind: id % 3 === 1 ? 'tin' : 'tile', s: 5 + ((id % 7) + 7) % 7 * 3, sq: 0 }, fullHeight, 0, -10 - bleedX, fullWidth + 10); } ctx.restore();
   cloudMom(cX, cY, cS, t, .8, { talk: Math.sin(t * 1.1) > -.2, lk: 1, ly: 4, arm: wide ? .06 : 0 });
   // 主角跟衣服山
   const q = ((run + hx + 23) % hw + hw) % hw, jump = q > hw - 120 || q < 60 ? Math.sin(((q + 120) % hw) / 180 * Math.PI) : 0, py = gy - Math.max(0, jump) * 54, hs = wide ? 1.7 : 1.42, sw = Math.sin(t * 2.3) * .55 + .55; ctx.save(); ctx.translate(hx, py); ctx.scale(hs, hs); shadowAt(0, (gy - py) / hs + 2, 18); heroDraw({ t, tw: TTW, sw, step: jump > 0 ? .78 : t * 10, moving: 1, air: jump > 0, mood: 'scared', sweat: 1, fit: SV.fit }); ctx.restore();
@@ -814,7 +856,7 @@ function titleUI(dt) {
   bubble(pick2(t / 3, words('titleUI')), cX + (wide ? -50 : 34) * cS, cY - 78 * cS, { size: wide ? 26 : 18, dir: wide ? -.6 : .2, max: 240 });
   logo(msg('titleUI.logo'), CX, wide ? 66 : 62, wide ? 92 : 84, t, { fill: '#ffd23f', mid: '#fff', max: UW - 30 }); if (!wide || VH > 0) tag(msg('titleUI.2'), CX, wide ? 128 : 122, 15.5, { max: UW - 30, bg: '#c8352a', fill: '#fff' });
   // 選關：掛在曬衣繩上的四件衣服
-  const px = CX - UW / 2, g = ctx.createLinearGradient(0, y0 - 10, 0, y0 + 40); ctx.fillStyle = '#5a4a7a'; ctx.fillRect(0, y0 + 2, VW, bh); ctx.fillStyle = '#6a5a8c'; for (let X = 0; X < VW; X += 26) ctx.fillRect(X, y0 + 2, 13, bh); line([[-10, y0 + 2], [VW + 10, y0 + 2]], 5, INK); ctx.beginPath(); ctx.moveTo(px - (wide ? 40 : 0), y0 + 16); ctx.quadraticCurveTo(CX, y0 + 32, px + UW + (wide ? 40 : 0), y0 + 16); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  const px = CX - UW / 2, g = ctx.createLinearGradient(0, y0 - 10, 0, y0 + 40); ctx.fillStyle = '#5a4a7a'; ctx.fillRect(-bleedX, y0 + 2, fullWidth, fullHeight - y0); ctx.fillStyle = '#6a5a8c'; for (let X = -bleedX; X < fullWidth - bleedX; X += 26) ctx.fillRect(X, y0 + 2, 13, fullHeight - y0); line([[-10 - bleedX, y0 + 2], [fullWidth + 10, y0 + 2]], 5, INK); ctx.beginPath(); ctx.moveTo(px - (wide ? 40 : 0), y0 + 16); ctx.quadraticCurveTo(CX, y0 + 32, px + UW + (wide ? 40 : 0), y0 + 16); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   const sc = Math.min(1, UW / 390), cw = (UW - 16) / 4; for (let i = 0; i < 4; i++) { const X = px + 8 + cw * (i + .5), Y = y0 + 21 + (i === 1 || i === 2 ? 4 : 0), on = i === selS, lk = i > SV.stage, c = ['#ffd23f', '#5bbf8a', '#ff8a5c', '#8a9ab8'][i], an = Math.sin(t * 2.2 + i) * .05; UI.push({ id: 'st' + i, x: X - cw / 2 + 2, y: y0 + 8, w: cw - 4, h: 92 }); ctx.save(); ctx.translate(X, Y); ctx.rotate(an); const s = (on ? 2.3 : 1.95) * sc; ctx.scale(s, s); clothArt(ctx, { k: i === 3 ? 'hoodie' : 'tee', c: lk ? '#8f86a0' : c, d: lk ? '#8f86a0' : c }); ctx.restore(); ctx.save(); ctx.translate(X, Y); ctx.rotate(an); T(S && STAGES[i].s, 0, 44 * sc, on ? 20 : 17, { fill: lk ? '#d8d0e0' : '#fff', st: INK, lw: 4.6, max: 44 }); if (lk) { rr(-9, 60 * sc, 18, 14, 3); ink('#ffd23f', 2.2); ctx.beginPath(); ctx.arc(0, 60 * sc, 5.5, Math.PI, 0); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } else { const b = SV.best[STAGES[i].id]; if (b && b.win) { T(msg('titleUI.3'), 0, 66 * sc, 12, { fill: '#d5ffc8', st: INK, lw: 3.4 }); } } for (const e of [-1, 1]) { ctx.save(); ctx.translate(e * 12 * sc, 0); ctx.scale(1.3, 1.3); pin(ctx); ctx.restore(); } if (on) { poly([[-9, 92 * sc], [9, 92 * sc], [0, 82 * sc]]); ink('#ffd23f', 2.4); } ctx.restore(); }
   const b = SV.best[S.id], yy = y0 + 122; T(S.n, CX, yy, 23, { st: INK, lw: 6, fill: '#ffd23f' }); T(lock ? msg('titleUI.format', { n: STAGES[selS - 1].n }) : b && (b.n || b.m) ? (S.loop ? msg('titleUI.format.2', { m: b.m }) : b.n ? msg('titleUI.format.3', { n: b.n, need: S.need }) : S.sub) : S.sub, CX, yy + 22, 13.5, { st: INK, lw: 4, w: 700, max: UW - 30 });
   button('go', CX - 124, yy + 38, 248, 60, lock ? msg('titleUI.4') : msg('titleUI.5'), { size: 30, off: lock }); const y3 = yy + 108, bh2 = 52, bw = (UW - 40) / 3, x = px + 12, sn = SPEC.filter(s => SV.spec[s.saveKey]).length; button('home', x, y3, bw, bh2, msg('button.home'), { size: 15, fill: '#8d7a80', dk: '#54424a' }); button('closet', x + bw + 8, y3, bw, bh2, msg('titleUI.format.4', { sn }), { size: 16, fill: '#3f9a5a', dk: '#22643a' }); button('sound', x + bw * 2 + 16, y3, bw, bh2, SV.sound ? msg('titleUI.6') : msg('titleUI.7'), { size: 16, fill: '#4a90d9', dk: '#26578c' });
@@ -822,7 +864,7 @@ function titleUI(dt) {
 
 // ---------- 衣櫃 ----------
 function closetUI() {
-  ctx.fillStyle = '#8a5a3a'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(60,25,10,.16)'; for (let x = 0; x < VW; x += 44) ctx.fillRect(x, 0, 3, VH); const w = Math.min(VW - 16, 520), x = CX - w / 2; rr(x, 58, w, VH - 232, 10); ink('#5a3422', 4); T(msg('closetUI'), CX, 31, 30, { fill: '#ffd23f', st: INK, lw: 8 }); const H = (VH - 232 - 8) / 4, cw = (w - 12) / 4;
+  ctx.fillStyle = '#8a5a3a'; fillScreen(); ctx.fillStyle = 'rgba(60,25,10,.16)'; for (let x = -bleedX; x < fullWidth - bleedX; x += 44) ctx.fillRect(x, -bleedY, 3, fullHeight); const w = Math.min(VW - 16, 520), x = CX - w / 2; rr(x, 58, w, VH - 232, 10); ink('#5a3422', 4); T(msg('closetUI'), CX, 31, 30, { fill: '#ffd23f', st: INK, lw: 8 }); const H = (VH - 232 - 8) / 4, cw = (w - 12) / 4;
   for (let r = 0; r < 4; r++) { const y = 58 + 6 + r * H; ctx.fillStyle = r % 2 ? 'rgba(255,220,170,.08)' : 'rgba(255,220,170,.14)'; ctx.fillRect(x + 4, y - 2, w - 8, H - 2); line([[x + 4, y + 9], [x + w - 4, y + 9]], 6, INK); line([[x + 4, y + 9], [x + w - 4, y + 9]], 3, '#c9d4da'); for (let c = 0; c < 4; c++) { const i = r * 4 + c, s = SPEC[i], got = SV.spec[s.saveKey], X = x + 6 + cw * (c + .5), on = closetSel === i; UI.push({ id: 'cl' + i, x: X - cw / 2, y, w: cw, h: H - 6 }); const q = Math.min(cw / 46, (H - 44) / 42, 2.6); ctx.save(); ctx.translate(X, y + 15); if (on) ctx.rotate(Math.sin(clock * 8) * .1); ctx.beginPath(); ctx.arc(0, -8, 4, Math.PI * .8, Math.PI * 2.2); ctx.strokeStyle = '#dfe8ec'; ctx.lineWidth = 2; ctx.stroke(); ctx.scale(q, q); if (got) clothArt(ctx, s); else { ctx.globalAlpha = .55; clothArt(ctx, { ...s, c: '#3a2218', d: '#3a2218', x: '', leo: 0, sq: 0, fur: 0 }); ctx.globalAlpha = 1; T(msg('closetUI.2'), 0, 20, 17, { fill: '#a07a5a' }); } ctx.restore(); T(got ? s.n : STAGES[r].s, X, y + H - 15, 12, { fill: got ? '#fff' : '#b08a6a', st: got ? INK : null, lw: 3.4, max: cw - 6 }); } }
   const y = VH - 166; const s = SPEC[closetSel]; T(s ? (SV.spec[s.saveKey] ? msg('closet.item', { name: s.n, detail: s.s }) : msg('closetUI.format', { n: STAGES[closetSel / 4 | 0].n })) : msg('closetUI.format.2', { length: Object.keys(SV.ttl).length, length1: TTL.length }), CX, y + 10, 14, { st: INK, lw: 4, max: VW - 20 });
   const fw = Math.min(76, (VW - 16) / 5); FITS.forEach((f, i) => { const X = CX + (i - 2) * fw, ok = i === 0 || [0, 1, 2, 3].every(j => SV.spec[SPEC[(i - 1) * 4 + j].saveKey]); rr(X - fw / 2 + 3, y + 24, fw - 6, 78, 9); ink(SV.fit === i ? '#ffd23f' : ok ? '#f3e2c4' : '#6b4a38', 2.8); UI.push({ id: 'fit' + i, x: X - fw / 2 + 3, y: y + 24, w: fw - 6, h: 78, off: !ok }); ctx.save(); ctx.translate(X, y + 98); ctx.scale(.9, .9); if (ok) folk(ctx, { ...f.o, t: clock + i, mood: SV.fit === i ? 'happy' : 'ok' }); else { T(msg('closetUI.2'), 0, -34, 30, { fill: '#a07a5a' }); } ctx.restore(); }); button('title', CX - 80, VH - 58, 160, 52, msg('button.title'), { fill: '#8d7a80', dk: '#54424a', size: 18 });
@@ -830,8 +872,8 @@ function closetUI() {
 
 // ---------- 結算：冰箱上的紙條 ----------
 function resultUI(dt) {
-  R.t += dt; const t = R.t; ctx.fillStyle = '#a9d8c6'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, 0, VW * .1, VH); ctx.fillRect(VW * .14, 0, 6, VH); const seam = VH < 740 ? 34 : 50; line([[0, seam], [VW, seam]], 5, '#4f8a78'); line([[0, seam + 4], [VW, seam + 4]], 2, 'rgba(255,255,255,.6)'); rr(VW - 26, seam + 60, 14, 150, 7); ink('#e8eef0', 3);
-  const w = Math.min(UW - 34, 356), H = Math.min(VH - 198, 520), y = seam + 24, k = back(t * 2.6); ctx.save(); ctx.translate(CX - 4, y + H / 2); ctx.rotate(-.022 + (1 - Math.min(1, t * 2.6)) * -.3); ctx.scale(k, k); ctx.translate(-w / 2, -H / 2); ctx.fillStyle = 'rgba(30,60,50,.3)'; ctx.fillRect(7, 9, w, H); poly([[0, 0], [w, 0], [w, H - 26], [w - 28, H], [0, H]]); ink('#fff8cf', 3); poly([[w, H - 26], [w - 28, H], [w - 25, H - 24]]); ink('#ecdf9f', 2.4); ctx.beginPath(); const lh = (H - 60) / 12; for (let i = 1; i < 13; i++) { ctx.moveTo(10, 36 + i * lh); ctx.lineTo(w - 10, 36 + i * lh); } ctx.strokeStyle = 'rgba(90,150,210,.32)'; ctx.lineWidth = 1.4; ctx.stroke(); line([[34, 4], [34, H - 4]], 1.4, 'rgba(230,90,90,.5)');
+  R.t += dt; const t = R.t; ctx.fillStyle = '#a9d8c6'; fillScreen(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-bleedX, -bleedY, fullWidth * .1, fullHeight); ctx.fillRect(fullWidth * .14 - bleedX, -bleedY, 6, fullHeight); const seam = VH < 740 ? 34 : 50; line([[-bleedX, seam], [fullWidth, seam]], 5, '#4f8a78'); line([[-bleedX, seam + 4], [fullWidth, seam + 4]], 2, 'rgba(255,255,255,.6)'); rr(VW - 26, seam + 60, 14, 150, 7); ink('#e8eef0', 3);
+  const w = Math.min(UW - 34, 356), H = Math.min(VH - (host && VH > 790 && VW <= 700 ? 344 : 198), 520), y = seam + 24, k = back(t * 2.6); ctx.save(); ctx.translate(CX - 4, y + H / 2); ctx.rotate(-.022 + (1 - Math.min(1, t * 2.6)) * -.3); ctx.scale(k, k); ctx.translate(-w / 2, -H / 2); ctx.fillStyle = 'rgba(30,60,50,.3)'; ctx.fillRect(7, 9, w, H); poly([[0, 0], [w, 0], [w, H - 26], [w - 28, H], [0, H]]); ink('#fff8cf', 3); poly([[w, H - 26], [w - 28, H], [w - 25, H - 24]]); ink('#ecdf9f', 2.4); ctx.beginPath(); const lh = (H - 60) / 12; for (let i = 1; i < 13; i++) { ctx.moveTo(10, 36 + i * lh); ctx.lineTo(w - 10, 36 + i * lh); } ctx.strokeStyle = 'rgba(90,150,210,.32)'; ctx.lineWidth = 1.4; ctx.stroke(); line([[34, 4], [34, H - 4]], 1.4, 'rgba(230,90,90,.5)');
   const P = '#2f4a9a', RD = '#c8352a'; let i = 0; const row = (s, o = {}) => { const a = t - .25 - i * .11; if (a > 0) { ctx.save(); ctx.translate(44, 36 + (i + .55) * lh); ctx.rotate((i % 3 - 1) * .008); ctx.globalAlpha = Math.min(1, a * 6); T(s, 0, 0, o.s || 17, { al: 'left', fill: o.c || P, max: w - 58 }); if (o.u) line([[0, (o.s || 17) * .62], [Math.min(w - 60, o.u), (o.s || 17) * .62 + 2]], 2.6, o.c || P); ctx.restore(); } i++; };
   row(R.si ? msg('board.note') : R.win ? msg('resultUI') : msg('resultUI.2'), { s: 18 }); const S = STAGES[R.si]; if (S.loop) row((R.rec ? msg('resultUI.format', { m: R.m }) : msg('resultUI.format.2', { m: R.m })), { c: RD, s: 21 }); row(S.loop ? msg('resultUI.format.3', { dry: R.dry }) : !R.home ? (R.rec ? msg('resultUI.format.4', { dry: R.dry }) : msg('resultUI.format.5', { dry: R.dry })) : R.dry >= R.need ? (R.rec ? msg('resultUI.format.6', { dry: R.dry }) : msg('resultUI.format.7', { dry: R.dry })) : (R.rec ? msg('resultUI.format.8', { dry: R.dry, need: R.need }) : msg('resultUI.format.9', { dry: R.dry, need: R.need })), { c: S.loop ? P : R.win ? '#2f8f4a' : RD, s: S.loop ? 17 : 21 }); row(R.wet ? msg('resultUI.format.10', { wet: R.wet }) : msg('resultUI.3')); row(R.aunts ? msg('resultUI.format.11', { aunts: R.aunts }) : msg('resultUI.4')); row(R.miss ? msg('resultUI.format.12', { miss: R.miss }) : R.falls ? msg('resultUI.5') : msg('resultUI.6')); if (R.falls) row(msg('resultUI.format.13', { falls: R.falls })); row(msg('resultUI.format.14', { sock: R.sock })); if (R.got.length) row(msg('resultUI.format.15', { n: R.got[0].n }), { c: '#a0522d' }); if (!S.loop && !R.falls && !R.got.length) row(msg('resultUI.7')); i = 9; const big = R.no; const a = t - 1.5; if (a > 0) { ctx.globalAlpha = Math.min(1, a * 5); const L = wrapText(big, 19.5, w - 62, 900); L.slice(0, 2).forEach((l, n) => T(l, 44, 36 + (9.1 + n * 1.02) * lh, 19.5, { al: 'left', fill: RD })); ctx.globalAlpha = 1; } i = 10.35; row(msg('resultUI.format.16', { ps: R.ps }), { s: 15.5 });
   // 稱號印章
@@ -856,6 +898,10 @@ function onUp() { tapUp(); }
 function onHide() { if (mode === 'play') paused = true; tapUp(); }
 function onFit() { }
 function onUI(id) {
+  if (host && id === 'home') {
+    if (mode === 'title') host.exit();
+    return;
+  }
   if (id === 'phone') return phone(true); if (id !== 'go' && id !== 'again') sfx('click');
   if (id === 'pause') { paused = true; tapUp(); } else if (id === 'resume') paused = false; else if (id === 'again') { sfx('whoosh'); if (mode === 'result') selS = R.unlock ? R.si + 1 : R.si; newRun(selS); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); } else if (id === 'quit' || id === 'title') { mode = 'title'; paused = false; titleT = 1; FX.p = []; FX.f = []; } else if (id === 'home') goHome(); else if (id === 'closet') { mode = 'closet'; closetSel = -1; } else if (id === 'go') { if (selS <= SV.stage) { sfx('great'); newRun(selS); } } else if (id.startsWith('st')) { selS = +id[2]; if (selS > SV.stage) sfx('no'); } else if (id.startsWith('cl')) closetSel = +id.slice(2); else if (id.startsWith('fit')) { SV.fit = +id[3]; SV.save(); sfx('cloth', 5); }
 }
