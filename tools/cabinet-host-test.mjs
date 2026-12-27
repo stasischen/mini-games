@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { canvasGames, canvasScenes, checkCanvasApp } from './cabinet-host-c.mjs';
 
 function observe() {
   const clicks = [];
@@ -106,8 +107,9 @@ async function compareWeb(browser, urls, options, scenes, out) {
     // Exercise the actual home handler while keeping the destination local.
     await page.reload({waitUntil:'networkidle'});
     await page.evaluate(() => advance(42));
+    await scenes.afterReload?.(page);
     const {buttons, scale} = await page.evaluate(() => snapshot());
-    const home = buttons.find(b => b.id === 'home');
+    const home = buttons.find(b => b.id === (scenes.lobbyId || 'home'));
     const root = new URL('/', url).href;
     await page.route(root, r => r.fulfill({contentType:'text/html',body:'<title>Home</title>'}));
     await Promise.all([page.waitForURL(root), page.mouse.click(
@@ -254,7 +256,9 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
   const dir = 'games/' + slug;
   for (const file of [dir,'assets','i18n.js','score-client.js','register-sw.js','lang/score'])
     cpSync(file, join(current,file), {recursive:true});
-  for (const root of [base,current]) instrument(root, slug);
+  const game = canvasGames[slug];
+  if (game) scenes = canvasScenes(slug, scenes, [base, current]);
+  else for (const root of [base,current]) instrument(root, slug);
   const urls = [(await serve(base))+dir+'/', (await serve(current))+dir+'/'];
   const browser = await chromium.launch({args:['--mute-audio','--no-proxy-server',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
@@ -262,12 +266,13 @@ export async function runCabinet({slug, base, out, scenes, serve, fixed}) {
     for (const [width,height] of [[390,844],[844,390]]) {
       await compareWeb(browser, urls, {viewport:{width,height},fixed}, scenes, out);
     }
-    if (slug !== 'ice-cream-stacker') return;
+    if (!game && slug !== 'ice-cream-stacker') return;
     const folder = process.env.CABINET_SHOTS || out;
     mkdirSync(folder,{recursive:true});
     const options = {viewport:{width:320,height:640},deviceScaleFactor:3,fixed};
     for (const label of ['回大廳','Lobby']) {
-      await checkApp(browser, urls[1], options, scenes, label, folder);
+      if (game) await checkCanvasApp(open, browser, urls[1], options, scenes, label, folder);
+      else await checkApp(browser, urls[1], options, scenes, label, folder);
     }
   } finally {
     await browser.close();
