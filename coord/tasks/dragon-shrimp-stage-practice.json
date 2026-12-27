@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "dragon-shrimp-stage-practice",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Dragon King Shrimp: independent stage mastery trials",
+  "state": "doing",
+  "branch": "codex/dragon-shrimp-stage-practice",
+  "pr": null,
+  "brief": "coord/tasks/specs/dragon-shrimp-stage-practice.md",
+  "next": "Independent stage selection, distinct mastery goals and local results. Preserve the approved original simulation and difficulty. Test real mobile and desktop browser input with old ranking isolation.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T17:57:01.704045+00:00",
+  "updatedBy": "codex"
+}

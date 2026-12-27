@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "gameplay-arena-stage-batch",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Stage practice, banquet arenas and dog sprints",
+  "state": "doing",
+  "branch": "codex/gameplay-arena-stage-batch",
+  "pr": null,
+  "brief": "coord/tasks/specs/gameplay-arena-stage-batch.md",
+  "next": "Integrate stage practice, arena objectives and food sprints, validate and send independent review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:23:32.735878+00:00",
+  "updatedBy": "codex"
+}

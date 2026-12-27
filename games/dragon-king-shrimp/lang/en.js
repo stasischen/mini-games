@@ -1,4 +1,14 @@
 MGI18N.add('dragon-king-shrimp', 'en', {
+  'practice.menu': "Stage trials · {n} cleared",
+  'practice.goal': "Clear the stage with at most {goal} {metric}",
+  'practice.best': "Best time {time}s",
+  'practice.start': "Begin trial",
+  'practice.next': "Next stage trial",
+  'practice.success': "Trial complete!",
+  'practice.failed': "Trial incomplete",
+  'practice.completed': "Trials cleared",
+  'practice.retry': "Retry trial",
+
   "board.value": "Time: {time}s",
   "board.rule": "Clear all 3 stages on Normal to rank",
   "board.range": "Time out of range; no ranking",
@@ -134,3 +144,6 @@ MGI18N.add('dragon-king-shrimp', 'en', {
   'LOSE': ['No lines left', 'The dragon wins this round', 'Rod intact, line gone'],
   'GRADES': [{ n: 'Fishing legend', p: 'The boss hangs your photo by the counter' }, { n: 'Dragon approved', p: 'He says you get first cast next time' }, { n: 'Pond regular', p: 'The boss remembers you like cold drinks' }, { n: 'Line shop VIP', p: 'At least you caught him. You can buy more line!' }],
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['dragon-king-shrimp.en'] = 'practice-1';

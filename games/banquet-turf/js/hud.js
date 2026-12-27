@@ -28,6 +28,7 @@
   G.RED = RED;
 
   class Hud {
+    static layoutTrials = true;
     constructor(cv) { this.cv = cv; this.x = cv.getContext('2d'); this.sp = new Map(); this.btn = []; this.t = 0; this.toast = []; this.fly = []; this.bub = []; this.rows = []; this.press = null; this.mini = document.createElement('canvas'); this.mini.width = this.mini.height = N / 2; this.mx = this.mini.getContext('2d'); this.mi = this.mx.createImageData(N / 2, N / 2); this.mt = 0; this.edge = 0; this.num = 0; this.numP = 0; }
     layout(w, h, dpr) { this.w = w; this.h = h; this.dpr = dpr; this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.tall = h > w * 1.05; this.u = this.tall ? clamp(Math.min(w / 390, h / 700), 0.78, 1.5) : clamp(h / 400, 0.78, 1.7); this.sp.clear(); }
     begin(dt) { this.t += dt; this.dt = dt; const x = this.x; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.cv.width, this.cv.height); x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.btn.length = 0; }
@@ -67,7 +68,7 @@
       const k = back(this.t / 0.6), ls = T ? Math.min(56 * u, (w - 34) / 5.7) : Math.min(50 * u, (w * 0.46) / 5.6); const ly = Math.max(T ? h * 0.115 : h * 0.24, 62 + ls * 0.8); this.logo(T ? w / 2 : w * 0.26, ly, ls, k); this.txt(MGI18N.t('intro'), T ? w / 2 : w * 0.26, ly + ls * 1.42, 17 * u, { lw: 3.5 * u, l: DEEP, max: T ? w - 30 : w * 0.46 });
       const W = T ? Math.min(w - 28 * u, 460 * u) : Math.min(w * 0.47, 440 * u), X = T ? (w - W) / 2 : w - W - 16 * u, G2 = 9 * u, cw = (W - G2) / 2, ch = 62 * u, bh = 62 * u, sh = 44 * u, H = ch * 2 + G2 * 2 + 5 * u + 16 * u + sh + 14 * u + bh; let y = T ? h - H - Math.max(22 * u, h * 0.025) : (h - H) / 2;
       L.forEach((v, i) => { const b = o.best[v.id + o.level]; this.button('v:' + i, X + (i % 2) * (cw + G2), y + (i >> 1) * (ch + G2 + 5 * u), cw, ch, v.name, { size: 21 * u, on: i === o.venue, kind: 'dim', sub: b ? MGI18N.t('best', { rank: b.rank, n: b.n }) : v.sub }); }); y += (ch + G2 + 5 * u) * 2 + 8 * u;
-      this.seg('l', X, y, W, sh, Object.keys(G.LEVELS).map((q) => [q, G.LEVELS[q].name]), o.level, 17 * u); y += sh + 18 * u; this.button('go', X, y, W, bh, MGI18N.t('start'), { size: 32 * u }); this.round('snd', o.sound ? 'sound' : 'mute');
+      this.seg('l', X, y, W, sh, Object.keys(G.LEVELS).map((q) => [q, G.LEVELS[q].name]), o.level, 17 * u); y += sh + 18 * u; if(o.trialEnabled){this.button('go',X,y,cw,bh,MGI18N.t('start'),{size:22*u});this.button('trial',X+cw+G2,y,cw,bh,MGI18N.t('trial.start'),{size:20*u,kind:'gold',sub:MGI18N.t('trial.total',{n:o.trialClears})});}else this.button('go', X, y, W, bh, MGI18N.t('start'), { size: 32 * u }); this.round('snd', o.sound ? 'sound' : 'mute');
     }
     round(id, k, y = 0) { const u = this.u, s = 46 * u, x = this.w - s - 10 * u; y = y || 10 * u; const d = this.press === id ? 2 : 0; this.box(x, y + d, s, s, 13 * u, 'rgba(109,11,19,.86)', GOLD, 2 * u); this.icon(k, x + s / 2, y + d + s / 2, 24 * u, CREAM); this.btn.push({ id, x: x - 8, y: y - 8, w: s + 16, h: s + 16 }); }
 
@@ -99,6 +100,11 @@
       // 身上的東西和天氣
       const B = []; if (sim.v.rain && !o.over) B.push(sim.rain ? ['water', MGI18N.t('rain.wet'), 1, '#4ac0ff'] : sim.rainIn < 9 ? ['water', MGI18N.t('rain.soon', { value: Math.ceil(sim.rainIn) }), 1 - sim.rainIn / 9, '#8fb4c4'] : null); if (me.fast > 0.05 && me.fast <= C.fastT) B.push(['truck', MGI18N.t('fast'), me.fast / C.fastT, '#ff7ad0']); if (me.wet > 0) B.push(['water', MGI18N.t('damp'), me.wet / C.wetT, '#4ac0ff']); if (me.slow > 0) B.push(['ice', MGI18N.t('frozen'), me.slow / C.slowT, '#c8f2ff']); const bl = top + bw + 7 * u, br = w - top - 92 * u - 7 * u, side = !this.tall, BW = Math.min(150 * u, side ? w / 2 - 170 * u : br - bl), BC = side ? w / 2 + 66 * u + BW / 2 : (bl + br) / 2; let by = top + (side ? 9 : 56) * u; for (const b of B) { if (!b) continue; const W = BW; this.box(BC - W / 2, by, W, 28 * u, 14 * u, 'rgba(40,6,10,.72)'); g.save(); this.rr(BC - W / 2, by, W, 28 * u, 14 * u); g.clip(); g.fillStyle = b[3]; g.globalAlpha = 0.5; g.fillRect(BC - W / 2, by, W * clamp(b[2], 0, 1), 28 * u); g.restore(); this.icon(b[0], BC - W / 2 + 17 * u, by + 14 * u, 19 * u, '#fff'); this.txt(b[1], BC + 11 * u, by + 14.5 * u, 14.5 * u, { max: W - 42 * u }); by += 33 * u; }
       if (o.tut) this.lesson(o.tut, side ? top + 56 * u : by); else this.toasts(Math.max(side ? 0 : by, this.tall ? top + lh + R.length * rh + 2 * u : 0)); if (o.wait && !o.tut) this.hand(w / 2, h * 0.7, MGI18N.t('drag')); if (o.stick) this.joy(o.stick);
+      if(o.challenge){
+        const c=o.challenge,W=Math.min(w-20*u,280*u),y=h-36*u;
+        this.box(w/2-W/2,y-16*u,W,32*u,10*u,'rgba(109,11,19,.94)',GOLD,2*u);
+        this.txt(MGI18N.t('trial.'+c.kind,{value:o.challengeValue,goal:c.goal}),w/2,y,17*u,{max:W-12*u});
+      }
     }
     close(r, me) { let m = 99; const q = me.trail; for (let i = 0; i < q.length; i += 3) m = Math.min(m, Math.hypot(q[i].x - r.x, q[i].z - r.z)); return m; }
     warn(sim, view, o) {

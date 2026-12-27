@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "dog-run-food-sprints",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Dog Run: varied short food sprints",
+  "state": "doing",
+  "branch": "codex/dog-run-food-sprints",
+  "pr": null,
+  "brief": "coord/tasks/specs/dog-run-food-sprints.md",
+  "next": "Add optional short routes and collectible-specific goals with local records; preserve original full runner/routes and ranking. Test actual mobile and desktop inputs.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:08:16.358720+00:00",
+  "updatedBy": "codex"
+}

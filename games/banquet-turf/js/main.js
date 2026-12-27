@@ -15,7 +15,10 @@
     window.addEventListener('online', () => location.reload(), {once:true});
   }
   // mg-recovery end
-  if (!globalThis.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !MGI18N.has('score')) {
+  const zhContentReady=()=>window.MGI18N?.contentVersions?.['banquet-turf.zh-Hant']==='venue-1';
+  const enContentReady=()=>window.MGI18N?.lang!=='en'||MGI18N.contentVersions?.['banquet-turf.en']==='venue-1';
+  if (!globalThis.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
+    window.venuePending=true;
     if (document.readyState !== 'complete') {
       window.addEventListener('load', bootBanquet, { once: true });
       return;
@@ -30,28 +33,52 @@
     (async () => {
       if (!window.MGI18N) await load('../../i18n.js');
       if (!window.MGI18N?.has('score')) await load('../../lang/score/zh-Hant.js');
-      if (!window.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf') await load('lang/zh-Hant.js?v=20261227c');
+      if (!window.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !zhContentReady()) await load('lang/zh-Hant.js?v=20261228v');
+      if(!enContentReady())await load('lang/en.js?v=20261228v');
     })().then(() => {
-      if (!globalThis.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !MGI18N.has('score')) return mgLoadFailed();
+      if (!globalThis.MGI18N?.has('banquet-turf') || MGI18N.boardLabels !== 'banquet-turf' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) return mgLoadFailed();
       bootBanquet();
     }, mgLoadFailed);
     return;
   }
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random, STEP = 1 / 60;
+  if(!G.Sim.layoutTrials||!G.View.layoutTrials||!G.Hud.layoutTrials)return mgLoadFailed();
+  window.venuePending=false;
+  G.layoutMain=true;
   const store = { get(k, d) { try { const v = localStorage.getItem('bt-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('bt-' + k, JSON.stringify(v)); } catch (e) {} } };
   const mq = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
-  const o = (G.opt = { venue: clamp(store.get('venue', 0) | 0, 0, 3), level: store.get('level', 'normal'), sound: store.get('sound', true), calm: store.get('calm', mq('(prefers-reduced-motion: reduce)')), q: store.get('q', -1), best: store.get('best', {}) || {}, taught: store.get('taught', false), over: false, wait: false, tut: null, stick: null }); if (!G.LEVELS[o.level]) o.level = 'normal';
+  const o = (G.opt = { trialEnabled:true, trialClears:store.get('arena-trials',0), challenge:null, venue: clamp(store.get('venue', 0) | 0, 0, 3), level: store.get('level', 'normal'), sound: store.get('sound', true), calm: store.get('calm', mq('(prefers-reduced-motion: reduce)')), q: store.get('q', -1), best: store.get('best', {}) || {}, taught: store.get('taught', false), over: false, wait: false, tut: null, stick: null }); if (!G.LEVELS[o.level]) o.level = 'normal';
   const touch = mq('(pointer: coarse)'), mem = navigator.deviceMemory || 4; o.tier = o.q >= 0 ? o.q : touch ? (mem >= 6 ? 1 : 2) : 0;
   const cv = $('hud'), live = $('live'); let view, hud, au, sim, state = 'load', last = 0, acc = 0, ts = 1, slow = 0, t = 0, pt = 0, stats = null, res = null, best0 = 0, sayT = 5, said = 0, sec = 99, ptr = null, keys = new Set(), pace = { n: 0, sum: 0, skip: 60 }, bakeG = null, tickPop = 0, used = {}, stuckT = 0;
   const tell = (s) => { live.textContent = s; }, buzz = (p) => { if (!o.calm && touch) try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }, one = (L, k) => { used[k] = used[k] == null ? (rnd() * L.length) | 0 : used[k] + 1; return L[used[k] % L.length]; };
 
   // ── 開一場
-  function attract() { state = 'title'; o.over = o.wait = false; o.tut = null; sim = new G.Sim(o.venue, 'normal', (rnd() * 1e6) | 0, { auto: { bite: 1, care: 1.2, react: 0.12, greed: 1 }, time: 110 }); while (sim.t < 24) sim.step(STEP); sim.ev = []; view.setSim(sim); view.mode = 'title'; view.calm = o.calm; hud.t = 0; hud.toast = []; hud.fly = []; hud.bub = []; acc = 0; ts = 1; slow = 0; pace.skip = 40; tell(MGI18N.t('announce.title')); }
-  function start() {
-    const learn = o.venue === 0 && !o.taught; sim = new G.Sim(o.venue, o.level, (rnd() * 1e6) | 0, learn ? { tutorial: true, free: true, shy: true } : {}); view.setSim(sim); view.mode = 'play'; view.k = 0; view.wide = 13; view.calm = o.calm; state = 'play'; o.over = false; o.wait = true; o.tut = learn ? { k: 'go', t: 0, hand: true } : null; stats = { big: 0 }; res = null; ptr = null; o.stick = null; acc = 0; ts = 1; slow = 0; sayT = 3; sec = 99; hud.toast = []; hud.fly = []; hud.bub = []; hud.rows = []; hud.num = hud.numV = 0; hud.edge = 0; pace.skip = 40; tell(learn ? G.TUT.go.join('，') : MGI18N.t('announce.start'));
+  function attract() { o.challenge=null;state = 'title'; o.over = o.wait = false; o.tut = null; sim = new G.Sim(o.venue, 'normal', (rnd() * 1e6) | 0, { auto: { bite: 1, care: 1.2, react: 0.12, greed: 1 }, time: 110 }); while (sim.t < 24) sim.step(STEP); sim.ev = []; view.setSim(sim); view.mode = 'title'; view.calm = o.calm; hud.t = 0; hud.toast = []; hud.fly = []; hud.bub = []; acc = 0; ts = 1; slow = 0; pace.skip = 40; tell(MGI18N.t('announce.title')); }
+  let lastTrial=-1;
+  function newChallenge() {
+    const list=[0,1,2,3].filter(i=>i!==lastTrial),venue=list[(rnd()*list.length)|0],v=G.VENUES[venue],shape=(rnd()*3)|0;
+    lastTrial=venue;
+    const layout=shape===0?{hx:v.hx-3,hz:v.hz-2,r:Math.min(v.r,v.hx-5)}:shape===1?{hx:v.hx+2,hz:v.hz-1,r:v.r}:{hx:v.hx,hz:v.hz,r:Math.min(v.r+3,v.hx-2,v.hz-2)};
+    const kind=['tables','big','rank'][(rnd()*3)|0],time=Math.min(v.time,[65,75,90][shape]);
+    start({venue,layout,kind,time,goal:kind==='rank'?2:kind==='big'?6+(shape===1?2:0):0,seed:(rnd()*1e6)|0});
+  }
+  function challengeValue(c) {return c.kind==='tables'?sim.tables[1]:c.kind==='big'?stats.big:sim.rank().indexOf(sim.me)+1;}
+  function start(challenge=null) {
+    o.challenge=challenge;
+    const learn = !challenge&&o.venue === 0 && !o.taught;
+    sim = challenge ? new G.Sim(challenge.venue,o.level,challenge.seed,{layout:challenge.layout,time:challenge.time}) : new G.Sim(o.venue, o.level, (rnd() * 1e6) | 0, learn ? { tutorial: true, free: true, shy: true } : {});
+    if(challenge&&challenge.kind==='tables')challenge.goal=Math.max(4,Math.ceil(sim.slots.length*.14)); view.setSim(sim); view.mode = 'play'; view.k = 0; view.wide = 13; view.calm = o.calm; state = 'play'; o.over = false; o.wait = true; o.tut = learn ? { k: 'go', t: 0, hand: true } : null; stats = { big: 0 }; res = null; ptr = null; o.stick = null; acc = 0; ts = 1; slow = 0; sayT = 3; sec = 99; hud.toast = []; hud.fly = []; hud.bub = []; hud.rows = []; hud.num = hud.numV = 0; hud.edge = 0; pace.skip = 40; tell(learn ? G.TUT.go.join('，') : MGI18N.t('announce.start'));
   }
   const pause = (on) => { if (on && state === 'play') { state = 'pause'; pt = 0; drop(); tell(MGI18N.t('announce.pause')); } else if (!on && state === 'pause') { state = 'play'; last = 0; } };
-  function finish() { const R = sim.rank(), id = sim.v.id + o.level, b = o.best[id], n = sim.tables[1], rank = sim.done.rank, fresh = !b || rank < b.rank || (rank === b.rank && n > b.n); res = { rank, n, full: sim.done.full, rows: R.map((r) => ({ name: r.F.name, n: sim.tables[r.id], c: r.F.c, me: !r.j })), big: stats.big, kills: sim.me.kills, falls: sim.me.falls, fresh: fresh && !!b }; if (fresh) { o.best[id] = { rank, n }; store.set('best', o.best); }
+  function finish() { const R = sim.rank(), id = sim.v.id + o.level, b = o.best[id], n = sim.tables[1], rank = sim.done.rank, fresh = !b || rank < b.rank || (rank === b.rank && n > b.n); res = { rank, n, full: sim.done.full, rows: R.map((r) => ({ name: r.F.name, n: sim.tables[r.id], c: r.F.c, me: !r.j })), big: stats.big, kills: sim.me.kills, falls: sim.me.falls, fresh: !o.challenge && fresh && !!b };
+    if(o.challenge){
+      const c=o.challenge,value=challengeValue(c),win=c.kind==='rank'?value<=c.goal:value>=c.goal;
+      if(win){o.trialClears++;store.set('arena-trials',o.trialClears);}
+      res.challenge={...c,win,value};
+      res.board=MGI18N.t(win?'trial.success':'trial.failed')+' · '+MGI18N.t('trial.'+c.kind,{value,goal:c.goal});
+      tell(res.board);return;
+    }
+    if (fresh) { o.best[id] = { rank, n }; store.set('best', o.best); }
     // 教學提示和不限時狀態會在局中清除，送榜只看開局時的規則。
     const cells = sim.n[1];
     const reason = sim.o.tutorial ? MGI18N.t('board.practice') :
@@ -66,7 +93,7 @@
   function drop() { ptr = null; o.stick = null; }
   function act(id) {
     au.play('click', 0.6); const [k, v] = id.split(':');
-    if (k === 'v') { o.venue = +v; store.set('venue', o.venue); attract(); hud.t = 1; } else if (k === 'l') { o.level = v; store.set('level', v); } else if (k === 'go' || k === 'again') { start(); au.play('gong', 0.5); au.play('cheer', 0.5); } else if (k === 'home') attract(); else if (k === 'pause') pause(true); else if (k === 'resume') pause(false);
+    if (k === 'v') { o.venue = +v; store.set('venue', o.venue); attract(); hud.t = 1; } else if (k === 'l') { o.level = v; store.set('level', v); } else if(k==='trial'){newChallenge();au.play('gong',.5);} else if (k === 'go' || k === 'again') { start(k==='again'?o.challenge:null); au.play('gong', 0.5); au.play('cheer', 0.5); } else if (k === 'home') attract(); else if (k === 'pause') pause(true); else if (k === 'resume') pause(false);
     else if (k === 'snd') { o.sound = !o.sound; store.set('sound', o.sound); au.mute(o.sound); } else if (k === 'calm') { o.calm = !o.calm; view.calm = o.calm; store.set('calm', o.calm); } else if (k === 'q') { o.q = +v; store.set('q', o.q); o.tier = o.q >= 0 ? o.q : touch ? (mem >= 6 ? 1 : 2) : 0; view.quality(o.tier); pace = { n: 0, sum: 0, skip: 40 }; }
   }
   const go = () => { if (o.wait) { o.wait = false; hud.say(one(G.SAY.start, 'st'), o.tut ? '' : MGI18N.t('rules'), '#fff3c4', G.RED, 1.4); } };
@@ -134,7 +161,7 @@
     // 放在遊戲清單裡時，首頁左上角有「回電動間」；其他時候收起來，免得擋到手指
     if (portal && portal.hidden === (state === 'title')) portal.hidden = state !== 'title';
     // 畫字
-    if (state === 'title') hud.title(o); else if (state === 'play' || state === 'pause') { ghost(); hud.play(sim, view, o); if (state === 'pause') hud.pause(o, pt); } else if (state === 'result') hud.result(res, t, o);
+    if (state === 'title') hud.title(o); else if (state === 'play' || state === 'pause') { ghost(); if(o.challenge)o.challengeValue=challengeValue(o.challenge);hud.play(sim, view, o); if (state === 'pause') hud.pause(o, pt); } else if (state === 'result') hud.result(res, t, o);
     if (state === 'result' && res.rank === 1 && t < 6 && (stuckT -= dt) <= 0) { stuckT = 0.4; view.fx.firework && view.fx.firework((rnd() - 0.5) * sim.v.hx * 1.5, 8 + rnd() * 5, (rnd() - 0.6) * sim.v.hz, [[1, 0.4, 0.3], [1, 0.8, 0.3], [0.5, 0.8, 1], [1, 0.5, 0.9]][(rnd() * 4) | 0]); au.play('pop', 0.35, { pan: rnd() - 0.5, rate: 0.7 }); }
     const f = sim.me.fire, near = state === 'play' ? sim.run.reduce((m, r) => (r.fire ? Math.max(m, r === sim.me ? 1 : 0.5 * vol(r.x, r.z)) : m), 0) : 0; au.update({ music: state === 'title' ? 'title' : state === 'result' ? (res.rank === 1 ? 'win' : 'title') : state === 'pause' || o.over ? 'none' : sim.left < 20 && !sim.o.free ? 'final' : 'play', drive: clamp(1 - sim.left / sim.v.time, 0, 1), fuse: near, muffle: sim.me.out > 0 && state === 'play' });
     // 太慢就自動降一級畫質

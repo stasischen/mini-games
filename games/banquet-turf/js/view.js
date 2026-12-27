@@ -41,6 +41,7 @@ D.rgb=col;}
 `;
 
   class View {
+    static layoutTrials = true;
     constructor(canvas) {
       T3.ColorManagement.enabled = false; const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }); if (!gl) throw new Error('no webgl');
       const r = (this.r = new T3.WebGLRenderer({ canvas, context: gl, antialias: true })); r.outputColorSpace = T3.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = T3.PCFShadowMap; r.info.autoReset = true;
@@ -58,8 +59,8 @@ D.rgb=col;}
     resize(w, h) { if (!w) return; this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
 
     // 換場地：把街景重新蓋一次
-    build(vi) {
-      if (this.vi === vi) return; this.vi = vi; const v = (this.v = G.VENUES[vi]), K = (this.K = SKY[v.sky]), s = (this.scene = new T3.Scene()); this.tb = this.gs = null; s.fog = new T3.Fog(K.fog, 60, 170); s.background = new T3.Color(K.fog); V.uRim.value = K.rim; this.run = null; this.itemM = {};
+    build(vi,venue=G.VENUES[vi]) {
+      if (this.vi===vi&&this.v?.hx===venue.hx&&this.v?.hz===venue.hz&&this.v?.r===venue.r) return; this.vi=vi; const v=(this.v=venue), K = (this.K = SKY[v.sky]), s = (this.scene = new T3.Scene()); this.tb = this.gs = null; s.fog = new T3.Fog(K.fog, 60, 170); s.background = new T3.Color(K.fog); V.uRim.value = K.rim; this.run = null; this.itemM = {};
       const sun = (this.sun = new T3.DirectionalLight(K.sun, K.si)); sun.castShadow = true; sun.shadow.bias = -0.0009; sun.shadow.normalBias = 0.035; sun.shadow.camera.near = 10; sun.shadow.camera.far = 150; this.dir = new T3.Vector3(...K.dir).normalize(); s.add(sun, sun.target); s.add(new T3.HemisphereLight(K.hs, K.hg, K.hi));
       // 地面
       const gm = new T3.MeshLambertMaterial({ color: '#ffffff' }); gm.defines = { SOFT: 1 }; if (v.sky === 'rain') gm.defines.WET = 1; this.gu = { tG: { value: this.tG }, tP: { value: this.tP }, tR: { value: this.tex.road }, tF: { value: this.tex.flower }, tQ: { value: this.tex.pats }, uA: { value: new T3.Vector4(v.hx, v.hz, v.r, 0) }, uTm: V.uT, uGlow: { value: K.glow }, uWet: { value: 0 } };
@@ -104,7 +105,7 @@ D.rgb=col;}
 
     // 新的一場
     setSim(sim) {
-      this.build(sim.venue); this.sim = sim; const s = this.scene, P = this.pal; for (const r of this.run || []) s.remove(r.o.g); for (const k in this.itemM) s.remove(this.itemM[k].g); this.itemM = {}; this.pops = []; this.q = []; this.over = 0;
+      this.build(sim.venue,sim.v); this.sim = sim; const s = this.scene, P = this.pal; for (const r of this.run || []) s.remove(r.o.g); for (const k in this.itemM) s.remove(this.itemM[k].g); this.itemM = {}; this.pops = []; this.q = []; this.over = 0;
       const put = (o, k, h, a = 255) => { const c = rgb(h), i = (k * 8 + o) * 4; P[i] = c[0] * 255; P[i + 1] = c[1] * 255; P[i + 2] = c[2] * 255; P[i + 3] = a; }; for (const r of sim.run) { put(r.id, 0, r.F.c, r.F.p || 0); put(r.id, 1, r.F.d); put(r.id, 2, r.F.e); } this.tP.needsUpdate = true;
       // 場地外面一圈的格子，跟著最近的場內格子變色，地毯才會剛好切齊路緣
       this.mir = []; const q = []; for (let i = 0; i < N * N; i++) if (sim.own[i] === 255) { const x = G.grid.cx(i), z = G.grid.cz(i), e = G.sdf(sim.v, x, z); if (e < 1.6) { let b = -1, bd = 9; for (let a = -4; a <= 4; a++) for (let d = -4; d <= 4; d++) { const j = i + a + d * N; if (sim.own[j] !== 255 && a * a + d * d < bd * bd) { bd = Math.hypot(a, d); b = j; } } if (b >= 0) q.push([i, b]); } } for (const [i, b] of q) (this.mir[b] = this.mir[b] || []).push(i);
