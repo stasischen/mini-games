@@ -1,6 +1,6 @@
 // 開場、手指、改車、出門、驗車、單子和聲音。把規則、畫面和聲音接在一起。
 (function () {
-  if (!window.grandpaDeliveryHud || MGI18N.contentVersions?.['grandpa-scooter.zh-Hant'] !== 'delivery-1') { if (typeof showLoadError==='function') showLoadError(); return; }
+  if (!window.grandpaDeliveryHud || MGI18N.contentVersions?.['grandpa-scooter.zh-Hant'] !== 'delivery-1' || (MGI18N.lang==='en'&&MGI18N.contentVersions?.['grandpa-scooter.en']!=='delivery-1')) { if (typeof showLoadError==='function') showLoadError(); return; }
   window.grandpaDelivery = true;
   const G = globalThis.G, D = G.D, $ = (id) => document.getElementById(id), clamp = G.clamp, rnd = Math.random, { t: tr, get: words } = MGI18N;
   const store = { get(k, d) { try { const v = localStorage.getItem('gs-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gs-' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -213,7 +213,7 @@
   let homeAt = '';
   function home() { const a = $('home'), k = hud.home.map((v) => Math.round(v)).join(); if (k === homeAt) return; homeAt = k; const [x, y, w, h, f] = hud.home; a.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${f}px`; }
   function draw() {
-    const off = state !== 'title' || menu || !!wipe; if (off !== $('home').hidden) $('home').hidden = off;
+    const off = state !== 'title' || menu || !!wipe; if (off !== $('home').hidden) $('home').hidden = off; const lang = $('language'); if (lang) lang.hidden = off || !lang.lang;
     if (state === 'title') hud.title({ medals: save.medals, open: openTo(), sel, far: save.far }), hud.floats(), home(); else if (state === 'build') { hud.build({ L, build, lift, sel: S.sel, arm: S.arm, drag: S.drag, turning: S.turning, hint: nudge, guide: fails[L.id] > 0 ? G.advice(L, build) : null }); hud.floats(); } else if (state === 'check') { if (sh) hud.talk(); else hud.check({ chk: C }); } else { if (sh) hud.floats(); else hud.ride({ ride: R, L, far: save.far, nudge }); if (card && state === 'ride') hud.card(card); }
     if (sh) { hud.btn.length = 0; hud.sheet(sh); if (hud.tall && state !== 'check') hud.rect = [0, 0, hud.w, hud.h * 0.5]; } if (menu) { hud.btn.length = 0; hud.options({ ...opt, home: state === 'title' || state === 'build' || state === 'check' }); } if (wipe) shutter(wipe.t);
   }

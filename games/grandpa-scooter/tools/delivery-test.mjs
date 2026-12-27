@@ -13,7 +13,7 @@ const url='http://127.0.0.1:'+String(line).match(/port (\d+)/)[1]+'/games/grandp
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--mute-audio']});
 try {
  await mkdir(root+'test-results/delivery',{recursive:true});
- for(const [width,height] of [[390,844],[1280,800]]){
+ for(const [width,height,lang] of [[390,844,'zh-Hant'],[1280,800,'en']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width===390,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
@@ -22,7 +22,7 @@ try {
    localStorage.setItem('gs-medals','{"soy":7}');localStorage.setItem('gs-far','20');localStorage.setItem('gs-seen','1');window.scores=[];window.GameCabinet={submit(...args){scores.push(args)}};
   });
   await setup(page);await page.route('**/score-client.js*',r=>r.fulfill({contentType:'text/javascript',body:''}));
-  await page.goto(url+'?lang=zh-Hant');await ready(page);
+  await page.goto(url+'?lang='+lang);await ready(page);
   const tick=n=>page.evaluate(n=>window.tick(n),n);const tap=async ([x,y])=>{if(width===390)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);};
   const click=async id=>{const point=await page.evaluate(id=>{const b=G.hud.btn.find(b=>b.id===id);return b&&[b.x+b.w/2,b.y+b.h/2];},id);assert(point,id);await tap(point);await tick(28);};
   const state=()=>page.evaluate(()=>({state:G.api.state,delivery:G.api.delivery,goal:G.api.L.road,parts:G.api.build.list.map(q=>q.k),result:G.api.sh?.good,over:G.api.R?.over,kept:G.api.R?.P.filter(q=>q.on).length}));

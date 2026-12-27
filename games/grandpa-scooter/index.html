@@ -383,16 +383,21 @@ MGI18N.contentVersions['grandpa-scooter.zh-Hant'] = 'delivery-1';
 <meta name="theme-color" content="#0c2624">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/site-icon-192.png">
 <link rel="preload" href="font/agong.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css?v=20261228i">
 </head>
 <body>
 <canvas id="view" aria-label="遊戲畫面" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
 <canvas id="over" aria-hidden="true"></canvas>
 <a class="portal" id="home" href="../../" hidden data-i18n="portal"></a>
+<button id="language" type="button" hidden></button>
 <div id="live" role="status"></div>
 <div id="load"><h1 data-i18n="title"></h1><div id="bar"><i></i></div><p id="lt" data-i18n="loading"></p><a class="portal" id="lp" href="../../" hidden data-i18n="portal"></a></div>
 <div id="err" hidden></div>
+<script>MGI18N.load(['en'])</script>
+<script>if(MGI18N.lang==='en'&&MGI18N.contentVersions?.['grandpa-scooter.en']!=='delivery-1')document.write('<script src="lang/en.js?v=20261228ag"><\/script>');</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <script>
   // 不管哪裡出錯，都說清楚，不留一片空白
   window.addEventListener('error', function (e) { if (e.target && /register-sw|score-client|site-icon/.test(e.target.src || e.target.href || '')) return; var b = document.getElementById('err'); b.hidden = false; b.textContent = MGI18N.t('error.page', { detail: String(e.message || MGI18N.t('missingFile')).slice(0, 120) }); }, true);
