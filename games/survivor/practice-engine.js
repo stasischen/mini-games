@@ -1,20 +1,21 @@
 // 獨立 iframe 的平台接合層：正式 tick、碰撞、攻擊與繪圖照用，僅隔離生成／傷害／結算。
-const practiceRules=SurvivorPracticeRules;
+const practiceRules=globalThis.SurvivorPracticeRules;
 let practiceId=frameElement._practiceId||'water-ball',practiceConfig,practiceEnemy=null,practiceHome,practiceClock=0,practiceHold=0;
 let practiceRequest=null,practiceLast=0,practiceVisible=true,practicePaused=false;
 let practiceStats={dodged:0,hit:0,streak:0},practiceRound=0,practiceWasHit=false,practiceResolved=false,practiceFast=false,practiceToast=0,practiceDashProtected=false,practiceBasicFired=false;
 const practiceMini=!!frameElement._practiceMini;
+if (!globalThis.mgLoadBlocked) {
 if(practiceMini) document.body.classList.add('mini');
 function practiceHit() {
   if(practiceWasHit||practiceResolved||practiceDashProtected) return;
-  practiceWasHit=true;state.player.hitFlash=.3;practiceMessage('被打到了','#ff7a86');
+  practiceWasHit=true;state.player.hitFlash=.3;practiceMessage(MGI18N.t('practice-engine.practiceHit'),'#ff7a86');
 }
 state.practiceHit=practiceHit;
 function practiceMessage(text,color) {const n=document.getElementById('practiceFeedback');n.textContent=text;n.style.color=color;practiceToast=1.2;}
 function practiceScore() {
   if(practiceResolved)return;practiceResolved=true;
   practiceStats=practiceRules.score(practiceStats,practiceWasHit);practiceRound++;
-  if(!practiceWasHit)practiceMessage(practiceStats.streak===10?'連續 10 次！挑戰成功！':'躲開了！','#8af4ad');
+  if(!practiceWasHit)practiceMessage(practiceStats.streak===10?MGI18N.t('practice-engine.practiceScore2'):MGI18N.t('practice-engine.practiceScore'),'#8af4ad');
 }
 function practiceStartRound() {
   const e=practiceEnemy,c=practiceConfig;
@@ -113,7 +114,7 @@ function practiceReset(keepPosition=false) {
 
   }
   updateActionControls();
-  document.getElementById('practiceName').textContent=practiceConfig.name+' · 免傷練習';
+  document.getElementById('practiceName').textContent=MGI18N.t('practice-engine.practiceReset', survivorArgs({ name: practiceConfig.name }));
   document.getElementById('practiceDescription').textContent=practiceRules.describe(practiceConfig);
   practiceBuildTimeline();practicePaint();
 }
@@ -181,7 +182,7 @@ function practicePaint() {
   if(practiceWasHit&&practiceToast>0){ctx.save();ctx.strokeStyle='#ff596d';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px,py,state.player.r+5,0,Math.PI*2);ctx.stroke();if(state.player.hitFlash>0){ctx.fillStyle='rgba(255,50,70,.45)';ctx.fill();}ctx.restore();}
   const toast=document.getElementById('practiceFeedback');toast.hidden=practiceToast<=0;
   toast.style.left=(Math.max(80,Math.min(state.width-80,px))/state.width*100)+'%';toast.style.top=(Math.max(90,py-32)/state.height*100)+'%';
-  document.getElementById('practiceStats').textContent=practiceConfig.kind==='weapon'?`武器練習 · 連段 ${state.weaponAttack?state.weaponAttack.number:0}/${activeWeapon().comboEvery} · 聚氣 ${Math.round((state.weaponAttack?state.weaponAttack.charge:0)/activeWeapon().chargeSeconds*100)}% · ${GAME_DATA.attackMode==='manual'?'點按連段／長按聚氣／拖曳瞄準（J 普攻、K 特殊、空白衝刺）':'站定聚氣，移動保留 '+Math.round(activeWeapon().moveRetention*100)+'%'}` :`躲開 ${practiceStats.dodged} · 被打 ${practiceStats.hit+(practiceWasHit&&!practiceResolved?1:0)} · 連續 ${practiceWasHit?0:practiceStats.streak}｜挑戰 ${practiceWasHit?0:Math.min(10,practiceStats.streak)}/10`;
+  document.getElementById('practiceStats').textContent=practiceConfig.kind==='weapon'?MGI18N.t('practice.weaponStats', survivorArgs({ weaponAttack: state.weaponAttack?state.weaponAttack.number:0, comboEvery: activeWeapon().comboEvery, round: Math.round((state.weaponAttack?state.weaponAttack.charge:0)/activeWeapon().chargeSeconds*100), attackMode: GAME_DATA.attackMode==='manual'?MGI18N.t('practice.controls'):MGI18N.t('practice.retention', survivorArgs({ round: Math.round(activeWeapon().moveRetention*100) })) })) :MGI18N.t('practice.dodgeStats', survivorArgs({ dodged: practiceStats.dodged, hit: practiceStats.hit+(practiceWasHit&&!practiceResolved?1:0), streak: practiceWasHit?0:practiceStats.streak, streak2: practiceWasHit?0:Math.min(10,practiceStats.streak) }));
 
   const current=practiceTimelineState(),line=practiceRules.timeline(practiceConfig,current.phase,current.left);
   document.getElementById('practiceCursor').style.left=(line.progress*100)+'%';
@@ -190,6 +191,7 @@ window.updatePracticeData=function(data) {
   if(window.captureDebugBefore)window.captureDebugBefore();
   const result=SurvivorData.validate(data);if(!result.valid)return;
   frameElement._practicePayload={data:result.data};
+  globalThis.SURVIVOR_PREVIEW.data=result.data;
   // 更新既有物件，保留引擎對資料表的引用；不重開 iframe。
   function copyInto(target,source) {
     for(const key of Object.keys(source)) {
@@ -198,7 +200,7 @@ window.updatePracticeData=function(data) {
     }
     if(Array.isArray(target))target.length=source.length;
   }
-  copyInto(GAME_DATA,result.data);Object.assign(gameSettings,SETTING_DEFAULTS,GAME_DATA.tuning);
+  copyInto(GAME_DATA,SurvivorData.display?.(result.data) ?? result.data);Object.assign(gameSettings,SETTING_DEFAULTS,GAME_DATA.tuning);
   PLAYER_SPEED=GAME_DATA.tuning.playerSpeed;PLAYER_HEALTH=GAME_DATA.tuning.playerHealth;SHOT_INTERVAL=GAME_DATA.tuning.shotInterval;
   practiceReset();practiceButtons();
 };
@@ -235,10 +237,19 @@ window.addEventListener('resize',()=>{practiceSize();practiceHome=null;practiceR
 window.addEventListener('blur',()=>{state.keys.clear();state.joy=null;state.pointerId=null;if(practiceMini)state.mode='playing';else practiceMenu(true);});
 window.addEventListener('focus',()=>practiceVisibility(true));
 document.addEventListener('visibilitychange',()=>practiceVisibility(!document.hidden));
+(function initSurvivorFile() {
+  if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor')) {
+    globalThis.resumeSurvivor = initSurvivorFile;
+    document.write('<script src="startup.js"><\/script>');
+    return;
+  }
 practiceSize();practiceReset();SurvivorDebugTools.mount();practiceButtons();practiceVisibility(true);
+})();
+
 
 window.setPracticeActive=function(active){practiceVisibility(active);if(active&&practiceMini)practiceMenu(false);};
 
 const practiceTrials=document.getElementById('practiceTrials');
 practiceTrials.innerHTML=SurvivorIcons.html('boss');
-practiceTrials.onclick=()=>{if(window.parent && window.parent.openSurvivorTrials){const open=window.parent.openSurvivorTrials;if(frameElement._practiceClose)frameElement._practiceClose();open(GAME_DATA);}};
+practiceTrials.onclick=()=>{if(window.parent && window.parent.openSurvivorTrials){const open=window.parent.openSurvivorTrials;if(frameElement._practiceClose)frameElement._practiceClose();open(globalThis.SURVIVOR_PREVIEW.data);}};
+}

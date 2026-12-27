@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function targetVisible(target) {
   const x = deltaX(target.x, state.cameraX + state.width / 2);
   const y = deltaY(target.y, state.cameraY + state.height / 2);
@@ -63,7 +65,7 @@ function resolveWaterHit(shot) {
   const continues = shot.pierce > 0;
   if (continues) shot.pierce--; else shot.alive = false;
   if (state.effects.length >= 90) state.effectPool.push(state.effects.shift());
-  state.effects.push(takeFromPool(state.effectPool, { kind: "water-hit", x: shot.x, y: shot.y, vx: 0, vy: -18, color: continues ? "#ffffff" : "#168cff", life: 0.35, maxLife: 0.35, text: continues ? "穿！" : "啪" }));
+  state.effects.push(takeFromPool(state.effectPool, { kind: "water-hit", x: shot.x, y: shot.y, vx: 0, vy: -18, color: continues ? "#ffffff" : "#168cff", life: 0.35, maxLife: 0.35, text: continues ? MGI18N.t('combat-damage.text2') : MGI18N.t('combat-damage.text') }));
   burst(shot.x, shot.y, "#75d7ff", 5);
 }
 

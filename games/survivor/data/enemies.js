@@ -1,8 +1,32 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Authoritative default enemies data; Maker edits copies through SurvivorData.
 SURVIVOR_DEFAULTS.enemies = [
   {
     "id": "jaben",
-    "name": "作業簿",
+    "name": SurvivorZh['enemies.jaben'].name,
     "spriteId": "gummy-bear",
     "color": "#d58b55",
     "speed": 75,
@@ -55,7 +79,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "otsubon",
-    "name": "聯絡簿",
+    "name": SurvivorZh['enemies.otsubon'].name,
     "spriteId": "dandelion",
     "color": "#a879d8",
     "speed": 105,
@@ -108,7 +132,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "pudding",
-    "name": "鐵便當",
+    "name": SurvivorZh['enemies.pudding'].name,
     "spriteId": "pudding",
     "color": "#c99abc",
     "speed": 38,
@@ -161,7 +185,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "mushroom",
-    "name": "電子雞",
+    "name": SurvivorZh['enemies.mushroom'].name,
     "spriteId": "mushroom-hopper",
     "color": "#c99abc",
     "speed": 62,
@@ -214,7 +238,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "donut",
-    "name": "發瘋陀螺",
+    "name": SurvivorZh['enemies.donut'].name,
     "spriteId": "donut-spinner",
     "color": "#c99abc",
     "speed": 60,
@@ -267,7 +291,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "pop-candy",
-    "name": "水鴛鴦",
+    "name": SurvivorZh['enemies.pop-candy'].name,
     "spriteId": "pop-candy",
     "color": "#c99abc",
     "speed": 82,
@@ -320,7 +344,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "jelly",
-    "name": "桌底口香糖",
+    "name": SurvivorZh['enemies.jelly'].name,
     "spriteId": "jelly-slime",
     "color": "#c99abc",
     "speed": 66,
@@ -373,7 +397,7 @@ SURVIVOR_DEFAULTS.enemies = [
   },
   {
     "id": "fairy",
-    "name": "傳紙條",
+    "name": SurvivorZh['enemies.fairy'].name,
     "spriteId": "marshmallow-fairy",
     "color": "#c99abc",
     "speed": 58,
@@ -425,3 +449,4 @@ SURVIVOR_DEFAULTS.enemies = [
     }
   }
 ];
+})();

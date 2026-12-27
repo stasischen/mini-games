@@ -46,6 +46,11 @@ run('state.mode="levelup"; applyUpgrade(0); drawSkillVisuals();');
 assert.ok(!run('drawCalls.some(row => row[0] === "fillText" && SurvivorIcons.ids.includes(row[1]))'));
 const page = fs.readFileSync(`${__dirname}/../index.html`,'utf8');
 for (const id of ['pauseButton','skillButton','dashButton','save','makerClose']) assert.match(page,new RegExp(`id="${id}"[^>]*aria-label=`));
-assert.ok(page.indexOf('src="icons.js') < page.indexOf('src="data/schema.js'));
+for (const entry of ['index','practice','preview']) {
+  const html = fs.readFileSync(`${__dirname}/../${entry}.html`,'utf8');
+  const queue = html.match(/startSurvivor\(\[([\s\S]*?)\]\);/)[1];
+  const icons = queue.indexOf("'icons.js?");
+  assert.ok(icons >= 0 && icons < queue.indexOf("'data/schema.js?"), entry);
+}
 assert.ok(fs.readFileSync(`${__dirname}/../../../sw.js`,'utf8').includes("'games/survivor/icons.js'"));
 console.log('PASS: complete clay silhouettes, accessible smooth icons, legacy IDs/migration/save, HUD/tree/VFX and cache dependency');

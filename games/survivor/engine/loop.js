@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function countdown(value, dt) { return value - dt < 0.000001 ? 0 : value - dt; }
 
 function tick(dt,clockDt=dt) {return withImpactBatch(()=>tickImpacts(dt,clockDt));}
@@ -118,7 +120,7 @@ function tickImpacts(dt,clockDt=dt) {
       if(SurvivorWaves.enabled())SurvivorWaves.spawnBatch();
       else for(let i=0;i<(wave.count||1);i++) spawnEnemy({typeId:wave.typeId==='pacing'?undefined:wave.typeId,side:SurvivorPacing.side(wave.position,i),offscreen:wave.position==='random'});
       if(wave.sound==='warning') playSound('warning');
-      if(wave.hint) {enemyNotice.textContent='抽屜又打開了！';enemyNotice.hidden=false;state.bookNoticeTimer=2;}
+      if(wave.hint) {enemyNotice.textContent=MGI18N.t('loop.enemyNotice');enemyNotice.hidden=false;state.bookNoticeTimer=2;}
       state.spawnTimer += spawnEvery;
     }
   }
@@ -271,9 +273,9 @@ function tickImpacts(dt,clockDt=dt) {
   // 計時器下方小字倒數魔王，讓玩家知道還要撐多久；魔王出場或試煉時不顯示。
   const bossLeft=!state.trial&&!PREVIEW_MODE&&!state.boss&&state.bossIntro<=0?Math.ceil(SurvivorWaves.bossTime()-state.stageElapsed):0;
   const statusKey=Math.floor(state.elapsed)+'|'+bossLeft;
-  if(statusEl.dataset.key!==statusKey || !statusEl.textContent.startsWith(`${Math.floor(state.elapsed)} 秒`)){
-    statusEl.dataset.key=statusKey;statusEl.textContent=`${Math.floor(state.elapsed)} 秒`;
-    if(bossLeft>0){const eta=document.createElement('small');eta.className='boss-eta';eta.textContent=`老師 ${bossLeft} 秒後來`;statusEl.appendChild(eta);}
+  if(statusEl.dataset.key!==statusKey || !statusEl.textContent.startsWith(MGI18N.t('hud.seconds', survivorArgs({ elapsed: Math.floor(state.elapsed) })))){
+    statusEl.dataset.key=statusKey;statusEl.textContent=MGI18N.t('hud.seconds', survivorArgs({ elapsed: Math.floor(state.elapsed) }));
+    if(bossLeft>0){const eta=document.createElement('small');eta.className='boss-eta';eta.textContent=MGI18N.t('hud.eta', survivorArgs({ bossLeft }));statusEl.appendChild(eta);}
   }
 }
 

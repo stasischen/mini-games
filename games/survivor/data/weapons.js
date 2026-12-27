@@ -1,3 +1,27 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Authoritative default weapons data; Maker edits copies through SurvivorData.
 SURVIVOR_DEFAULTS.weapons = [
   {
@@ -7,9 +31,9 @@ SURVIVOR_DEFAULTS.weapons = [
     "chargeShape": "projectile",
     "direction": "nearest",
     "chargeStun": 0,
-    "name": "水球",
+    "name": SurvivorZh['weapons.water-ball'].name,
     "icon": "big-water",
-    "description": "自動發射水球；每第三發特別大顆，破掉會濺到旁邊；站定聚氣發射穿透水球。",
+    "description": SurvivorZh['weapons.water-ball'].description,
     "kind": "projectile",
     "comboEnabled": true,
     "chargeEnabled": true,
@@ -78,9 +102,9 @@ SURVIVOR_DEFAULTS.weapons = [
     "chargeShape": "sector",
     "direction": "nearest",
     "chargeStun": 0.8,
-    "name": "濕拖把",
+    "name": SurvivorZh['weapons.candy-hammer'].name,
     "icon": "candy-hammer",
-    "description": "自動揮拖把，第四下轉一圈；站定聚氣後朝前方重擊並暈眩。受到傷害減少 15%。",
+    "description": SurvivorZh['weapons.candy-hammer'].description,
     "kind": "melee",
     "interval": 0.7,
     "arcDegrees": 120,
@@ -156,9 +180,9 @@ SURVIVOR_DEFAULTS.weapons = [
     "chargeShape": "line",
     "direction": "nearest",
     "chargeStun": 0,
-    "name": "竹掃把",
+    "name": SurvivorZh['weapons.candy-sword'].name,
     "icon": "candy-sword",
-    "description": "自動左掃、右掃、往前戳三連擊；衝刺後會再戳一下。站定聚氣後戳出一長條。",
+    "description": SurvivorZh['weapons.candy-sword'].description,
     "kind": "melee",
     "interval": 0.45,
     "arcDegrees": 100,
@@ -228,3 +252,4 @@ SURVIVOR_DEFAULTS.weapons = [
     }
   }
 ];
+})();

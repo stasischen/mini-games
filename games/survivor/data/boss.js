@@ -1,3 +1,27 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // Authoritative default boss data; Maker edits copies through SurvivorData.
 SURVIVOR_DEFAULTS.boss = {
   "ai": {
@@ -142,7 +166,7 @@ SURVIVOR_DEFAULTS.boss = {
     "damageMultiplier": 3,
     "heal": 4
   },
-  "name": "老師",
+  "name": SurvivorZh['teacher'].name,
   "hp": 2000,
   "speed": 70,
   "radius": 32,
@@ -169,7 +193,7 @@ SURVIVOR_DEFAULTS.boss = {
   "moves": [
     {
       "id": "words",
-      "name": "罰寫十遍",
+      "name": SurvivorZh['move.words'].name,
       "kind": "words",
       "warning": 0.9,
       "minPhase": 1,
@@ -193,7 +217,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "chalk",
-      "name": "粉筆連發",
+      "name": SurvivorZh['move.chalk'].name,
       "kind": "chalk",
       "warning": 0.9,
       "minPhase": 1,
@@ -217,7 +241,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "dash",
-      "name": "板擦突擊",
+      "name": SurvivorZh['move.dash'].name,
       "kind": "dash",
       "warning": 0.9,
       "minPhase": 1,
@@ -241,7 +265,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "rain",
-      "name": "考卷發下來",
+      "name": SurvivorZh['move.rain'].name,
       "kind": "rain",
       "warning": 0.9,
       "minPhase": 1,
@@ -265,7 +289,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "call",
-      "name": "點名",
+      "name": SurvivorZh['move.call'].name,
       "kind": "call",
       "warning": 0.9,
       "minPhase": 1,
@@ -289,7 +313,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "summon",
-      "name": "叫小老師來",
+      "name": SurvivorZh['move.summon'].name,
       "kind": "summon",
       "warning": 0.9,
       "minPhase": 1,
@@ -313,7 +337,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "ring",
-      "name": "去後面罰站",
+      "name": SurvivorZh['move.ring'].name,
       "kind": "ring",
       "warning": 0.9,
       "minPhase": 1,
@@ -337,7 +361,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "chalk-wall",
-      "name": "粉筆灰牆",
+      "name": SurvivorZh['move.chalk-wall'].name,
       "kind": "wall",
       "warning": 1.2,
       "minPhase": 1,
@@ -361,7 +385,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "shrinking-ring",
-      "name": "全班圍過來",
+      "name": SurvivorZh['move.shrinking-ring'].name,
       "kind": "cage",
       "warning": 1.2,
       "minPhase": 2,
@@ -385,7 +409,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "podium-leap",
-      "name": "跳上講台",
+      "name": SurvivorZh['move.podium-leap'].name,
       "kind": "leap",
       "warning": 1,
       "minPhase": 1,
@@ -409,7 +433,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "chalk-snipe",
-      "name": "粉筆神射手",
+      "name": SurvivorZh['move.chalk-snipe'].name,
       "kind": "sniper",
       "warning": 0.8,
       "minPhase": 1,
@@ -433,7 +457,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "board-barriers",
-      "name": "黑板封路",
+      "name": SurvivorZh['move.board-barriers'].name,
       "kind": "barriers",
       "warning": 1,
       "minPhase": 1,
@@ -457,7 +481,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "eraser-combo",
-      "name": "板擦連環拍",
+      "name": SurvivorZh['move.eraser-combo'].name,
       "kind": "combo",
       "warning": 0.6,
       "minPhase": 2,
@@ -481,7 +505,7 @@ SURVIVOR_DEFAULTS.boss = {
     },
     {
       "id": "tracking-call",
-      "name": "點到你為止",
+      "name": SurvivorZh['move.tracking-call'].name,
       "kind": "tracking",
       "warning": 1.5,
       "minPhase": 3,
@@ -576,3 +600,4 @@ SURVIVOR_DEFAULTS.bossTuning = {
   "shakeSeconds": 0.18,
   "shakePixels": 3
 };
+})();

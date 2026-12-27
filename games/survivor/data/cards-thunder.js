@@ -1,3 +1,27 @@
+(function initSurvivorFile() {
+  if (globalThis.mgLoadBlocked) return;
+  if (globalThis.document?.readyState === 'loading' && (!globalThis.MGI18N?.has('survivor') || !MGI18N.has('score'))) {
+    // mg-recovery begin
+    function mgLoadFailed() {
+      if (window.mgLoadBlocked) return;
+      window.mgLoadBlocked = true;
+      const box = document.createElement('dialog');
+      box.id = 'mgLoadError';
+      box.textContent = "遊戲尚未載入完成，請連上網路後重新整理。";
+      box.oncancel = e => e.preventDefault();
+      (document.body || document.documentElement).append(box);
+      box.showModal();
+      window.addEventListener('online', () => location.reload(), {once:true});
+    }
+    // mg-recovery end
+    globalThis.resumeSurvivor = initSurvivorFile;
+    globalThis.survivorStartupFailed = mgLoadFailed;
+    // Old pages have already queued scripts without guards. Parse the remaining
+    // script tags into an inert template so the document can still finish loading.
+    document.write('<script src="startup.js" onerror="survivorStartupFailed()"><\/script>' +
+      '<script>if (window.mgLoadBlocked) document.write("<template>");<\/script>');
+    return;
+  }
 // thunder school and fusion cards; original indices preserve offer order.
 SURVIVOR_DEFAULTS.cards[17] = {
   "id": "thunder-attack",
@@ -5,9 +29,9 @@ SURVIVOR_DEFAULTS.cards[17] = {
   "slot": "attack",
   "tier": "entry",
   "icon": "thunder-attack",
-  "name": "冷氣電鍋一起開",
-  "description": "命中追加跳電；Lv3連鎖2隻，Lv5連鎖3隻。",
-  "descriptionMelee": "拖把命中會跳電到附近另一隻，升級更痛。",
+  "name": SurvivorZh['cards.thunder-attack'].name,
+  "description": SurvivorZh['cards.thunder-attack'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-attack'].descriptionMelee,
   "maxLevel": 5,
   "requires": [],
   "effects": [
@@ -18,7 +42,7 @@ SURVIVOR_DEFAULTS.cards[17] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "掃把命中會跳電到附近另一隻，升級更痛。"
+  "descriptionSword": SurvivorZh['cards.thunder-attack'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[18] = {
@@ -27,9 +51,9 @@ SURVIVOR_DEFAULTS.cards[18] = {
   "slot": "skill",
   "requires": [],
   "icon": "thunder-skill",
-  "name": "鐵桶會電人",
-  "description": "水桶帶電，炸中讓敵人暈眩",
-  "descriptionMelee": "水桶帶電，炸中讓敵人暈眩",
+  "name": SurvivorZh['cards.thunder-skill'].name,
+  "description": SurvivorZh['cards.thunder-skill'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-skill'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -39,7 +63,7 @@ SURVIVOR_DEFAULTS.cards[18] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "水桶帶電，炸中讓敵人暈眩"
+  "descriptionSword": SurvivorZh['cards.thunder-skill'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[19] = {
@@ -48,9 +72,9 @@ SURVIVOR_DEFAULTS.cards[19] = {
   "slot": "passive",
   "requires": [],
   "icon": "thunder-counter",
-  "name": "脫毛衣會電人",
-  "description": "每次受傷放電反擊附近敵人",
-  "descriptionMelee": "每次受傷放電反擊附近敵人",
+  "name": SurvivorZh['cards.thunder-counter'].name,
+  "description": SurvivorZh['cards.thunder-counter'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-counter'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -60,7 +84,7 @@ SURVIVOR_DEFAULTS.cards[19] = {
     }
   ],
   "rarity": "common",
-  "descriptionSword": "每次受傷放電反擊附近敵人"
+  "descriptionSword": SurvivorZh['cards.thunder-counter'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[20] = {
@@ -70,9 +94,9 @@ SURVIVOR_DEFAULTS.cards[20] = {
   "tier": "ultimate",
   "requires": [],
   "icon": "thunder-ultimate",
-  "name": "午後雷陣雨",
-  "description": "雷雲定期劈敵人；Lv3每輪2隻，Lv5每輪3隻，不重複選中。",
-  "descriptionMelee": "雷雲定期劈敵人；Lv3每輪2隻，Lv5每輪3隻，不重複選中。",
+  "name": SurvivorZh['cards.thunder-ultimate'].name,
+  "description": SurvivorZh['cards.thunder-ultimate'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-ultimate'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -82,7 +106,7 @@ SURVIVOR_DEFAULTS.cards[20] = {
     }
   ],
   "rarity": "legendary",
-  "descriptionSword": "雷雲定期劈敵人；Lv3每輪2隻，Lv5每輪3隻，不重複選中。"
+  "descriptionSword": SurvivorZh['cards.thunder-ultimate'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[23] = {
@@ -92,9 +116,9 @@ SURVIVOR_DEFAULTS.cards[23] = {
   "tier": "fusion",
   "requires": [],
   "icon": "fusion-dash",
-  "name": "靜電拖鞋",
-  "description": "衝刺留下會跳電的電痕",
-  "descriptionMelee": "衝刺留下會跳電的電痕",
+  "name": SurvivorZh['cards.fusion-dash'].name,
+  "description": SurvivorZh['cards.fusion-dash'].description,
+  "descriptionMelee": SurvivorZh['cards.fusion-dash'].descriptionMelee,
   "maxLevel": 5,
   "effects": [
     {
@@ -108,7 +132,7 @@ SURVIVOR_DEFAULTS.cards[23] = {
     "wind",
     "thunder"
   ],
-  "descriptionSword": "衝刺留下會跳電的電痕"
+  "descriptionSword": SurvivorZh['cards.fusion-dash'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[34] = {
@@ -117,9 +141,9 @@ SURVIVOR_DEFAULTS.cards[34] = {
   "slot": "attack",
   "rarity": "rare",
   "icon": "thunder-charge",
-  "name": "墊板多磨幾下",
-  "description": "每打倒 10 隻，下一發變大閃電",
-  "descriptionMelee": "每打倒 10 隻，下一次揮擊蓄電。",
+  "name": SurvivorZh['cards.thunder-charge'].name,
+  "description": SurvivorZh['cards.thunder-charge'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-charge'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -129,7 +153,7 @@ SURVIVOR_DEFAULTS.cards[34] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每打倒 10 隻，下一次揮擊蓄電。"
+  "descriptionSword": SurvivorZh['cards.thunder-charge'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[35] = {
@@ -138,9 +162,9 @@ SURVIVOR_DEFAULTS.cards[35] = {
   "slot": "skill",
   "rarity": "rare",
   "icon": "thunder-rod",
-  "name": "頂樓的避雷針",
-  "description": "插在地上的避雷針會電附近怪物",
-  "descriptionMelee": "插在地上的避雷針會電附近怪物",
+  "name": SurvivorZh['cards.thunder-rod'].name,
+  "description": SurvivorZh['cards.thunder-rod'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-rod'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -150,7 +174,7 @@ SURVIVOR_DEFAULTS.cards[35] = {
       "power": 1
     }
   ],
-  "descriptionSword": "插在地上的避雷針會電附近怪物"
+  "descriptionSword": SurvivorZh['cards.thunder-rod'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[36] = {
@@ -159,9 +183,9 @@ SURVIVOR_DEFAULTS.cards[36] = {
   "slot": "dash",
   "rarity": "common",
   "icon": "thunder-step",
-  "name": "門把電到你",
-  "description": "衝刺穿過的怪物短暫暈眩",
-  "descriptionMelee": "衝刺穿過的怪物短暫暈眩",
+  "name": SurvivorZh['cards.thunder-step'].name,
+  "description": SurvivorZh['cards.thunder-step'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-step'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -171,7 +195,7 @@ SURVIVOR_DEFAULTS.cards[36] = {
       "power": 1
     }
   ],
-  "descriptionSword": "衝刺穿過的怪物短暫暈眩"
+  "descriptionSword": SurvivorZh['cards.thunder-step'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[37] = {
@@ -180,9 +204,9 @@ SURVIVOR_DEFAULTS.cards[37] = {
   "slot": "passive",
   "rarity": "common",
   "icon": "thunder-static",
-  "name": "冬天的靜電",
-  "description": "碰到你的怪物會被電",
-  "descriptionMelee": "碰到你的怪物會被電",
+  "name": SurvivorZh['cards.thunder-static'].name,
+  "description": SurvivorZh['cards.thunder-static'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-static'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -192,7 +216,7 @@ SURVIVOR_DEFAULTS.cards[37] = {
       "power": 1
     }
   ],
-  "descriptionSword": "碰到你的怪物會被電"
+  "descriptionSword": SurvivorZh['cards.thunder-static'].descriptionSword
 };
 
 SURVIVOR_DEFAULTS.cards[38] = {
@@ -201,9 +225,9 @@ SURVIVOR_DEFAULTS.cards[38] = {
   "slot": "passive",
   "rarity": "legendary",
   "icon": "thunder-super",
-  "name": "全班手牽手",
-  "description": "每次連鎖多跳一隻，而且傷害不衰減。電的是最後一個。",
-  "descriptionMelee": "每次連鎖多跳一隻，而且傷害不衰減。電的是最後一個。",
+  "name": SurvivorZh['cards.thunder-super'].name,
+  "description": SurvivorZh['cards.thunder-super'].description,
+  "descriptionMelee": SurvivorZh['cards.thunder-super'].descriptionMelee,
   "maxLevel": 1,
   "requires": [],
   "effects": [
@@ -213,5 +237,6 @@ SURVIVOR_DEFAULTS.cards[38] = {
       "power": 1
     }
   ],
-  "descriptionSword": "每次連鎖多跳一隻，而且傷害不衰減。電的是最後一個。"
+  "descriptionSword": SurvivorZh['cards.thunder-super'].descriptionSword
 };
+})();

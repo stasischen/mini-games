@@ -1,3 +1,5 @@
+if (globalThis.document?.readyState === 'loading' && !globalThis.MGI18N?.has('survivor'))
+  document.write('<script src="startup.js"><\/script>');
 function spawnEnemy(options = {}) {
   if (state.enemies.filter(e=>e.alive).length >= SurvivorWaves.limit()) return;
   if(options.elite && state.enemies.filter(e=>e.alive&&e.elite).length>=GAME_DATA.elites.limit) return;
@@ -27,7 +29,7 @@ function startBookShooting() {
   const firstLevel = MAKER_MODE ? Math.min(...ENEMY_TYPES.filter(e => e.attack.type !== "none").map(e => e.attack.level)) : gameSettings.enemyShootLevel;
   if (state.bookShootingStarted || state.level < firstLevel) return;
   state.bookShootingStarted = true; state.bookNoticeTimer = 4;
-  enemyNotice.textContent = SurvivorWaves.enabled()?"有人在後面丟東西，看到閃光就躲！":MAKER_MODE ? "怪物開始用招式了！" : ENEMY_TYPES[0].name + "開始丟字了！"; enemyNotice.hidden = false;
+  enemyNotice.textContent = SurvivorWaves.enabled()?MGI18N.t('spawn.enemyNotice3'):MAKER_MODE ? MGI18N.t('spawn.enemyNotice2') : MGI18N.t('spawn.enemyNotice', survivorArgs({ name: ENEMY_TYPES[0].name })); enemyNotice.hidden = false;
 }
 
 function updateBookShooting(dt) {
