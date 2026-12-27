@@ -78,8 +78,10 @@ function T(s, x, y, size, o = {}, c = ctx) {
   s = String(s); c.font = `${o.w || 900} ${size}px ${FONT}`; c.textAlign = o.al || 'center'; c.textBaseline = o.bl || 'middle'; if (o.max) { const m = c.measureText(s).width; if (m > o.max) { size *= o.max / m; c.font = `${o.w || 900} ${size}px ${FONT}`; } }
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
+const english = () => MGI18N.lang === 'en';
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`; const out = [];
+  if (english()) { for (const para of String(s).split('\n')) { let line = ''; for (const word of para.split(' ')) { const next = line ? line + ' ' + word : word; if (line && c.measureText(next).width > max) { out.push(line); line = word; } else line = next; } if (line) out.push(line); } return out; } for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -475,10 +477,10 @@ function fridgeBody() {
 function doorArt(g, w, h, big) {
   const s = w / 300; rr(0, 0, w, h, 16, g); ink(MINT, 4, INK, g); g.fillStyle = MINTL; rr(9, 9, 12, h - 18, 6, g); g.fill(); g.fillStyle = 'rgba(40,110,90,.16)'; g.fillRect(w - 16, 8, 10, h - 16); rr(w - 34 * s - 8, h * .3, 16 * s, h * .36, 7, g); ink('#e9eff0', 3, INK, g);
   const card = (x, y, W, H, c, r, f) => { g.save(); g.translate(x * w, y * h); g.rotate(r); g.scale(s, s); rr(-W / 2, -H / 2, W, H, 3, g); ink(c, 2.6, INK, g); f(); el(0, -H / 2 + 2, 6, 6, 0, g); ink('#e2332a', 2, INK, g); g.restore(); };
-  if (big) { g.save(); g.translate(w * .12, 0); g.scale(1.5, 1.5); card(.2, .1, 100, 46, '#fff', -.05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' }, g); T(msg('doorArt.2'), 0, 13, 12.5, { fill: INK }, g); }); card(.21, .3, 88, 60, '#ffe0ea', .06, () => { T(msg('doorArt.3'), 0, -9, 17, { fill: INK }, g); T(msg('doorArt.4'), 0, 12, 15, { fill: '#c8352a' }, g); }); g.restore(); return; }
-  card(.24, .13, 100, 42, '#ffd84a', -.06, () => { T(msg('doorArt.5'), 0, -4, 16, { fill: '#c8202f' }, g); T(msg('doorArt.6'), 0, 12, 10.5, { fill: INK }, g); }); card(.6, .15, 96, 46, '#fff', .05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' }, g); T(msg('doorArt.7'), 0, 13, 10, { fill: INK }, g); });
+  if (big) { g.save(); g.translate(w * .12, 0); g.scale(1.5, 1.5); card(.2, .1, 100, 46, '#fff', -.05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' , max: 94 }, g); T(msg('doorArt.2'), 0, 13, 12.5, { fill: INK , max: 94 }, g); }); card(.21, .3, 88, 60, '#ffe0ea', .06, () => { T(msg('doorArt.3'), 0, -9, 17, { fill: INK , max: 82 }, g); T(msg('doorArt.4'), 0, 12, 15, { fill: '#c8352a' , max: 82 }, g); }); g.restore(); return; }
+  card(.24, .13, 100, 42, '#ffd84a', -.06, () => { T(msg('doorArt.5'), 0, -4, 16, { fill: '#c8202f' , max: 94 }, g); T(msg('doorArt.6'), 0, 12, 10.5, { fill: INK , max: 94 }, g); }); card(.6, .15, 96, 46, '#fff', .05, () => { T(msg('doorArt'), 0, -5, 19, { fill: '#2b6cb8' , max: 90 }, g); T(msg('doorArt.7'), 0, 13, 10, { fill: INK , max: 90 }, g); });
   card(.3, .4, 106, 92, '#fffdf2', .04, () => { g.strokeStyle = '#ff9a2e'; g.lineWidth = 3; el(-32, -20, 9, 9, 0, g); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; line([[-32 + Math.cos(a) * 12, -20 + Math.sin(a) * 12], [-32 + Math.cos(a) * 17, -20 + Math.sin(a) * 17]], 2.4, '#ff9a2e', g); } g.strokeStyle = '#3f8f55'; rr(2, -24, 26, 50, 3, g); g.stroke(); line([[2, -6], [28, -6]], 2.4, '#3f8f55', g); el(-14, 6, 8, 8, 0, g); g.strokeStyle = '#c8352a'; g.stroke(); line([[-14, 14], [-14, 30]], 2.6, '#c8352a', g); line([[-14, 19], [2, 14]], 2.6, '#c8352a', g); line([[-14, 30], [-20, 40]], 2.6, '#c8352a', g); line([[-14, 30], [-8, 40]], 2.6, '#c8352a', g); T(msg('doorArt.8'), 22, 36, 12, { fill: '#5b4a9a' }, g); });
-  g.save(); g.translate(w * .64, h * .42); calendar(g, 0, 0, 1.25 * s); g.restore(); card(.26, .68, 84, 60, '#ffe0ea', -.05, () => { T(msg('doorArt.3'), 0, -9, 15, { fill: INK }, g); T(msg('doorArt.4'), 0, 12, 14, { fill: '#c8352a' }, g); }); card(.6, .72, 90, 40, '#d6ecfb', .06, () => { T(msg('doorArt.9'), 0, 2, 15, { fill: '#2b6cb8' }, g); });
+  g.save(); g.translate(w * .64, h * .42); calendar(g, 0, 0, 1.25 * s); g.restore(); card(.26, .68, 84, 60, '#ffe0ea', -.05, () => { T(msg('doorArt.3'), 0, -9, 15, { fill: INK , max: 78 }, g); T(msg('doorArt.4'), 0, 12, 14, { fill: '#c8352a' , max: 78 }, g); }); card(.6, .72, 90, 40, '#d6ecfb', .06, () => { T(msg('doorArt.9'), 0, 2, 15, { fill: '#2b6cb8' , max: 84 }, g); });
 }
 const doorImg = () => bake('door', Y.B + 40, Y.B + 44, g => { g.translate(-(Y.B + 28) / 2, -(Y.B + 30) / 2); doorArt(g, Y.B + 28, Y.B + 30); }, 1.8);
 // ---------- 媽媽 ----------
@@ -653,7 +655,9 @@ function hud() {
 }
 function pill(s, x, y, size, bg, fill = '#fff', max = 200) { ctx.font = `900 ${size}px ${FONT}`; const w = Math.min(max, ctx.measureText(s).width + size * 1.1); rr(x - w / 2, y - size * .72, w, size * 1.44, size * .7); ink(bg, 2.2); T(s, x, y + .5, size, { fill, max: w - 6 }); return w; }
 // 斷句：一行放得下就一行，不然盡量在標點後面斷
-function brk(s, z, max) { ctx.font = `900 ${z}px ${FONT}`; const m = q => ctx.measureText(q).width; if (m(s) <= max) return s; let b = 0, bd = 1e9; const n = s.length; for (let i = 2; i < n - 1; i++) { const a = s.slice(0, i), c = s.slice(i); if ('，。！？、…」'.includes(s[i]) || Math.max(m(a), m(c)) > max) continue; const d = Math.abs(i - n / 2) - ('，。！？、'.includes(s[i - 1]) ? 4 : 0); if (d < bd) { bd = d; b = i; } } return b ? s.slice(0, b) + '\n' + s.slice(b) : s; }
+function brk(s, z, max) { ctx.font = `900 ${z}px ${FONT}`; const m = q => ctx.measureText(q).width; if (m(s) <= max) return s;
+  if (english()) { let at = 0, best = 1e9; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const w = Math.max(m(s.slice(0, i)), m(s.slice(i + 1))), d = w - ('.,!?'.includes(s[i - 1]) ? 30 : 0); if (w <= max && d < best) { best = d; at = i; } } return at ? s.slice(0, at) + '\n' + s.slice(at + 1) : wrapText(s, z, max, 900).join('\n'); }
+  let b = 0, bd = 1e9; const n = s.length; for (let i = 2; i < n - 1; i++) { const a = s.slice(0, i), c = s.slice(i); if ('，。！？、…」'.includes(s[i]) || Math.max(m(a), m(c)) > max) continue; const d = Math.abs(i - n / 2) - ('，。！？、'.includes(s[i - 1]) ? 4 : 0); if (d < bd) { bd = d; b = i; } } return b ? s.slice(0, b) + '\n' + s.slice(b) : s; }
 // 說話：手機上固定在中間那塊，桌機在頭上
 function speech() {
   const b = G.bub; if (!b || G.ph === 'strain' || G.ph === 'boom') return; const k = back((b.T - b.t) / .16); if (Y.wide) { if (b.who < 0) { const [x, y, s] = momPos(); bubble(brk(b.s, 20, 230), x - 6, y - 78 * s - 4 + (s > 4 ? 4 : 0), { size: 20, max: 250, k }); } else { const [x, y, s] = famPos(b.who); bubble(brk(b.s, 18, 200), x + 4, y - 80 * s, { size: 18, max: 220, k }); } return; }
@@ -795,6 +799,13 @@ function result(dt) {
 }
 // ---------- 主迴圈 ----------
 function frame(dt) {
+  const language = document.getElementById('language');
+  if (language) {
+    language.hidden = mode !== 'title' || !language.lang;
+    // Narrow screens have no room beside the logo: sit on the floor above the level card.
+    language.style.top = VW < 620 ? insetTop + (VH - 226) * SC - 52 + 'px' : '';
+    language.style.left = VW < 620 ? insetLeft + 8 + 'px' : '';
+  }
   clock += dt; const g = paused ? 0 : fxStep(dt); A.play(mode === 'play' ? [SONGS.play, SONGS.play, SONGS.year, SONGS.hell][G.li] : SONGS.title); A.mute(!!SV.sound);
   if (mode === 'play') { if (!paused && g > 0) step(g); if (mode === 'play') playDraw(); else result(dt); if (paused) pauseUI(msg('frame'), msg('frame.2'), SV.sound); } else if (mode === 'title') title(dt); else if (mode === 'book') book(); else { shakeOn(); result(dt); shakeOff(); fxDraw(); }
 }
