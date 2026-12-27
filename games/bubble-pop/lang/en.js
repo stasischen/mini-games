@@ -1,4 +1,18 @@
 MGI18N.add('bubble-pop', 'en', {
+  "challenge.round": "Round {count}/3",
+  "challenge.menu": "Precision Range",
+  "challenge.best": "Best {count}/3 rounds",
+  "challenge.colors": ["pink", "blue", "yellow", "green", "purple", "orange"],
+  "challenge.aim": "Shoot only {color} balloons",
+  "challenge.wrong": "Wrong color!",
+  "challenge.streak": "Streak: {count}",
+  "challenge.win": "Range cleared!",
+  "challenge.try": "Try another round",
+  "challenge.walls": "Rounds cleared",
+  "challenge.targets": "Target balloons",
+  "challenge.shots": "Shots: {count}",
+  "challenge.points": "Points",
+  "challenge.record": "New personal best",
   "board.note": "This stall does not rank",
   "title": "Crooked Shot | Night market balloons",
   "description": "Every air gun at the night market is crooked. The vendor swears it isn't. Read the marks, aim opposite the bias, or lodge a complaint!",
@@ -294,3 +308,6 @@ MGI18N.add('bubble-pop', 'en', {
   "frame": "Set the gun down",
   "frame.2": "Vendor is wiping the board"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['bubble-pop.en'] = 'precision-1';
