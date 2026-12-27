@@ -24,6 +24,7 @@ let mode, fault, failures, dropPage, droppedRequests;
 const main = home ? '/assets/street.js' :
   ['game.js','js/main.js'].map(f=>path+f).find(f=>existsSync('.'+f));
 const english = path+'lang/en.js';
+const translated = existsSync('.'+english);
 const served=new Set();
 // The browser, including the service worker, talks to one origin throughout.
 // A broken TCP connection exercises fetch's rejection path. A 404 would not.
@@ -57,10 +58,10 @@ const server=createServer((req,res)=>{
     || (fault && file==='/sw.js'); // pin the installed worker until the next navigation
   const build=useOld?'old':'current';
   try {
-    // Advertise an optional language just for this fixture, without shipping a translation.
-    let data = fault===english && file===english ? "MGI18N.add('"+slug+"','en',{})" :
+    // Simulate registration only on pages that do not ship English.
+    let data = !translated && fault===english && file===english ? "MGI18N.add('"+slug+"','en',{})" :
       readFileSync(join(useOld?old:'.',file));
-    if (!useOld && file===entry && fault===english)
+    if (!translated && !useOld && file===entry && fault===english)
       data=data.toString().replace('MGI18N.apply()', "MGI18N.load(['en']); MGI18N.apply()");
     served.add(build+':'+file);
     res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream',
@@ -137,7 +138,11 @@ async function play(page) {
 async function exercise(page,label,oldPage=false) {
   await page.waitForFunction(titleReady,slug,{timeout:90000});
   const title=await page.title();
-  assert.match(title,/\p{Script=Han}/u);
+  const en=translated && await page.evaluate(()=>window.MGI18N?.lang==='en');
+  if(en) {
+    assert.match(title,/[A-Za-z]/);
+    assert.doesNotMatch(title,/\p{Script=Han}/u);
+  } else assert.match(title,/\p{Script=Han}/u);
   if(home) {
     await page.evaluate(async()=>{
       for(const img of document.images) img.loading='eager';
@@ -147,8 +152,9 @@ async function exercise(page,label,oldPage=false) {
     const words=await page.locator('a.game-card span').allTextContents();
     const cards=await page.locator('a.game-card').count();
     assert.equal(words.length,cards*2);
-    assert(words.every((t,i)=>i%2 ? /\p{Script=Han}/u.test(t) : t.trim() && !t.startsWith('home.')));
-    assert(words.includes('頂樓不能加蓋'));
+    if(en) assert(words.every(t=>t.trim() && !/\p{Script=Han}/u.test(t)));
+    else assert(words.every((t,i)=>i%2 ? /\p{Script=Han}/u.test(t) : t.trim() && !t.startsWith('home.')));
+    assert(words.includes(en?'Roof Wrecker':'頂樓不能加蓋'));
     if(label==='old-html') {
       // The original document uses the SVG directly. A stray new script must leave it alone.
       await page.addScriptTag({url:'/assets/street.js'});
@@ -158,7 +164,8 @@ async function exercise(page,label,oldPage=false) {
       window.titleWords=new Set(painted);
       return [document.body.innerText,...painted].join(' ');
     });
-    assert.match(visible,/\p{Script=Han}/u);
+    if(en) assert.match(visible,/[A-Za-z]/);
+    else assert.match(visible,/\p{Script=Han}/u);
     await play(page);
   }
   await page.screenshot({path:out+'/'+label+'.png'});
@@ -167,11 +174,11 @@ async function exercise(page,label,oldPage=false) {
     await page.evaluate(game=>{window.pendingScore=GameCabinet.submit(game,1)},slug);
     const form=page.locator('[data-game] form');
     await form.waitFor();
-    assert.equal(await form.locator('span').textContent(),'上排行榜，取個暱稱吧！');
-    assert.equal(await form.locator('input').getAttribute('placeholder'),'暱稱（1–12 字）');
-    assert.deepEqual(await form.locator('button').allTextContents(),['不用了','送出分數']);
+    assert.equal(await form.locator('span').textContent(),en?'Leaderboard name?':'上排行榜，取個暱稱吧！');
+    assert.equal(await form.locator('input').getAttribute('placeholder'),en?'Name (1-12 chars)':'暱稱（1–12 字）');
+    assert.deepEqual(await form.locator('button').allTextContents(),en?['Skip','Post score']:['不用了','送出分數']);
     await form.locator('button[type=submit]').click();
-    assert.equal(await form.locator('span').textContent(),'請輸入 1–12 字');
+    assert.equal(await form.locator('span').textContent(),en?'Enter 1-12 characters':'請輸入 1–12 字');
     await form.locator('button').first().click();
     await page.evaluate(()=>pendingScore);
     if (label!=='old-js') assert(await page.evaluate(()=>window.MGI18N?.has('score')));
@@ -186,7 +193,7 @@ async function scenario(name, target=null) {
   fault=target;
   failures=0;
   const sw=dropPage || name==='warm' || name==='fresh';
-  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:sw?'allow':'block'});
+  const context=await browser.newContext({locale:'zh-TW',viewport:{width:390,height:844},serviceWorkers:sw?'allow':'block'});
   const original=await context.newPage();
   let page=original;
   const errors=[];
@@ -208,7 +215,7 @@ async function scenario(name, target=null) {
     window.painted=new Set();
     const proto=CanvasRenderingContext2D.prototype, paint=proto.fillText;
     proto.fillText=function(text,...args) {
-      if(this.canvas.isConnected && /\p{Script=Han}/u.test(text)) painted.add(String(text));
+      if((this.canvas.isConnected && /\p{Script=Han}/u.test(text)) || (window.MGI18N?.lang==='en' && /[a-z]/i.test(text))) painted.add(String(text));
       return paint.call(this,text,...args);
     };
   });

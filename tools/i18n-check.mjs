@@ -1,4 +1,5 @@
 // Run at repo root. See docs/I18N.md for dependencies and custom scenarios.
+import { compare, watchEnglish, auditEnglish } from './i18n-english.mjs';
 import { parse } from '@babel/parser';
 import { parse as html } from 'parse5';
 import { chromium } from 'playwright';
@@ -21,7 +22,7 @@ for (const item of allow) assert(item.reason?.trim() && item.file && item.text);
 const files = home ? ['index.html','style.css','assets/street.js','score-client.js','register-sw.js','i18n.js'] :
   readdirSync(dir,{recursive:true}).filter(f => !f.startsWith('lang/') && /\.(?:[cm]?js|html|css|json|svg)$/.test(f));
 // Read the registration as syntax, without running game code in Node.
-function dictionary(file, scope) {
+function dictionary(file, scope, code='zh-Hant', raw=false) {
   if (!existsSync(file)) {
     fail('Missing dictionary:', file);
     return new Map(); // Still list hardcoded strings before the first extraction.
@@ -30,8 +31,9 @@ function dictionary(file, scope) {
   const call = body.find(n => n.expression?.callee?.object?.name === 'MGI18N'
     && n.expression.callee.property.name === 'add')?.expression;
   const [id, lang, data] = call?.arguments || [];
-  assert(id?.value === scope && lang?.value === 'zh-Hant' && data?.type === 'ObjectExpression',
-    file + ': expected MGI18N.add with a zh-Hant object literal for ' + scope);
+  assert(id?.value === scope && lang?.value === code && data?.type === 'ObjectExpression',
+    file + ': expected MGI18N.add with a '+code+' object literal for ' + scope);
+  if (raw) return data;
   const entries = new Map();
   for (const prop of data.properties) {
     const key = prop.key?.value ?? prop.key?.name;
@@ -42,6 +44,14 @@ function dictionary(file, scope) {
 }
 const dictionaries = new Map([[slug, dictionary(dir+'/lang/zh-Hant.js', slug)]]);
 if (home) dictionaries.set('score', dictionary('lang/score/zh-Hant.js','score'));
+const english = read(dir+'/index.html').includes("MGI18N.load(['en'])") || existsSync(dir+'/lang/en.js');
+if (english) {
+  for (const [scope,path] of [[slug,dir+'/lang'],['score','lang/score']]) {
+    const zh = dictionary(path+'/zh-Hant.js',scope,'zh-Hant',true);
+    const en = dictionary(path+'/en.js',scope,'en',true);
+    compare(zh,en,scope);
+  }
+}
 const used = new Set();
 function reportUnused() {
   for (const [scope, dict] of dictionaries) {
@@ -234,6 +244,7 @@ if (flags.includes('--static') || flags.includes('--write-fallback')) {
 mkdirSync('test-results',{recursive:true});
 const out = mkdtempSync('test-results/'+slug+'-'), base = out+'/original';
 console.log('Screenshots',out);
+if (english) mkdirSync('test-results/en-shots',{recursive:true});
 const servers = [];
 async function serve(path) {
   const p = spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1','--directory',path],{stdio:['ignore','pipe','ignore']});
@@ -311,7 +322,10 @@ const scenes=existsSync(custom) ? await import(resolve(custom)) : null;
 let browser;
 try {
   mkdirSync(base);
-  execFileSync('git',['archive','origin/main','-o',resolve(out,'base.tar')]);
+  // Other cards can land on main while a translation is under review.
+  const baseline=english ? execFileSync('git',['merge-base','HEAD','origin/main'],{encoding:'utf8'}).trim() : 'origin/main';
+  console.log('Baseline',baseline);
+  execFileSync('git',['archive',baseline,'-o',resolve(out,'base.tar')]);
   execFileSync('tar',['-xf',out+'/base.tar','-C',base]);
   rmSync(out+'/base.tar');
   const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
@@ -319,17 +333,22 @@ try {
   const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
   const addedRow = boardChange?.public==='best' && !read(base+'/'+dir+'/game.js').includes("tr('board.value'");
   const urls=[await serve(base),await serve('.')];
-  browser=await chromium.launch({args:['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+  const args=['--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
+  // Partial raster can reuse antialiased edges from the preceding frame (dash rim, settings focus).
+  // Rasterize whole tiles for both versions, keeping the exact PNG comparison.
+  if(slug==='dog-run' || slug==='formosa-rush') args.push('--disable-partial-raster');
+  browser=await chromium.launch({args});
   for(const [width,height] of [[390,844],[844,390]]) {
     let save, oldStorage;
     const originals=new Map();
-    for(const version of ['before','after','qps']) {
-      const before=version==='before', qps=version==='qps';
-      const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+    for(const version of ['before','after','qps',...(english?['en']:[])]) {
+      const en=version==='en', before=version==='before', qps=version==='qps';
+      const page=await browser.newPage({locale:'zh-TW',viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
       page.on('pageerror',e=>fail(e.message));
       page.on('console',m=>{if(m.type()==='error')fail(m.text())});
       await page.addInitScript(fixed);
-      if(boardChange || batchC) {
+      if(en) await page.addInitScript(watchEnglish);
+      if((boardChange || batchC) && !en) {
         // Compare the game itself. The score suites exercise the nickname overlay separately.
         await page.route('**/score-client.js',r=>r.fulfill({contentType:'text/javascript',body:'window.GameCabinet={submit(){}}'}));
       }
@@ -353,9 +372,9 @@ try {
         };`;
         await r.fulfill({response,body:(await response.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();')});
       });
-      if(batchC && !qps) await (await import('./one-board-c-i18n.mjs')).compare(page,slug,base);
+      if(batchC && !qps && !en) await (await import('./one-board-c-i18n.mjs')).compare(page,slug,base);
       await scenes?.setup?.(page);
-      await page.goto(urls[before?0:1]+(home?'':'games/'+slug+'/')+(qps?'?lang=qps':''),{waitUntil:'networkidle'});
+      await page.goto(urls[before?0:1]+(home?'':'games/'+slug+'/')+(qps||en?'?lang='+version:''),{waitUntil:'networkidle'});
       await page.evaluate(async()=>{
         for(const img of document.images) img.loading='eager';
         await Promise.all([...document.images].map(img=>img.decode()));
@@ -367,7 +386,20 @@ try {
       async function shot(name) {
         names.push(name);
         const path=out+'/'+width+'-'+version+'-'+name;
-        const buf=await page.screenshot({path:path+'.png',fullPage:home});
+        if(en) {
+          const issues=await page.evaluate(auditEnglish,home);
+          if(issues.length) fail(width,name,issues);
+          await page.screenshot({path:'test-results/en-shots/'+slug+'-'+width+'-'+name+'.png',fullPage:home});
+          console.log(width,name,'English',issues.length?'FAIL':'PASS');
+          return;
+        }
+        const control=page.locator('#language:visible, #titleLang:visible');
+        if(english && version==='after' && await control.isVisible()) {
+          await page.screenshot({path:path+'-switch.png',fullPage:home});
+          console.log(width,name,'switch',await control.boundingBox());
+        }
+        const buf=await page.screenshot({path:path+'.png',fullPage:home,
+          style:english && version==='after'?'#language, #titleLang { visibility:hidden!important }':''});
         if(before) originals.set(name,buf);
         else if(!qps) {
           if(!originals.has(name) || !buf.equals(originals.get(name))) fail(width,name,'DIFF');
