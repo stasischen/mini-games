@@ -12,12 +12,13 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const towerDictionaryReady = () => window.MGI18N?.contentVersions?.['tower-defense.zh-Hant'] === 'endless-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense' || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense' || !towerDictionaryReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense') document.write('<script src="lang/zh-Hant.js?v=9"><\/script>');
+  if (!window.MGI18N?.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense' || !towerDictionaryReady()) document.write('<script src="lang/zh-Hant.js?v=10"><\/script>');
   document.addEventListener('DOMContentLoaded', startTowerDefense, { once: true });
   return;
 }

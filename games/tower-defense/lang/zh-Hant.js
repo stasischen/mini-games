@@ -616,3 +616,5 @@ MGI18N.add('tower-defense', 'zh-Hant', {
   "listSeparator": "、"
 });
 MGI18N.boardLabels = 'tower-defense';
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['tower-defense.zh-Hant'] = 'endless-1';

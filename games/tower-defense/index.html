@@ -139,9 +139,9 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=9"></script>
+<script src="lang/zh-Hant.js?v=10"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense') {
+if (!MGI18N.has('tower-defense') || MGI18N.boardLabels !== 'tower-defense' || MGI18N.contentVersions?.["tower-defense.zh-Hant"] !== "endless-1") {
 MGI18N.add('tower-defense', 'zh-Hant', {
   "LEVELS.n.5": "無盡夜市",
   "LEVELS.sub.5": "每三波升級・每五波頭目",
@@ -760,6 +760,8 @@ MGI18N.add('tower-defense', 'zh-Hant', {
   "listSeparator": "、"
 });
 MGI18N.boardLabels = 'tower-defense';
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['tower-defense.zh-Hant'] = 'endless-1';
 }
 </script>
 <script>MGI18N.apply()</script>
@@ -775,6 +777,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228c" onerror="showLoadError()"></script>
 </body>
 </html>
