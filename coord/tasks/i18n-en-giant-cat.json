@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-giant-cat",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: Mega Meow",
+  "state": "peer_review",
+  "branch": "codex/i18n-en-giant-cat",
+  "pr": 91,
+  "brief": "coord/tasks/specs/i18n-en-giant-cat.md",
+  "next": "Independent review of English text, browser scenes, and saved progress parity.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T16:26:36.582763+00:00",
+  "updatedBy": "codex"
+}

@@ -66,3 +66,12 @@ button:focus-visible, label:focus-within { outline: 3px solid var(--gold); outli
 @media (orientation: landscape) and (max-height: 560px) {
   body > [data-game="giant-cat"] { left: max(8px, env(safe-area-inset-left)); right: auto; }
 }
+
+#language { top: calc(8px + var(--st)); left: calc(8px + var(--sl)); }
+html[lang=en] #title { padding-top: calc(58px + var(--st)); }
+html[lang=en] .logo h1 { font-size: clamp(42px, 12vw, 80px); }
+html[lang=en] #left { font-size: 16px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  html[lang=en] #title { padding-top: calc(12px + var(--st)); }
+  html[lang=en] .logo h1 { font-size: 51px; }
+}
