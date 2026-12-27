@@ -1,4 +1,9 @@
 MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
+  "board.value": "本局用時 {time} 秒",
+  "board.rule": "普通連過三關才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.retry": "續關不上榜",
+  "board.offline": "離線不上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'error.page': "遊戲出了點問題，重新整理通常就好。（{detail}）",
   'error.boot': "遊戲沒有開起來，重新整理再試一次。（{detail}）",
@@ -129,3 +134,4 @@ MGI18N.add('dragon-king-shrimp', 'zh-Hant', {
   'LOSE': ['線用完了', '龍王贏這一局', '竿子還在，線沒了'],
   'GRADES': [{ n: '釣蝦傳說', p: '老闆把你的照片掛在櫃台' }, { n: '龍王認證', p: '牠說下次讓你先甩' }, { n: '釣蝦場常客', p: '老闆記得你要喝冰的' }, { n: '線行最愛的人', p: '有釣到就好，線再買就有' }],
 });
+MGI18N.boardLabels = 'dragon-king-shrimp';

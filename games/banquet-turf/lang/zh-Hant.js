@@ -1,4 +1,8 @@
 MGI18N.add('banquet-turf', 'zh-Hant', {
+  "board.value": "占地 {count} 格",
+  "board.rule": "巷口空地拚場才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.practice": "教學局不上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'loss.stolen': "{lost}桌被搶走，馬上回來",
   'loss.gone': "{lost}桌跑掉，馬上回來",
@@ -117,3 +121,4 @@ MGI18N.add('banquet-turf', 'zh-Hant', {
   'KILL': ['炸飛！', '轟！', '嗶嗶碰！'],
   'GRADES': { 1: ['總舖師', '整條街都來吃你的'], 2: ['大廚', '就差那幾桌'], 3: ['二廚', '湯還熱著，再來'], 4: ['端菜的', '至少盤子沒破'], 5: ['洗碗的', '水很冰，辛苦了'], 6: ['發筷子的', '筷子有發完嗎'] },
 });
+MGI18N.boardLabels = 'banquet-turf';

@@ -402,6 +402,11 @@ MGI18N.add('survivor', 'zh-Hant', {
   'maker.passed': "過關了！繼續設計或再試玩。",
   'trial.retry': "再試一次！",
   'trial.won': "挑戰成功！",
+  'board.value': "本局 {time} 秒",
+  'board.rule': "只有完整通關教室路線才上榜。",
+  'board.trial': "試煉不上榜。",
+  'board.maker': "試玩不上榜。",
+  'board.range': "本局時間超出排行榜範圍。",
   'trial.time': "挑戰成功！本次 {toFixed} 秒",
   'school-combat.text': "終極卡解鎖",
   'spawn.enemyNotice': "{name}開始丟字了！",
@@ -694,3 +699,4 @@ globalThis.survivorArgs = MGI18N.lang === 'qps' ? args =>
   Object.fromEntries(Object.entries(args).map(([name, value]) =>
     [name, typeof value === 'string' ? value.replace(/［([^［］]*)］/g, '$1') : value]))
   : args => args;
+MGI18N.boardLabels = 'survivor';

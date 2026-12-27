@@ -49,6 +49,12 @@ export async function play(page, shot) {
   await click('#musicToggle');
   await capture('settings');
   await click('#closeSettingsButton');
+  await page.evaluate(()=>{
+    if (MGI18N.boardLabels==='survivor') {
+      window.runScores=[];
+      GameCabinet.submit=(...args)=>runScores.push(args);
+    }
+  });
   await click('#startButton');
 
   // Steer away from nearby threats and collect gems. Send normal gameplay
@@ -150,6 +156,11 @@ export async function play(page, shot) {
         ?.shadowRoot.querySelector('button[type=button]')
         ?.click(),
     );
+  const run = await page.evaluate(()=>window.runScores && {elapsed:state.elapsed,calls:runScores});
+  if (run) {
+    assert.deepEqual(run.calls,[['survivor',Math.round(run.elapsed*100),{board:'best'}]]);
+    console.log('Classroom win',run.elapsed,run.calls[0][1]);
+  }
   await capture('won');
   await skipScore();
   await click('#startButton');

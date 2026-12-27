@@ -126,10 +126,14 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261226c"></script>
+<script src="lang/zh-Hant.js?v=20261227c"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('giant-cat')) {
+if (!MGI18N.has('giant-cat') || MGI18N.boardLabels !== 'giant-cat') {
 MGI18N.add('giant-cat', 'zh-Hant', {
+  "board.value": "本局用時 {time} 秒",
+  "board.rule": "普通難度通關才上榜",
+  "board.range": "成績超出範圍，不上榜",
+  "board.retry": "續關不上榜",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   'error.page': "遊戲出了點問題，重新整理通常就好。（{detail}）",
   'error.boot': "遊戲沒有開起來，重新整理再試一次。（{detail}）",
@@ -317,6 +321,7 @@ MGI18N.add('giant-cat', 'zh-Hant', {
   ],
   'LOSE': ['九條命用完了', '貓累了，先回家吃飯'],
 });
+MGI18N.boardLabels = 'giant-cat';
 }
 </script>
 <title data-i18n="title">巨貓逛大街</title>
@@ -400,7 +405,7 @@ function showLoadError() {
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/words.js?v=20261226c"></script>
-<script src="js/main.js?v=20261226c"></script>
+<script src="js/main.js?v=20261227c"></script>
 </template>
 <script>
 // An inert list keeps the original URLs and order. Stop at a missing dependency.

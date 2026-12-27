@@ -203,6 +203,10 @@
 
 | key | 繁中原文 | 英文 | 改寫理由 |
 | --- | --- | --- | --- |
+| `board.value` | 占地 {count} 格 | Tiles claimed: {count} | 顯示圈下的格數，和桌數分開。 |
+| `board.rule` | 巷口空地拚場才上榜 | Ranked only in Corner Lot on Cook-Off. | 沿用選單上的場地與難度名稱，方便玩家選對組合。 |
+| `board.range` | 成績超出範圍，不上榜 | Score out of range. Unranked. | 用兩個短句交代原因和結果。 |
+| `board.practice` | 教學局不上榜 | Tutorial runs are unranked. | 明示這局是教學，不列入排名。 |
 | `loadError` | 遊戲尚未載入完成，請連上網路後重新整理。 | Game didn't load. Get online and refresh. |  |
 | `loss.stolen` | {lost}桌被搶走，馬上回來 | Tables stolen: {lost}. Back soon! |  |
 | `loss.gone` | {lost}桌跑掉，馬上回來 | Tables lost: {lost}. Back soon! |  |

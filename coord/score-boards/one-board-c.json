@@ -1,0 +1,69 @@
+{
+  "giant-cat": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "easy",
+      "hard"
+    ]
+  },
+  "night-shift": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "hell"
+    ]
+  },
+  "block-grid": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "lv2",
+      "lv3",
+      "hell"
+    ]
+  },
+  "banquet-turf": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "lv1-easy",
+      "lv1-hard",
+      "lv2",
+      "lv2-easy",
+      "lv2-hard",
+      "lv3",
+      "lv3-easy",
+      "lv3-hard",
+      "lv4",
+      "lv4-easy",
+      "lv4-hard"
+    ]
+  },
+  "dragon-king-shrimp": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "easy",
+      "hard"
+    ]
+  },
+  "survivor": {
+    "public": "best",
+    "hidden": [
+      "main",
+      "coast",
+      "garden",
+      "assassin",
+      "eye-cube",
+      "frostfire",
+      "frozen-lunch",
+      "gatekeeper",
+      "mask-statue",
+      "mimic-box",
+      "snow-cone",
+      "stone-hands",
+      "winged"
+    ]
+  }
+}

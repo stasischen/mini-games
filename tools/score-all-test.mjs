@@ -6,15 +6,21 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { active, batchA, batchB } from './score-config.mjs';
+import { active, batchA, batchB, batchC } from './score-config.mjs';
 
 const suites=['core','batch-a','batch-b','batch-c','batch-d','new','rush','offline'];
-const batch=process.argv.length===3 && process.argv[2]==='one-board-a' ? {
+const which=process.argv.length===3 && process.argv[2];
+const batch=which==='one-board-c' ? {
+  'batch-a':['giant-cat','night-shift','survivor'],
+  'batch-d':['block-grid'],
+  new:['banquet-turf','dragon-king-shrimp'],
+  offline:Object.keys(batchC)
+} : which==='one-board-a' ? {
   'batch-b':['rhythm-memory','pet-care','piano'],
   'batch-c':['racing','neon-racer'],
   'batch-d':['sea-survivor','tower-defense'],
   offline:Object.keys(batchA)
-} : process.argv.length===3 && process.argv[2]==='one-board-b' ? {
+} : which==='one-board-b' ? {
   core:[],
   'batch-a':['typhoon-delivery','pigeon-street'],
   'batch-b':['ice-cream-stacker','mario-like'],

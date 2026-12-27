@@ -1,4 +1,8 @@
 MGI18N.add('banquet-turf', 'en', {
+  "board.value": "Tiles claimed: {count}",
+  "board.rule": "Ranked only in Corner Lot on Cook-Off.",
+  "board.range": "Score out of range. Unranked.",
+  "board.practice": "Tutorial runs are unranked.",
   "loadError": "Game didn't load. Get online and refresh.",
   "loss.stolen": "Tables stolen: {lost}. Back soon!",
   "loss.gone": "Tables lost: {lost}. Back soon!",

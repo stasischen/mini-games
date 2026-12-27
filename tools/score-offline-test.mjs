@@ -80,6 +80,14 @@ try {
         assert.equal(await page.evaluate(()=>MGI18N.boardLabels),slug);
         assert.ok(await page.evaluate(key=>MGI18N.t(key)!==key && !window.mgLoadBlocked,note?'board.note':'board.value'));
       }
+      if(slug==='survivor'){
+        const text=await page.evaluate(()=>{
+          startGame();tick(.025);finishRun(false);
+          return textEl.innerText;
+        });
+        assert.match(text,/本局 0.03 秒.*完整通關教室路線/);
+        assert.equal(await page.locator('[data-game="survivor"]').count(),0);
+      }
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       await page.screenshot({path:join(tmp,slug+'.png')});
       assert.deepEqual(errors,[]);

@@ -2,7 +2,8 @@ import { checkUnranked } from './score-one-board-b-test.mjs';
 import { guard, localArgs } from './score-network.mjs';
 // npm install --no-save --no-package-lock playwright@1.65.2
 // SCORE_API=/path/to/api node tools/score-batch-a-test.mjs
-import { configure, batchB } from './score-config.mjs';
+import { shiftRun, catRun, checkPause, schoolRun } from './score-one-board-c.mjs';
+import { configure, active, batchB } from './score-config.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
@@ -51,24 +52,8 @@ for(const slug of selected){
     const file=join(site,'games',slug,'index.html'),src=readFileSync(file,'utf8');
     const body=slug===night?src.replace('resize(); bake(); reset();',`
       window.shiftTest={get game(){return S},get buttons(){return UI},
-        retry(){
-          retryWave();
-          for(let i=0;i<1000&&S.mode!=='result';i++){update(.03);hurtP(1000)}
-          render();
-        },
-        play(h,count){
-          start(h);E=[];S.ev=[[],[],[]];startFight();
-          for(let i=0;i<8000&&S.mode!=='result';i++){
-            update(.03);
-            if(S.st.ko>=count)hurtP(1000);
-            else if(S.mode==='fight'){
-              const enemy=E.find(e=>!e.ko&&e.hp>0);
-              if(enemy)hurtE(enemy,1,0,1,100,'charge');
-            }
-          }
-          for(let i=0;i<50;i++)update(.03);
-          render();
-        }, point(b){const r=cv.getBoundingClientRect();return [r.x+(b.x+b.w/2)*r.width/VW,r.y+(b.y+b.h/2)*r.height/VH]}
+        begin(){start();E=[];startFight()},get paused(){return paused},
+        play:${shiftRun}, point(b){const r=cv.getBoundingClientRect();return [r.x+(b.x+b.w/2)*r.width/VW,r.y+(b.y+b.h/2)*r.height/VH]}
       };
       resize(); bake(); reset();`):src.replace('function qv(r)',`
       q.drive=(index,worse,fail)=>{
@@ -143,36 +128,16 @@ async function open(slug,on,query='') {
   return {p,slug,errors,posts};
 }
 
-async function round({p,slug},board='main',worse=false,skip='') {
+async function round({p,slug},board=Object.keys(active[slug])[0],worse=false,skip='') {
   const index=({
     [delivery]:['main','lv2','lv3','lv4','lv5','hell'],
     [pigeon]:['main','lv2','lv3','lv4'],
-    [night]:['main','hell']
+    [night]:['best','hell']
   }[slug]||[]).indexOf(board);
   await p.evaluate(()=>{lines.length=0});
   let score;
   if(slug===cat){
-    await p.evaluate(({board,worse,skip})=>{
-      G.view.draw=()=>{};G.view.frame=()=>{};
-      G.opt.level=board==='main'?'normal':board;
-      G.api.begin(0);
-      const s=G.sim;
-      for(let i=0;i<20000;i++){
-        s.step1(G.DT);
-        if(s.mode==='aim'){
-          if(skip){s.lives=1;s.paw=0;continue}
-          if(worse)s.paw=0;
-          for(const e of s.items.filter(e=>e.goal))s.fell(e,s.items[0]);
-        }
-        if(s.mode==='ready'){s.leap();break}
-        if(s.mode==='over')break;
-      }
-      const now=performance.now();
-      for(let i=1;i<=150&&G.api.on()==='play';i++)G.advance(now+i*50,true);
-      if(G.api.on()==='play')throw Error([s.mode,s.n,s.paw,s.left]);
-    },{board,worse,skip});
-    await p.waitForFunction(end=>G.api.on()===end,skip?'over':'result');
-    if(!skip)score=parseInt(await p.locator('#rd dd.sum').innerText());
+    score=await p.evaluate(catRun,{board,worse,skip});
   }else if(slug===delivery){
     await p.evaluate(args=>__app.drive(...args),[index,worse,skip]);
     await p.waitForFunction(()=>__app.scr==='result'&&__app.rt>=2);
@@ -201,43 +166,16 @@ async function round({p,slug},board='main',worse=false,skip='') {
     }
   }else if(slug===night){
     const prior=await p.evaluate(k=>JSON.parse(localStorage.getItem('arcade-night-shift'))[k]||0,index?'hellKO':'normalKO');
-    await p.evaluate(args=>shiftTest.play(...args),[index,worse?0:index+2]);
+    score=await p.evaluate(args=>shiftTest.play(...args),[index,worse,skip]);
     const lines=await p.evaluate(()=>window.lines);
-    score=Number(lines[lines.lastIndexOf('位飛出去')-1]);
+    const ko=Number(lines[lines.lastIndexOf('位飛出去')-1]);
     const save=await p.evaluate(()=>JSON.parse(localStorage.getItem('arcade-night-shift')));
-    assert.equal(save.ko,77);
-    assert.equal(save[board==='hell'?'hellKO':'normalKO'],Math.max(prior,score));
-    assert.ok(lines.includes((index?'地獄':'普通')+'最佳'+(score>prior?'破紀錄':'')),lines.slice(-40).join('|'));
+    assert.equal(save.ko,Math.max(77,ko));
+    assert.equal(save[board==='hell'?'hellKO':'normalKO'],Math.max(prior,ko));
+    assert.ok(lines.includes((index?'地獄':'普通')+'最佳'+(ko>prior?'破紀錄':'')),lines.slice(-40).join('|'));
+    assert.ok(lines.some(t=>t.startsWith('戰鬥 '+(score/100).toFixed(2)+' 秒')),lines.slice(-40).join('|'));
   }else{
-    const trial=boards[school][board].format==='seconds';
-    const end=await p.evaluate(({board,trial,worse,skip})=>{
-      if(trial)startTrial(board,'candy-sword');
-      else {document.querySelector('#survivalRoute').value=board==='main'?'forest':board;startGame();if(state.pickingWeapon)applyUpgrade(0)}
-      for(let i=0;i<3000&&state.mode==='playing';i++){
-        tick(.025);
-        if(state.mode!=='playing')break;
-        if(trial&&skip!=='loss'){
-          if(state.trial.elapsed>(worse?2:.5)){
-            const b=trialBodies()[0];
-            if(b)hitBuildTarget(b,100000);
-          }
-        }else if(i>(worse?50:160)){
-          state.player.invincible=0;
-          state.player.health=1;
-          const enemy=state.enemies.find(e=>e.alive);
-          if(enemy){enemy.x=state.player.x;enemy.y=state.player.y}
-        }
-      }
-      return state.mode;
-    },{board,trial,worse,skip});
-    if(!skip){
-      assert.equal(end,trial?'trial-menu':'over');
-      const t=await p.locator(trial?'#trialTitle':'#messageText').innerText();
-      const m=t.match(/(?:本次|撐了) ([\d.]+) 秒/);
-      assert.ok(m,t);
-      score=Math.round(+m[1]*(trial?100:1));
-    }else if(!trial)assert.equal(end,'maker');
-    else assert.match(await p.locator('#trialTitle').innerText(),skip==='loss'?/再試一次/:/挑戰成功/);
+    score=await schoolRun(p,board,worse,skip);
   }
   if(!skip)assert.ok(Number.isSafeInteger(score)&&score>=0,slug+' '+board+' '+score);
   const calls=await p.evaluate(()=>calls.splice(0));
@@ -245,7 +183,7 @@ async function round({p,slug},board='main',worse=false,skip='') {
     await checkUnranked(p,slug,board,calls,await p.evaluate(()=>lines.join('|')));
   } else if(skip) {
     assert.deepEqual(calls,[]);
-    if([delivery,pigeon].includes(slug)) assert.equal(await input(p).count(),0);
+    if([delivery,pigeon,school].includes(slug)) assert.equal(await input(p).count(),0);
   } else assert.deepEqual(calls,[[slug,score,{board}]]);
   return score;
 }
@@ -259,9 +197,9 @@ async function test(slug) {
   pass(slug,'off',score,'no external requests/UI/new keys/errors');
   await off.p.context().close();
 }
-async function again({p,slug},trial=false) {
+async function again({p,slug}) {
   if(slug===cat)await p.locator('#r1').tap();
-  else if(slug===school)await p.locator(trial?'.trial-choice':'#startButton').first().tap();
+  else if(slug===school)await p.locator('#startButton').first().tap();
   else {
     const point=await p.evaluate(()=>{
       if(window.shiftTest)return shiftTest.point(shiftTest.buttons.find(b=>b.id==='again'));
@@ -287,7 +225,35 @@ async function live(slug){
     assert.equal(posts.length,0);
     pass(slug,board,'no submission or prompt');
   }
-  for(const board of batchB[slug]?['main']:Object.keys(boards[slug])){
+  if(slug===night || slug===cat){
+    if(slug===night)await checkPause(p);
+    for(const id of slug===night?['hell']:['easy','hard']){
+      await round(ctx,id,false,'other');
+      assert.equal(await input(p).count(),0);
+    }
+    await round(ctx,'best',false,'loss');
+    assert.equal(await input(p).count(),0);
+    const elapsed=await round(ctx,'best',false,'retry');
+    assert.equal(await input(p).count(),0);
+    assert.deepEqual(posts,[]);
+    pass(slug,'other difficulty, loss, retry no submission or prompt',elapsed);
+  }
+  if(slug===school){
+    for(const id of ['coast','garden'])await round(ctx,id,false,'other');
+    for(const reason of ['loss','partial','range'])await round(ctx,'best',false,reason);
+    for(const id of Object.keys(boards[school]).filter(id=>boards[school][id].format==='seconds' && id!=='best'))
+      await round(ctx,id,false,'trial');
+    await round(ctx,'gatekeeper',false,'loss');
+    assert.deepEqual(posts,[]);
+    pass(slug,'other routes, loss, partial run, range, trials no submission or prompt');
+    const m=await open(slug,true,'?maker=1&survival=1');
+    await round(m,'best',false,'maker');
+    await round(m,'gatekeeper',false,'maker');
+    assert.deepEqual([...m.errors,...m.posts],[]);
+    await m.p.context().close();
+    pass(slug,'no maker submissions');
+  }
+  for(const board of Object.keys(active[slug])){
     // 每個榜使用一個乾淨的測試裝置，兩局共用同一個身分。
     await p.evaluate(()=>{localStorage.removeItem('score:device');localStorage.removeItem('score:name')});
     const first=await round(ctx,board);
@@ -310,59 +276,21 @@ async function live(slug){
     assert.equal(posts.length,count);
     pass(slug,board,'screen = DB',first,second,'weekly best',first);
   }
-  if(slug===night){
-    await p.evaluate(()=>shiftTest.retry());
-    assert.equal(await p.evaluate(()=>shiftTest.game.mode),'result');
-    assert.deepEqual(await p.evaluate(()=>calls),[]);
-    assert.equal(posts.length,count);
-    pass(slug,'old save preserved, separate records, same night retry not submitted');
-  }else{
-    await round(ctx,slug===school?'gatekeeper':'main',false,'loss');
+  if(slug!==night && slug!==cat && slug!==school){
+    await round(ctx,'main',false,'loss');
     assert.equal(posts.length,count);
     pass(slug,'no submit',slug===pigeon?'free':'loss');
-  }
-  if(slug===school){
-    const won=await p.evaluate(()=>{
-      document.querySelector("#survivalRoute").value="forest";
-      startGame();
-      const modes=[];
-      for(let stage=0;stage<2;stage++){
-        for(let i=0;i<100&&state.mode==='transition';i++)tick(.025);
-        summonTeacher();
-        for(let i=0;i<300&&state.mode==='playing';i++){
-          tick(.025);
-          if(state.boss&&state.bossIntro<=0){
-            state.boss.x=state.player.x+55;state.boss.y=state.player.y;
-            hitBuildTarget(state.boss,100000);
-          }
-        }
-        modes.push(state.mode,calls.length);
-      }
-      return modes;
-    });
-    assert.deepEqual(won,['transition',0,'won',1]);
-    const time=Number((await p.locator('#messageText').innerText()).match(/撐了 (\d+) 秒/)[1]);
-    assert.deepEqual(await p.evaluate(()=>calls.splice(0)),[[slug,time,{board:'main'}]]);
-    await p.evaluate(()=>pending);
-    count++;
-    pass(slug,'no stage submission, one final win',time);
-    const m=await open(slug,true,'?maker=1');
-    await round(m,'main',false,'maker');
-    await round(m,'gatekeeper',false,'maker');
-    assert.deepEqual([...m.errors,...m.posts],[]);
-    await m.p.context().close();
-    pass(slug,'no maker submissions');
   }
   await p.evaluate(()=>localStorage.removeItem('score:name'));
   for(const [width,height] of [[390,844],[844,390]]){
     await p.setViewportSize({width,height});
-    for(const board of slug===school?['main','gatekeeper']:['main']){
+    for(const board of [Object.keys(active[slug])[0]]){
       await round(ctx,board);
       await input(p).waitFor();
       await input(p).tap({trial:true});
       if(slug===cat)await p.locator('#slip').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       await p.screenshot({path:join(tmp,slug+'-'+board+'-'+width+'.png')});
-      await again(ctx,board!=='main');
+      await again(ctx);
       pass(slug,board,width,height,'tap replay with prompt');
     }
   }
