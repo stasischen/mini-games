@@ -71,11 +71,23 @@
     }
     round(id, k, y = 0) { const u = this.u, s = 46 * u, x = this.w - s - 10 * u; y = y || 10 * u; const d = this.press === id ? 2 : 0; this.box(x, y + d, s, s, 13 * u, 'rgba(109,11,19,.86)', GOLD, 2 * u); this.icon(k, x + s / 2, y + d + s / 2, 24 * u, CREAM); this.btn.push({ id, x: x - 8, y: y - 8, w: s + 16, h: s + 16 }); }
 
+    // Leave room for the score panel and minimap while labels follow a runner.
+    labelSpace(y) {
+      const { w, u } = this;
+      const left = y < this.scoreBottom + 18 * u ? 138 * u : 0;
+      const right = y < 178 * u ? w - 106 * u : w;
+      return [left, right];
+    }
     // ── 比賽中
     play(sim, view, o) {
       const { w, h, u, dt, x: g } = this, me = sim.me, R = sim.rank(), top = 10 * u, mine = sim.tables[1], P = (r, y) => { const q = view.run[r.j]; return view.project(q.x, (q.y || 0) + y, q.z); }; this.warn(sim, view, o);
+      this.scoreBottom = (63 + R.length * 21) * u;
       // 頭上的名字
-      if (!o.over) for (const r of sim.run) { if (r.out > 0) continue; const p = P(r, 3.55); if (!p.ok || p.x < -40 || p.x > w + 40 || p.y < 30 || p.y > h + 20) continue; const lead = R[0] === r && sim.t > 3; if (r.j) { this.txt(r.F.name, p.x, p.y, 14 * u, { c: r.F.id === 'shrimp' ? '#ffffff' : r.F.d, lw: 3 * u, l: '#20080a' }); const near = me.trail.length > 3 && !me.fire && sim.dry(me) && this.close(r, me) < 6.5; if (near) { const b = 1 + 0.18 * Math.sin(this.t * 16); this.txt('！', p.x, p.y - (lead ? 44 : 26) * u, 34 * u, { c: '#ff3b2f', l: '#ffffff', lw: 4 * u, k: b }); } } if (lead) this.icon('crown', p.x, p.y - (r.j ? 17 : 14) * u, 24 * u, GOLD); if (!r.j && !lead && !me.fire) { const b = Math.sin(this.t * 5) * 3 * u; g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = 2.5 * u; g.beginPath(); g.moveTo(p.x - 10 * u, p.y - 6 * u + b); g.lineTo(p.x + 10 * u, p.y - 6 * u + b); g.lineTo(p.x, p.y + 7 * u + b); g.closePath(); g.stroke(); g.fill(); } }
+      if (!o.over) for (const r of sim.run) { if (r.out > 0) continue; const p = P(r, 3.55); if (!p.ok || p.x < -40 || p.x > w + 40 || p.y < 30 || p.y > h + 20) continue; const lead = R[0] === r && sim.t > 3; if (r.j) {
+        const en = MGI18N.lang === 'en';
+        const [left, right] = this.labelSpace(p.y);
+        if (!en || (p.x >= 0 && p.x <= w && p.y >= 70 * u && p.y <= h - 12 * u))
+          this.txt(r.F.name, en ? clamp(p.x, left + 50 * u, right - 50 * u) : p.x, p.y, 14 * u, { c: r.F.id === 'shrimp' ? '#ffffff' : r.F.d, lw: 3 * u, l: '#20080a' }); const near = me.trail.length > 3 && !me.fire && sim.dry(me) && this.close(r, me) < 6.5; if (near) { const b = 1 + 0.18 * Math.sin(this.t * 16); this.txt('！', p.x, p.y - (lead ? 44 : 26) * u, 34 * u, { c: '#ff3b2f', l: '#ffffff', lw: 4 * u, k: b }); } } if (lead) this.icon('crown', p.x, p.y - (r.j ? 17 : 14) * u, 24 * u, GOLD); if (!r.j && !lead && !me.fire) { const b = Math.sin(this.t * 5) * 3 * u; g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = 2.5 * u; g.beginPath(); g.moveTo(p.x - 10 * u, p.y - 6 * u + b); g.lineTo(p.x + 10 * u, p.y - 6 * u + b); g.lineTo(p.x, p.y + 7 * u + b); g.closePath(); g.stroke(); g.fill(); } }
       this.bubbles(view);
       for (const f of this.fly) { f.t += dt; const u2 = f.t / f.d, p = f.x == null ? { x: f.sx, y: f.sy } : view.project(f.x, 2.6, f.z); this.txt(f.s, clamp(p.x, 60 * u, w - 60 * u), clamp(p.y, 130 * u, h - 90 * u) - ease(u2) * 46 * u - f.lane * 34 * u, f.size * u, { c: f.c, lw: f.size * 0.13 * u, l: f.l || INK, k: back(f.t / 0.22), r: f.r, a: clamp((1 - u2) * 3, 0, 1) }); } this.fly = this.fly.filter((f) => f.t < f.d);
       // 時間
@@ -105,7 +117,14 @@
     pop(s, x, z, size = 26, c = '#fff', l = null, d = 1.1) { const lane = this.fly.filter((f) => f.t < 0.6 && Math.hypot(f.x - x, f.z - z) < 7).length; this.fly.push({ s, lane, x, z, size, c, l, t: 0, d, r: (Math.random() - 0.5) * 0.24 }); if (this.fly.length > 9) this.fly.shift(); }
     toasts(y) { const { w, h, u } = this; for (const q of this.toast) { q.t += this.dt; const a = clamp((q.d - q.t) * 5, 0, 1), k = back(q.t / 0.24), sc = this.tall ? 1 : 0.82, Y = this.tall ? Math.max(h * 0.2, y + 34 * u) : 82 * u; this.txt(q.s, w / 2, Y, 42 * u * sc, { c: q.c, l: q.l, lw: 7 * u, k, a, r: -0.03, max: w - 40 }); if (q.sub) this.txt(q.sub, w / 2, Y + 41 * u * sc, 19 * u * sc, { c: '#fff', l: INK, lw: 4 * u, a, max: w - 30 }); } this.toast = this.toast.filter((q) => q.t < q.d); }
     talk(r, s) { this.bub = this.bub.filter((b) => b.r !== r); this.bub.push({ r, s, t: 0, d: 1.3 + s.length * 0.12 }); if (this.bub.length > 3) this.bub.shift(); }
-    bubbles(view) { const { u, w, x: g } = this; for (const b of this.bub) { b.t += this.dt; const q = view.run[b.r.j], p = view.project(q.x, (q.y || 0) + 4.6, q.z); if (!p.ok || p.x < 0 || p.x > w || p.y < 60 || p.y > this.h) continue; const s = this.spr(b.s, 15 * u, INK, INK, 0), W = s.w + 18 * u, H = 30 * u, k = back(b.t / 0.2) * clamp((b.d - b.t) * 7, 0, 1), X = clamp(p.x, W / 2 + 6, w - W / 2 - 6); g.save(); g.translate(X, p.y - 14 * u); g.scale(k, k); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(p.x - X - 7 * u, H / 2 - 3); g.lineTo(p.x - X + 7 * u, H / 2 - 3); g.lineTo(p.x - X, H / 2 + 11 * u); g.fill(); this.box(-W / 2, -H / 2, W, H, 13 * u, '#fff'); g.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); g.restore(); } this.bub = this.bub.filter((b) => b.t < b.d); }
+    bubbles(view) { const { u, w, x: g } = this; for (const b of this.bub) { b.t += this.dt; const q = view.run[b.r.j], p = view.project(q.x, (q.y || 0) + 4.6, q.z); if (!p.ok || p.x < 0 || p.x > w || p.y < 60 || p.y > this.h) continue; const s = this.spr(b.s, 15 * u, INK, INK, 0), W = s.w + 18 * u, H = 30 * u, k = back(b.t / 0.2) * clamp((b.d - b.t) * 7, 0, 1), en = MGI18N.lang === 'en';
+        const Y = en ? Math.max(78 * u, p.y - 14 * u) : p.y - 14 * u;
+        const [left, right] = this.labelSpace(Y);
+        const scale = en ? clamp((right - left - 4) / W, 0, k) : k;
+        const half = W * scale / 2 + 2;
+        const X = en ? clamp(p.x, left + half, right - half) : clamp(p.x, W / 2 + 6, w - W / 2 - 6);
+        const tail = en ? clamp(p.x - X, 12 * u - W / 2, W / 2 - 12 * u) : p.x - X;
+        g.save(); g.translate(X, Y); g.scale(scale, scale); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(tail - 7 * u, H / 2 - 3); g.lineTo(tail + 7 * u, H / 2 - 3); g.lineTo(tail, H / 2 + 11 * u); g.fill(); this.box(-W / 2, -H / 2, W, H, 13 * u, '#fff'); g.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); g.restore(); } this.bub = this.bub.filter((b) => b.t < b.d); }
     joy(s) { const g = this.x, u = this.u; g.globalAlpha = 0.5; g.strokeStyle = '#fff'; g.lineWidth = 3 * u; g.beginPath(); g.arc(s.ox, s.oy, 46 * u, 0, TAU); g.stroke(); g.fillStyle = GOLD; g.beginPath(); g.arc(s.x, s.y, 21 * u, 0, TAU); g.fill(); g.globalAlpha = 1; }
     hand(x, y, s) { const g = this.x, u = this.u, a = this.t * 2.4, X = x + Math.cos(a) * 34 * u, Y = y + Math.sin(a) * 26 * u; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 4 * u; g.setLineDash([7 * u, 8 * u]); g.beginPath(); g.ellipse(x, y, 34 * u, 26 * u, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.save(); g.translate(X, Y); g.rotate(-0.35); g.scale(u, u); g.fillStyle = '#ffe2c0'; g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-7, 0); g.arc(0, 0, 7, Math.PI, 0); g.lineTo(7, 19); g.lineTo(22, 23); g.quadraticCurveTo(28, 26, 26, 34); g.lineTo(21, 52); g.lineTo(-6, 52); g.lineTo(-18, 34); g.quadraticCurveTo(-16, 26, -7, 31); g.closePath(); g.fill(); g.stroke(); g.restore(); if (s) this.txt(s, x, y - 62 * u, 24 * u, { lw: 5 * u }); }
     lesson(q, y) { const { w, h, u } = this, W = Math.min(w - 24 * u, 360 * u), H = 74 * u, Y = this.tall ? Math.max(y + 8 * u, 222 * u) : y + 4 * u, k = back(q.t / 0.3), g = this.x; g.save(); g.translate(w / 2, Y + H / 2); g.scale(k, k); this.box(-W / 2, -H / 2 + 5 * u, W, H, 16 * u, 'rgba(60,5,8,.55)'); this.box(-W / 2, -H / 2, W, H, 16 * u, CREAM, RED, 3.4 * u); const L = G.TUT[q.k]; this.txt(L[0], 0, -14 * u, 23 * u, { c: RED, max: W - 24 * u }); this.txt(L[1], 0, 17 * u, 16.5 * u, { c: INK, max: W - 24 * u }); g.restore(); if (q.hand) this.hand(w / 2, h * 0.76); }
