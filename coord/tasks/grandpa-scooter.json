@@ -7,13 +7,13 @@
   "title": "新增遊戲：阿公的車借我改",
   "state": "peer_review",
   "branch": "claude/grandpa-scooter",
-  "pr": null,
+  "pr": 83,
   "brief": "coord/tasks/specs/grandpa-scooter.md",
   "next": "獨立審查：在真的瀏覽器直式、橫式都玩，至少玩「便當送過河」（有氣球那關）和「颱風過後」，只照遊戲自己的提示改車；再確認目錄卡片、回電動間和斷網重開。通過後合併並確認 Pages 上線。",
   "reviewers": [
     "independent"
   ],
   "waitingFor": null,
-  "updated": "2026-12-27T01:11:09Z",
+  "updated": "2026-12-27T01:14:56Z",
   "updatedBy": "claude"
 }
