@@ -39,7 +39,7 @@ export async function guard(ctx,off=false) {
     unexpected++;
     return route.abort();
   });
-  if(off) await ctx.route('**/score-client.js',route=>route.fulfill({
+  if(off) await ctx.route('**/score-client.js*',route=>route.fulfill({
     contentType:'text/javascript',body:disabledSource
   }));
 }

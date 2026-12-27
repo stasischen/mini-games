@@ -67,6 +67,7 @@ try {
     });
     await page.goto(url + (also.length ? '#also=' + also.join(',') : ''));
     assert.ok(page.url() === url);
+    assert.match(await page.locator('main').innerText(),/隨機代號記錄開玩次數，不含個人資料，紀錄保留 90 天，也可以在這一頁刪除/);
     const button = page.locator('button');
     async function check() {
       const visible = await page.locator('body').innerText();

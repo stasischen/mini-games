@@ -22,7 +22,7 @@ try {
   for (const slug of selected) {
     assert.ok(Object.hasOwn(all,slug));
     const url=origin+'/games/'+slug+'/';
-    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const page=await browser.newPage({locale:'zh-TW',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await guard(page.context());
     if(slug==='grandpa-scooter') await page.addInitScript(()=>{
       window.__CABINET_TEST_API__=location.origin+'/games/api/';

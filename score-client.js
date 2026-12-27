@@ -14,6 +14,55 @@
     } catch {} // 無效網址視為未指定。
   }
   const api = testAPI || 'https://microphonetw.duckdns.org/games/api/';
+
+  function deviceId() {
+    const device=localStorage.getItem('score:device') ||
+      Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    localStorage.setItem('score:device',device);
+    return device;
+  }
+
+  try {
+    const value = new URLSearchParams(location.search).get('mgtest');
+    if (value === '1') localStorage.setItem('score:test', '1');
+    if (value === '0') localStorage.removeItem('score:test');
+  } catch {}
+  function testFlag() {
+    return localStorage.getItem('score:test') === '1' ? {test:true} : {};
+  }
+
+  // Mirror coord/score-boards/all.json without fetching configuration at startup.
+  const games = new Set([
+    'banquet-turf', 'block-grid', 'breakout', 'bubble-pop',
+    'clown-catch', 'dinosaur-judge', 'dog-run', 'dragon-king-shrimp',
+    'formosa-rush', 'garbage-truck', 'garden', 'giant-cat',
+    'grandpa-scooter', 'ice-cream-stacker', 'mario-like', 'memory-flip',
+    'neon-racer', 'night-shift', 'pet-care', 'piano',
+    'pigeon-street', 'racing', 'rhythm-memory', 'sea-survivor',
+    'survivor', 'tower-defense', 'typhoon-delivery', 'xiaxia-live',
+  ]);
+  async function reportPlay() {
+    if (!(ENABLED && location.protocol === 'https:' &&
+          location.hostname === 'stasischen.github.io' && window.self === window.top)) return;
+    try {
+      const slug = location.pathname.match(/\/games\/([^/]+)\/(?:index\.html)?$/)?.[1];
+      if (!games.has(slug) || navigator.onLine === false) return;
+      const hash = new URLSearchParams(location.hash.slice(1));
+      if (new URLSearchParams(location.search).get('from') === 'cabinet' ||
+          hash.get('from') === 'cabinet' || hash.has('cabinet') ||
+          (document.referrer && new URL(document.referrer).hostname === 'microphonetw.duckdns.org')) return;
+      if (document.mgPlaySent) return;
+      document.mgPlaySent = true;
+      await fetch(api + 'play', {
+        method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({slug, device:deviceId(), src:'game', ...testFlag()})
+      });
+    } catch {} // Storage and network failures must never block gameplay or scores.
+  }
+  if (document.readyState === 'complete') reportPlay();
+  else window.addEventListener('load', reportPlay, {once:true});
+
   // Older pages don't load the shared scripts yet. Keep their score UI working.
   const rootUrl = document.currentScript.src;
   function script(path) {
@@ -41,9 +90,7 @@
       if (ready && (await ready) === false) return;
       const board=options?.board;
       if (board!==undefined && (typeof board!=='string' || !/^[a-z0-9-]{1,24}$/.test(board))) return;
-      const device=localStorage.getItem('score:device') ||
-        Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-      localStorage.setItem('score:device',device);
+      const device=deviceId();
       const tag=new URLSearchParams(location.hash.slice(1)).get('cabinet');
       if (/^[A-Za-z0-9-]{16,64}$/.test(tag || '')) localStorage.setItem('score:player',tag);
       const player=localStorage.getItem('score:player') || '';
@@ -106,7 +153,7 @@
         const ctrl=new AbortController();
         timer=setTimeout(()=>ctrl.abort(),4000);
         const res=await fetch(api+'score',{method:'POST',signal:ctrl.signal,
-          headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,score,name,device,player,board})});
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,score,name,device,player,board,...testFlag()})});
         const result=await res.json();
         clearTimeout(timer);
         if (res.status===400 && result?.error==='name') {

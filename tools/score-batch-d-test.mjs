@@ -147,7 +147,7 @@ function play(slug,level,invalid=false,seed=17) {
 
 const web=await serve(), browser=await chromium.launch({args:localArgs});
 async function open(slug,api,width=390,tutorial=false){
-  const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
+  const page=await browser.newPage({locale:'zh-TW',serviceWorkers:'block',viewport:{width,height:width===390?844:390},hasTouch:true,isMobile:true});
   await guard(page.context(),!api);
   page.setDefaultTimeout(5000);
   const errors=[],outside=[],posts=[];
