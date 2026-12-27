@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-clown-catch",
+  "owner": "claude",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: You Look Hungry",
+  "state": "doing",
+  "branch": "claude/i18n-en-clown-catch",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-clown-catch.md",
+  "next": "Lead session: bump shared version at integration, open PR and request Dot review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T16:54:49.300726+00:00",
+  "updatedBy": "claude"
+}
