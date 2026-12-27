@@ -569,7 +569,7 @@ const newChallenge = () => {
 function recordChallenge() {
   const run = G.challenge, best = SV.buildingChallenge || { completed: 0, area: 0 };
   if (run.completed > best.completed || (run.completed === best.completed && G.py > best.area)) {
-    SV.buildingChallenge = { completed: run.completed, area: G.py };
+    SV.buildingChallenge = { ...best, completed: run.completed, area: G.py };
     run.record = true;
     SV.save();
   }

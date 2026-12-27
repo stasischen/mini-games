@@ -745,7 +745,7 @@ function finish(home) {
   const win = home && dry >= st.need && (!mission || target >= mission.count);
   const records = mission ? (SV.missionRecords ||= {}) : SV.best, b = records[st.id] || { n: 0, m: 0, win: 0 };
   const sc = st.loop ? m : dry, rec = st.loop ? m > b.m : home && dry > b.n;
-  records[st.id] = { n: Math.max(b.n, home || st.loop ? dry : 0), m: Math.max(b.m, m), win: b.win || win ? 1 : 0 };
+  records[st.id] = { ...b, n: Math.max(b.n, home || st.loop ? dry : 0), m: Math.max(b.m, m), win: b.win || win ? 1 : 0 };
   if (mission && home) records[st.id].target = Math.max(b.target || 0, target);
   let unlock = ''; if (win && !mission) { SV.wins++; if (SV.stage < G.si + 1 && G.si < 3) { SV.stage = G.si + 1; unlock = STAGES[G.si + 1].n; } }
   const c = { pride: win && G.hits === 0 && !G.miss, neat: win && dry >= st.need * 1.25, wet: G.phase === 'dead' && !(st.loop && m >= 500), thief: G.wrong >= 2, tai: G.tai >= 3, godson: G.aunts >= 2, first: G.falls >= 3, radish: G.slips >= 2, read: G.miss >= 2, mount: G.maxT >= 85, pilot: G.umbT >= 10, close: home && !win && st.need - dry <= 5, pigeon: G.birds >= 2, rows: G.rows >= 24, god: st.loop && m >= 1000, type: st.loop && m >= 500, wait: G.phase === 'dead', hanger: true };

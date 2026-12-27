@@ -25,6 +25,7 @@ try {
       window.requestAnimationFrame=fn=>{queue.set(++id,fn);return id;};
       window.cancelAnimationFrame=i=>queue.delete(i);
       window.advance=n=>{ for(let i=0;i<n;i++){ ms+=50;const batch=[...queue.values()];queue.clear();batch.forEach(fn=>fn(ms)); } };
+      localStorage.setItem('laundry-v1',JSON.stringify({missionRecords:{breeze:{n:120,m:999,win:1,target:70}}}));
     });
     await page.route('**/game.js*',async route=>{
       const response=await route.fetch();
@@ -56,14 +57,7 @@ try {
     await click('sound');
     await click('missions'); await shot('menu');
     const base=(await state()).save;
-    for (const i of missions) {
-      await click('ms'+i);
-      await tick(30);
-      assert.equal((await state()).mode,'play');
-      await shot('play-'+i);
-      await page.keyboard.press('Escape'); await tick(2);
-      assert((await state()).paused);
-      await page.keyboard.press('Escape');
+    async function playToEnd(){
       let wind=false;
       for(let j=0;j<12&&(await state()).mode==='play';j++){
         const run=await page.evaluate(()=>{
@@ -77,10 +71,22 @@ try {
         wind ||= run;
       }
       await tick(90);
+      return wind;
+    }
+    let record;
+    for (const i of missions) {
+      await click('ms'+i);
+      await tick(30);
+      assert.equal((await state()).mode,'play');
+      await shot('play-'+i);
+      await page.keyboard.press('Escape'); await tick(2);
+      assert((await state()).paused);
+      await page.keyboard.press('Escape');
+      const wind=await playToEnd();
       const result=await state();
       assert.equal(result.mode,'result');
       console.log(width,lang,'mission',i,'home',result.home,'win',result.win,'dry',result.dry,'target',result.target,'wind',wind);
-      assert(result.target>0);
+      assert(result.win);assert(result.target>0);
       if(i===1)assert(wind);
       assert.deepEqual(result.save.best,base.best);
       assert.equal(result.save.stage,base.stage);
@@ -88,7 +94,28 @@ try {
       assert.deepEqual(result.save.spec,base.spec);
       await shot('result-'+i);
       await click('title'); await click('missions');
+      if(i===0) {
+        assert(result.target<70);
+        record=result.save.missionRecords.breeze;
+        assert.equal(record.target,70);
+      }
     }
+    await click('ms0');await tick(30);
+    for(let j=0;j<12&&(await state()).mode==='play';j++)await tick(750);
+    await tick(90);
+    const failed=await state();assert.equal(failed.mode,'result');assert.equal(failed.home,false);
+    assert.deepEqual(failed.save.missionRecords.breeze,record);
+    await click('title');await click('missions');
+    let lower;
+    for(let attempt=0;attempt<3;attempt++){
+      await click('ms0');await tick(30);
+      await playToEnd();lower=await state();
+      assert.deepEqual(lower.save.missionRecords.breeze,record);
+      await click('title');await click('missions');
+      if(lower.win)break;
+    }
+    assert(lower.win);assert(lower.target<record.target);
+    console.log(width,'existing best retained through success, failure and lower success',record.target);
     assert.deepEqual(errors,[]);
     await page.close();
   }
