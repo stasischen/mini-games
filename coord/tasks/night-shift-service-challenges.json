@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "night-shift-service-challenges",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Store Night Shift: varied service challenges",
+  "state": "doing",
+  "branch": "codex/night-shift-service-challenges",
+  "pr": null,
+  "brief": "coord/tasks/specs/night-shift-service-challenges.md",
+  "next": "Optional service strategy mode, randomized guest roster and different anger/complaint constraints; actual phone/desktop play and independent review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T17:52:13.585907+00:00",
+  "updatedBy": "codex"
+}

@@ -1,4 +1,16 @@
 MGI18N.add('night-shift', 'zh-Hant', {
+  'service.start': "值班挑戰",
+  'service.best': "完成 {n} 次",
+  'service.progress': "已接待 {n}/{all} 位客人",
+  'service.limits': "怒氣 ≤ {anger}　客訴 ≤ {comp}",
+  'service.score': "怒氣 {anger}/{max} · 客訴 {comp}/{limit}",
+  'service.success': "順利下班！",
+  'service.failed': "挑戰未完成",
+  'service.new': "下個班次",
+  'service.retry': "重試班次",
+  'service.home': "回首頁",
+  'service.load': "遊戲尚未載入完成，請連上網路後重新整理。",
+
   "board.value": "戰鬥 {time} 秒",
   "board.rule": "普通下班才上榜",
   "board.range": "成績超出範圍，不上榜",
@@ -602,3 +614,6 @@ MGI18N.add('night-shift', 'zh-Hant', {
   "album.quote": "「{line}」"
 });
 MGI18N.boardLabels = 'night-shift';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['night-shift.zh-Hant'] = 'service-1';

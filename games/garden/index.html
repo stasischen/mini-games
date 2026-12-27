@@ -11,10 +11,11 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="siteName" data-i18n-attr="content">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228e">
 </head>
 <body>
 <canvas id="game" role="img" aria-label="颱風前一天，頂樓種菜的動作遊戲。滑過箱子播種、澆水、拔菜，看菜價看板抓時機賣掉" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<button id="language" type="button" hidden></button>
 <script defer src="../../register-sw.js"></script>
 <script defer src="../../score-client.js?v=20261227f"></script>
 <script src="../../i18n.js"></script>
@@ -141,10 +142,21 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=20261227b"></script>
+<script src="lang/zh-Hant.js?v=20261228r"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('garden') || MGI18N.boardLabels !== 'garden') {
+if (!MGI18N.has('garden') || MGI18N.boardLabels !== 'garden' || MGI18N.contentVersions?.["garden.zh-Hant"] !== "market-1") {
 MGI18N.add('garden', 'zh-Hant', {
+  'market.start': "市場契作",
+  'market.progress': "第 {day}/{all} 天 · {name} 已賣 {n}/{need}",
+  'market.success': "契作完成！",
+  'market.failed': "契作未完成",
+  'market.days': "完成 {n}/{all} 天",
+  'market.crop': "{name} 已賣 {n}/{need}",
+  'market.rent': "房租 {n}/{need}",
+  'market.total': "完成 {n} 次",
+  'market.new': "新契作清單",
+  'market.retry': "重試清單",
+
   "board.note": "第 {no} 號・本期不列入排行",
   "title": "颱風前一天｜平常十塊，今天三百",
   "description": "阿嬤的頂樓有十二箱菜。颱風要來了，菜價一路衝，箱子一箱一箱飛。你要現在賣，還是再等一下？",
@@ -454,9 +466,15 @@ MGI18N.add('garden', 'zh-Hant', {
   "money.rent": "-${amount}"
 });
 MGI18N.boardLabels = 'garden';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['garden.zh-Hant'] = 'market-1';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -467,6 +485,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228r" onerror="showLoadError()"></script>
 </body>
 </html>

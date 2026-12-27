@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "gameplay-market-service-batch",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Market, rhythm and night-shift challenges",
+  "state": "doing",
+  "branch": "codex/gameplay-market-service-batch",
+  "pr": null,
+  "brief": "coord/tasks/specs/gameplay-market-service-batch.md",
+  "next": "Integrate individually verified challenge gameplay, test and submit for independent review.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T18:15:31.569596+00:00",
+  "updatedBy": "codex"
+}

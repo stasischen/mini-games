@@ -11,12 +11,13 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="巷口電動間" data-i18n="appTitle" data-i18n-attr="content">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=20261228en">
 <script defer src="../../register-sw.js"></script>
 <script src="../../score-client.js?v=20261227f" defer></script>
 </head>
 <body>
 <canvas id="game" role="img" aria-label="整條巷子都在吵，四個電鈴的節奏小遊戲。符號掉到雨遮上的時候，按下面那一戶的電鈴" data-i18n="canvasLabel" data-i18n-attr="aria-label"></canvas>
+<button id="language" type="button" hidden></button>
 <script src="../../i18n.js"></script>
 <script data-mg-fallback>
 if (!window.MGI18N) {
@@ -141,10 +142,19 @@ MGI18N.add('score', 'zh-Hant', {
 });
 }
 </script>
-<script src="lang/zh-Hant.js?v=10"></script>
+<script src="lang/zh-Hant.js?v=20261228s"></script>
 <script data-mg-fallback>
-if (!MGI18N.has('piano') || MGI18N.boardLabels !== 'piano') {
+if (!MGI18N.has('piano') || MGI18N.boardLabels !== 'piano' || MGI18N.contentVersions?.["piano.zh-Hant"] !== "chart-1") {
 MGI18N.add('piano', 'zh-Hant', {
+  'chart.start': "隨機樂街",
+  'chart.accuracy': "準確率 {n}% / {goal}%",
+  'chart.combo': "連擊 {n}/{goal}",
+  'chart.total': "已完成 {n} 次",
+  'chart.success': "挑戰完成！",
+  'chart.failed': "挑戰未完成",
+  'chart.new': "下一首挑戰",
+  'chart.retry': "重試本首",
+
   "board.value": "演奏總分 {score} 分",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "title": "整條巷子都在吵｜晚上七點，噪音剛好在同一拍",
@@ -638,9 +648,15 @@ MGI18N.add('piano', 'zh-Hant', {
   "listSeparator": "、"
 });
 MGI18N.boardLabels = 'piano';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['piano.zh-Hant'] = 'chart-1';
 }
 </script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.load(['en'], '../../lang/score/')</script>
 <script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
 <dialog id="loadError"></dialog>
 <script>
 function showLoadError() {
@@ -651,6 +667,6 @@ function showLoadError() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 </script>
-<script src="game.js?v=20261227e" onerror="showLoadError()"></script>
+<script src="game.js?v=20261228s" onerror="showLoadError()"></script>
 </body>
 </html>
