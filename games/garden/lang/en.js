@@ -1,4 +1,15 @@
 MGI18N.add('garden', 'en', {
+  'market.start': "Market contracts",
+  'market.progress': "Day {day}/{all} · {name} sold {n}/{need}",
+  'market.success': "Contract complete!",
+  'market.failed': "Contract incomplete",
+  'market.days': "Days cleared {n}/{all}",
+  'market.crop': "{name} sold {n}/{need}",
+  'market.rent': "Rent {n}/{need}",
+  'market.total': "{n} cleared",
+  'market.new': "New contract list",
+  'market.retry': "Retry list",
+
   "board.note": "No. {no} · Not ranked",
   "title": "Typhoon Eve | $10 yesterday, $300 today",
   "description": "Grandma has twelve boxes of greens on the roof. A typhoon is coming, prices are soaring, and boxes are flying. Sell now, or wait a little longer?",
@@ -489,3 +500,6 @@ MGI18N.add('garden', 'en', {
   "money.profit": "+${amount}",
   "money.rent": "-${amount}"
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['garden.en'] = 'market-1';

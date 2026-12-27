@@ -1,4 +1,15 @@
 MGI18N.add('garden', 'zh-Hant', {
+  'market.start': "市場契作",
+  'market.progress': "第 {day}/{all} 天 · {name} 已賣 {n}/{need}",
+  'market.success': "契作完成！",
+  'market.failed': "契作未完成",
+  'market.days': "完成 {n}/{all} 天",
+  'market.crop': "{name} 已賣 {n}/{need}",
+  'market.rent': "房租 {n}/{need}",
+  'market.total': "完成 {n} 次",
+  'market.new': "新契作清單",
+  'market.retry': "重試清單",
+
   "board.note": "第 {no} 號・本期不列入排行",
   "title": "颱風前一天｜平常十塊，今天三百",
   "description": "阿嬤的頂樓有十二箱菜。颱風要來了，菜價一路衝，箱子一箱一箱飛。你要現在賣，還是再等一下？",
@@ -308,3 +319,6 @@ MGI18N.add('garden', 'zh-Hant', {
   "money.rent": "-${amount}"
 });
 MGI18N.boardLabels = 'garden';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['garden.zh-Hant'] = 'market-1';
