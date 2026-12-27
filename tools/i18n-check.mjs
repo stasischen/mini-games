@@ -259,6 +259,17 @@ function fixed() {
   };
 }
 // Read coordinates only. Send normal input, never edit balls, timers, saves or scores.
+async function setupBreakout(page) {
+  await page.route('**/game.js*',async r=>{
+    const response=await r.fetch();
+    const hook=`window.inspectGame=()=>{
+      const b=G?.balls.slice().sort((a,b)=>b.y-a.y)[0];
+      return {mode,x:b && (OX+b.x+Math.sin(clock*2)*13)*SC,serve:b?.on,
+        buttons:Object.fromEntries(UI.map(o=>[o.id,[(o.x+o.w/2)*SC,(o.y+o.h/2)*SC]]))};
+    };`;
+    await r.fulfill({response,body:(await response.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();')});
+  });
+}
 async function breakout(page, shot) {
   const tick=n=>page.evaluate(n=>advance(n),n);
   async function click(id) {
@@ -314,6 +325,20 @@ try {
   execFileSync('git',['archive','origin/main','-o',resolve(out,'base.tar')]);
   execFileSync('tar',['-xf',out+'/base.tar','-C',base]);
   rmSync(out+'/base.tar');
+  if (flags.includes('--cabinet')) {
+    const { runCabinet } = await import('./cabinet-host-test.mjs');
+    await runCabinet({ slug, base, out, scenes: scenes ?? {setup: setupBreakout, play: breakout}, serve, fixed });
+  } else {
+    await checkTranslations();
+  }
+} finally {
+  reportUnused();
+  await browser?.close();
+  servers.forEach(p=>p.kill());
+  rmSync(base,{recursive:true,force:true});
+}
+
+async function checkTranslations() {
   const boardChange = JSON.parse(read('coord/score-boards/one-board-a.json'))[slug] ??
     JSON.parse(read('coord/score-boards/one-board-b.json'))[slug];
   const batchC = JSON.parse(read('coord/score-boards/one-board-c.json'))[slug];
@@ -344,15 +369,7 @@ try {
           };
         },labels);
       }
-      if(slug==='breakout') await page.route('**/game.js*',async r=>{
-        const response=await r.fetch();
-        const hook=`window.inspectGame=()=>{
-          const b=G?.balls.slice().sort((a,b)=>b.y-a.y)[0];
-          return {mode,x:b && (OX+b.x+Math.sin(clock*2)*13)*SC,serve:b?.on,
-            buttons:Object.fromEntries(UI.map(o=>[o.id,[(o.x+o.w/2)*SC,(o.y+o.h/2)*SC]]))};
-        };`;
-        await r.fulfill({response,body:(await response.text()).replace(/\}\)\(\);\s*$/,()=>hook+'})();')});
-      });
+      if(slug==='breakout') await setupBreakout(page);
       if(batchC && !qps) await (await import('./one-board-c-i18n.mjs')).compare(page,slug,base);
       await scenes?.setup?.(page);
       await page.goto(urls[before?0:1]+(home?'':'games/'+slug+'/')+(qps?'?lang=qps':''),{waitUntil:'networkidle'});
@@ -414,9 +431,4 @@ try {
       await page.close();
     }
   }
-} finally {
-  reportUnused();
-  await browser?.close();
-  servers.forEach(p=>p.kill());
-  rmSync(base,{recursive:true,force:true});
 }

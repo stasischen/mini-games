@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "cabinet-host-a-20261227",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "半糖去冰在應用程式內回大廳",
+  "state": "review",
+  "branch": "codex/cabinet-host-a-20261227",
+  "pr": null,
+  "brief": "coord/tasks/specs/cabinet-host-a-20261227.md",
+  "next": "待確認本機截圖後再推分支送審。合併前核對語言分支對共用測試工具的改動，合批同步版號。",
+  "reviewers": [
+    "independent"
+  ],
+  "waitingFor": null,
+  "updated": "2026-12-27T04:57:40Z",
+  "updatedBy": "codex",
+  "base": "eac8e936e62e193cd144cf2dd3f2e10290fae31a",
+  "allowedFiles": [
+    "coord/tasks/cabinet-host-a-20261227.json",
+    "coord/tasks/specs/cabinet-host-a-20261227.md",
+    "games/ice-cream-stacker/game.js",
+    "tools/cabinet-host-test.mjs",
+    "tools/i18n-check.mjs"
+  ],
+  "tests": {
+    "webIdenticalScreens": 24,
+    "appScreens": 32,
+    "titleExits": 8,
+    "onlineScores": 0
+  }
+}
