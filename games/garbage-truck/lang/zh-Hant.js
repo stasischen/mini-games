@@ -168,5 +168,18 @@ MGI18N.add('garbage-truck', 'zh-Hant', {
   "title": "垃圾車等等我",
   "description": "垃圾車等等我：3D 高速賽道小遊戲。阿嬤錯過了垃圾車，踩著冒火花的藍白拖去追，路上會跑過捲起來的馬路、辦桌棚子、電線、舞龍隊的肚子、塞車的交流道、大樓外牆和夜市，最後把整袋垃圾丟進車裡。手指左右滑就能閃，點一下跳，直拿橫拿都能玩，有聲音。所有人物、店家和招牌都是虛構的。",
   "canvasLabel": "垃圾車等等我遊戲畫面。左右鍵移動，空白鍵跳，Shift 鍵衝，Enter 開始。",
+  "trial.title": "區段挑戰",
+  "trial.collect": "垃圾 {n}/{goal} 公斤",
+  "trial.clean": "碰撞 {n}/{goal} 次以內",
+  "trial.speed": "限時 {n}/{goal} 秒",
+  "trial.distance": "終點還有 {n} 公尺",
+  "trial.clear": "挑戰成功！",
+  "trial.fail": "挑戰未達標",
+  "trial.clears": "通關 {n} 次",
+  "trial.new": "新挑戰",
+  "trial.retry": "再試一次",
+  "trial.loading": "遊戲尚未載入完成，請上網重整。",
   "loading": "阿嬤在找拖鞋"
 });
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['garbage-truck.zh-Hant'] = 'district-1';

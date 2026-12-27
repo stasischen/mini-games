@@ -168,6 +168,17 @@ MGI18N.add('garbage-truck', 'en', {
   "title": "Trash Dash",
   "description": "Granny missed the garbage truck! Dash in sparking flip-flops over curly roads, banquet tents, power lines, a dragon parade, jammed interchanges, building walls and a night market. Swipe to dodge and tap to jump. Toss your trash into the truck at the finish! Play in portrait or landscape with sound. All people, shops and signs are fictional.",
   "canvasLabel": "Trash Dash game. Left and right arrows move, Space jumps, Shift dashes, Enter starts.",
+  "trial.title": "District trial",
+  "trial.collect": "Trash {n}/{goal} kg",
+  "trial.clean": "Hits {n}/{goal} max",
+  "trial.speed": "Time {n}/{goal}s",
+  "trial.distance": "Finish in {n} m",
+  "trial.clear": "Trial cleared!",
+  "trial.fail": "Trial missed",
+  "trial.clears": "Trials cleared: {n}",
+  "trial.new": "New trial",
+  "trial.retry": "Try again",
+  "trial.loading": "Game incomplete. Reconnect and reload.",
   "loading": "Granny is looking for her flip-flops..."
 });
 
@@ -316,3 +327,5 @@ MGI18N.garbageTexture = function (name, source) {
   }
   return canvas;
 };
+MGI18N.contentVersions ??= {};
+MGI18N.contentVersions['garbage-truck.en'] = 'district-1';
