@@ -53,7 +53,7 @@
     origin() { this.c = Math.cos(this.a); this.s = Math.sin(this.a); return this.pos(0, 0); }
     use(i) { const q = this.P[i]; if (!q || q.left <= 0 || q.run > 0 || this.over) return false; q.left--; if (q.d.chute) { q.open = 1; } else q.run = q.d.dur; if (q.k === 'horn') this.scare = this.t; this.ev.push({ t: 'use', i, k: q.k }); return true; }
     step(dt) { this.acc = Math.min(this.acc + dt, 0.1); while (this.acc >= DT) { this.acc -= DT; this.tick(DT); } }
-    end(r) { if (this.over) return; this.over = r; this.overT = this.t; this.ev.push({ t: 'end', r }); }
+    end(r) { if (this.over) return; this.endCm = Math.round(this.maxX * 100); this.over = r; this.overT = this.t; this.ev.push({ t: 'end', r }); }
 
     tick(h) {
       this.t += h; const R = this.road, c = (this.c = Math.cos(this.a)), s = (this.s = Math.sin(this.a)); let Fx = 0, Fy = -this.m * g, T = 0;

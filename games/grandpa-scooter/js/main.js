@@ -40,16 +40,31 @@
     const g = R.road.F.gaps.find((q) => R.x > q[0] - 2 && R.x < q[1] + 2), a = Math.atan2(Math.sin(R.a), Math.cos(R.a)); let left = Math.max(1, Math.ceil(R.road.goal - R.x)), k = 'any', short = null; if (r === 'pit') { short = g ? Math.max(0.3, g[1] - Math.min(R.x, g[1])) : null; k = short !== null && short < 1.6 ? 'far' : a < -0.6 ? 'nose' : a > 0.9 ? 'tail' : 'slow'; } else if (r === 'crash') k = Math.abs(R.a) > 7 ? 'flip' : R.a > 0 ? 'back' : 'front'; else if (r === 'stuck') { const s = R.road.h(R.x + 1) - R.road.h(R.x - 1); k = s > 0.25 ? 'up' : 'flat'; }
     return { k, short, left };
   }
+  async function submitDistance(cm) {
+    try { await globalThis.GameCabinet?.submit('grandpa-scooter', cm, { board: 'main' }); }
+    catch (error) { console.warn('Score unavailable', error); }
+  }
   function after0() { // 騎完了，看要給哪一張單子
     const r = R.over, lost = R.P.filter((q) => !q.on).length;
-    if (L.free) { const m = Math.max(0, Math.round(R.maxX)), rec = m > save.far; if (rec) { save.far = m; store.set('far', m); } state = 'end'; sh = { h: rec ? tr('record') : FR[r] || tr('end.other'), good: rec, big: tr('rode', { value: m }), rows: [[tr('row.high'), tr('metres', { value: R.maxH.toFixed(1) })], [tr('row.air'), tr('seconds', { value: R.bigAir.toFixed(1) })], [tr('row.lost'), lost ? tr('parts', { count: lost }) : tr('parts.none')], [tr('row.record'), tr('metres', { value: save.far })]], b1: ['redo', tr('tweak')], b2: [['again', tr('again')], ['title', tr('back')]] }; au.play(rec ? 'cheer' : 'sad', 0.6); return; }
-    if (r !== 'win') { fails[L.id] = (fails[L.id] || 0) + 1; const F = G.FAIL[r], w = why(r), last = lost ? R.P.find((q) => !q.on) : null; state = 'end'; let tip = F.tip[w.k] || Object.values(F.tip)[0]; if (lost >= 1 && last.lost === 'shaken' && r !== 'dogs') tip = tr('tip.off', { name: last.d.name }); if (!R.P.length) tip = L.id === 'hill' ? tr('tip.stockHill') : tr('tip.stock'); const ad = G.adviceText(L, build); if (ad) tip = tr('grandpa', { text: ad }); sh = { h: line(F.h, 'f' + r), big: w.short !== null ? tr('short.gap', { value: w.short.toFixed(1) }) : r === 'home' || r === 'dogs' ? F.w : tr('short.goal', { text: F.w, value: w.left }), tip, b1: ['redo', tr('tweak')], b2: [['again', tr('again.same')]] }; if (fails[L.id] >= 2) sh.b2.push(['help', tr('help')]); au.play('sad', 0.55); return; }
+    if (L.free) { const m = Math.max(0, Math.round(R.maxX)), rec = m > save.far; if (rec) { save.far = m; store.set('far', m); } state = 'end'; sh = { h: rec ? tr('record') : FR[r] || tr('end.other'), good: rec, big: tr('rode', { value: m }), rows: [[tr('row.high'), tr('metres', { value: R.maxH.toFixed(1) })], [tr('row.air'), tr('seconds', { value: R.bigAir.toFixed(1) })], [tr('row.lost'), lost ? tr('parts', { count: lost }) : tr('parts.none')], [tr('row.record'), tr('metres', { value: save.far })]], b1: ['redo', tr('tweak')], b2: [['again', tr('again')], ['title', tr('back')]] };
+      const cm = R.endCm;
+      if (Number.isSafeInteger(cm) && MGI18N.boardLabels === 'grandpa-scooter') {
+        sh.ranked = true;
+        sh.board = tr('board.distance', { value: (cm / 100).toFixed(2) });
+        if (cm >= 1 && cm <= 134000 && !R.submitted && !globalThis.G_RIG) {
+          R.submitted = true;
+          submitDistance(cm);
+        }
+      }
+      au.play(rec ? 'cheer' : 'sad', 0.6); return;
+    }
+    if (r !== 'win') { fails[L.id] = (fails[L.id] || 0) + 1; const F = G.FAIL[r], w = why(r), last = lost ? R.P.find((q) => !q.on) : null; state = 'end'; let tip = F.tip[w.k] || Object.values(F.tip)[0]; if (lost >= 1 && last.lost === 'shaken' && r !== 'dogs') tip = tr('tip.off', { name: last.d.name }); if (!R.P.length) tip = L.id === 'hill' ? tr('tip.stockHill') : tr('tip.stock'); const ad = G.adviceText(L, build); if (ad) tip = tr('grandpa', { text: ad }); sh = { h: line(F.h, 'f' + r), big: w.short !== null ? tr('short.gap', { value: w.short.toFixed(1) }) : r === 'home' || r === 'dogs' ? F.w : tr('short.goal', { text: F.w, value: w.left }), tip, b1: ['redo', tr('tweak')], b2: [['again', tr('again.same')]] }; if (MGI18N.boardLabels === 'grandpa-scooter') sh.board = tr('board.trip'); if (fails[L.id] >= 2) sh.b2.push(['help', tr('help')]); au.play('sad', 0.55); return; }
     fails[L.id] = 0; L.got = 1 | (R.swag >= L.swag ? 2 : 0) | (!L.check && !lost ? 4 : 0);
     if (L.check) { if (R.P.some((q) => q.on)) { award(); go(check); return; } L.got |= 4; } slip();
   }
   const award = () => { save.medals[L.id] = (save.medals[L.id] || 0) | L.got; store.set('medals', save.medals); };
   function slip(note) { // 到了的單子
-    award(); state = state === 'check' ? 'check' : 'end'; const i = G.LEVELS.indexOf(L), nx = G.LEVELS[i + 1], lost = R.P.filter((q) => !q.on).length, pass = L.got & 4; sh = { h: note ? (pass ? tr('star.check') : tr('ticket')) : line(G.WINH, 'win'), good: !!pass || !note, big: note || '', stars: [[1, tr('star.there')], [L.got & 2, tr('star.swag', { goal: L.swag })], [pass, L.check ? tr('star.check') : tr('star.keep')]], rows: [[tr('row.high'), tr('metres', { value: R.maxH.toFixed(1) })], [tr('row.air'), tr('seconds', { value: R.bigAir.toFixed(1) })], [tr('row.lostRoad'), lost ? tr('parts', { count: lost }) : tr('parts.none')]], b1: nx ? ['next', tr('next')] : ['title', tr('back')], b2: [['redo', tr('tweak')]], ding: (k) => { au.play('ding', 0.7, { rate: 1 + k * 0.2 }); buzz(18); } }; if (note && !pass) sh.b2.push(['recheck', tr('check.recheck')]); sh.b2.push(nx ? ['title', tr('back')] : ['free', tr('free.short')]);
+    award(); state = state === 'check' ? 'check' : 'end'; const i = G.LEVELS.indexOf(L), nx = G.LEVELS[i + 1], lost = R.P.filter((q) => !q.on).length, pass = L.got & 4; sh = { h: note ? (pass ? tr('star.check') : tr('ticket')) : line(G.WINH, 'win'), good: !!pass || !note, big: note || '', stars: [[1, tr('star.there')], [L.got & 2, tr('star.swag', { goal: L.swag })], [pass, L.check ? tr('star.check') : tr('star.keep')]], rows: [[tr('row.high'), tr('metres', { value: R.maxH.toFixed(1) })], [tr('row.air'), tr('seconds', { value: R.bigAir.toFixed(1) })], [tr('row.lostRoad'), lost ? tr('parts', { count: lost }) : tr('parts.none')]], b1: nx ? ['next', tr('next')] : ['title', tr('back')], b2: [['redo', tr('tweak')]], ding: (k) => { au.play('ding', 0.7, { rate: 1 + k * 0.2 }); buzz(18); } }; if (MGI18N.boardLabels === 'grandpa-scooter') sh.board = note ? tr('board.check') : tr('board.trip'); if (note && !pass) sh.b2.push(['recheck', tr('check.recheck')]); sh.b2.push(nx ? ['title', tr('back')] : ['free', tr('free.short')]);
   }
 
   // ── 驗車

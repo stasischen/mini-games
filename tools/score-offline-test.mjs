@@ -24,6 +24,10 @@ try {
     const url=origin+'/games/'+slug+'/';
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await guard(page.context());
+    if(slug==='grandpa-scooter') await page.addInitScript(()=>{
+      window.__CABINET_TEST_API__=location.origin+'/games/api/';
+      localStorage.setItem('gs-q','2');
+    });
     const rushFont = url => slug==='formosa-rush' && url.hostname==='fonts.googleapis.com';
     await page.route(rushFont,r=>r.fulfill({contentType:'text/css',body:''}));
     const errors=[];
@@ -46,7 +50,7 @@ try {
       });
       // Simulate an old dictionary without the new result text.
       const note=batchB[slug]?.hidden.length && slug!=='xiaxia-live';
-      if(note || single[slug]?.public==='best'){
+      if(slug==='grandpa-scooter' || note || single[slug]?.public==='best'){
         const file='games/'+slug+'/lang/zh-Hant.js';
         const old=execFileSync('git',['show','origin/main:'+file],{encoding:'utf8'});
         await page.evaluate(async ({file,old})=>{
@@ -66,7 +70,7 @@ try {
         .some(c=>c.clientWidth>0 && c.clientHeight>0 && c.width && c.height));
       // The canvas can already exist while the 3D loading screen is still up.
       await page.waitForFunction(game=>{
-        if(game==='dragon-king-shrimp') return window.G?.api?.state==='title' && document.querySelector('#load').hidden;
+        if(game==='grandpa-scooter'||game==='dragon-king-shrimp') return window.G?.api?.state==='title' && document.querySelector('#load').hidden;
         if(game==='banquet-turf') return window.G?.dbg?.state==='title';
         if(game==='xiaxia-live') return window.G?.ready && G.api.on()==='title';
         if(game==='giant-cat') return window.G?.api?.on()==='title' && document.querySelector('#load').hidden;
@@ -76,9 +80,25 @@ try {
         if(game==='garbage-truck' || game==='dinosaur-judge') return window.__g?.mode==='title';
         return true;
       },slug);
-      if(note || single[slug]?.public==='best'){
+      if(slug==='grandpa-scooter' || note || single[slug]?.public==='best'){
         assert.equal(await page.evaluate(()=>MGI18N.boardLabels),slug);
-        assert.ok(await page.evaluate(key=>MGI18N.t(key)!==key && !window.mgLoadBlocked,note?'board.note':'board.value'));
+        assert.ok(await page.evaluate(key=>MGI18N.t(key)!==key && !window.mgLoadBlocked,slug==='grandpa-scooter'?'board.distance':note?'board.note':'board.value'));
+      }
+      if(slug==='grandpa-scooter'){
+        await page.evaluate(()=>{
+          G.FREE.seed=66;
+          G.api.enter(G.FREE);
+          G.api.ride();
+        });
+        await page.waitForFunction(()=>G.api.sh?.t>0.5,null,{timeout:90000});
+        assert.equal(await page.evaluate(()=>G.api.sh.board),'這趟最遠 90.48 公尺');
+        await page.locator('[data-game] form').waitFor();
+        const point=await page.evaluate(()=>{
+          const b=G.hud.btn.find(b=>b.id==='again');
+          return [b.x+b.w/2,b.y+b.h/2];
+        });
+        await page.touchscreen.tap(...point);
+        await page.waitForFunction(()=>G.api.state==='ride' && !G.api.R.over && !document.querySelector('[data-game]'));
       }
       if(slug==='survivor'){
         const text=await page.evaluate(()=>{

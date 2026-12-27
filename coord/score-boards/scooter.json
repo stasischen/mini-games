@@ -1,0 +1,12 @@
+{
+  "grandpa-scooter": {
+    "main": {
+      "name": "隨便改・最遠距離",
+      "min": 1,
+      "max": 134000,
+      "higher": true,
+      "unit": " 公尺",
+      "format": "seconds"
+    }
+  }
+}
