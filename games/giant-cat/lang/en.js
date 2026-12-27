@@ -1,4 +1,8 @@
 MGI18N.add('giant-cat', 'en', {
+  "challenge.name": "Street Challenge",
+  "challenge.best": "5 lives · Random blocks · Best {count}/10",
+  "challenge.result": "Cleared {count} blocks · Best {best}/10",
+  "challenge.local": "Five lives challenge · Local record",
   "board.value": "Time: {time}s",
   "board.rule": "Clear on Normal to rank",
   "board.range": "Time out of range; no ranking",
@@ -190,3 +194,6 @@ MGI18N.add('giant-cat', 'en', {
   ],
   'LOSE': ['All nine lives used up', 'Cat is tired. Home for dinner.'],
 });
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['giant-cat.en'] = 'street-1';

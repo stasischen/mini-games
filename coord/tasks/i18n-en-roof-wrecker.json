@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n-en-roof-wrecker",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "English localization: Roof Wrecker",
+  "state": "doing",
+  "branch": "codex/i18n-en-roof-wrecker",
+  "pr": null,
+  "brief": "coord/tasks/specs/i18n-en-roof-wrecker.md",
+  "next": "Translate and verify both languages through browser play; independent review before merge.",
+  "reviewers": [
+    "dot"
+  ],
+  "waitingFor": null,
+  "noDispatch": true,
+  "updated": "2026-12-27T16:28:06.794965+00:00",
+  "updatedBy": "codex"
+}

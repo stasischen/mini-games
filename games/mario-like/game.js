@@ -12,12 +12,15 @@ function mgLoadFailed() {
   window.addEventListener('online', () => location.reload(), {once:true});
 }
 // mg-recovery end
+const zhContentReady = () => window.MGI18N?.contentVersions?.['mario-like.zh-Hant'] === 'missions-1';
+const enContentReady = () => window.MGI18N?.lang !== 'en' || MGI18N.contentVersions?.['mario-like.en'] === 'missions-1';
 // A pre-i18n page can receive this new script through the old worker.
-if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like' || !MGI18N.has('score')) {
+if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like' || !zhContentReady() || !enContentReady() || !MGI18N.has('score')) {
   if (document.readyState !== 'loading') return mgLoadFailed();
   if (!window.MGI18N) document.write('<script src="../../i18n.js"><\/script>');
   if (!window.MGI18N?.has('score')) document.write('<script src="../../lang/score/zh-Hant.js"><\/script>');
-  if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like') document.write('<script src="lang/zh-Hant.js?v=20261227b"><\/script>');
+  if (!window.MGI18N?.has('mario-like') || MGI18N.boardLabels !== 'mario-like' || !zhContentReady()) document.write('<script src="lang/zh-Hant.js?v=20261228h"><\/script>');
+  if (!enContentReady()) document.write('<script src="lang/en.js?v=20261228h"><\/script>');
   document.addEventListener('DOMContentLoaded', startMarioLike, { once: true });
   return;
 }
@@ -77,7 +80,21 @@ function T(s, x, y, size, o = {}, c = ctx) {
   if (o.st) { c.lineJoin = 'round'; c.strokeStyle = o.st; c.lineWidth = o.lw || size * .22; c.strokeText(s, x, y); } c.fillStyle = o.fill || '#fff'; c.fillText(s, x, y);
 }
 function wrapText(s, size, max, w = 700, c = ctx) {
-  c.font = `${w} ${size}px ${FONT}`; const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
+  c.font = `${w} ${size}px ${FONT}`;
+  const out = [];
+  if (MGI18N.lang === 'en') {
+    for (const paragraph of String(s).split('\n')) {
+      let line = '';
+      for (const word of paragraph.split(/\s+/)) {
+        const next = line ? line + ' ' + word : word;
+        if (line && c.measureText(next).width > max) { out.push(line); line = word; }
+        else line = next;
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+  for (const para of String(s).split('\n')) { let line = ''; for (const ch of para) { if (c.measureText(line + ch).width > max && line) { if ('，。！？、」：）'.includes(ch)) { line += ch; out.push(line); line = ''; continue; } out.push(line); line = ch; } else line += ch; } if (line) out.push(line); } return out;
 }
 function TW(s, x, y, size, max, o = {}, c = ctx) { const L = wrapText(s, size, max, o.w || 700, c), lh = o.lh || size * 1.35; L.forEach((l, i) => T(l, x, y + i * lh, size, { w: 700, ...o }, c)); return L.length * lh; }
 function rr(x, y, w, h, r, c = ctx) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -306,6 +323,14 @@ const STAGES = [
   { id: 'night', n: msg('stages.n.3'), s: msg('stages.s.3'), sub: msg('stages.sub.3'), V: 300, up: .16, T: 74, need: 150, L: 308, c: .96, cu: .14, fall: 225, soak: 2.2, call: 12, sky: ['#5a3f8a', '#ff9e6a'], hill: ['#7a4f86', '#5f3f78'], city: ['#6a4a86', '#553c78'], alley: '#4a3260', wall: ['#c9826a', '#b86f5e', '#d49a72', '#a8788a', '#c2906a'], lit: 1 },
   { id: 'typhoon', n: msg('stages.n.4'), s: msg('stages.s.4'), sub: msg('stages.sub.4'), V: 298, T: 0, need: 0, L: 430, c: .945, fall: 160, soak: 2.2, call: 11, sky: ['#39465f', '#94a5ae'], hill: ['#4f6470', '#40535f'], city: ['#5c6c7c', '#4c5b6c'], alley: '#3a4456', wall: ['#a9a6a8', '#8fa3a0', '#b5a890', '#9a9fb8', '#b0948c'], lit: 1, loop: 1 },
 ];
+// 支線：短路線、不同天氣、指定乾衣物。原關卡仍用原數值。
+const MISSIONS = [
+  { id: 'breeze', si: 0, kind: 'tee', count: 24, T: 42, need: 70, c: .86, L: 620, soak: 5.2 },
+  { id: 'gust', si: 1, kind: 'towel', count: 24, T: 44, need: 80, c: .90, L: 560, soak: 4, wind: 1 },
+  { id: 'rain', si: 2, kind: 'sock', count: 20, T: 44, need: 75, c: .93, L: 520, soak: 3.5 },
+];
+const missionName = m => msg('mission.' + m.id);
+const missionKind = m => msg('mission.kind.' + m.kind);
 // 一般衣服：k 樣式、c 顏色
 const CL = [['tank', '#fbfbf6', '#d8dde0'], ['boxer', '#6fa8dc', '#fff'], ['tee', '#ff8a5c', '#fff'], ['uni', '#ffffff', '#7fa8d9'], ['sock', '#fff', '#e3503e'], ['jean', '#4a6fa5', '#e0a84a'], ['towel', '#ffd9e4', '#ec6f94'], ['skirt', '#7a5ad0', '#c9b8ff'], ['floral', '#d9477e', '#ffd23f'], ['tee', '#5bbf8a', '#fff'], ['boxer', '#f2b134', '#c8352a'], ['tee', '#ffd23f', '#c8352a'], ['sock', '#4f8f6a', '#ffd23f'], ['towel', '#fff', '#4a90d9'], ['skirt', '#e8573f', '#ffd9a0'], ['floral', '#3f8fc0', '#fff']];
 // 收藏：每關四件，收到就進衣櫃
@@ -541,12 +566,16 @@ const rack = (x, w, h) => G.pl.push({ x: B.r0 + kx(x), w: kx(w), y: B.top - h, k
 const gapX = w => { B.x += kx(w); };
 const ob = (t, x, o = {}) => { const q = { t, x: B.r0 + kx(x), y: B.top, ...o }; G.ob.push(q); return q; };
 const rndC = () => Math.random() * CL.length | 0;
-const cloth = (x, y, i, o = {}) => { const c = { x, y, i: i === undefined ? rndC() : i, ph: rnd(TAU), ...o }; G.cl.push(c); return c; };
+const cloth = (x, y, i, o = {}) => {
+  if (G.mission && i === undefined && ++G.mSpawn % 4 === 0) {
+    i = pick(CL.map((q, j) => q[0] === G.mission.kind ? j : -1).filter(j => j >= 0));
+  }
+  const c = { x, y, i: i === undefined ? rndC() : i, ph: rnd(TAU), ...o }; G.cl.push(c); return c; };
 // 曬衣繩：h 是繩子的高度；wrong 是別人家的
 function rope(x, n, h = 78, o = {}) { const x0 = B.r0 + kx(x), sp = 31, id = { n: 0, got: 0, x: x0 - 16, w: (n - 1) * sp + 32, y: B.top - h, b: B.top, bar: o.bar || Math.random() < .4 }; G.rope.push(id); for (let i = 0; i < n; i++) { const wr = o.wrong && o.wrong.includes(i); if (!wr) id.n++; cloth(x0 + i * sp, B.top - h, wr ? LEO : undefined, { rope: id, wr, up: wr && o.hop ? 1 : 0 }); } }
 // 被風吹在半空的一串
 function arc(x0, x1, h, rise, n, o = {}) { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : .5; cloth(B.r0 + kx(lerp(x0, x1, u)), B.top - h - rise * 4 * u * (1 - u) + (o.drop || 0) * u, undefined, { air: 1 }); } }
-function spec(x, h) { const L = [0, 1, 2, 3].map(i => G.si * 4 + i), un = L.filter(i => !SV.spec[SPEC[i].saveKey] && !G.spq.includes(i)); if (G.spq.length >= 3 || (un.length === 0 && Math.random() < .6)) return; const i = un.length ? pick(un) : pick(L); if (G.spq.includes(i)) return; G.spq.push(i); cloth(B.r0 + kx(x), B.top - h, SP0 + i, { air: 1, sp: 1 }); }
+function spec(x, h) { if (G.mission) return; const L = [0, 1, 2, 3].map(i => G.si * 4 + i), un = L.filter(i => !SV.spec[SPEC[i].saveKey] && !G.spq.includes(i)); if (G.spq.length >= 3 || (un.length === 0 && Math.random() < .6)) return; const i = un.length ? pick(un) : pick(L); if (G.spq.includes(i)) return; G.spq.push(i); cloth(B.r0 + kx(x), B.top - h, SP0 + i, { air: 1, sp: 1 }); }
 const hint = (x, s, ic) => { if (G.tut) G.hints.push({ x: B.r0 + kx(x), s, ic }); };
 
 const SEC = {
@@ -599,15 +628,18 @@ function gen() {
     if (!G.bag.length) { G.bag = shuffle(POOL[G.si].slice()); if (G.bag[G.bag.length - 1] === G.lastS) G.bag.reverse(); } G.lastS = G.bag.pop(); addSec(G.lastS);
   }
 }
-function newRun(si) {
-  const st = STAGES[si]; G = { si, st, t: 0, V: st.V, k: 1 + (st.V / 226 - 1) * .62, len: st.V * st.T, pl: [], ob: [], cl: [], rope: [], dec: [], hints: [], secs: [], fly: [], off: [], bag: [], spq: [], got: [], intro: [], sinceDad: 0, p: freshP(), W: 0, tw: [], bank: 0, bankW: 0, n: 0, combo: 0, maxT: 0, rows: 0, phase: 'run', pt: 0, inv: 0, stun: 0, boost: 0, slide: 0, face: 0, wet: 0, sw: 0, swv: 0, clip: 0, box: 0, hero: null, mom: null, ring: null, ringT: st.call * .8, calm: 0, rage: 0, talk: null, owner: null, gust: null, gustT: 14, hint: null, cam: { x: 0, y: 0 }, tai: 0, aunts: 0, falls: 0, wrong: 0, slips: 0, miss: 0, calls: 0, birds: 0, hits: 0, umbT: 0, lost: 0, wetN: 0, dash: 0, tut: si === 0 && SV.wins === 0 ? 1 : 0, talkI: Math.random() * 4 | 0, mash: 0, rainT: 0, zap: 6 };
+function newRun(si, mission = null) {
+  const base = STAGES[si], st = mission ? { ...base, ...mission, n: missionName(mission), loop: 0 } : base;
+  G = { si, st, mission, mSpawn: 0, bankTarget: 0, t: 0, V: st.V, k: 1 + (st.V / 226 - 1) * .62, len: st.V * st.T, pl: [], ob: [], cl: [], rope: [], dec: [], hints: [], secs: [], fly: [], off: [], bag: [], spq: [], got: [], intro: [], sinceDad: 0, p: freshP(), W: 0, tw: [], bank: 0, bankW: 0, n: 0, combo: 0, maxT: 0, rows: 0, phase: 'run', pt: 0, inv: 0, stun: 0, boost: 0, slide: 0, face: 0, wet: 0, sw: 0, swv: 0, clip: 0, box: 0, hero: null, mom: null, ring: null, ringT: st.call * .8, calm: 0, rage: 0, talk: null, owner: null, gust: null, gustT: 14, hint: null, cam: { x: 0, y: 0 }, tai: 0, aunts: 0, falls: 0, wrong: 0, slips: 0, miss: 0, calls: 0, birds: 0, hits: 0, umbT: 0, lost: 0, wetN: 0, dash: 0, tut: !mission && si === 0 && SV.wins === 0 ? 1 : 0, talkI: Math.random() * 4 | 0, mash: 0, rainT: 0, zap: 6 };
   B.x = -500; B.y = 0; B.set = 1; B.o = 0; roof(500 / G.k + 260, 0, { kind: 'tile' }); if (si === 0) G.intro = ['intro', 'intro2', G.tut ? 'intro3' : 'float']; else if (si === 3) G.intro = ['pots', 'debris'];
   if (si === 1) G.intro = ['pots', 'tarps', 'wrong']; if (si === 2) G.intro = ['gaps', 'tai', 'wires'];
-  G.p.v = G.V; G.W = -st.L; SV.runs++; mode = 'play'; paused = false; IN.hold = false; FX.p = []; FX.f = []; gen(); momSay('open', 2.6); G.hero = null;
+  G.p.v = G.V; G.W = -st.L; if (!mission) SV.runs++; mode = 'play'; paused = false; IN.hold = false; FX.p = []; FX.f = []; gen(); momSay('open', 2.6); G.hero = null;
 }
 
 // ---------- 反應 ----------
 const bankT = () => G.bank + G.tw.filter(c => !c.w).length + G.fly.length;
+const isTarget = c => !c.w && CO[c.i].k === G.mission.kind;
+const targetDry = () => G.bankTarget + G.tw.filter(isTarget).length + G.fly.filter(isTarget).length;
 const lead = () => G.p.x - G.W;
 function heroSay(k, t = 1.3) { G.hero = { s: Array.isArray(SAY[k]) ? pick(SAY[k]) : k, t, k: 0 }; }
 function momSay(k, t = 2.4) { const a = SAY[k]; let s = pick(a); if (s === (G.lastM || '')) s = pick(a); G.lastM = s; G.mom = { s, t, T: t }; }
@@ -653,7 +685,7 @@ function step(dt) {
   if (G.phase === 'run' && !G.talk) { if (G.ring) { G.ring.t -= dt; G.ring.s -= dt; if (G.ring.s <= 0) { G.ring.s = .9; sfx('ring'); } if (G.ring.t <= 0) phone(false); } else if ((G.ringT -= dt) <= 0) { if (!G.genDone) G.ring = { t: 4.4, s: 0 }; else G.ringT = 99; } }
   if (!G.mom && !G.ring && Math.random() < dt * .1) { momSay(near() > .65 ? 'near' : near() > .35 ? 'mid' : 'calm'); sfx('mom'); }
   // 風
-  G.wind = 0; if (st.loop && G.phase === 'run') { if (G.gust) { G.gust.t += dt; const q = G.gust.t; if (q > 1.1) { G.wind = Math.min(1, (q - 1.1) * 4) * (q > 3.4 ? 0 : 1); if (Math.random() < dt * 1.5 && G.tw.length > 4) lose(1); } if (q > 3.5) { G.gust = null; G.gustT = rnd(8, 13) - Math.min(4, G.t * .03); } } else if ((G.gustT -= dt) <= 0) { G.gust = { t: 0 }; sfx('wind'); pop(pick(SAY.wind), p.x + 40, p.y - 150, '#bfefff', 26); } }
+  G.wind = 0; if ((st.loop || st.wind) && G.phase === 'run') { if (G.gust) { G.gust.t += dt; const q = G.gust.t; if (q > 1.1) { G.wind = Math.min(1, (q - 1.1) * 4) * (q > 3.4 ? 0 : 1); if (Math.random() < dt * 1.5 && G.tw.length > 4) lose(1); } if (q > 3.5) { G.gust = null; G.gustT = rnd(8, 13) - Math.min(4, G.t * .03); } } else if ((G.gustT -= dt) <= 0) { G.gust = { t: 0 }; sfx('wind'); pop(pick(SAY.wind), p.x + 40, p.y - 150, '#bfefff', 26); } }
   // 主角
   if (G.phase === 'fall') { if (p.y < 640) { p.vy = Math.min(900, p.vy + GR * dt); p.y += p.vy * dt; p.x += 30 * dt; } if (G.pt > .95) respawn(); }
   else if (G.phase === 'dead') { p.vy += 0; if (G.pt > 1.5) return finish(false); }
@@ -696,7 +728,7 @@ function things(dt) {
     else if (o.t === 'dog') { if (d < 520 && !o.wake) { o.wake = 1; sfx('dog'); say(o, 'dog', 1); } if (o.wake && G.phase !== 'fall' && !G.talk) o.x -= (o.done ? -G.V * 1.2 : 86) * dt; if (act && !o.off && !o.done && G.inv <= 0 && boxHit(o, 22, 30, p)) { hit(o, null, 2, 'dog'); o.done = 1; o.sock = 1; o.say = msg('things.8'); o.sayT = 1.4; o.dy = 0; } if (o.wake) { const g = groundAt(o.x); if (g !== null && Math.abs(g - o.y) < 10) o.y = g; else if (!o.done) o.x += 86 * dt; else o.gone = 1; } }
     else if (o.t === 'sheet') { if (d < 620) { o.x -= 90 * dt; o.wy = Math.sin(G.t * 2.6 + o.y) * 9; if (act && !o.done && Math.abs(o.x - p.x) < 24 && p.y - 60 < o.y - o.h + 34 + o.wy && p.y > o.y - o.h - 6 + o.wy) { o.done = 1; o.gone = 1; faceOn(); } } }
     else if (o.t === 'fly') { if (d < 760) { o.x -= (o.h ? 150 : 128) * dt; o.a = (o.a || 0) - dt * (o.h ? 5 : 7); const by = o.y - o.h; if (act && !o.done && Math.abs(o.x - p.x) < 25 && p.y > by - (o.h ? 4 : 30) && p.y - 66 < by + (o.h ? 6 : 0)) { if (hit(o, null, 2, 'clang')) { o.done = 1; o.vy = -300; } } if (o.done) { o.vy += 900 * dt; o.y += o.vy * dt; } } }
-    else if (o.t === 'dad') { if (d < 330 && !o.hi) { o.hi = 1; say(o, 'dad', 1.6); } if (!o.done && d < 10 && G.phase === 'run') { o.done = 1; const n = G.tw.length; if (n) { const dry = G.tw.filter(c => !c.w).length; G.bank += dry; G.bankW += n - dry; o.fl = G.tw.map((c, i) => ({ i: c.i, t: -i * .016 })); G.tw = []; o.n = n; o.sq = 1; sfx('bank'); pop(msg('things.format.2', { n }), o.x, o.y - 110, '#ffe27a', 30); pop(msg('things.9'), p.x, p.y - 140, '#8fe8ff', 17, { T: 1.2 }); say(o, 'dad', 1.7); G.boost = .9; } } if (o.fl) for (const f of o.fl) f.t += dt / .34; }
+    else if (o.t === 'dad') { if (d < 330 && !o.hi) { o.hi = 1; say(o, 'dad', 1.6); } if (!o.done && d < 10 && G.phase === 'run') { o.done = 1; const n = G.tw.length; if (n) { const dry = G.tw.filter(c => !c.w).length; G.bank += dry; G.bankW += n - dry; if (G.mission) G.bankTarget += G.tw.filter(isTarget).length; o.fl = G.tw.map((c, i) => ({ i: c.i, t: -i * .016 })); G.tw = []; o.n = n; o.sq = 1; sfx('bank'); pop(msg('things.format.2', { n }), o.x, o.y - 110, '#ffe27a', 30); pop(msg('things.9'), p.x, p.y - 140, '#8fe8ff', 17, { T: 1.2 }); say(o, 'dad', 1.7); G.boost = .9; } } if (o.fl) for (const f of o.fl) f.t += dt / .34; }
     else if (o.t === 'clip') { if (Math.abs(d) < 32 && Math.abs(o.y - o.h - (p.y - 40)) < 60 && G.phase === 'run') { o.gone = 1; G.clip = Math.min(2, G.clip + 1); sfx('clipd'); pop(msg('things.10'), p.x, p.y - 110, '#ff9fc4', 20); spark(o.x, o.y - o.h, 10, ['#ff9fc4', '#fff'], { k: 'star' }); } }
     else if (o.t === 'boxer') { if (Math.abs(d) < 38 && Math.abs(o.y - o.h - (p.y - 40)) < 80 && G.phase === 'run') { o.gone = 1; G.box = 4.3; p.gr = 0; p.vy = -330; sfx('boxer'); heroSay('boxer', 1.6); shake(9); flash(.35); stopFor(.1); for (let i = 0; i < 26; i++) { const x = p.x + 150 + i * G.V * .145; cloth(x, (groundAt(x) ?? B.y) - 190 - Math.sin(i * .55) * 52, undefined, { air: 1 }); } } }
     else if (o.t === 'slip') { o.x += o.vx * dt; o.a = (o.a || 0) + dt * 16; if (act && !o.done && G.inv <= 0 && Math.abs(o.x - p.x) < 20 && Math.abs(o.y - 16 - (p.y - 16)) < 26) { o.done = 1; o.gone = 1; hit(o, null, 2, 'slap'); pop(msg('things.11'), p.x - 14, p.y - 60, '#ff5b6e', 30); } if (o.x > p.x + 700) o.gone = 1; }
@@ -708,15 +740,21 @@ function die() { const g = groundAt(G.p.x); if (g !== null && G.p.y < g) G.p.y =
 
 // ---------- 結算：冰箱上的紙條 ----------
 function finish(home) {
-  const st = G.st, dry = bankT(), wet = G.tw.filter(c => c.w).length + G.bankW, m = Math.floor(G.p.x / 46), win = home && dry >= st.need, b = SV.best[st.id] || { n: 0, m: 0, win: 0 }, sc = st.loop ? m : dry, rec = st.loop ? m > b.m : home && dry > b.n; SV.best[st.id] = { n: Math.max(b.n, home || st.loop ? dry : 0), m: Math.max(b.m, m), win: b.win || win ? 1 : 0 };
-  let unlock = ''; if (win) { SV.wins++; if (SV.stage < G.si + 1 && G.si < 3) { SV.stage = G.si + 1; unlock = STAGES[G.si + 1].n; } }
+  const st = G.st, dry = bankT(), wet = G.tw.filter(c => c.w).length + G.bankW, m = Math.floor(G.p.x / 46);
+  const mission = G.mission, target = mission ? targetDry() : 0;
+  const win = home && dry >= st.need && (!mission || target >= mission.count);
+  const records = mission ? (SV.missionRecords ||= {}) : SV.best, b = records[st.id] || { n: 0, m: 0, win: 0 };
+  const sc = st.loop ? m : dry, rec = st.loop ? m > b.m : home && dry > b.n;
+  records[st.id] = { ...b, n: Math.max(b.n, home || st.loop ? dry : 0), m: Math.max(b.m, m), win: b.win || win ? 1 : 0 };
+  if (mission && home) records[st.id].target = Math.max(b.target || 0, target);
+  let unlock = ''; if (win && !mission) { SV.wins++; if (SV.stage < G.si + 1 && G.si < 3) { SV.stage = G.si + 1; unlock = STAGES[G.si + 1].n; } }
   const c = { pride: win && G.hits === 0 && !G.miss, neat: win && dry >= st.need * 1.25, wet: G.phase === 'dead' && !(st.loop && m >= 500), thief: G.wrong >= 2, tai: G.tai >= 3, godson: G.aunts >= 2, first: G.falls >= 3, radish: G.slips >= 2, read: G.miss >= 2, mount: G.maxT >= 85, pilot: G.umbT >= 10, close: home && !win && st.need - dry <= 5, pigeon: G.birds >= 2, rows: G.rows >= 24, god: st.loop && m >= 1000, type: st.loop && m >= 500, wait: G.phase === 'dead', hanger: true };
-  const L = TTL.filter(t => c[t[0]]); let ti = L[0]; const fresh = L.find(t => !SV.ttl[t[0]] && t[0] !== 'hanger' && t[0] !== 'wait'); if (c.god) ti = TTL.find(t => t[0] === 'god'); else if (fresh && !c.pride) ti = fresh; const nt = !SV.ttl[ti[0]]; SV.ttl[ti[0]] = 1;
-  const no = !home ? pick(words('finish')) : !win ? pick(words('finish.2')) : G.hits === 0 ? msg('finish.3') : pick(words('finish.4'));
-  const fitN = [0, 1, 2, 3].filter(i => [0, 1, 2, 3].every(j => SV.spec[SPEC[i * 4 + j].saveKey]) && !SV['f' + i]); for (const i of fitN) SV['f' + i] = 1;
-  SV.save(); R = { win, home, dry, wet, m, rec, unlock, ti, nt, no, t: 0, sc, si: G.si, need: st.need, aunts: G.aunts, miss: G.miss, falls: G.falls, sock: pick(SOCK), ps: pick(words('finish.5')), got: G.got.slice(), fit: fitN.length ? fitN[0] + 1 : 0, sec: Math.floor(G.t) }; mode = 'result'; sfx('note'); if (win) sfx('cheer');
+  const L = TTL.filter(t => c[t[0]]); let ti = L[0]; const fresh = L.find(t => !SV.ttl[t[0]] && t[0] !== 'hanger' && t[0] !== 'wait'); if (c.god) ti = TTL.find(t => t[0] === 'god'); else if (fresh && !c.pride) ti = fresh; const nt = !mission && !SV.ttl[ti[0]]; if (!mission) SV.ttl[ti[0]] = 1;
+  const no = mission ? msg(win ? 'mission.result.win' : 'mission.result.try') : !home ? pick(words('finish')) : !win ? pick(words('finish.2')) : G.hits === 0 ? msg('finish.3') : pick(words('finish.4'));
+  const fitN = (mission ? [] : [0, 1, 2, 3]).filter(i => [0, 1, 2, 3].every(j => SV.spec[SPEC[i * 4 + j].saveKey]) && !SV['f' + i]); for (const i of fitN) SV['f' + i] = 1;
+  SV.save(); R = { win, home, dry, wet, m, rec, unlock, mission, target, ti, nt, no, t: 0, sc, si: G.si, need: st.need, aunts: G.aunts, miss: G.miss, falls: G.falls, sock: pick(SOCK), ps: pick(words('finish.5')), got: G.got.slice(), fit: fitN.length ? fitN[0] + 1 : 0, sec: Math.floor(G.t) }; mode = 'result'; sfx('note'); if (win) sfx('cheer');
   try {
-    if (G.si === 0 && !G.tut && home) window.GameCabinet?.submit('mario-like', sc, { board: 'main' });
+    if (!mission && G.si === 0 && !G.tut && home) window.GameCabinet?.submit('mario-like', sc, { board: 'main' });
   } catch {}
 }
 
@@ -763,7 +801,7 @@ function world(dt) {
   if (G.si === 2) for (let X = Math.floor(L / 170) * 170; X < Rr; X += 170) { const y0 = -250; ctx.beginPath(); ctx.moveTo(X, y0); ctx.quadraticCurveTo(X + 85, y0 + 46, X + 170, y0); ctx.strokeStyle = 'rgba(40,20,50,.8)'; ctx.lineWidth = 2; ctx.stroke(); for (let i = 1; i < 6; i++) { const u = i / 6, y = y0 + 92 * u * (1 - u); el(X + u * 170, y + 6, 11, 11); ctx.fillStyle = 'rgba(255,200,90,.25)'; ctx.fill(); el(X + u * 170, y + 6, 4.6, 5.6); ctx.fillStyle = ['#ffe27a', '#ff8a5c', '#8fe0c0'][(i + X / 170) % 3 | 0] || '#ffe27a'; ctx.fill(); } }
   // 曬衣繩
   for (const r of G.rope) if (r.x < Rr && r.x + r.w > L) { for (const X of [r.x, r.x + r.w]) { line([[X, r.y - 6], [X, r.b]], 6.4, INK); line([[X, r.y - 6], [X, r.b]], 3.2, r.bar ? '#d9b45a' : '#9fb0b8'); line([[X - 9, r.b - 1], [X + 9, r.b - 1]], 5, INK); } if (r.bar) { line([[r.x - 8, r.y], [r.x + r.w + 8, r.y]], 7.6, INK); line([[r.x - 8, r.y], [r.x + r.w + 8, r.y]], 4.2, '#e6c469'); } else { ctx.beginPath(); ctx.moveTo(r.x, r.y - 3); ctx.quadraticCurveTo(r.x + r.w / 2, r.y + 3, r.x + r.w, r.y - 3); ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); } }
-  const wd = G.wind ? -.7 : -.08 - near() * .22; for (const c of G.cl) if (!c.got && c.x > L - 30 && c.x < Rr + 30) { const b = hangImg(c.i), an = wd * (.6 + .4 * Math.sin(t * 7 + c.ph)) + Math.sin(t * 3 + c.ph) * .09; if (c.air) { ctx.save(); ctx.translate(c.x, c.y + 12 + Math.sin(t * 3 + c.ph) * 5); if (c.sp) { ctx.save(); ctx.rotate(t); ctx.fillStyle = 'rgba(255,240,150,.55)'; for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); poly([[-5, 0], [5, 0], [0, -44]]); ctx.fill(); } ctx.restore(); el(0, 4, 27, 29); ctx.fillStyle = 'rgba(255,250,210,.8)'; ctx.fill(); ctx.scale(1.12, 1.12); } ctx.rotate(Math.sin(t * 2.4 + c.ph) * .3); ctx.drawImage(b.c, -b.w / 2, -b.h / 2 - 16, b.w, b.h); ctx.restore(); } else { if (c.wr) { rr(c.x - 17, c.y - 9, 34, 46, 8); ctx.fillStyle = `rgba(255,60,80,${.3 + .2 * Math.sin(t * 9)})`; ctx.fill(); } stamp(b, c.x, c.y + (c.wr ? 0 : 0), an); if (c.wr) { ctx.save(); ctx.translate(c.x, c.y - 16 + Math.sin(t * 9) * 2); el(0, 0, 9, 9); ink('#e3362b', 2); line([[-3.6, -3.6], [3.6, 3.6]], 2.6, '#fff'); line([[3.6, -3.6], [-3.6, 3.6]], 2.6, '#fff'); ctx.restore(); } } }
+  const wd = G.wind ? -.7 : -.08 - near() * .22; for (const c of G.cl) if (!c.got && c.x > L - 30 && c.x < Rr + 30) { if (G.mission && !c.wr && isTarget(c)) { el(c.x, c.y + 14, 22, 25); ctx.fillStyle = 'rgba(255,219,90,.55)'; ctx.fill(); } const b = hangImg(c.i), an = wd * (.6 + .4 * Math.sin(t * 7 + c.ph)) + Math.sin(t * 3 + c.ph) * .09; if (c.air) { ctx.save(); ctx.translate(c.x, c.y + 12 + Math.sin(t * 3 + c.ph) * 5); if (c.sp) { ctx.save(); ctx.rotate(t); ctx.fillStyle = 'rgba(255,240,150,.55)'; for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); poly([[-5, 0], [5, 0], [0, -44]]); ctx.fill(); } ctx.restore(); el(0, 4, 27, 29); ctx.fillStyle = 'rgba(255,250,210,.8)'; ctx.fill(); ctx.scale(1.12, 1.12); } ctx.rotate(Math.sin(t * 2.4 + c.ph) * .3); ctx.drawImage(b.c, -b.w / 2, -b.h / 2 - 16, b.w, b.h); ctx.restore(); } else { if (c.wr) { rr(c.x - 17, c.y - 9, 34, 46, 8); ctx.fillStyle = `rgba(255,60,80,${.3 + .2 * Math.sin(t * 9)})`; ctx.fill(); } stamp(b, c.x, c.y + (c.wr ? 0 : 0), an); if (c.wr) { ctx.save(); ctx.translate(c.x, c.y - 16 + Math.sin(t * 9) * 2); el(0, 0, 9, 9); ink('#e3362b', 2); line([[-3.6, -3.6], [3.6, 3.6]], 2.6, '#fff'); line([[3.6, -3.6], [-3.6, 3.6]], 2.6, '#fff'); ctx.restore(); } } }
   for (const o of G.ob) if (!o.gone && o.x > L - 320 && o.x < Rr + 120) obDraw(o, t, dt);
   if (G.goal) goalDraw(t);
   for (const c of G.off) { ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a); const b = hangImg(c.i); ctx.globalAlpha = Math.min(1, (1.8 - c.t) * 2); ctx.drawImage(b.c, -b.w / 2, -b.h / 2 - 16, b.w, b.h); ctx.restore(); }
@@ -829,6 +867,10 @@ function hud(dt) {
     ctx.translate(ctx.measureText(prefix).width + 2, 0);
   }
   T(n, 0, 0, 25, { al: 'left', fill: ok ? '#2f8f4a' : '#c8352a' }); ctx.font = `900 25px ${FONT}`; const nw = ctx.measureText(n).width; T(suffix, nw + 2, 3, 13, { al: 'left', fill: '#6b4a40' }); ctx.restore(); if (st.loop) T(msg('hud.format.2', { count: Math.floor(p.x / 46) }), chip + 24, 68, 26, { al: 'left', st: INK, lw: 6, fill: '#fff' });
+  if (G.mission) {
+    const m = G.mission, got = targetDry();
+    tag(msg('mission.progress', { kind: missionKind(m), got, count: m.count }), 12 + Math.min(128, VW / 3), 109, 15, { bg: got >= m.count ? '#2f8f5a' : '#5a4a7a', fill: '#fff', max: VW - 28 });
+  }
   if (G.tw.length > 12 && !st.loop) { const q = clamp(G.tw.length / 40, 0, 1); T(msg('hud.3'), chip + 22, 57, 13, { al: 'left', st: INK, lw: 3.4 }); T(msg('hud.format.3', { length: G.tw.length }), chip + 22, 76, 17, { al: 'left', st: INK, lw: 4.4, fill: q > .65 ? '#ff9f6a' : '#fff' }); }
   // 電話
   if (G.ring) { const s = 88, X = VW - s - 14, Y = VH - s - 34, r = G.ring.t / 4.4; const k2 = Math.sin(clock * 40) * (Math.sin(clock * 5) > 0 ? .13 : .02); el(X + s / 2, Y + s / 2, 54 + Math.sin(clock * 9) * 6, 54 + Math.sin(clock * 9) * 6); ctx.fillStyle = 'rgba(120,240,150,.4)'; ctx.fill(); button('phone', X, Y, s, s, '', { fill: '#4fc46a', dk: '#22753a', r: 26 }); phoneIcon(X + s / 2, Y + s / 2 - 7, k2, 1.12); T(msg('hud.4'), X + s / 2, Y + s - 11, 15, { st: INK, lw: 4 }); rr(X, Y - 18, s, 10, 5); ink('#4a3630', 2.4); rr(X + 1, Y - 17, (s - 2) * r, 8, 4); ctx.fillStyle = r < .35 ? '#ff5b6e' : '#ffd23f'; ctx.fill(); tag(msg('hud.5'), X + s / 2 - 4, Y - 36, 15, { bg: '#c8352a', fill: '#fff' }); }
@@ -855,6 +897,7 @@ function titleUI(dt) {
   for (let i = 0; i < 5; i++) { const u = (t * .42 + i * .2) % 1, X = hx + 20 + u * (wide ? 420 : 190), Y = gy - 230 - Math.sin(u * 3 + i) * 70 - i * 16 + (wide ? 60 : 0); ctx.save(); ctx.translate(X, Y); ctx.rotate(Math.sin(t * 3 + i * 2) * .9); ctx.globalAlpha = Math.min(1, (1 - u) * 3, u * 6); const b = hangImg([1, 10, 4, 0, 5][i]); ctx.scale(1.25, 1.25); ctx.drawImage(b.c, -b.w / 2, -b.h / 2 - 16, b.w, b.h); ctx.restore(); }
   bubble(pick2(t / 3, words('titleUI')), cX + (wide ? -50 : 34) * cS, cY - 78 * cS, { size: wide ? 26 : 18, dir: wide ? -.6 : .2, max: 240 });
   logo(msg('titleUI.logo'), CX, wide ? 66 : 62, wide ? 92 : 84, t, { fill: '#ffd23f', mid: '#fff', max: UW - 30 }); if (!wide || VH > 0) tag(msg('titleUI.2'), CX, wide ? 128 : 122, 15.5, { max: UW - 30, bg: '#c8352a', fill: '#fff' });
+  button('missions', CX - 108, y0 - 50, 216, 44, msg('mission.menu'), { size: 19, fill: '#3f9a5a', dk: '#22643a' });
   // 選關：掛在曬衣繩上的四件衣服
   const px = CX - UW / 2, g = ctx.createLinearGradient(0, y0 - 10, 0, y0 + 40); ctx.fillStyle = '#5a4a7a'; ctx.fillRect(-bleedX, y0 + 2, fullWidth, fullHeight - y0); ctx.fillStyle = '#6a5a8c'; for (let X = -bleedX; X < fullWidth - bleedX; X += 26) ctx.fillRect(X, y0 + 2, 13, fullHeight - y0); line([[-10 - bleedX, y0 + 2], [fullWidth + 10, y0 + 2]], 5, INK); ctx.beginPath(); ctx.moveTo(px - (wide ? 40 : 0), y0 + 16); ctx.quadraticCurveTo(CX, y0 + 32, px + UW + (wide ? 40 : 0), y0 + 16); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   const sc = Math.min(1, UW / 390), cw = (UW - 16) / 4; for (let i = 0; i < 4; i++) { const X = px + 8 + cw * (i + .5), Y = y0 + 21 + (i === 1 || i === 2 ? 4 : 0), on = i === selS, lk = i > SV.stage, c = ['#ffd23f', '#5bbf8a', '#ff8a5c', '#8a9ab8'][i], an = Math.sin(t * 2.2 + i) * .05; UI.push({ id: 'st' + i, x: X - cw / 2 + 2, y: y0 + 8, w: cw - 4, h: 92 }); ctx.save(); ctx.translate(X, Y); ctx.rotate(an); const s = (on ? 2.3 : 1.95) * sc; ctx.scale(s, s); clothArt(ctx, { k: i === 3 ? 'hoodie' : 'tee', c: lk ? '#8f86a0' : c, d: lk ? '#8f86a0' : c }); ctx.restore(); ctx.save(); ctx.translate(X, Y); ctx.rotate(an); T(S && STAGES[i].s, 0, 44 * sc, on ? 20 : 17, { fill: lk ? '#d8d0e0' : '#fff', st: INK, lw: 4.6, max: 44 }); if (lk) { rr(-9, 60 * sc, 18, 14, 3); ink('#ffd23f', 2.2); ctx.beginPath(); ctx.arc(0, 60 * sc, 5.5, Math.PI, 0); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } else { const b = SV.best[STAGES[i].id]; if (b && b.win) { T(msg('titleUI.3'), 0, 66 * sc, 12, { fill: '#d5ffc8', st: INK, lw: 3.4 }); } } for (const e of [-1, 1]) { ctx.save(); ctx.translate(e * 12 * sc, 0); ctx.scale(1.3, 1.3); pin(ctx); ctx.restore(); } if (on) { poly([[-9, 92 * sc], [9, 92 * sc], [0, 82 * sc]]); ink('#ffd23f', 2.4); } ctx.restore(); }
@@ -862,6 +905,24 @@ function titleUI(dt) {
   button('go', CX - 124, yy + 38, 248, 60, lock ? msg('titleUI.4') : msg('titleUI.5'), { size: 30, off: lock }); const y3 = yy + 108, bh2 = 52, bw = (UW - 40) / 3, x = px + 12, sn = SPEC.filter(s => SV.spec[s.saveKey]).length; button('home', x, y3, bw, bh2, msg('button.home'), { size: 15, fill: '#8d7a80', dk: '#54424a' }); button('closet', x + bw + 8, y3, bw, bh2, msg('titleUI.format.4', { sn }), { size: 16, fill: '#3f9a5a', dk: '#22643a' }); button('sound', x + bw * 2 + 16, y3, bw, bh2, SV.sound ? msg('titleUI.6') : msg('titleUI.7'), { size: 16, fill: '#4a90d9', dk: '#26578c' });
 }
 
+function missionsUI() {
+  sky(STAGES[0], .3); clouds(clock, .15, clock * 45);
+  const w = Math.min(UW - 20, 440), x = CX - w / 2, y = Math.max(36, (VH - 396) / 2);
+  panel(x, y, w, 396, { fill: '#fff6e0' });
+  T(msg('mission.menu'), CX, y + 29, 29, { fill: INK, max: w - 24 });
+  T(msg('mission.help'), CX, y + 56, 15, { fill: '#6b4a40', max: w - 24 });
+  MISSIONS.forEach((m, i) => {
+    const Y = y + 76 + i * 85, rec = SV.missionRecords?.[m.id];
+    button('ms' + i, x + 12, Y, w - 24, 75, '', { fill: ['#3f9a5a', '#4a90d9', '#7960a0'][i], dk: ['#22643a', '#26578c', '#463060'][i] });
+    const icon = CL.findIndex(q => q[0] === m.kind);
+    ctx.save(); ctx.translate(x + 43, Y + 17); ctx.scale(1.05, 1.05); clothArt(ctx, CO[icon]); ctx.restore();
+    const X = CX + 14, W = w - 74;
+    T(missionName(m), X, Y + 19, 20, { st: INK, lw: 4, max: W });
+    T(msg('mission.require', { kind: missionKind(m), count: m.count, total: m.need }), X, Y + 41, 15, { st: INK, lw: 3.4, max: W });
+    T(rec ? msg('mission.best', { n: rec.n, target: rec.target || 0 }) : msg('mission.noRecord'), X, Y + 59, 13, { st: INK, lw: 3, max: W });
+  });
+  button('title', CX - 74, y + 344, 148, 42, msg('button.title.2'), { size: 16, fill: '#8d7a80', dk: '#54424a' });
+}
 // ---------- 衣櫃 ----------
 function closetUI() {
   ctx.fillStyle = '#8a5a3a'; fillScreen(); ctx.fillStyle = 'rgba(60,25,10,.16)'; for (let x = -bleedX; x < fullWidth - bleedX; x += 44) ctx.fillRect(x, -bleedY, 3, fullHeight); const w = Math.min(VW - 16, 520), x = CX - w / 2; rr(x, 58, w, VH - 232, 10); ink('#5a3422', 4); T(msg('closetUI'), CX, 31, 30, { fill: '#ffd23f', st: INK, lw: 8 }); const H = (VH - 232 - 8) / 4, cw = (w - 12) / 4;
@@ -875,9 +936,9 @@ function resultUI(dt) {
   R.t += dt; const t = R.t; ctx.fillStyle = '#a9d8c6'; fillScreen(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-bleedX, -bleedY, fullWidth * .1, fullHeight); ctx.fillRect(fullWidth * .14 - bleedX, -bleedY, 6, fullHeight); const seam = VH < 740 ? 34 : 50; line([[-bleedX, seam], [fullWidth, seam]], 5, '#4f8a78'); line([[-bleedX, seam + 4], [fullWidth, seam + 4]], 2, 'rgba(255,255,255,.6)'); rr(VW - 26, seam + 60, 14, 150, 7); ink('#e8eef0', 3);
   const w = Math.min(UW - 34, 356), H = Math.min(VH - (host && VH > 790 && VW <= 700 ? 344 : 198), 520), y = seam + 24, k = back(t * 2.6); ctx.save(); ctx.translate(CX - 4, y + H / 2); ctx.rotate(-.022 + (1 - Math.min(1, t * 2.6)) * -.3); ctx.scale(k, k); ctx.translate(-w / 2, -H / 2); ctx.fillStyle = 'rgba(30,60,50,.3)'; ctx.fillRect(7, 9, w, H); poly([[0, 0], [w, 0], [w, H - 26], [w - 28, H], [0, H]]); ink('#fff8cf', 3); poly([[w, H - 26], [w - 28, H], [w - 25, H - 24]]); ink('#ecdf9f', 2.4); ctx.beginPath(); const lh = (H - 60) / 12; for (let i = 1; i < 13; i++) { ctx.moveTo(10, 36 + i * lh); ctx.lineTo(w - 10, 36 + i * lh); } ctx.strokeStyle = 'rgba(90,150,210,.32)'; ctx.lineWidth = 1.4; ctx.stroke(); line([[34, 4], [34, H - 4]], 1.4, 'rgba(230,90,90,.5)');
   const P = '#2f4a9a', RD = '#c8352a'; let i = 0; const row = (s, o = {}) => { const a = t - .25 - i * .11; if (a > 0) { ctx.save(); ctx.translate(44, 36 + (i + .55) * lh); ctx.rotate((i % 3 - 1) * .008); ctx.globalAlpha = Math.min(1, a * 6); T(s, 0, 0, o.s || 17, { al: 'left', fill: o.c || P, max: w - 58 }); if (o.u) line([[0, (o.s || 17) * .62], [Math.min(w - 60, o.u), (o.s || 17) * .62 + 2]], 2.6, o.c || P); ctx.restore(); } i++; };
-  row(R.si ? msg('board.note') : R.win ? msg('resultUI') : msg('resultUI.2'), { s: 18 }); const S = STAGES[R.si]; if (S.loop) row((R.rec ? msg('resultUI.format', { m: R.m }) : msg('resultUI.format.2', { m: R.m })), { c: RD, s: 21 }); row(S.loop ? msg('resultUI.format.3', { dry: R.dry }) : !R.home ? (R.rec ? msg('resultUI.format.4', { dry: R.dry }) : msg('resultUI.format.5', { dry: R.dry })) : R.dry >= R.need ? (R.rec ? msg('resultUI.format.6', { dry: R.dry }) : msg('resultUI.format.7', { dry: R.dry })) : (R.rec ? msg('resultUI.format.8', { dry: R.dry, need: R.need }) : msg('resultUI.format.9', { dry: R.dry, need: R.need })), { c: S.loop ? P : R.win ? '#2f8f4a' : RD, s: S.loop ? 17 : 21 }); row(R.wet ? msg('resultUI.format.10', { wet: R.wet }) : msg('resultUI.3')); row(R.aunts ? msg('resultUI.format.11', { aunts: R.aunts }) : msg('resultUI.4')); row(R.miss ? msg('resultUI.format.12', { miss: R.miss }) : R.falls ? msg('resultUI.5') : msg('resultUI.6')); if (R.falls) row(msg('resultUI.format.13', { falls: R.falls })); row(msg('resultUI.format.14', { sock: R.sock })); if (R.got.length) row(msg('resultUI.format.15', { n: R.got[0].n }), { c: '#a0522d' }); if (!S.loop && !R.falls && !R.got.length) row(msg('resultUI.7')); i = 9; const big = R.no; const a = t - 1.5; if (a > 0) { ctx.globalAlpha = Math.min(1, a * 5); const L = wrapText(big, 19.5, w - 62, 900); L.slice(0, 2).forEach((l, n) => T(l, 44, 36 + (9.1 + n * 1.02) * lh, 19.5, { al: 'left', fill: RD })); ctx.globalAlpha = 1; } i = 10.35; row(msg('resultUI.format.16', { ps: R.ps }), { s: 15.5 });
+  row(R.mission ? missionName(R.mission) : R.si ? msg('board.note') : R.win ? msg('resultUI') : msg('resultUI.2'), { s: 18 }); const S = STAGES[R.si]; if (S.loop) row((R.rec ? msg('resultUI.format', { m: R.m }) : msg('resultUI.format.2', { m: R.m })), { c: RD, s: 21 }); row(S.loop ? msg('resultUI.format.3', { dry: R.dry }) : !R.home ? (R.rec ? msg('resultUI.format.4', { dry: R.dry }) : msg('resultUI.format.5', { dry: R.dry })) : R.dry >= R.need ? (R.rec ? msg('resultUI.format.6', { dry: R.dry }) : msg('resultUI.format.7', { dry: R.dry })) : (R.rec ? msg('resultUI.format.8', { dry: R.dry, need: R.need }) : msg('resultUI.format.9', { dry: R.dry, need: R.need })), { c: S.loop ? P : R.win ? '#2f8f4a' : RD, s: S.loop ? 17 : 21 }); row(R.mission ? msg('mission.progress', { kind: missionKind(R.mission), got: R.target, count: R.mission.count }) : R.wet ? msg('resultUI.format.10', { wet: R.wet }) : msg('resultUI.3'), { c: R.mission && R.target < R.mission.count ? RD : P }); row(R.aunts ? msg('resultUI.format.11', { aunts: R.aunts }) : msg('resultUI.4')); row(R.miss ? msg('resultUI.format.12', { miss: R.miss }) : R.falls ? msg('resultUI.5') : msg('resultUI.6')); if (R.falls) row(msg('resultUI.format.13', { falls: R.falls })); row(msg('resultUI.format.14', { sock: R.sock })); if (R.got.length) row(msg('resultUI.format.15', { n: R.got[0].n }), { c: '#a0522d' }); if (!R.mission && !S.loop && !R.falls && !R.got.length) row(msg('resultUI.7')); i = 9; const big = R.no; const a = t - 1.5; if (a > 0) { ctx.globalAlpha = Math.min(1, a * 5); const L = wrapText(big, 19.5, w - 62, 900); L.slice(0, 2).forEach((l, n) => T(l, 44, 36 + (9.1 + n * 1.02) * lh, 19.5, { al: 'left', fill: RD })); ctx.globalAlpha = 1; } i = 10.35; row(msg('resultUI.format.16', { ps: R.ps }), { s: 15.5 });
   // 稱號印章
-  const st = t - 2; if (st > 0) { if (!R.st) { R.st = 1; sfx('stamp'); shake(6); if (R.nt) sfx('good'); } const q = 1 + Math.max(0, .22 - st) * 7; ctx.save(); ctx.translate(w - 84, H - 10); ctx.rotate(-.13); ctx.scale(q, q); ctx.font = `900 20px ${FONT}`; const s = R.ti[1], tw = Math.min(170, ctx.measureText(s).width) + 26; rr(-tw / 2 - 14, -27, tw, 54, 8); ink('#fff8cf', 0); rr(-tw / 2 - 14, -27, tw, 54, 8); ink(null, 4, '#d92a45'); T(R.nt ? msg('resultUI.8') : R.ti[2], -14, -15, 13, { fill: '#d92a45', max: tw - 12 }); T(s, -14, 7, 20, { fill: '#d92a45', max: 170 }); ctx.restore(); }
+  const st = t - 2; if (st > 0) { if (!R.st) { R.st = 1; sfx('stamp'); shake(6); if (R.nt) sfx('good'); } const q = 1 + Math.max(0, .22 - st) * 7; ctx.save(); ctx.translate(w - 84, H - 10); ctx.rotate(-.13); ctx.scale(q, q); ctx.font = `900 20px ${FONT}`; const s = R.mission ? msg(R.win ? 'mission.stamp.win' : 'mission.stamp.try') : R.ti[1], tw = Math.min(170, ctx.measureText(s).width) + 26; rr(-tw / 2 - 14, -27, tw, 54, 8); ink('#fff8cf', 0); rr(-tw / 2 - 14, -27, tw, 54, 8); ink(null, 4, '#d92a45'); T(R.mission ? msg('mission.menu') : R.nt ? msg('resultUI.8') : R.ti[2], -14, -15, 13, { fill: '#d92a45', max: tw - 12 }); T(s, -14, 7, 20, { fill: '#d92a45', max: 170 }); ctx.restore(); }
   ctx.restore();
   // 磁鐵
   const mg = (x, y, c, s) => { el(x, y + 2, 15, 15); ctx.fillStyle = 'rgba(30,60,50,.35)'; ctx.fill(); el(x, y, 15, 15); ink(c, 3); el(x - 5, y - 5, 4, 3); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill(); T(s, x, y + 1, 14, { fill: '#fff', st: INK, lw: 3 }); }; if (t > .3) { mg(CX - w * .34, y + 8, '#e3503e', msg('resultUI.9')); mg(CX + w * .32, y + 2, '#3f9a5a', msg('resultUI.10')); }
@@ -888,7 +949,9 @@ function resultUI(dt) {
 
 // ---------- 每一格、輸入 ----------
 function frame(dt) {
-  clock += dt; const g = fxStep(dt); if (mode === 'title') { A.play(SONGS.title); shakeOn(); titleUI(dt); shakeOff(); fxDraw(); return; } if (mode === 'closet') { A.play(SONGS.title); return closetUI(); } if (mode === 'result') { A.play(SONGS.end); shakeOn(); resultUI(dt); shakeOff(); return; }
+  const language = document.getElementById('language');
+  if (language) language.hidden = mode !== 'title' || !language.lang;
+  clock += dt; const g = fxStep(dt); if (mode === 'title') { A.play(SONGS.title); shakeOn(); titleUI(dt); shakeOff(); fxDraw(); return; } if (mode === 'missions') { A.play(SONGS.title); return missionsUI(); } if (mode === 'closet') { A.play(SONGS.title); return closetUI(); } if (mode === 'result') { A.play(SONGS.end); shakeOn(); resultUI(dt); shakeOff(); return; }
   if (!paused) { SONGS.play.bpm = 138 + near() * 44 + (G.phase === 'dash' ? 26 : 0); A.play(G.phase === 'dead' || G.phase === 'home' ? null : SONGS.play); if (g > 0) { step(g * (G.phase === 'dead' ? .8 : 1)); if (mode === 'result') { FX.p = []; FX.f = []; resultUI(0); return; } } if (near() > .3 && !A.gap('rn', .42)) sfx('rain', .03 + near() * .13); }
   world(paused ? 0 : dt); hud(dt); if (paused) { UI = []; pauseUI(msg('frame'), msg('frame.2'), !!SV.sound); }
 }
@@ -903,7 +966,7 @@ function onUI(id) {
     return;
   }
   if (id === 'phone') return phone(true); if (id !== 'go' && id !== 'again') sfx('click');
-  if (id === 'pause') { paused = true; tapUp(); } else if (id === 'resume') paused = false; else if (id === 'again') { sfx('whoosh'); if (mode === 'result') selS = R.unlock ? R.si + 1 : R.si; newRun(selS); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); } else if (id === 'quit' || id === 'title') { mode = 'title'; paused = false; titleT = 1; FX.p = []; FX.f = []; } else if (id === 'home') goHome(); else if (id === 'closet') { mode = 'closet'; closetSel = -1; } else if (id === 'go') { if (selS <= SV.stage) { sfx('great'); newRun(selS); } } else if (id.startsWith('st')) { selS = +id[2]; if (selS > SV.stage) sfx('no'); } else if (id.startsWith('cl')) closetSel = +id.slice(2); else if (id.startsWith('fit')) { SV.fit = +id[3]; SV.save(); sfx('cloth', 5); }
+  if (id === 'pause') { paused = true; tapUp(); } else if (id === 'resume') paused = false; else if (id === 'again') { sfx('whoosh'); if (mode === 'result' && R.mission) return newRun(R.mission.si, R.mission); if (mode === 'result') selS = R.unlock ? R.si + 1 : R.si; newRun(selS); } else if (id === 'sound') { SV.sound = SV.sound ? 0 : 1; A.mute(!!SV.sound); SV.save(); } else if (id === 'quit' || id === 'title') { mode = 'title'; paused = false; titleT = 1; FX.p = []; FX.f = []; } else if (id === 'home') goHome(); else if (id === 'missions') { mode = 'missions'; } else if (id.startsWith('ms')) { const m = MISSIONS[+id.slice(2)]; if (m) newRun(m.si, m); } else if (id === 'closet') { mode = 'closet'; closetSel = -1; } else if (id === 'go') { if (selS <= SV.stage) { sfx('great'); newRun(selS); } } else if (id.startsWith('st')) { selS = +id[2]; if (selS > SV.stage) sfx('no'); } else if (id.startsWith('cl')) closetSel = +id.slice(2); else if (id.startsWith('fit')) { SV.fit = +id[3]; SV.save(); sfx('cloth', 5); }
 }
 function onKey(k) {
   if (mode === 'play') { if (k === 'p' || k === 'P' || k === 'Escape') { paused = !paused; tapUp(); return true; } if (paused) { if (k === ' ' || k === 'Enter') paused = false; return true; } if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') { tapDown(); KEY.jump = k; return true; } if (k === 'e' || k === 'E' || k === 'Enter') { phone(true); return true; } return k.startsWith('Arrow'); }

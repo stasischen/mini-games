@@ -1,4 +1,10 @@
 MGI18N.add('breakout', 'zh-Hant', {
+  "challenge.menu": "三棟連拆",
+  "challenge.best": "最高拆完 {completed}/3 棟",
+  "challenge.building": "第 {current}/3 棟・拆 {area} 坪",
+  "challenge.progress": "第 {current}/3 棟・機車共用",
+  "challenge.local": "三棟連拆・本機紀錄",
+  "challenge.result": "已拆完 {completed}/3 棟",
   "board.note": "頂拆字第 {id} 號・本案不列入排行",
   "title": "頂樓不能加蓋｜你一邊拆，他一邊蓋",
   "siteName": "巷口電動間",
@@ -368,3 +374,6 @@ MGI18N.add('breakout', 'zh-Hant', {
   "result.quote": "「{message}」"
 });
 MGI18N.boardLabels = 'breakout';
+
+MGI18N.contentVersions ||= {};
+MGI18N.contentVersions['breakout.zh-Hant'] = 'buildings-1';

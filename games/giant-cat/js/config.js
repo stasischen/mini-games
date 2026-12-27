@@ -85,6 +85,35 @@
   G.SEEDS = [1, 2, 3, 5, 8, 13];
   G.LENGTH = 690; // 走到碼頭邊
   G.STAGES.forEach((q, i) => (q.s = i === G.STAGES.length - 1 ? G.LENGTH : G.CFG.first + i * G.CFG.gap));
+  // 挑戰用熟悉的物件和組合，但每次路口順序、位置不同。
+  G.challengeConfigVersion = 'street-1';
+  G.challengeStages = seed => {
+    const random = G.rng(seed), order = G.STAGES.slice(4, 9);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const stages = [...G.STAGES.slice(0, 4), ...order, G.STAGES[9]];
+    // 前四個路口也有多種完整配置，近處、遠處和分散的隊形需要不同打法。
+    const openings = [
+      [[[6.4,37],[3,42],[9.6,42.5]], [[-8,35],[-3.5,38],[4.5,43]], [[-7.5,27],[0,31],[7.5,27]]],
+      [[[0,26.5],[-4.4,30],[4.4,30],[0,32]], [[0,22.5],[-4.5,28],[4.5,28],[0,33]]],
+      [[[-4,40.5],[0,44],[4,40.5]], [[-5,40],[0,43],[5,41]]],
+      [[[0,18],[-10,24.5],[10,24.5],[-4.6,30.5],[4.6,30.5]], [[0,20],[-9,26],[9,26],[-5,31],[5,31]]],
+    ];
+    return stages.map((source, i) => {
+      const flip = random() < .5 ? -1 : 1, shift = (random() - .5) * 1.2;
+      const q = { ...source, s: G.STAGES[i].s, roof: flip < 0 ? source.roof.slice().reverse() : source.roof.slice() };
+      if (i >= 4 && i < 9 && !q.roof.includes('tea') && random() < .3) q.roof[random() < .5 ? 0 : 1] = 'tea';
+      const pins = openings[i] ? openings[i][Math.floor(random() * openings[i].length)] : source.pin;
+      for (const k of ['pin', 'gas', 'box', 'cuke', 'road', 'van', 'winch']) {
+        const positions = k === 'pin' ? pins : source[k];
+        if (positions) q[k] = positions.map(([x, s]) => [flip * x, s + (k === 'pin' || k === 'winch' ? shift : 0)]);
+      }
+      if (i >= 4 && i < 9 && q.paws > 2) q.paws--;
+      return q;
+    });
+  };
   G.CHECKS = [0, 3, 6]; // 命用完從哪幾個路口重來
 
   // 鏡頭。aim 是路口：低低地從貓頭後面看出去；walk 是散步：拉遠看整隻貓

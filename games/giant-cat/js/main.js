@@ -18,13 +18,25 @@
     window.gameReady = (window.gameReady || import('./legacy.js').catch(mgLoadFailed)).then(start);
     return;
   }
-  if (MGI18N.boardLabels !== 'giant-cat') {
-    import('../lang/zh-Hant.js?v=20261227c').then(() => {
-      if (MGI18N.boardLabels !== 'giant-cat') return mgLoadFailed();
+  const zhReady = () => MGI18N.boardLabels === 'giant-cat' && MGI18N.contentVersions?.['giant-cat.zh-Hant'] === 'street-1';
+  const enReady = () => MGI18N.lang !== 'en' || MGI18N.contentVersions?.['giant-cat.en'] === 'street-1';
+  if (!zhReady()) {
+    import('../lang/zh-Hant.js?v=20261228h').then(() => {
+      if (!zhReady()) return mgLoadFailed();
       start();
     }, mgLoadFailed);
     return;
   }
+  if (!enReady()) {
+    import('../lang/en.js?v=20261228h').then(() => {
+      if (!enReady()) return mgLoadFailed();
+      start();
+    }, mgLoadFailed);
+    return;
+  }
+  if (globalThis.G?.challengeConfigVersion !== 'street-1' || globalThis.G?.challengeSimVersion !== 'street-1'
+      || !document.getElementById('challenge') || !document.getElementById('challengeBest')) return mgLoadFailed();
+  MGI18N.apply();
   const G = globalThis.G, C = G.CFG, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random;
   const store = { get(k, d) { try { const v = localStorage.getItem('gc-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gc-' + k, JSON.stringify(v)); } catch (e) {} } };
   const opt = (G.opt = { calm: store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), level: store.get('level', 'normal'), sound: store.get('sound', true), q: store.get('q', -1), tier: 1 }); if (!G.LEVELS[opt.level]) opt.level = 'normal';
@@ -85,24 +97,25 @@
 
   // ── 流程
   const fresh = () => { if (seed !== key) { key = seed; for (const _ of view.setTown(seed, opt.level)); } };
-  function put(from) { fresh(); sim = G.sim = new G.Sim(opt.level, from, seed, view.w / view.h); if (ck && from) { sim.bill = { ...ck.bill }; sim.cost = ck.cost; sim.fish = ck.fish.slice(); sim.tries = ck.tries; sim.best = ck.best; } view.setSim(sim); drop(); }
-  let elapsed = 0, continued = false;
+  function put(from) { fresh(); sim = G.sim = new G.Sim(opt.level, from, seed, view.w / view.h, challengeSeed); if (ck && from) { sim.bill = { ...ck.bill }; sim.cost = ck.cost; sim.fish = ck.fish.slice(); sim.tries = ck.tries; sim.best = ck.best; } view.setSim(sim); drop(); }
+  let elapsed = 0, continued = false, challengeSeed = null;
   // mt starts at zero on entry to win/over. Exclude the following animation.
   const total = () => Math.round((elapsed + sim.t - sim.mt) * 100);
   function begin(from = 0) {
+    if (challengeSeed != null && !from) challengeSeed = Math.floor(rnd() * 2147483647);
     continued = !!from;
     elapsed = from ? elapsed + sim.t - sim.mt : 0;
     if (!from) { ck = null; if (played) seed = G.SEEDS[(G.SEEDS.indexOf(seed) + 1) % G.SEEDS.length]; } played = 1; const intro = !from && state === 'title'; hush(); put(from); if (!from) save(0); if (!intro) view.camK = 1; resT = 0; slow = 0; state = 'play'; last = 0; for (const k of ['title', 'menu', 'result']) show(k, false); show('hud', true); mk = null; idle = 0; hud(1);
     au.play('meow', 0.8); buzz(20);
   }
   const save = (n) => { ck = { n, bill: { ...sim.bill }, cost: sim.cost, fish: sim.fish.slice(), tries: sim.tries, best: sim.best }; };
-  function toTitle() { put(0); hush(); state = 'title'; last = 0; for (const k of ['menu', 'result', 'hud']) show(k, false); show('title', true); }
+  function toTitle() { challengeSeed = null; $('challenge').hidden = false; $('challengeBest').textContent = MGI18N.t('challenge.best', { count: store.get('challenge-best', 0) }); put(0); hush(); state = 'title'; last = 0; for (const k of ['menu', 'result', 'hud']) show(k, false); show('title', true); }
   function pause() { if (state !== 'play') return; state = 'pause'; show('menu', true); $('mh').textContent = MGI18N.t('resting'); $('mp').textContent = ''; $('m1').textContent = MGI18N.t('resume'); show('m2', true); show('opts', true); drawQ(); drop(); au.pause(true); }
   function resume() { show('menu', false); au.pause(false); if (state === 'pause') { state = 'play'; last = 0; } else if (state === 'over') begin(ck.n); }
   function over() {
-    state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const q = G.STAGES[sim.n], n = G.STAGE_N;
-    $('mp').innerText = lines(MGI18N.t('stopped', { value: n[q.id], left: sim.left })); $('m1').textContent = ck.n ? MGI18N.t('retry', { value: n[G.STAGES[ck.n].id] }) : MGI18N.t('again'); show('m2', ck.n > 0);
-    showTime('mp', total(), MGI18N.t('board.rule'));
+    state = 'over'; show('menu', true); show('opts', false); drop(); $('mh').textContent = line(G.LOSE, 'lose'); const q = sim.q, n = G.STAGE_N;
+    $('mp').innerText = lines(MGI18N.t('stopped', { value: n[q.id], left: sim.left })); $('m1').textContent = ck.n ? MGI18N.t('retry', { value: n[sim.stages[ck.n].id] }) : MGI18N.t('again'); show('m2', ck.n > 0);
+    if (sim.challenge) $('mp').append(Object.assign(document.createElement('p'), { textContent: MGI18N.t('challenge.result', { count: sim.fish.filter(Boolean).length, best: store.get('challenge-best', 0) }) })); else showTime('mp', total(), MGI18N.t('board.rule'));
   }
   const money = (n) => Math.round(n).toLocaleString('en-US');
   function showTime(id, score, reason) {
@@ -113,9 +126,9 @@
     $(id).append(row);
   }
   function result() {
-    state = 'result'; hush(); show('hud', false); show('result', true); const g = G.GRADES[sim.grade()], k = 'fish-' + opt.level, b = store.get(k, 0), f = sim.fishes, rec = f > b; if (rec) store.set(k, f);
+    state = 'result'; hush(); show('hud', false); show('result', true); const g = G.GRADES[sim.grade()], k = sim.challenge ? 'challenge-fish' : 'fish-' + opt.level, b = store.get(k, 0), f = sim.fishes, rec = f > b; if (rec) store.set(k, f);
     const score = total();
-    const reason = continued ? MGI18N.t('board.retry') : sim.level !== 'normal' ? MGI18N.t('board.rule') :
+    const reason = sim.challenge ? MGI18N.t('challenge.local') : continued ? MGI18N.t('board.retry') : sim.level !== 'normal' ? MGI18N.t('board.rule') :
       score >= 1 && score <= 180000 ? '' : MGI18N.t('board.range');
     if (!reason) try { window.GameCabinet?.submit('giant-cat', score, { board: 'best' }); } catch {}
     $('rg').textContent = g.n; $('rp').textContent = g.p; showTime('rp', score, reason); const L = [[MGI18N.t('kind.pin'), MGI18N.t('boards', { count: (sim.bill['里長立牌'] || 0) })], [MGI18N.t('kind.big'), MGI18N.t('statues', { count: (sim.bill['大水塔'] || 0) })], [MGI18N.t('best'), MGI18N.t('objects', { count: sim.best })], [MGI18N.t('favorite'), MN[G.MOVES.slice().sort((a, b) => (sim.uses[b] || 0) - (sim.uses[a] || 0))[0]]]]; if (sim.tries) L.push([MGI18N.t('tries'), MGI18N.t('times', { count: sim.tries })]); L.push([MGI18N.t('repairs'), MGI18N.t('cost', { count: money(sim.cost) })]);
@@ -123,7 +136,7 @@
   }
   const press = (id, f) => { $(id).onclick = () => { au.unlock(); au.play('click', 0.6); f(); }; };
   const wait = (f) => () => { if (seed === key && !played) return f(); $('lt').textContent = MGI18N.t('changing'); const L = $('load'); L.style.transition = 'none'; L.style.opacity = 1; show('load', true); requestAnimationFrame(() => setTimeout(() => { f(); L.style.transition = ''; L.style.opacity = 0; setTimeout(() => show('load', false), 600); }, 20)); };
-  press('start', wait(() => begin())); press('pause', pause); press('m1', () => (state === 'over' && !ck.n ? wait(() => begin())() : resume())); press('m2', () => { au.pause(false); wait(() => begin())(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', wait(() => begin())); press('r2', toTitle);
+  press('start', wait(() => { challengeSeed = null; begin(); })); press('challenge', wait(() => { challengeSeed = 0; begin(); })); press('pause', pause); press('m1', () => (state === 'over' && !ck.n ? wait(() => begin())() : resume())); press('m2', () => { au.pause(false); wait(() => begin())(); }); press('m3', () => { au.pause(false); toTitle(); }); press('r1', wait(() => begin())); press('r2', toTitle);
   addEventListener('pointerdown', () => { if (au) au.unlock(); }, { capture: true }); addEventListener('pointerup', () => { if (au) au.unlock(); }, { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (state === 'play') pause(); else au && au.pause(true); } else if (state !== 'pause') { au && au.pause(false); last = 0; } });
 
@@ -133,7 +146,7 @@
   let landT = 0, finT = 0, idle = 0, hits = 0;
   function on(e) {
     view.on(e, sim); const far = (s) => clamp(1.15 - Math.abs(s - sim.s) / 90, 0.2, 1), pan = (x) => clamp(x / 16, -0.8, 0.8), P = (k, v, x) => au.play(k, v, x), q = sim.q;
-    if (e.type === 'stage') { idle = 0; hits = 0; if (e.first) { if (G.CHECKS.includes(e.n) && e.n > (ck ? ck.n : 0)) save(e.n); $('banner').innerHTML = `<small>${MGI18N.t('crossing', { number: e.n + 1, place: G.STAGE_N[q.id] })}</small>${MGI18N.t(q.id === 'dock' ? 'tied' : 'blocked')}`; banT = e.n ? 1.15 : 1.8; tipT = 0; $('say').classList.remove('on'); tips = []; wantTip = [q.id, e.n ? 1.1 : 1.7]; cast(q.id, true); if (!e.n) mind('start'); P('chime', 0.4); } else { wantTip = sim.fails === 3 && sim.level !== 'hard' ? ['more', 0.1] : sim.fails > 1 ? [q.id, 0.1] : null; P('whoosh', 0.4, { rate: 1.3 }); } }
+    if (e.type === 'stage') { idle = 0; hits = 0; if (e.first) { if (!sim.challenge && G.CHECKS.includes(e.n) && e.n > (ck ? ck.n : 0)) save(e.n); $('banner').innerHTML = `<small>${MGI18N.t('crossing', { number: e.n + 1, place: G.STAGE_N[q.id] })}</small>${MGI18N.t(q.id === 'dock' ? 'tied' : 'blocked')}`; banT = e.n ? 1.15 : 1.8; tipT = 0; $('say').classList.remove('on'); tips = []; wantTip = [q.id, e.n ? 1.1 : 1.7]; cast(q.id, true); if (!e.n) mind('start'); P('chime', 0.4); } else { wantTip = sim.fails === 3 && sim.level !== 'hard' ? ['more', 0.1] : sim.fails > 1 ? [q.id, 0.1] : null; P('whoosh', 0.4, { rate: 1.3 }); } }
     else if (e.type === 'smack') { banT = 0; const k = e.e.k, h = HIT[k]; P('thud', 1, { rate: 0.55 }); P('crash', 0.4, { rate: 0.6 }); if (h) P(h[0], h[1], { rate: h[2] * (0.95 + rnd() * 0.1), pan: pan(e.e.x) }); buzz(45); pow(k, e.e.x + (e.dir[0] > 0 ? -7 : 7), 8, e.e.s, 72); wantTip = null; tips = []; tipT = Math.min(tipT, 0.2); idle = 0; hits = 0; }
     else if (e.type === 'fly') { P('whoosh', 0.9, { rate: 0.6 }); if (e.e.k === 'big' && rnd() < 0.5) folk('big', { x: rnd() < 0.5 ? -10 : 10, s: sim.s + 22 }); }
     else if (e.type === 'hit') { const k = e.e.k, h = HIT[k], v = clamp(e.v / 38, 0.3, 1); if (h) P(h[0], h[1] * v, { rate: h[2] * (0.94 + rnd() * 0.12) * (1 + Math.min(0.6, hits * 0.09)), pan: pan(e.e.x), gap: 0.03 }); P('thud', 0.7 * v, { rate: 0.7, gap: 0.04 }); if (e.b.k === 'big') P('bong', 0.5 * v, { rate: 0.62, gap: 0.06 }); if (e.e.goal && e.b.k !== 'pearl') { slow = Math.max(slow, 0.055); buzz(22); pow(k, e.e.x, 9, e.e.s, 46 + v * 16); } hits++; }
@@ -159,7 +172,7 @@
     else if (e.type === 'startle') { P('yowl', 0.9); P('boing', 0.8); cast('cuke2'); folk('jump', { x: -9, s: sim.s + 24 }, true); slow = 0.2; buzz([50, 40, 90]); mind('cuke'); }
     else if (e.type === 'far') { tip('far', 2.6); P('whoosh', 0.3, { rate: 1.3 }); }
     else if (e.type === 'tap') { tip(sim.n && !e.e ? 'tap2' : 'tap', 1.8); }
-    else if (e.type === 'clear') { finT = 0.42; P('chime', 0.9); P('rattle', 0.6, { at: au.later(0.55) }); P('meow', 0.7, { at: au.later(0.7), rate: 1.1 }); buzz([20, 40, 60]); const one = sim.paw0 - sim.paw === 1; $('banner').innerHTML = `<span class="fs">${[0, 1, 2].map((i) => `<i class="${i < e.fish ? 'y' : ''}">${FISH}</i>`).join('')}</span>${q.id === 'dock' ? MGI18N.t('ropes') : one ? MGI18N.t('cleared') : MGI18N.t('open')}`; banT = 1.9; wantTip = null; tips = []; tipT = 0; $('say').classList.remove('on'); for (const d of pows) d.classList.remove('go2'); cT = 0; if (q.id !== 'dock') cast(one ? 'one' : 'clear'); if (one) mind('one'); }
+    else if (e.type === 'clear') { if (sim.challenge) store.set('challenge-best', Math.max(sim.n + 1, store.get('challenge-best', 0))); finT = 0.42; P('chime', 0.9); P('rattle', 0.6, { at: au.later(0.55) }); P('meow', 0.7, { at: au.later(0.7), rate: 1.1 }); buzz([20, 40, 60]); const one = sim.paw0 - sim.paw === 1; $('banner').innerHTML = `<span class="fs">${[0, 1, 2].map((i) => `<i class="${i < e.fish ? 'y' : ''}">${FISH}</i>`).join('')}</span>${q.id === 'dock' ? MGI18N.t('ropes') : one ? MGI18N.t('cleared') : MGI18N.t('open')}`; banT = 1.9; wantTip = null; tips = []; tipT = 0; $('say').classList.remove('on'); for (const d of pows) d.classList.remove('go2'); cT = 0; if (q.id !== 'dock') cast(one ? 'one' : 'clear'); if (one) mind('one'); }
     else if (e.type === 'fail') { P('meow', 0.8, { rate: 0.8 }); tip('retry', 1.2); mind('fail'); if (rnd() < 0.4) cast('fail'); $('life').classList.remove('hurt'); void $('life').offsetWidth; $('life').classList.add('hurt'); drop(); }
     else if (e.type === 'walk') { P('meow', 0.5); }
     else if (e.type === 'kick') P('thud', 0.5, { rate: 0.8 });
@@ -183,7 +196,7 @@
     if ((cT -= dt) <= 0) combo.classList.remove('on');
     const aim = sim.mode === 'aim', a = sim.paw0 + '/' + sim.paw; if (a !== ps) { ps = a; $('paws').innerHTML = [...Array(sim.paw0)].map((_, i) => `<i class="${i < sim.paw ? '' : 'no'}">${PAW}</i>`).join(''); }
     const l = sim.left + ',' + sim.lives + sim.q.id; if (l !== ls) { ls = l; $('left').innerHTML = remaining(sim.q.id === 'dock' ? 'left.winches' : 'left.obstacles', sim.left); $('left').classList.toggle('zero', !sim.left); $('life').lastChild.textContent = sim.lives > 20 ? '' : '×' + sim.lives; show('life', sim.lives < 20); }
-    if (mk !== sim.mode) { mk = sim.mode; show('jump', mk === 'ready'); const pl = mk === 'aim' || mk === 'clear' || mk === 'fail'; show('paws', pl); show('moves', pl && sim.n > 0); show('left', pl); }
+    if (mk !== sim.mode) { mk = sim.mode; show('jump', mk === 'ready'); const pl = mk === 'aim' || mk === 'clear' || mk === 'fail'; show('paws', pl); show('moves', pl && (sim.n > 0 || sim.challenge)); show('left', pl); }
     // 每個要撞倒的頭上一個箭頭，近處能拍的有一圈光
     const sl = aim && sim.paws.find((p) => p.slam), gr = aim && sim.grab, zone = gr && gr.ok ? [gr.tx, gr.ts, C.crash] : sl ? [sl.slam.x, sl.slam.s, sl.slam.R] : null, noR = sim.q.id === 'slam' || sim.q.id === 'tail';
     let i = 0, r = 0, b = 0; if (aim) for (const p of sim.items) { if (p.st || p.held) continue; if (p.goal && i < marks.length) { const q = view.project(p.x, G.KINDS[p.k].h + 0.6, p.s, sim); if (q) { marks[i].className = zone && Math.hypot(p.x - zone[0], p.s - zone[1]) < zone[2] + p.r * 0.3 ? 'tgt hot' : 'tgt'; marks[i].style.opacity = 1; marks[i++].style.transform = `translate(${q.x.toFixed(1)}px,${(q.y - 6 - Math.abs(Math.sin(t * 4 + p.x)) * 7).toFixed(1)}px)`; } } else if (p.ammo && r < 3 && !noR && !sim.hold && !zone && sim.idle > 0.1) { const q = view.project(p.x, p.y, p.s, sim), z = view.project(p.x + p.r * 1.45, p.y, p.s, sim); if (q) { const R = Math.abs(z.x - q.x) * 2; rings[r].style.opacity = 0.55 + Math.sin(t * 5) * 0.35; rings[r].style.width = rings[r].style.height = R.toFixed(1) + 'px'; rings[r++].style.transform = `translate(${(q.x - R / 2).toFixed(1)}px,${(q.y - R / 2).toFixed(1)}px)`; } } else if (p.k === 'cuke' && b < 2) { const q = view.project(p.x, 10.2, p.s, sim); if (q) { bads[b].style.opacity = 1; bads[b++].style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-100%)`; } } }
