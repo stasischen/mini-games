@@ -42,7 +42,7 @@ for (const [w,h] of [[390,844],[1280,800]]) {
       if (s.mode!=='aim' || !s.paw) { await p.waitForTimeout(450); actions--; continue; }
       await p.waitForTimeout(350);
       const points = await p.evaluate(() => {
-        const a=G.pickShot(G.sim,Object.keys(G.BOTS).at(-1),G.rng(81+G.sim.n*3+G.sim.paw));
+        const a=G.pickShot(G.sim,Object.keys(G.BOTS).at(-1),G.rng(81+G.sim.n*3+G.sim.paw+G.sim.fails*101));
         if(!a) return null;
         const path=G.path(G.sim,a), n=Math.max(5,Math.ceil(path.T*35));
         return { name:a.m, duration:path.T, points:Array.from({length:n+1},(_,i)=>path.at(i*path.T/n)) };
