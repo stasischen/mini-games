@@ -3,7 +3,19 @@ const menu=$('section'),go=$('#go'),quit=$('#quit'),pause=$('#pause'),shield=$('
 const saveKey='mazu.best.v1', clamp=x=>Math.max(-1,Math.min(1,x));
 let state='home',leg=1,n=5,power=1,charge=0,ward=0,best=0,points=0,offline=false;
 let time=0,x=0,target=0,rows=[],shots=[],sparks=[],note='',ttl=0,fire=0,drag=null,keys=new Set();
-try{best=Number(localStorage.getItem(saveKey))||0}catch{offline=true}
+function readBest(){
+  try{
+    const stored=Number(localStorage.getItem(saveKey));
+    if(Number.isSafeInteger(stored)&&stored>best)best=stored;
+  }catch{offline=true}
+}
+function showBest(){
+  $('#best').textContent=offline?tr('saved'):tr('best',{n:best});
+}
+readBest();
+window.addEventListener('storage',e=>{
+  if(e.key===saveKey){readBest();showBest()}
+});
 function panel(mode){
   state=mode;
   const home=mode==='home',playing=mode==='play',paused=mode==='pause',win=mode==='win';
@@ -19,7 +31,7 @@ function panel(mode){
   $('#tip').textContent=home||paused?tr('shieldHint'):'';
   go.textContent=tr(home?'start':paused?'resume':win?'next':'retry');
   quit.hidden=home;
-  $('#best').textContent=offline?tr('saved'):tr('best',{n:best});
+  showBest();
 }
 function gate(kind,value){return {kind,value}}
 function start(level){
@@ -74,6 +86,7 @@ function burst(px,py){
 }
 function finish(won){
   if(won){points+=n*10;burst(120,300);burst(300,330)}
+  readBest();
   if(points>best){
     best=points;
     try{localStorage.setItem(saveKey,String(best))}catch{offline=true}

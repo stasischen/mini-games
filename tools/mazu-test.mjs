@@ -31,5 +31,15 @@ try {
     assert.deepEqual(errors,[]);
     await page.close();
   }
+  const context=await browser.newContext();
+  const high=await context.newPage(), low=await context.newPage();
+  await Promise.all([high.goto(url.href),low.goto(url.href)]);
+  await high.evaluate(()=>{start(1);points=1000;finish(false)});
+  await low.waitForFunction(()=>best===1000);
+  await low.evaluate(()=>{start(1);points=100;finish(false)});
+  await low.reload();
+  assert.equal(await low.evaluate(()=>best),1000);
+  await context.close();
+  console.log('PASS: two tabs preserve the higher record');
   console.log('PASS: Mazu pause, red gate, touch, arrows, language switch');
 } finally { await browser.close() }
