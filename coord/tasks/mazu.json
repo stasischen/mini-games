@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "mazu",
+  "owner": "codex",
+  "repo": "mini-games",
+  "risk": "low",
+  "title": "Follow Mazu \u2014 procession runner",
+  "state": "review",
+  "branch": "codex/mazu",
+  "brief": "coord/tasks/specs/mazu.md",
+  "next": "Independent review. Hold publication for playtest feedback.",
+  "reviewers": [
+    "dot"
+  ],
+  "noDispatch": true,
+  "updated": "2026-12-28T07:16:35Z",
+  "updatedBy": "codex",
+  "waitingFor": "dot",
+  "noMerge": true
+}

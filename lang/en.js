@@ -3,6 +3,8 @@ MGI18N.add('home', 'en', {
   "title": "Corner Arcade",
   "loadError": "Game didn't load. Get online and refresh.",
   "welcome": "Pick a game and jump in!",
+  "mazu.title": "Follow Mazu",
+  "mazu.desc": "Rally pilgrims, blast spirits with firecrackers and escort the palanquin home!",
   "formosa-rush.title": "Formosa Rush",
   "formosa-rush.desc": "Race in 3D through Taipei, Jiufen, Taroko Gorge and the islands of Penghu.",
   "sky-lantern.title": "Stay Lit",

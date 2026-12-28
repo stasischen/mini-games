@@ -5,6 +5,8 @@ MGI18N.add('home', 'zh-Hant', {
   "title": "巷口電動間",
   "loadError": "遊戲尚未載入完成，請連上網路後重新整理。",
   "welcome": "選一個遊戲來玩吧！",
+  "mazu.title": "跟著媽祖走",
+  "mazu.desc": "沿街集結香燈腳，放鞭炮驅妖，護送神轎進廟！",
   "formosa-rush.title": "狂飆福爾摩沙",
   "formosa-rush.desc": "3D 賽車，在台北、九份、太魯閣和澎湖四條賽道上飆車。",
   "sky-lantern.title": "天燈不想下來",
