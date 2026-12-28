@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title data-i18n="title">跟著媽祖走｜香燈腳集合</title>
+<meta name="description" data-i18n="description" data-i18n-attr="content" content="沿街集結香燈腳，放鞭炮驅妖，護送神轎進廟！">
+<meta name="apple-mobile-web-app-title" data-i18n="siteName" data-i18n-attr="content" content="巷口電動間">
+<link rel="icon" href="../../assets/site-icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(#763339,#200f22);font-family:system-ui;color:#fff3cb}
+main{position:relative;width:min(100vw,52.5dvh);aspect-ratio:21/40;container-type:inline-size;overflow:hidden}
+canvas{width:100%;height:100%;touch-action:none}
+button,a{font:800 4cqw system-ui;color:#fff3cb;background:#551932;border:1px solid #ffc965;border-radius:20px;padding:0 3cqw;min-height:44px;cursor:pointer;touch-action:manipulation}
+a{display:grid;place-items:center;text-decoration:none;position:absolute;top:2%;left:3%}
+#language,#pause{right:3%;top:2%;position:absolute}
+section{position:absolute;bottom:3%;width:94%;left:3%;text-align:center;background:#381531f2;border:2px solid #e99d53;border-radius:6cqw;padding:3cqw;box-shadow:0 6px 0 #240e21}
+p{margin:1cqw 0;font-size:3.65cqw;font-weight:600}
+h2{margin:0;font-size:7cqw}
+#go,#shield{background:linear-gradient(#ffdb73,#ff9b37);color:#50142a;font-size:5.3cqw;box-shadow:0 4px #ab3a23;min-width:44%;margin:2cqw}
+#shield{position:absolute;bottom:1%;left:24%;width:48%;font-size:4.4cqw}
+#shield:disabled{background:#43172e;color:#ffda7c;box-shadow:none}
+#best{color:#f9bd77}[hidden]{display:none!important}
+</style></head><body><main>
+<canvas id="game" width="840" height="1600" role="img" data-i18n="canvasLabel" data-i18n-attr="aria-label" aria-label="左右滑動帶隊，選擇加成，集氣後點金光護體"></canvas>
+<a href="../../" data-i18n="home"></a><button hidden id="language"></button>
+<button hidden id="pause" data-i18n="pause"></button><button hidden id="shield"></button>
+<section><h2></h2><p id="guide"></p><p id="hint"></p><p id="tip"></p><button id="go"></button> <button id="quit" data-i18n="quit" hidden></button><p id="best"></p></section>
+<script src="../../i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="lang/zh-Hant.js?v=20261228n"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('mazu')) {
+MGI18N.add('mazu', 'zh-Hant', {
+  "title": "跟著媽祖走｜香燈腳集合",
+  "siteName": "巷口電動間",
+  "description": "沿街集結香燈腳，放鞭炮驅妖，護送神轎進廟！",
+  "canvasLabel": "左右滑動帶隊，選擇加成，集氣後點金光護體",
+  "loadError": "載入失敗，請連線重整",
+  "name": "跟著媽祖走",
+  "tag": "香 燈 腳 ・ 大 集 合",
+  "start": "起駕！",
+  "guide": "左右滑動或用方向鍵帶隊，自動放鞭炮",
+  "hint": "瞄準紅門，打成正數再通過！",
+  "shieldHint": "集滿點金光護體，或按空白鍵",
+  "home": "回遊戲間",
+  "pause": "暫停",
+  "resume": "繼續走",
+  "quit": "回起點",
+  "retry": "重新起駕",
+  "next": "下一程",
+  "win": "平安入廟！",
+  "loss": "隊伍走散了",
+  "count": "香燈腳 {n} 人",
+  "best": "最佳單程 {n} 分",
+  "result": "第 {n} 程 ・ {s} 分",
+  "stage": "第 {n} 程",
+  "power": "火力 ×{n}",
+  "join": "進香團",
+  "double": "友宮會合",
+  "boost": "北管助陣",
+  "rice": "炒米粉",
+  "gift": "結緣福袋",
+  "guard": "金光護體",
+  "active": "金光護體中",
+  "boss": "攔路大妖",
+  "bakery": "餅",
+  "tea": "冰",
+  "shop": "茶",
+  "luck": "福",
+  "notice": "選一邊通過",
+  "warning": "對準妖怪放鞭炮！",
+  "saved": "本機無法儲存紀錄"
+});
+}
+</script>
+<script>MGI18N.load(['en'])</script>
+<script>MGI18N.apply()</script>
+<script src="../../lang/switch.js"></script>
+<script defer src="../../register-sw.js"></script>
+<script src="art.js?v=20261228n"></script>
+<script src="game.js?v=20261228n"></script>
+</main></body></html>
