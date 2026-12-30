@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "description": "可組合的遊戲機制素材庫。本資料不決定出貨、派工或發布。",
+  "tagPolicy": "input/modes/tempo/effort/role 是發想標籤而非能力或驗收結論；可依具體概念重新評估。reference_candidate 表示舊遊戲文件有類似玩法，尚未用實際程式逐項驗證；unmapped 不等於未使用。固定 ID 不因改名而變。 relatedFamily 為去重提示（相近非必然相同），不可把類別名稱或題材差異當新玩法。",
+  "categories": [
+    {
+      "id": "platform", "name": "平台跳躍", "sourceOrder": 1,
+      "mechanics": [
+        {"id":"platform-01","name":"踩頭彈跳","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"platform-02","name":"蹬牆跳","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"wall-mobility"},
+        {"id":"platform-03","name":"二段跳","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"platform-04","name":"蓄力跳","input":"hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"platform-05","name":"滑翔","input":"hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"platform-06","name":"攀爬","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"climb"},
+        {"id":"platform-07","name":"移動平台","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"platform-08","name":"重力反轉","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "runner", "name": "跑酷", "sourceOrder": 2,
+      "mechanics": [
+        {"id":"runner-01","name":"左右換道","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"runner-02","name":"滑鏟","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"runner-03","name":"貼牆跑","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"wall-mobility"},
+        {"id":"runner-04","name":"鉤索擺盪","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"runner-05","name":"追逐","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"dog-run","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"chase"},
+        {"id":"runner-06","name":"逃亡","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"dog-run","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"escape"},
+        {"id":"runner-07","name":"踩點加速","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"runner-08","name":"連續收集","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"dog-run","evidence":"GAMES_IDEAS.md"}]}}
+      ]
+    },
+    {
+      "id": "physics", "name": "物理", "sourceOrder": 3,
+      "mechanics": [
+        {"id":"physics-01","name":"拋物線射擊","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"physics-02","name":"彈射","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"physics-03","name":"堆疊","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"clown-catch","evidence":"GAMES_IDEAS.md"},{"game":"block-grid","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"physics-04","name":"平衡","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"neon-racer","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"balance"},
+        {"id":"physics-05","name":"切繩子","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"physics-06","name":"磁力吸附","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"physics-07","name":"搭橋","input":"drag","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"physics-08","name":"慣性控制","input":"drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"neon-racer","evidence":"GAMES_IDEAS.md"}]}}
+      ]
+    },
+    {
+      "id": "action", "name": "動作", "sourceOrder": 4,
+      "mechanics": [
+        {"id":"action-01","name":"連招","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"action-02","name":"蓄力破防","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"action-03","name":"精準格擋","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"action-04","name":"極限閃避","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"dodge"},
+        {"id":"action-05","name":"浮空追擊","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"action-06","name":"背刺","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"action-07","name":"反擊","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"action-08","name":"部位破壞","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "fighting", "name": "格鬥", "sourceOrder": 5,
+      "mechanics": [
+        {"id":"fighting-01","name":"投技","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-02","name":"拆投","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-03","name":"壓起身","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-04","name":"牆角壓制","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-05","name":"浮空連段","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-06","name":"換人援護","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-07","name":"場外淘汰","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"fighting-08","name":"架勢切換","input":"stick+tap","modes":["solo","versus"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "shooting", "name": "射擊", "sourceOrder": 6,
+      "mechanics": [
+        {"id":"shooting-01","name":"預判射擊","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"shooting-02","name":"掩體","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"shooting-03","name":"狙擊","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"shooting-04","name":"跳彈","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"shooting-05","name":"穿透","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"shooting-06","name":"擦彈","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"shooting-07","name":"吸收子彈","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"projectile-absorb"},
+        {"id":"shooting-08","name":"彈幕攔截","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "survivor", "name": "割草", "sourceOrder": 7,
+      "mechanics": [
+        {"id":"survivor-01","name":"聚怪","input":"stick","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survivor-02","name":"自動攻擊","input":"stick","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survivor-03","name":"經驗拾取","input":"stick","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survivor-04","name":"技能三選一","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survivor-05","name":"武器進化","input":"tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"upgrade"},
+        {"id":"survivor-06","name":"護送","input":"stick","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survivor-07","name":"限時清場","input":"stick","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survivor-08","name":"怪潮","input":"stick","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"survivor","evidence":"GAMES_IDEAS.md"},{"game":"sea-survivor","evidence":"GAMES_IDEAS.md"}]}}
+      ]
+    },
+    {
+      "id": "stealth", "name": "潛行", "sourceOrder": 8,
+      "mechanics": [
+        {"id":"stealth-01","name":"視野躲避","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-02","name":"聲音誘敵","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-03","name":"身分偽裝","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-04","name":"隱藏蹤跡","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-05","name":"斷電","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-06","name":"巡邏躲避","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-07","name":"偷竊","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"stealth-08","name":"逃脫","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"escape"}
+      ]
+    },
+    {
+      "id": "racing", "name": "競速", "sourceOrder": 9,
+      "mechanics": [
+        {"id":"racing-01","name":"甩尾","input":"swipe+hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"racing-02","name":"尾流超車","input":"swipe+hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"racing-03","name":"氮氣加速","input":"swipe+hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"racing-04","name":"抄近道","input":"swipe+hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"racing-05","name":"計時賽","input":"swipe+hold","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"racing","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"racing-06","name":"幽靈車","input":"swipe+hold","modes":["solo","versus"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"racing-07","name":"接力賽","input":"swipe+hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"racing-08","name":"碰撞淘汰","input":"swipe+hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "sports", "name": "體育", "sourceOrder": 10,
+      "mechanics": [
+        {"id":"sports-01","name":"足球","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-02","name":"籃球","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-03","name":"網球","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-04","name":"棒球","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-05","name":"撞球","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-06","name":"高爾夫","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-07","name":"滑板","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sports-08","name":"射箭","input":"drag+tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "rhythm", "name": "音遊", "sourceOrder": 11,
+      "mechanics": [
+        {"id":"rhythm-01","name":"節奏點擊","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rhythm-02","name":"長按","input":"hold","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rhythm-03","name":"滑動","input":"swipe","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rhythm-04","name":"雙手交替","input":"multitouch","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rhythm-05","name":"記憶複奏","input":"tap+hold+swipe","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"rhythm-memory","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"rhythm-06","name":"聽音辨位","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","accessibility":"visual_alternative","coverage":{"status":"unmapped","references":[]},"relatedFamily":"sound-localization"},
+        {"id":"rhythm-07","name":"節奏戰鬥","input":"tap+hold+swipe","modes":["solo","versus","coop"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rhythm-08","name":"音樂合成","input":"tap+hold+swipe","modes":["solo","versus","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "match", "name": "消除合成", "sourceOrder": 12,
+      "mechanics": [
+        {"id":"match-01","name":"三消","input":"tap+swipe","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"match-02","name":"連線消除","input":"drag","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"match-03","name":"同色消除","input":"tap+swipe","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"match-04","name":"方塊式消行","input":"tap+swipe","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"block-grid","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"match-05","name":"泡泡射擊","input":"drag+tap","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"match-06","name":"碰撞合成","input":"tap+swipe","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"match-07","name":"滑動疊數","input":"swipe","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"match-08","name":"三合一","input":"tap+swipe","modes":["solo","versus"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "spatial", "name": "空間解謎", "sourceOrder": 13,
+      "mechanics": [
+        {"id":"spatial-01","name":"推箱子","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-02","name":"旋轉管道","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-03","name":"拼圖","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-04","name":"鏡面反射","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-05","name":"摺紙","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-06","name":"視覺錯位","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-07","name":"一筆畫","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"spatial-08","name":"華容道","input":"drag+tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "logic", "name": "邏輯解謎", "sourceOrder": 14,
+      "mechanics": [
+        {"id":"logic-01","name":"數獨","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-02","name":"踩地雷","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-03","name":"數織","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-04","name":"真假話推理","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-05","name":"猜詞","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","accessibility":"localized_word_sets","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-06","name":"拆字","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","accessibility":"localized_word_sets","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-07","name":"接龍","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","accessibility":"localized_word_sets","coverage":{"status":"unmapped","references":[]}},
+        {"id":"logic-08","name":"密碼破解","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "casual", "name": "休閒益智", "sourceOrder": 15,
+      "mechanics": [
+        {"id":"casual-01","name":"找碴","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"casual-02","name":"隱藏物品","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"casual-03","name":"記憶翻牌","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"low","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"memory-flip","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"casual-04","name":"分類","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"casual-05","name":"倒水分色","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"casual-06","name":"收納","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"low","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"block-grid","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"casual-07","name":"拆裝","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"casual-08","name":"影子配對","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"low","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "time", "name": "時間操控", "sourceOrder": 16,
+      "mechanics": [
+        {"id":"time-01","name":"時間回溯","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"time-02","name":"分身協作","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"time-03","name":"時間暫停","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"time-04","name":"動作回放","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"time-05","name":"日夜切換","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"day-night"},
+        {"id":"time-06","name":"規則修改","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"time-07","name":"能力交換","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"time-08","name":"平行世界","input":"tap","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "tower", "name": "塔防", "sourceOrder": 17,
+      "mechanics": [
+        {"id":"tower-01","name":"固定砲塔","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"tower-defense","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"tower-02","name":"自由布防","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tower-03","name":"陷阱連鎖","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tower-04","name":"元素組合","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tower-05","name":"波次升級","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tower-06","name":"英雄塔防","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tower-07","name":"移動砲塔","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tower-08","name":"逆向塔防","input":"tap+drag","modes":["solo","coop","versus"],"tempo":"real_time","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "tactics", "name": "戰棋", "sourceOrder": 18,
+      "mechanics": [
+        {"id":"tactics-01","name":"走格子","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-02","name":"行動點","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-03","name":"高地優勢","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-04","name":"側翼夾擊","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-05","name":"行動預判","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-06","name":"地形擊殺","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-07","name":"警戒反擊","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"tactics-08","name":"同步回合","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "rts", "name": "即時戰略", "sourceOrder": 19,
+      "mechanics": [
+        {"id":"rts-01","name":"資源採集","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rts-02","name":"工人分配","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rts-03","name":"戰爭迷霧","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rts-04","name":"據點爭奪","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"interaction","coverage":{"status":"unmapped","references":[]},"relatedFamily":"territory-control"},
+        {"id":"rts-05","name":"兵種克制","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rts-06","name":"分兵騷擾","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rts-07","name":"切斷補給","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"rts-08","name":"編隊集火","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"real_time","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "cards", "name": "卡牌", "sourceOrder": 20,
+      "mechanics": [
+        {"id":"cards-01","name":"抽牌","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-02","name":"費用管理","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-03","name":"棄牌流","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-04","name":"卡牌連鎖","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-05","name":"牌組精簡","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-06","name":"手牌保留","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-07","name":"墓地回收","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"cards-08","name":"輪抽構築","input":"tap+drag","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "autobattle", "name": "自走棋", "sourceOrder": 21,
+      "mechanics": [
+        {"id":"autobattle-01","name":"刷新商店","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-02","name":"利息","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-03","name":"合成升星","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-04","name":"陣營羈絆","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-05","name":"陣容站位","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-06","name":"裝備搭配","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-07","name":"偵察對手","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"autobattle-08","name":"共享卡池","input":"tap+drag","modes":["solo","versus"],"tempo":"turn_based","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "board", "name": "桌遊博弈", "sourceOrder": 22,
+      "mechanics": [
+        {"id":"board-01","name":"骰子","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"board-02","name":"拍賣","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"board-03","name":"秘密下注","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","constraint":"fictional_points_only","coverage":{"status":"unmapped","references":[]}},
+        {"id":"board-04","name":"風險決策","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","constraint":"fictional_points_only","coverage":{"status":"unmapped","references":[]}},
+        {"id":"board-05","name":"工人放置","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"board-06","name":"板塊拼接","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"board-07","name":"區域控制","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"interaction","coverage":{"status":"reference_candidate","references":[{"game":"banquet-turf","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"territory-control"},
+        {"id":"board-08","name":"資源交易","input":"tap","modes":["solo","versus","coop"],"tempo":"turn_based","effort":"medium","role":"core","constraint":"fictional_points_only","coverage":{"status":"unmapped","references":[]},"relatedFamily":"resource-trade"}
+      ]
+    },
+    {
+      "id": "explore", "name": "探索冒險", "sourceOrder": 23,
+      "mechanics": [
+        {"id":"explore-01","name":"地圖開荒","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"explore-02","name":"足跡追蹤","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"explore-03","name":"捷徑解鎖","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"explore-04","name":"能力解鎖","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"explore-05","name":"尋寶","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"explore-06","name":"攀登","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"climb"},
+        {"id":"explore-07","name":"圖鑑收集","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"explore-08","name":"航海探索","input":"stick+tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "survival", "name": "生存建造", "sourceOrder": 24,
+      "mechanics": [
+        {"id":"survival-01","name":"砍樹挖礦","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-02","name":"工具製作","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-03","name":"基地建造","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-04","name":"飢餓管理","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-05","name":"溫度管理","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-06","name":"水源淨化","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-07","name":"裝備維修","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"survival-08","name":"日夜求生","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"day-night"}
+      ]
+    },
+    {
+      "id": "extraction", "name": "搜打撤", "sourceOrder": 25,
+      "mechanics": [
+        {"id":"extraction-01","name":"裝備入場","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"extraction-02","name":"物資搜刮","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"extraction-03","name":"背包管理","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"extraction-04","name":"空投爭奪","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"extraction-05","name":"聽聲辨位","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","accessibility":"visual_alternative","coverage":{"status":"unmapped","references":[]},"relatedFamily":"sound-localization"},
+        {"id":"extraction-06","name":"撤離決策","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"extraction-07","name":"呼叫救援","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"extraction-08","name":"基地升級","input":"stick+tap","modes":["solo","versus","coop"],"tempo":"long_session","effort":"high","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "management", "name": "模擬經營", "sourceOrder": 26,
+      "mechanics": [
+        {"id":"management-01","name":"採購定價","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"management-02","name":"員工招聘","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"management-03","name":"訂單製作","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"ice-cream-stacker","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"production-chain"},
+        {"id":"management-04","name":"排隊管理","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"management-05","name":"裝修擴店","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"management-06","name":"顧客滿意度","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"management-07","name":"庫存管理","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"management-08","name":"低買高賣","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"garden","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"resource-trade"}
+      ]
+    },
+    {
+      "id": "automation", "name": "城市與自動化", "sourceOrder": 27,
+      "mechanics": [
+        {"id":"automation-01","name":"道路規劃","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"automation-02","name":"城市分區","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"automation-03","name":"水電系統","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"automation-04","name":"交通調度","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"automation-05","name":"輸送帶","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"automation-06","name":"流水線","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"production-chain"},
+        {"id":"automation-07","name":"倉儲物流","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"automation-08","name":"資源循環","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "farming", "name": "種田生活", "sourceOrder": 28,
+      "mechanics": [
+        {"id":"farming-01","name":"種植","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"farming-02","name":"灌溉","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"farming-03","name":"土地改良","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"farming-04","name":"雜交","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"farming-05","name":"養殖","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"farming-06","name":"釣魚","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"reference_candidate","references":[{"game":"dragon-king-shrimp","evidence":"GAMES_IDEAS.md"}]}},
+        {"id":"farming-07","name":"趕海","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"farming-08","name":"烹飪","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"cooking"}
+      ]
+    },
+    {
+      "id": "growth", "name": "角色養成", "sourceOrder": 29,
+      "mechanics": [
+        {"id":"growth-01","name":"屬性加點","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"growth-02","name":"技能樹","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"growth-03","name":"轉職","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"growth-04","name":"裝備詞條","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"growth-05","name":"寵物捕捉","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"growth-06","name":"訓練","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"growth-07","name":"進化","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]},"relatedFamily":"upgrade"},
+        {"id":"growth-08","name":"好感度","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "idle", "name": "放置掛機", "sourceOrder": 30,
+      "mechanics": [
+        {"id":"idle-01","name":"點擊生產","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-02","name":"自動累積","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-03","name":"離線收益","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-04","name":"倍率疊加","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-05","name":"自動購買","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-06","name":"資源兌換","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-07","name":"轉生","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"idle-08","name":"限時衝榜","input":"tap","modes":["solo"],"tempo":"long_session","effort":"low","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "roguelike", "name": "肉鴿", "sourceOrder": 31,
+      "mechanics": [
+        {"id":"roguelike-01","name":"隨機地圖","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-02","name":"路線選擇","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-03","name":"隨機獎勵","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-04","name":"遺物組合","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-05","name":"詛咒","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-06","name":"營火休整","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-07","name":"隨機商店","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"roguelike-08","name":"死亡重開","input":"tap","modes":["solo","coop"],"tempo":"long_session","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "narrative", "name": "劇情推理", "sourceOrder": 32,
+      "mechanics": [
+        {"id":"narrative-01","name":"分支對話","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-02","name":"舉證","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-03","name":"口供對照","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-04","name":"時間線還原","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-05","name":"碎片敘事","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-06","name":"多視角","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-07","name":"道德選擇","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"narrative-08","name":"多周目","input":"tap","modes":["solo","coop"],"tempo":"turn_based","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "horror", "name": "恐怖", "sourceOrder": 33,
+      "mechanics": [
+        {"id":"horror-01","name":"電量管理","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"horror-02","name":"聽聲辨位","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","accessibility":"visual_alternative","coverage":{"status":"unmapped","references":[]},"relatedFamily":"sound-localization"},
+        {"id":"horror-03","name":"屏息躲藏","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"horror-04","name":"異常發現","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"horror-05","name":"場景變化","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"horror-06","name":"精神值","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"horror-07","name":"怪物誘導","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}},
+        {"id":"horror-08","name":"封門逃生","input":"stick+tap","modes":["solo","coop"],"tempo":"real_time","effort":"medium","role":"modifier","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "multiplayer", "name": "多人競技", "sourceOrder": 34,
+      "mechanics": [
+        {"id":"multiplayer-01","name":"奪旗","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"multiplayer-02","name":"占點","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"reference_candidate","references":[{"game":"banquet-turf","evidence":"GAMES_IDEAS.md"}]},"relatedFamily":"territory-control"},
+        {"id":"multiplayer-03","name":"推車","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"multiplayer-04","name":"爆破","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"multiplayer-05","name":"非對稱追逃","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]},"relatedFamily":"chase-escape"},
+        {"id":"multiplayer-06","name":"最後生還","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"multiplayer-07","name":"搶尾巴","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"multiplayer-08","name":"團隊資源爭奪","input":"stick+tap","modes":["versus","coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "social", "name": "社交合作", "sourceOrder": 35,
+      "mechanics": [
+        {"id":"social-01","name":"雙人機關","input":"tap+drag","modes":["coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-02","name":"資訊差解謎","input":"tap+drag","modes":["coop"],"tempo":"turn_based","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-03","name":"協作駕駛","input":"tap+drag","modes":["coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-04","name":"搬運","input":"tap+drag","modes":["coop"],"tempo":"real_time","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-05","name":"你畫我猜","input":"drag","modes":["versus","coop"],"tempo":"turn_based","effort":"medium","role":"interaction","accessibility":"localized_word_sets","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-06","name":"隱藏身分","input":"tap+drag","modes":["versus","coop"],"tempo":"turn_based","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-07","name":"臥底","input":"tap+drag","modes":["versus","coop"],"tempo":"turn_based","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}},
+        {"id":"social-08","name":"結盟背叛","input":"tap+drag","modes":["versus","coop"],"tempo":"turn_based","effort":"medium","role":"interaction","coverage":{"status":"unmapped","references":[]}}
+      ]
+    },
+    {
+      "id": "sandbox", "name": "沙盒創造", "sourceOrder": 36,
+      "mechanics": [
+        {"id":"sandbox-01","name":"自由建造","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sandbox-02","name":"地形改造","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sandbox-03","name":"載具拼裝","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sandbox-04","name":"邏輯電路","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sandbox-05","name":"機關設計","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"mechanism-building"},
+        {"id":"sandbox-06","name":"關卡編輯","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]},"relatedFamily":"level-editor"},
+        {"id":"sandbox-07","name":"生態模擬","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}},
+        {"id":"sandbox-08","name":"自訂挑戰","input":"tap+drag","modes":["solo","coop"],"tempo":"long_session","effort":"high","role":"core","coverage":{"status":"unmapped","references":[]}}
+      ]
+    }
+  ]
+}
