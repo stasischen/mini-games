@@ -24,7 +24,7 @@ Agent 的分工、Git、測試、審查、授權與交接以 [AGENTS.md](AGENTS.
 
 ## 建議流程
 
-1. 從 `GAMES_IDEAS.md` 挑一個點子，或自己提出一個新點子。
+1. 從 `GAMES_IDEAS.md` 挑一個點子，或自己提出一個新點子。 若要找新玩法，先查 [玩法機制庫與概念池](docs/game-concept-pool.md)，比較既有遊戲及進行中概念，挑選後才進入原有規劃流程。
 2. 使用「遊戲規劃師 Gem」整理遊戲藍圖。
 3. 使用「遊戲範圍裁切 Gem」把第一版縮小到一堂課能完成。
 4. 使用「遊戲程式設計師 Gem」產出 `index.html`、`style.css`、`game.js`。
